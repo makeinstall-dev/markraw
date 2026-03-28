@@ -168,7 +168,46 @@ make release        # 3. Tag, push, and create GitHub Release
 
 For the very first release (already at 1.0.0), skip the bump step.
 
-### Testing a Clean Install
+### Other useful commands
+
+```bash
+make dist              # Build release + create zip for sharing
+make install           # Build release + copy to /Applications
+make icon              # Regenerate app icon
+make icon-cache-clear  # Fix macOS showing old icon
+make ql-reset          # Fix QuickLook not working
+make release-notes     # Preview auto-generated release notes
+```
+
+## Code Style
+
+- **Swift conventions** — follow standard Swift naming and formatting
+- **No external Swift dependencies** — the app uses only system frameworks (SwiftUI, WebKit, Quartz) and bundled JS/CSS
+- **Keep it simple** — this is a focused viewer app; avoid adding editing features or heavy abstractions
+- **Organize by MARK comments** — use `// MARK: -` to section code within files
+
+## Submitting Changes
+
+1. Create a branch from `main`:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+2. Make your changes and test by building and running in Xcode (`Cmd + R`)
+
+3. Commit with a clear message:
+   ```bash
+   git commit -m "Add description of what you changed"
+   ```
+
+4. Push and open a Pull Request:
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+5. Describe what you changed and why in the PR description
+
+## Testing a Clean Install
 
 When distributing the app, it helps to verify the install experience as a new user would see it. You can't fully simulate this on your development machine (macOS caches app registrations, icons, QuickLook extensions, etc.), but here are your options:
 
@@ -216,45 +255,6 @@ For a truly clean environment:
 - [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
 - [ ] Dark mode and theme switching work
 - [ ] CLI tool installs from Settings and `mdv` command works
-
-### Other useful commands
-
-```bash
-make dist              # Build release + create zip for sharing
-make install           # Build release + copy to /Applications
-make icon              # Regenerate app icon
-make icon-cache-clear  # Fix macOS showing old icon
-make ql-reset          # Fix QuickLook not working
-make release-notes     # Preview auto-generated release notes
-```
-
-## Code Style
-
-- **Swift conventions** — follow standard Swift naming and formatting
-- **No external Swift dependencies** — the app uses only system frameworks (SwiftUI, WebKit, Quartz) and bundled JS/CSS
-- **Keep it simple** — this is a focused viewer app; avoid adding editing features or heavy abstractions
-- **Organize by MARK comments** — use `// MARK: -` to section code within files
-
-## Submitting Changes
-
-1. Create a branch from `main`:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-2. Make your changes and test by building and running in Xcode (`Cmd + R`)
-
-3. Commit with a clear message:
-   ```bash
-   git commit -m "Add description of what you changed"
-   ```
-
-4. Push and open a Pull Request:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-5. Describe what you changed and why in the PR description
 
 ## Reporting Issues
 
