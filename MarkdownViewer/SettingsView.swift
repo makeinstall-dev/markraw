@@ -1,0 +1,326 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
+    @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
+    @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
+
+    private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
+
+    private var selectedAppTheme: Binding<AppTheme> {
+        Binding(
+            get: { AppTheme(rawValue: appThemeRaw) ?? .auto },
+            set: { appThemeRaw = $0.rawValue }
+        )
+    }
+
+    private var selectedMarkdownTheme: Binding<MarkdownTheme> {
+        Binding(
+            get: { MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto },
+            set: { markdownThemeRaw = $0.rawValue }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            // App Theme
+            VStack(alignment: .leading, spacing: 10) {
+                Label("App Theme", systemImage: "paintbrush")
+                    .font(.headline)
+
+                HStack(spacing: 12) {
+                    ForEach(AppTheme.allCases) { theme in
+                        ThemeCard(
+                            title: theme.label,
+                            icon: iconFor(theme),
+                            isSelected: appTheme == theme
+                        ) {
+                            selectedAppTheme.wrappedValue = theme
+                        }
+                    }
+                }
+            }
+
+            Divider()
+
+            // Markdown Theme
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Markdown Theme", systemImage: "doc.richtext")
+                    .font(.headline)
+
+                LazyVGrid(columns: [
+                    GridItem(.flexible()),
+                    GridItem(.flexible()),
+                    GridItem(.flexible())
+                ], spacing: 10) {
+                    ForEach(MarkdownTheme.allCases) { theme in
+                        MarkdownThemeCard(
+                            theme: theme,
+                            isSelected: (MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto) == theme
+                        ) {
+                            selectedMarkdownTheme.wrappedValue = theme
+                        }
+                    }
+                }
+            }
+            Divider()
+
+            // Ignored Folders
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("Ignored Folders", systemImage: "folder.badge.minus")
+                        .font(.headline)
+                    Spacer()
+                    Button("Reset") {
+                        excludedFolders = AppState.defaultExcludedFolders
+                    }
+                    .font(.caption)
+                    .buttonStyle(.link)
+                }
+
+                Text("Folders with these names are skipped when scanning.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                ExcludedFoldersView(raw: $excludedFolders)
+            }
+        }
+        .padding(24)
+        .frame(width: 440)
+        .fixedSize(horizontal: false, vertical: true)
+        .preferredColorScheme(appTheme.colorScheme)
+    }
+
+    private func iconFor(_ theme: AppTheme) -> String {
+        switch theme {
+        case .auto: return "circle.lefthalf.filled"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+}
+
+// MARK: - App Theme Card
+
+struct ThemeCard: View {
+    let title: String
+    let icon: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .frame(height: 24)
+                Text(title)
+                    .font(.caption)
+                    .fontWeight(.medium)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(isSelected ? Color.accentColor.opacity(0.15) : Color(.controlBackgroundColor))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2 : 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Markdown Theme Card
+
+struct MarkdownThemeCard: View {
+    let theme: MarkdownTheme
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                // Color preview swatch
+                themePreview
+                    .frame(height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous).path(in: CGRect(x: 0, y: 0, width: 200, height: 40)))
+
+                // Label
+                Text(theme.label)
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
+            }
+            .background(Color(.controlBackgroundColor))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.1), lineWidth: isSelected ? 2 : 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var themePreview: some View {
+        let colors = theme == .auto ? MarkdownTheme.githubLight.colors : theme.colors
+        ZStack(alignment: .leading) {
+            Color(hex: colors.background)
+            VStack(alignment: .leading, spacing: 3) {
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(Color(hex: colors.foreground).opacity(0.7))
+                    .frame(width: 50, height: 4)
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color(hex: colors.foreground).opacity(0.3))
+                    .frame(width: 70, height: 3)
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color(hex: colors.codeBg == colors.background ? colors.foreground : colors.codeBg))
+                    .opacity(colors.codeBg == colors.background ? 0.15 : 1)
+                    .frame(width: 55, height: 8)
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color(hex: colors.foreground).opacity(0.3))
+                    .frame(width: 45, height: 3)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+        }
+    }
+}
+
+// MARK: - Excluded Folders (chip view)
+
+struct ExcludedFoldersView: View {
+    @Binding var raw: String
+    @State private var newFolder = ""
+
+    private var folders: [String] {
+        raw.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    private func remove(_ folder: String) {
+        var list = folders
+        list.removeAll { $0 == folder }
+        raw = list.joined(separator: ", ")
+    }
+
+    private func add() {
+        let trimmed = newFolder.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, !folders.contains(trimmed) else { return }
+        if raw.trimmingCharacters(in: .whitespaces).isEmpty {
+            raw = trimmed
+        } else {
+            raw += ", \(trimmed)"
+        }
+        newFolder = ""
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // Chips in a wrapping layout
+            FlowLayout(spacing: 6) {
+                ForEach(folders, id: \.self) { folder in
+                    HStack(spacing: 4) {
+                        Text(folder)
+                            .font(.system(.caption, design: .monospaced))
+                        Button {
+                            remove(folder)
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(.controlBackgroundColor))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule().strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                    )
+                }
+            }
+
+            // Add field
+            HStack(spacing: 6) {
+                TextField("Add folder name...", text: $newFolder)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(.caption, design: .monospaced))
+                    .onSubmit { add() }
+                Button(action: add) {
+                    Image(systemName: "plus.circle.fill")
+                }
+                .buttonStyle(.plain)
+                .disabled(newFolder.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+}
+
+// MARK: - Flow Layout (wrapping horizontal layout)
+
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = computeRows(proposal: proposal, subviews: subviews)
+        var height: CGFloat = 0
+        for (i, row) in rows.enumerated() {
+            let rowHeight = row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+            height += rowHeight + (i > 0 ? spacing : 0)
+        }
+        return CGSize(width: proposal.width ?? 0, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = computeRows(proposal: proposal, subviews: subviews)
+        var y = bounds.minY
+        for row in rows {
+            let rowHeight = row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+            var x = bounds.minX
+            for subview in row {
+                let size = subview.sizeThatFits(.unspecified)
+                subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += rowHeight + spacing
+        }
+    }
+
+    private func computeRows(proposal: ProposedViewSize, subviews: Subviews) -> [[LayoutSubviews.Element]] {
+        let maxWidth = proposal.width ?? .infinity
+        var rows: [[LayoutSubviews.Element]] = [[]]
+        var currentWidth: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentWidth + size.width > maxWidth && !rows[rows.count - 1].isEmpty {
+                rows.append([])
+                currentWidth = 0
+            }
+            rows[rows.count - 1].append(subview)
+            currentWidth += size.width + spacing
+        }
+        return rows
+    }
+}
+
+// MARK: - Hex Color Helper
+
+extension Color {
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let r = Double((int >> 16) & 0xFF) / 255.0
+        let g = Double((int >> 8) & 0xFF) / 255.0
+        let b = Double(int & 0xFF) / 255.0
+        self.init(red: r, green: g, blue: b)
+    }
+}
