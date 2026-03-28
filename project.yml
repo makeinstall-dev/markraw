@@ -6,6 +6,15 @@ options:
   xcodeVersion: "15.0"
   createIntermediateGroups: true
 
+fileGroups:
+  - Makefile
+  - project.yml
+  - README.md
+  - CONTRIBUTING.md
+  - GETTING_STARTED.md
+  - CHANGELOG.md
+  - scripts
+
 targets:
   MarkdownViewer:
     type: application

@@ -53,6 +53,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		07592D61586CCCCDA19F4701 /* generate-icon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-icon.swift"; sourceTree = "<group>"; };
 		1759884BFC72F46AC5B65AC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1A8842032E0604B7E38B7B6B /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		1FF43CC71D6561F64CDCF7C0 /* MarkdownViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MarkdownViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,10 +67,15 @@
 		A049917F987201752391D625 /* MarkdownViewerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownViewerApp.swift; sourceTree = "<group>"; };
 		A4177D45D1BE4C23A83271AE /* github-highlight-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-highlight-dark.css"; sourceTree = "<group>"; };
 		A9A85B4E553ED6329F81C703 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B85D4BF1625A57200FFF53C0 /* GETTING_STARTED.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = GETTING_STARTED.md; sourceTree = "<group>"; };
+		BB87E4DC6878178462874667 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		C3C680C4E740EFC44BC8B502 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		D4E4114137FB366BD5599BC0 /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
+		D537F0F84F39631C2BEDC2AD /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
 		DFBFC2A12B33F67813E413EE /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		E91C218A87AB24BE87F0BD77 /* github-highlight.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-highlight.css"; sourceTree = "<group>"; };
 		FBDCD36CAE931722CA1AFF43 /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
+		FCEA7321BD135CBE61420FB4 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -85,8 +91,14 @@
 		3A443831EACFD18D1DDC3D55 = {
 			isa = PBXGroup;
 			children = (
+				D537F0F84F39631C2BEDC2AD /* CONTRIBUTING.md */,
+				B85D4BF1625A57200FFF53C0 /* GETTING_STARTED.md */,
+				D4E4114137FB366BD5599BC0 /* Makefile */,
+				BB87E4DC6878178462874667 /* project.yml */,
+				FCEA7321BD135CBE61420FB4 /* README.md */,
 				6A437AC9FFDD1A27A632098A /* MarkdownViewer */,
 				47F2EE67BA0954B785E20E6F /* QuickLookExtension */,
+				6B5E56838AFF7720AE402CDC /* scripts */,
 				0B1739B5813B62994A3DCB3C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -114,6 +126,14 @@
 				80AE5A95F18CAA6ED45F5646 /* Resources */,
 			);
 			path = MarkdownViewer;
+			sourceTree = "<group>";
+		};
+		6B5E56838AFF7720AE402CDC /* scripts */ = {
+			isa = PBXGroup;
+			children = (
+				07592D61586CCCCDA19F4701 /* generate-icon.swift */,
+			);
+			path = scripts;
 			sourceTree = "<group>";
 		};
 		80AE5A95F18CAA6ED45F5646 /* Resources */ = {

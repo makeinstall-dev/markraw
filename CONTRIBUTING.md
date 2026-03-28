@@ -123,10 +123,61 @@ Then update the PNGs in `MarkdownViewer/Assets.xcassets/AppIcon.appiconset/` fro
 Whenever you add, rename, or delete a `.swift` file, regenerate the Xcode project:
 
 ```bash
-xcodegen generate
+make generate
 ```
 
 Then reopen the project in Xcode.
+
+## Make Commands
+
+The project uses a Makefile for common tasks. Run `make help` to see all commands.
+
+### Daily development
+
+```bash
+make setup          # First time: install xcodegen and generate project
+make open           # Open in Xcode
+make run            # Build and launch from the terminal
+make build          # Build without launching
+make clean          # Wipe build cache (DerivedData)
+make clean-build    # Clean + rebuild
+```
+
+### Versioning
+
+```bash
+make version        # Show current version and build number
+make bump-patch     # Bug fix:      1.0.0 → 1.0.1
+make bump-minor     # New feature:  1.0.0 → 1.1.0
+make bump-major     # Breaking:     1.0.0 → 2.0.0
+```
+
+Each bump command automatically:
+- Updates the version and build number in `project.yml`
+- Regenerates the Xcode project
+
+### Releasing
+
+```bash
+make bump-minor     # 1. Pick patch/minor/major
+make prepare        # 2. Update CHANGELOG, commit, build release zip
+make release        # 3. Tag, push, and create GitHub Release
+```
+
+`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip, and commits everything. `make release` creates the git tag, pushes to GitHub, and creates a GitHub Release with the zip attached.
+
+For the very first release (already at 1.0.0), skip the bump step.
+
+### Other useful commands
+
+```bash
+make dist              # Build release + create zip for sharing
+make install           # Build release + copy to /Applications
+make icon              # Regenerate app icon
+make icon-cache-clear  # Fix macOS showing old icon
+make ql-reset          # Fix QuickLook not working
+make release-notes     # Preview auto-generated release notes
+```
 
 ## Code Style
 
