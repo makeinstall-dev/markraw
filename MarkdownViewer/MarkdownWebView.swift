@@ -31,6 +31,8 @@ struct MarkdownWebView: NSViewRepresentable {
     let themeColors: ThemeColors
     let searchQuery: String
     let currentFileURL: URL?
+    var contentMaxWidth: Double = 980
+    var imageMaxWidth: Double = 100
     var onLocalMdLink: ((String) -> Void)?
     var onWebViewReady: ((WKWebView) -> Void)?
 
@@ -53,7 +55,7 @@ struct MarkdownWebView: NSViewRepresentable {
 
     func updateNSView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
-        let themeKey = themeColors.colorMode + themeColors.background
+        let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
         coordinator.parent = self
 
         if markdown != coordinator.currentMarkdown || themeKey != coordinator.currentTheme {
@@ -201,7 +203,7 @@ struct MarkdownWebView: NSViewRepresentable {
                 .markdown-body {
                     box-sizing: border-box;
                     min-width: 200px;
-                    max-width: 980px;
+                    \(contentMaxWidth > 0 ? "max-width: \(Int(contentMaxWidth))px;" : "")
                     margin: 0 auto;
                     padding: 32px;
                     background-color: \(c.background);
@@ -209,7 +211,7 @@ struct MarkdownWebView: NSViewRepresentable {
                     color-scheme: \(c.colorMode);
                 }
                 .markdown-body img {
-                    max-width: 100%;
+                    max-width: \(Int(imageMaxWidth))%;
                 }
                 .markdown-body pre {
                     background-color: \(c.codeBg);
