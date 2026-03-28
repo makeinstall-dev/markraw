@@ -67,15 +67,22 @@ struct MarkdownWebView: NSViewRepresentable {
                 return
             }
 
-            // Allow initial page load and anchor links
+            // Allow initial page load
             if navigationAction.navigationType == .other {
                 decisionHandler(.allow)
                 return
             }
 
             // Handle anchor links (scroll within page)
-            if url.fragment != nil && url.path == "" {
-                decisionHandler(.allow)
+            if let fragment = url.fragment, !fragment.isEmpty {
+                decisionHandler(.cancel)
+                let escaped = fragment.replacingOccurrences(of: "'", with: "\\'")
+                webView.evaluateJavaScript("""
+                    (function() {
+                        var el = document.getElementById('\(escaped)');
+                        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                    })();
+                """) { _, _ in }
                 return
             }
 
@@ -221,7 +228,20 @@ struct MarkdownWebView: NSViewRepresentable {
         <body>
             <article class="markdown-body" id="content"></article>
             <script>
-                marked.setOptions({ gfm: true, breaks: false });
+                // Custom renderer to add GitHub-style id slugs to headings
+                const renderer = new marked.Renderer();
+                renderer.heading = function({ tokens, depth }) {
+                    const text = this.parser.parseInline(tokens);
+                    const raw = tokens.map(t => t.raw || t.text || '').join('');
+                    const slug = raw.toLowerCase()
+                        .replace(/<[^>]*>/g, '')
+                        .replace(/[^\\w\\s-]/g, '')
+                        .replace(/\\s+/g, '-')
+                        .replace(/-+/g, '-')
+                        .trim();
+                    return '<h' + depth + ' id="' + slug + '">' + text + '</h' + depth + '>';
+                };
+                marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
                 const md = `\(escaped)`;
                 document.getElementById('content').innerHTML = marked.parse(md);
                 hljs.highlightAll();
