@@ -34,6 +34,7 @@ Everything you need to install, use, and build Markdown Viewer.
   - [Clone and Build](#clone-and-build)
   - [Build via Command Line](#build-via-command-line)
   - [Running the Built App](#running-the-built-app)
+  - [Testing a Clean Install](#testing-a-clean-install)
 
 ---
 
@@ -332,3 +333,59 @@ To install it permanently:
 ```bash
 cp -R ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app "/Applications/Markdown Viewer.app"
 ```
+
+### Testing a Clean Install
+
+When distributing the app, it helps to verify the install experience as a new user would see it. You can't fully simulate this on your development machine (macOS caches app registrations, icons, QuickLook extensions, etc.), but here are your options:
+
+**Option 1: Test on another Mac (best)**
+
+The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and go through the full install:
+
+1. Build the release zip:
+   ```bash
+   make dist
+   ```
+2. Send `MarkdownViewer.zip` to the other Mac
+3. Verify: unzip, right-click > Open (Gatekeeper prompt), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
+
+The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
+
+**Option 2: Test locally with cache clearing**
+
+Not as thorough, but catches most issues:
+
+1. Uninstall the CLI tool (Settings > Command Line Tool > Uninstall)
+2. Remove the app from `/Applications` if previously copied there
+3. Clear caches:
+   ```bash
+   make clean
+   make icon-cache-clear
+   make ql-reset
+   ```
+4. Test from the release zip:
+   ```bash
+   make dist
+   cd /tmp
+   unzip -o ~/projects/markdown-viewer/MarkdownViewer.zip
+   open MarkdownViewer.app
+   ```
+
+**Option 3: Use a macOS virtual machine**
+
+For a truly clean environment without another physical Mac:
+
+- **VirtualBuddy** (free) — easiest way to run a macOS VM on Apple Silicon. Download a fresh macOS image in a few clicks.
+- **UTM** (free) — more powerful, supports macOS VMs on Apple Silicon.
+
+Both let you create a clean macOS install where you can test Gatekeeper warnings, QuickLook registration, and icon rendering from scratch.
+
+**What to verify in a clean install:**
+
+- [ ] App opens after right-click > Open (Gatekeeper approval)
+- [ ] App icon shows correctly in Dock and Finder
+- [ ] Opening a `.md` file works (drag and drop or File > Open)
+- [ ] Opening a folder shows the sidebar tree
+- [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
+- [ ] Dark mode and theme switching work
+- [ ] CLI tool installs from Settings and `mdv` command works
