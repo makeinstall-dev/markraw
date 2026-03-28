@@ -93,6 +93,8 @@ struct SettingsView: View {
                 Label("Command Line Tool", systemImage: "terminal")
                     .font(.headline)
 
+                // cliToggle forces re-evaluation after install/uninstall
+                let _ = cliToggle
                 if CLIInstaller.isInstalled {
                     // Installed state
                     HStack(spacing: 0) {

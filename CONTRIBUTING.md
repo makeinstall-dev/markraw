@@ -36,7 +36,7 @@ Thanks for your interest in contributing! This guide will help you get set up an
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for handling file/folder open events, `CLIInstaller` for the `mdv` command line tool |
+| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for handling file/folder open events, `CLIInstaller` for the `mdv` command line tool, `AboutWindow` for the About screen |
 | `AppState.swift` | Observable state: open folders, file scanning, selection, navigation history, auto-rescan |
 | `MainView.swift` | All UI views: welcome screen, sidebar with file filter, folder tree, file preview, toolbar (back/forward, refresh, search) |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
@@ -71,7 +71,7 @@ The sidebar views are in `MainView.swift`:
 - `SidebarView` — contains the file filter search field at the top, followed by the file list with standalone files and folder trees; supports drag and drop via `.onDrop`
 - `FolderTreeView` — expandable folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
 - `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level
-- `FileTreeNode` — tree data model built from flat file lists
+- `FileTreeNode` — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
 ### Modifying the toolbar
 
@@ -79,6 +79,7 @@ The toolbar is defined in `BrowserView` (in `MainView.swift`):
 - **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons all grouped together
 - **Automatic group** — `SearchInFileField` custom view for in-file search (uses `textBackgroundColor` for a native look)
 - Keyboard shortcuts for navigation actions are registered in `MarkdownViewerApp.swift` under `CommandGroup(after: .toolbar)`
+- Search shortcuts (`Cmd+F` for in-file search, `Cmd+Shift+F` for file filter) are registered under `CommandGroup(after: .textEditing)` and use `focusContentSearch` / `focusFileSearch` published properties on `AppState`
 
 ### Modifying the sidebar file filter
 
@@ -90,6 +91,14 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 - `decidePolicyFor navigationAction` — routes external URLs to `NSWorkspace.shared.open()` and local `.md` links to `AppState.navigateToLocalMdFile()`
 - Supported external schemes: `http`, `https`, `mailto`
 - Local link resolution: the relative path is resolved against the directory of the currently viewed file
+
+### Modifying the About screen
+
+The About window is defined in `MarkdownViewerApp.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markdown Viewer > About Markdown Viewer** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
+
+### Modifying the CLI tool (mdv)
+
+The CLI script is generated inline in `CLIInstaller.scriptContent` (in `MarkdownViewerApp.swift`). It uses `open -a "MarkdownViewer"` with a fallback to `open -a "Markdown Viewer"` to handle both the Xcode build name and the `/Applications` install name. The script validates file existence before opening and prints error messages to stderr. The Settings view (`SettingsView.swift`) uses a `cliToggle` state variable to force an immediate UI update after install or uninstall.
 
 ### Updating bundled resources
 
