@@ -271,12 +271,19 @@ class AppState: ObservableObject {
 
     func rescanAllFolders() {
         for i in openFolders.indices {
-            let folder = openFolders[i]
-            let newFiles = scanMarkdownFiles(in: folder.url)
-            if newFiles.map(\.url) != folder.files.map(\.url) {
-                openFolders[i].files = newFiles
-            }
+            rescanFolder(at: i)
         }
+    }
+
+    func rescanFolder(_ folder: OpenFolder) {
+        guard let i = openFolders.firstIndex(where: { $0.id == folder.id }) else { return }
+        rescanFolder(at: i)
+    }
+
+    private func rescanFolder(at index: Int) {
+        let folder = openFolders[index]
+        let newFiles = scanMarkdownFiles(in: folder.url)
+        openFolders[index].files = newFiles
     }
 
     private func scanMarkdownFiles(in folder: URL) -> [MarkdownFileItem] {

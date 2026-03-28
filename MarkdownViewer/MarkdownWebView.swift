@@ -1,6 +1,31 @@
 import SwiftUI
 import WebKit
 
+// MARK: - Bundled resources (read once at launch)
+
+private let bundledCSS: String = {
+    let names = ["github-markdown", "github-highlight", "github-highlight-dark"]
+    return names.compactMap { name in
+        guard let url = Bundle.main.url(forResource: name, withExtension: "css"),
+              let content = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return "/* \(name).css */\n\(content)"
+    }.joined(separator: "\n")
+}()
+
+private let bundledMarked: String = {
+    guard let url = Bundle.main.url(forResource: "marked.min", withExtension: "js"),
+          let content = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+    return content
+}()
+
+private let bundledHighlight: String = {
+    guard let url = Bundle.main.url(forResource: "highlight.min", withExtension: "js"),
+          let content = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+    return content
+}()
+
+// MARK: - MarkdownWebView
+
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
     let themeColors: ThemeColors
@@ -31,19 +56,25 @@ struct MarkdownWebView: NSViewRepresentable {
         let themeKey = themeColors.colorMode + themeColors.background
         coordinator.parent = self
 
-        // Only reload HTML if content or theme changed
         if markdown != coordinator.currentMarkdown || themeKey != coordinator.currentTheme {
             coordinator.currentMarkdown = markdown
             coordinator.currentTheme = themeKey
             let html = buildHTML()
-            webView.loadHTMLString(html, baseURL: Bundle.main.resourceURL)
-            // Search will be applied after page loads (in didFinish)
+
+            // Write temp HTML next to the markdown file so loadFileURL can
+            // access both the HTML and relative images in the same directory tree.
+            // CSS/JS are inlined so no bundle access is needed.
+            let fileDir = currentFileURL?.deletingLastPathComponent()
+                ?? FileManager.default.temporaryDirectory
+            let tempFile = fileDir.appendingPathComponent(".mdviewer-preview.html")
+            try? html.write(to: tempFile, atomically: true, encoding: .utf8)
+            webView.loadFileURL(tempFile, allowingReadAccessTo: fileDir)
+            coordinator.tempFileToClean = tempFile
+
             coordinator.pendingSearch = searchQuery
         } else if searchQuery != coordinator.currentSearch {
-            // Just update search highlight
             coordinator.runSearch(searchQuery, in: webView)
         }
-
     }
 
     // MARK: - Coordinator
@@ -55,15 +86,14 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentTheme = ""
         var currentSearch = ""
         var pendingSearch = ""
+        var tempFileToClean: URL?
 
         init(parent: MarkdownWebView) {
             self.parent = parent
         }
 
-        // Handle messages from JavaScript
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {}
 
-        // Intercept link clicks
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = navigationAction.request.url else {
                 decisionHandler(.allow)
@@ -95,12 +125,8 @@ struct MarkdownWebView: NSViewRepresentable {
             // Local .md file link
             if mdExtensions.contains(ext) {
                 decisionHandler(.cancel)
-                // Extract relative path from the URL
                 let path = url.lastPathComponent
-                // If it's a relative link, the browser resolves it against baseURL (resources dir)
-                // We need the original href, so let's try to get the relative path
                 if let scheme = url.scheme, scheme == "file" {
-                    // Try to reconstruct relative path from the link
                     let href = url.lastPathComponent
                     DispatchQueue.main.async {
                         self.parent.onLocalMdLink?(href)
@@ -124,9 +150,12 @@ struct MarkdownWebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            // Apply pending search after page loads
             if !pendingSearch.isEmpty {
                 runSearch(pendingSearch, in: webView)
+            }
+            if let tempFile = tempFileToClean {
+                try? FileManager.default.removeItem(at: tempFile)
+                tempFileToClean = nil
             }
         }
 
@@ -161,9 +190,7 @@ struct MarkdownWebView: NSViewRepresentable {
         <html data-color-mode="\(c.colorMode)" data-\(c.colorMode)-theme="\(c.colorMode)">
         <head>
             <meta charset="utf-8">
-            <link rel="stylesheet" href="github-markdown.css">
-            <link rel="stylesheet" href="\(c.highlightCSS).css">
-            <script src="highlight.min.js"></script>
+            <style>\(bundledCSS)</style>
             <style>
                 html, body {
                     margin: 0;
@@ -180,6 +207,9 @@ struct MarkdownWebView: NSViewRepresentable {
                     background-color: \(c.background);
                     color: \(c.foreground);
                     color-scheme: \(c.colorMode);
+                }
+                .markdown-body img {
+                    max-width: 100%;
                 }
                 .markdown-body pre {
                     background-color: \(c.codeBg);
@@ -226,7 +256,8 @@ struct MarkdownWebView: NSViewRepresentable {
                 }
                 """ : "")
             </style>
-            <script src="marked.min.js"></script>
+            <script>\(bundledHighlight)</script>
+            <script>\(bundledMarked)</script>
         </head>
         <body>
             <article class="markdown-body" id="content"></article>
@@ -274,7 +305,6 @@ struct MarkdownWebView: NSViewRepresentable {
 
                     const lowerQuery = query.toLowerCase();
 
-                    // Find and wrap matches (reverse to preserve offsets)
                     textNodes.reverse().forEach(node => {
                         const text = node.textContent;
                         const lowerText = text.toLowerCase();
