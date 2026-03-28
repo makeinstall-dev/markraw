@@ -19,7 +19,9 @@ A lightweight, native macOS app for previewing Markdown files with GitHub-flavor
 - **Drag and drop** — drag `.md` files or folders onto the app window or the sidebar
 - **Link handling** — external links open in your default browser; local `.md` links open in the app
 - **Live sidebar updates** — sidebar auto-rescans folders when you switch back to the app
+- **Subfolder file counts** — subfolders in the sidebar display the number of Markdown files they contain (recursive count)
 - **Folder context menu** — right-click a folder in the sidebar to refresh or remove it; click the folder name/icon to expand or collapse
+- **About screen** — **Markdown Viewer > About Markdown Viewer** shows app name, version, author, and a link to the GitHub repository
 - **QuickLook extension** — press Space on any `.md` file in Finder to preview it
 - **Configurable ignored folders** — skip `node_modules`, `.git`, `build`, etc. (customizable in Settings)
 - **Command line tool** — install `mdv` from the app menu to open files and folders from the terminal (`mdv README.md`, `mdv docs/`)
@@ -44,6 +46,8 @@ See the [Getting Started Guide](GETTING_STARTED.md) for installation instruction
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
 | `Cmd + R` | Refresh current file |
+| `Cmd + F` | Focus "Search in file" field |
+| `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + ,` | Settings |
@@ -69,6 +73,8 @@ mdv
 
 The tool is installed to `/usr/local/bin/mdv`. You can uninstall it from Settings.
 
+The CLI validates that files exist before opening them and shows clear error messages if the app cannot be found (the app must be launched at least once so macOS can register it).
+
 ## Documentation
 
 - **[Getting Started](GETTING_STARTED.md)** — installation, usage, troubleshooting, and building from source
@@ -78,7 +84,7 @@ The tool is installed to `/usr/local/bin/mdv`. You can uninstall it from Setting
 
 ```
 MarkdownViewer/
-├── MarkdownViewerApp.swift    # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller
+├── MarkdownViewerApp.swift    # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow
 ├── AppState.swift             # State management, file scanning, navigation history, auto-rescan
 ├── MainView.swift             # All views: welcome, sidebar, file filter, tree, preview, toolbar
 ├── MarkdownWebView.swift      # WKWebView wrapper, in-file search, link handling

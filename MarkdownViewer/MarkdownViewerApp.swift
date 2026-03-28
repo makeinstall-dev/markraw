@@ -34,12 +34,24 @@ struct MarkdownViewerApp: App {
                     .keyboardShortcut("]")
                     .disabled(!appState.canGoForward)
             }
-            // Shell command installer
-            CommandGroup(after: .appInfo) {
+            CommandGroup(after: .textEditing) {
+                Button("Find in File...") {
+                    appState.focusContentSearch = true
+                }
+                .keyboardShortcut("f")
+                Button("Find File...") {
+                    appState.focusFileSearch = true
+                }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+            }
+            CommandGroup(replacing: .appInfo) {
+                Button("About Markdown Viewer") {
+                    AboutWindow.show()
+                }
+                Divider()
                 Button("Install Command Line Tool...") {
                     CLIInstaller.install()
                 }
-                Divider()
             }
         }
 
@@ -54,6 +66,71 @@ struct MarkdownViewerApp: App {
         let path = args[1]
         let url = URL(fileURLWithPath: path)
         appState.handleOpen(url: url)
+    }
+}
+
+// MARK: - About Window
+
+enum AboutWindow {
+    static func show() {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 260),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "About Markdown Viewer"
+        window.center()
+        window.isReleasedWhenClosed = false
+
+        let view = NSHostingView(rootView: AboutView(version: version, build: build))
+        window.contentView = view
+        window.makeKeyAndOrderFront(nil)
+    }
+}
+
+struct AboutView: View {
+    let version: String
+    let build: String
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // App icon
+            if let icon = NSApp.applicationIconImage {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 80, height: 80)
+            }
+
+            // App name
+            Text("Markdown Viewer")
+                .font(.title2)
+                .fontWeight(.semibold)
+
+            // Version
+            Text("Version \(version) (\(build))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            // Author
+            HStack(spacing: 4) {
+                Text("by")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Link("carlosrberto", destination: URL(string: "https://github.com/carlosrberto")!)
+                    .font(.caption)
+            }
+
+            // GitHub link
+            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markdown-viewer")!)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .frame(width: 300, height: 260)
     }
 }
 
@@ -72,20 +149,33 @@ enum CLIInstaller {
         #!/bin/bash
         # mdv — Markdown Viewer command line tool
         # Opens files and folders in Markdown Viewer.
-        # Uses bundle ID so it works from any install location.
         #
         # Usage:
         #   mdv README.md
         #   mdv docs/
         #   mdv file1.md file2.md folder/
 
-        BUNDLE_ID="com.carlosroberto.markdown-viewer"
+        APP_NAME="MarkdownViewer"
+
+        open_mdv() {
+            open -a "$APP_NAME" "$@" 2>/dev/null && return
+            # Fallback: try with space in name (for /Applications installs)
+            open -a "Markdown Viewer" "$@" 2>/dev/null && return
+            echo "Error: Markdown Viewer app not found. Make sure it has been launched at least once." >&2
+            exit 1
+        }
 
         if [ $# -eq 0 ]; then
-            open -b "$BUNDLE_ID"
+            open_mdv
         else
             for arg in "$@"; do
-                open -b "$BUNDLE_ID" "$(cd "$(dirname "$arg")" 2>/dev/null && pwd)/$(basename "$arg")"
+                # Resolve to absolute path
+                if [ -e "$arg" ]; then
+                    abs="$(cd "$(dirname "$arg")" 2>/dev/null && pwd)/$(basename "$arg")"
+                    open_mdv "$abs"
+                else
+                    echo "Error: $arg not found" >&2
+                fi
             done
         fi
         """

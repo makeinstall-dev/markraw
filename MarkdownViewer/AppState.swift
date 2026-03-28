@@ -34,6 +34,8 @@ class AppState: ObservableObject {
     @Published var selectedContent: String = ""
     @Published var backStack: [URL] = []
     @Published var forwardStack: [URL] = []
+    @Published var focusFileSearch = false
+    @Published var focusContentSearch = false
 
     static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
 
