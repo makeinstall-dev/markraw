@@ -25,6 +25,10 @@ Everything you need to install, use, and build Markdown Viewer.
   - [QuickLook preview doesn't work](#quicklook-preview-doesnt-work)
   - [App icon shows as generic](#app-icon-shows-as-generic)
   - [Folders or files not showing up](#folders-or-files-not-showing-up)
+  - [mdv command shows "app not found"](#mdv-command-shows-app-not-found)
+  - [mdv command shows LSCopyApplicationURLsForBundleIdentifier error](#mdv-command-shows-lscopyapplicationurlsforbundleidentifier-error)
+  - [Settings don't update after CLI install/uninstall](#settings-dont-update-after-cli-installuninstall)
+  - [Search shortcuts not working](#search-shortcuts-not-working)
 - [Building from Source](#building-from-source)
   - [Prerequisites](#prerequisites)
   - [Clone and Build](#clone-and-build)
@@ -68,7 +72,7 @@ If you edit a Markdown file externally and want to see the latest version, click
 
 ### Searching Within a File
 
-The toolbar includes a **Search in file** field on the right side. Type a query to highlight all matches in the rendered Markdown:
+The toolbar includes a **Search in file** field on the right side. Press `Cmd + F` to focus it, then type a query to highlight all matches in the rendered Markdown:
 
 - Matches are highlighted in **yellow**
 - The active (first) match is highlighted in **orange** and scrolled into view
@@ -85,7 +89,8 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 
 ### Sidebar Features
 
-- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name
+- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Shift + F` to focus it.
+- **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
 - **Live updates** — when you switch back to Markdown Viewer from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
 - **Expand/collapse folders** — click the folder name or icon to toggle a folder open or closed
@@ -139,6 +144,8 @@ mdv file1.md file2.md docs/
 mdv
 ```
 
+The tool validates that files exist before opening and shows an error message for missing files. If the app itself cannot be found, it prints a helpful message — see [Troubleshooting](#mdv-command-shows-app-not-found).
+
 **Uninstalling:**
 Open **Settings** (`Cmd + ,`) > **Command Line Tool** section > click **Uninstall**.
 
@@ -162,6 +169,8 @@ The **Auto** option for both themes follows your macOS system appearance.
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
 | `Cmd + R` | Refresh current file |
+| `Cmd + F` | Focus "Search in file" field |
+| `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + ,` | Open Settings |
@@ -228,6 +237,28 @@ If some Markdown files don't appear when you open a folder:
 - **Check the ignored folders list** — go to **Settings** (`Cmd + ,`) and check the **Ignored Folders** section. Files inside ignored folders are skipped.
 - **File extensions** — only `.md`, `.markdown`, `.mdown`, and `.mkd` files are recognized.
 - **Permissions** — the app needs read access to the folder. If you opened a folder from a restricted location, macOS may have blocked access.
+
+### mdv command shows "app not found"
+
+The `mdv` CLI tool uses `open -a` to launch Markdown Viewer. If you see an "app not found" error, the app must be launched at least once so macOS registers it in its application database.
+
+**Fix:** Open Markdown Viewer manually (double-click the `.app` or use Spotlight), then try the `mdv` command again.
+
+### mdv command shows LSCopyApplicationURLsForBundleIdentifier error
+
+If you see `LSCopyApplicationURLsForBundleIdentifier() failed`, you are using an older version of the CLI tool that relied on a bundle identifier to launch the app.
+
+**Fix:** Re-install the CLI tool from **Settings** (`Cmd + ,`) > **Command Line Tool** > click **Uninstall**, then click **Install**. The updated tool uses `open -a` with the app name instead.
+
+### Settings don't update after CLI install/uninstall
+
+The Settings window now auto-updates the Command Line Tool section immediately after installing or uninstalling. If you are running an older build where the status does not refresh, close and reopen Settings to see the updated state.
+
+### Search shortcuts not working
+
+`Cmd + F` (Search in file) and `Cmd + Shift + F` (Filter files in sidebar) require the app window to be focused.
+
+**Fix:** Click on the Markdown Viewer window to bring it to the foreground, then try the shortcut again.
 
 ---
 

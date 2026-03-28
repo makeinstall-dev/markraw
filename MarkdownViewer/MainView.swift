@@ -211,6 +211,12 @@ struct FileTreeNode: Identifiable, Hashable {
 
     var isDirectory: Bool { children != nil }
 
+    /// Total number of files in this node (recursive)
+    var fileCount: Int {
+        if children == nil { return 1 }
+        return children?.reduce(0) { $0 + $1.fileCount } ?? 0
+    }
+
     static func buildTree(from files: [MarkdownFileItem]) -> [FileTreeNode] {
         var rootFiles: [FileTreeNode] = []
         var dirMap: [String: [MarkdownFileItem]] = [:]
@@ -254,6 +260,7 @@ struct FileTreeNode: Identifiable, Hashable {
 struct SidebarView: View {
     @EnvironmentObject var appState: AppState
     @State private var searchText = ""
+    @FocusState private var isFileSearchFocused: Bool
 
     /// Custom binding so selectFile is called BEFORE selectedFileURL changes,
     /// allowing navigation history to capture the previous file.
@@ -280,6 +287,7 @@ struct SidebarView: View {
                 TextField("Filter files...", text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.body)
+                    .focused($isFileSearchFocused)
                 if !searchText.isEmpty {
                     Button {
                         searchText = ""
@@ -319,6 +327,12 @@ struct SidebarView: View {
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleFileDrop(providers, appState: appState)
             return true
+        }
+        .onChange(of: appState.focusFileSearch) { focused in
+            if focused {
+                isFileSearchFocused = true
+                appState.focusFileSearch = false
+            }
         }
     }
 
@@ -403,27 +417,33 @@ struct RecursiveTreeView: View {
                     ext: URL(fileURLWithPath: node.name).pathExtension
                 )
                 .tag(url)
-            } else if let children = node.children {
-                SubfolderTreeView(name: node.name, children: children)
+            } else if node.children != nil {
+                SubfolderTreeView(node: node)
             }
         }
     }
 }
 
 struct SubfolderTreeView: View {
-    let name: String
-    let children: [FileTreeNode]
+    let node: FileTreeNode
     @State private var isExpanded = false
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            RecursiveTreeView(nodes: children)
+            RecursiveTreeView(nodes: node.children ?? [])
         } label: {
-            Label(name, systemImage: "folder")
-                .font(.body)
-                .contentShape(Rectangle())
-                .onTapGesture { isExpanded.toggle() }
-                .if_available_selectionDisabled()
+            HStack {
+                Label(node.name, systemImage: "folder")
+                    .font(.body)
+                Spacer()
+                Text("\(node.fileCount)")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { isExpanded.toggle() }
+            .if_available_selectionDisabled()
         }
     }
 }
