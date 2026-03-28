@@ -489,7 +489,7 @@ struct FolderTreeView: View {
         }
         .contextMenu {
             Button("Refresh") {
-                appState.rescanAllFolders()
+                appState.rescanFolder(folder)
             }
             Divider()
             Button("Remove Folder") { appState.removeFolder(folder) }
