@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import WebKit
 
 // MARK: - Data models
 
@@ -25,6 +26,49 @@ struct OpenFolder: Identifiable, Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
+// MARK: - TOC Item
+
+struct TOCItem: Identifiable {
+    let id = UUID()
+    let level: Int
+    let text: String
+    let slug: String
+
+    static func extract(from markdown: String) -> [TOCItem] {
+        let lines = markdown.components(separatedBy: .newlines)
+        var results: [TOCItem] = []
+        var inCodeBlock = false
+
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+            // Track fenced code blocks (``` or ~~~)
+            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                inCodeBlock.toggle()
+                continue
+            }
+            guard !inCodeBlock else { continue }
+
+            guard trimmed.hasPrefix("#"), !trimmed.hasPrefix("#!") else { continue }
+            let hashes = trimmed.prefix(while: { $0 == "#" })
+            let level = hashes.count
+            guard level >= 1, level <= 6 else { continue }
+            let rest = trimmed.dropFirst(level)
+            // Must have a space after the hashes
+            guard rest.hasPrefix(" ") else { continue }
+            let text = rest.trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty else { continue }
+            let slug = text.lowercased()
+                .replacingOccurrences(of: "[^\\w\\s-]", with: "", options: .regularExpression)
+                .replacingOccurrences(of: "\\s+", with: "-", options: .regularExpression)
+                .replacingOccurrences(of: "-+", with: "-", options: .regularExpression)
+                .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            results.append(TOCItem(level: level, text: text, slug: slug))
+        }
+        return results
+    }
+}
+
 // MARK: - App State
 
 class AppState: ObservableObject {
@@ -35,7 +79,16 @@ class AppState: ObservableObject {
     @Published var backStack: [URL] = []
     @Published var forwardStack: [URL] = []
     @Published var focusFileSearch = false
-    @Published var focusContentSearch = false
+    @Published var scrollToAnchor: String?
+    @Published var tableOfContents: [TOCItem] = []
+    weak var webView: WKWebView?
+
+    func scrollToWebView(anchor: String) {
+        let escaped = anchor.replacingOccurrences(of: "'", with: "\\'")
+        webView?.evaluateJavaScript(
+            "document.getElementById('\(escaped)')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+        ) { _, _ in }
+    }
 
     static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
 
@@ -149,6 +202,7 @@ class AppState: ObservableObject {
         } catch {
             selectedContent = "> **Error:** Could not read file.\n>\n> `\(error.localizedDescription)`"
         }
+        tableOfContents = TOCItem.extract(from: selectedContent)
     }
 
     // MARK: - Local link navigation
