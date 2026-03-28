@@ -2,8 +2,7 @@
 
 A lightweight, native macOS app for previewing Markdown files with GitHub-flavored styling, syntax highlighting, and dark mode support.
 
-<!-- TODO: Add screenshot of the app here -->
-<!-- ![Markdown Viewer Screenshot](docs/screenshot.png) -->
+![Markdown Viewer Screenshot](docs/screenshot.png)
 
 ## Features
 
@@ -34,8 +33,7 @@ A lightweight, native macOS app for previewing Markdown files with GitHub-flavor
 
 ## Download
 
-<!-- TODO: Replace with actual GitHub Releases URL -->
-Download the latest release from [GitHub Releases](https://github.com/your-username/markdown-viewer/releases).
+Download the latest release from [GitHub Releases](https://github.com/carlosrberto/markdown-viewer/releases).
 
 See the [Getting Started Guide](GETTING_STARTED.md) for installation instructions and troubleshooting.
 
@@ -116,18 +114,6 @@ scripts/
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
 
-## TODO
-
-- [ ] Add screenshots to README
-- [ ] Replace placeholder GitHub URLs with actual repo links
-- [ ] Replace placeholder download URL with GitHub Releases link
-- [ ] Add a LICENSE file
-- [ ] Create a Universal build (ARM + Intel) for distribution
-- [ ] Set up GitHub Actions for automated builds
-- [ ] Add Homebrew cask formula
-- [ ] Publish to GitHub Releases with pre-built `.app` zip
-
 ## License
 
-<!-- TODO: Choose and add a license -->
-This project is not yet licensed. A license will be added before public release.
+All rights reserved. This source code is available for viewing but may not be copied, modified, or distributed without permission.

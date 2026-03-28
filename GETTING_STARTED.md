@@ -39,8 +39,7 @@ Everything you need to install, use, and build Markdown Viewer.
 
 ## Download and Install
 
-<!-- TODO: Replace with actual GitHub Releases URL -->
-1. Download the latest `MarkdownViewer.zip` from [GitHub Releases](https://github.com/your-username/markdown-viewer/releases)
+1. Download the latest `MarkdownViewer.zip` from [GitHub Releases](https://github.com/carlosrberto/markdown-viewer/releases)
 2. Unzip the file
 3. Drag **Markdown Viewer.app** to your `/Applications` folder
 4. **Right-click** the app and select **Open** (see [Troubleshooting](#macos-blocks-the-app) if needed)
@@ -282,7 +281,7 @@ The Settings window now auto-updates the Command Line Tool section immediately a
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/markdown-viewer.git
+git clone https://github.com/carlosrberto/markdown-viewer.git
 cd markdown-viewer
 
 # Generate the Xcode project
