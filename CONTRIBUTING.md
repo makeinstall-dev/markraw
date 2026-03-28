@@ -15,7 +15,7 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/your-username/markdown-viewer.git
+   git clone https://github.com/carlosrberto/markdown-viewer.git
    cd markdown-viewer
    ```
 
@@ -209,8 +209,7 @@ make release-notes     # Preview auto-generated release notes
 
 ## Reporting Issues
 
-<!-- TODO: Replace with actual repo URL -->
-Open an issue at [GitHub Issues](https://github.com/your-username/markdown-viewer/issues) with:
+Open an issue at [GitHub Issues](https://github.com/carlosrberto/markdown-viewer/issues) with:
 - What you expected to happen
 - What actually happened
 - Your macOS version

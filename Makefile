@@ -67,8 +67,8 @@ generate: ## Generate Xcode project from project.yml
 build: ## Build debug version
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug build
 
-release: ## Build release version
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release build
+release: ## Build universal release (ARM + Intel)
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
 clean: ## Clean build cache (DerivedData)
 	rm -rf $(DERIVED_DATA)
