@@ -1,0 +1,66 @@
+name: MarkdownViewer
+options:
+  bundleIdPrefix: com.carlosroberto
+  deploymentTarget:
+    macOS: "13.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+targets:
+  MarkdownViewer:
+    type: application
+    platform: macOS
+    sources:
+      - path: MarkdownViewer
+        excludes:
+          - "*.entitlements"
+    dependencies:
+      - target: QuickLookExtension
+        embed: true
+        codeSign: true
+        copy:
+          destination: plugins
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: MarkdownViewer/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MarkdownViewer/MarkdownViewer.entitlements
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  QuickLookExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLookExtension
+        excludes:
+          - "*.entitlements"
+      - path: MarkdownViewer/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer.quicklook
+        CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: QuickLookExtension/Info.plist
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        GENERATE_INFOPLIST_FILE: false
+        SKIP_INSTALL: true
+
+schemes:
+  MarkdownViewer:
+    build:
+      targets:
+        MarkdownViewer: all
+        QuickLookExtension: all
+    run:
+      config: Debug
+      executable: MarkdownViewer
