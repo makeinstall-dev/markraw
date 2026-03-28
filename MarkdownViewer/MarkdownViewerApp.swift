@@ -22,13 +22,10 @@ struct MarkdownViewerApp: App {
                 Button("Open Folder...") { appState.openFolderPanel() }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
             }
-            CommandGroup(after: .sidebar) {
-                Divider()
-                Button(appState.darkMode ? "Switch to Light Mode" : "Switch to Dark Mode") {
-                    appState.darkMode.toggle()
-                }
-                .keyboardShortcut("d", modifiers: [.command, .shift])
-            }
+        }
+
+        Settings {
+            SettingsView()
         }
     }
 

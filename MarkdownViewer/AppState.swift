@@ -32,16 +32,13 @@ class AppState: ObservableObject {
     @Published var openFolders: [OpenFolder] = []
     @Published var selectedFileURL: URL?
     @Published var selectedContent: String = ""
-    @AppStorage("darkMode") var darkMode = false
+    static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
 
-    private let excludedFolders: Set<String> = [
-        ".git", ".svn", ".hg",
-        "node_modules", ".next", "bower_components",
-        "build", "dist", ".build", "DerivedData",
-        "Pods", "Carthage",
-        "__pycache__", ".venv", "venv", ".tox",
-        "target", ".gradle",
-    ]
+    @AppStorage("excludedFolders") private var excludedFoldersRaw: String = AppState.defaultExcludedFolders
+
+    var excludedFolders: Set<String> {
+        Set(excludedFoldersRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    }
 
     /// Whether the sidebar should be visible (has any content)
     var hasSidebarContent: Bool {
@@ -127,7 +124,7 @@ class AppState: ObservableObject {
         guard let enumerator = fm.enumerator(
             at: folder,
             includingPropertiesForKeys: [.isRegularFileKey],
-            options: [.skipsHiddenFiles]
+            options: []
         ) else { return [] }
 
         let basePath = folder.path + "/"

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06B0CB961C65A5A15D9085FD /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8842032E0604B7E38B7B6B /* Preferences.swift */; };
 		088181F15126C3B3D123E4E8 /* marked.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 925940A04E2E9F3C93664D97 /* marked.min.js */; };
 		2E62C42819ABF8789F12F5BF /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70872DBC9C2FD74199156A2C /* AppState.swift */; };
 		31C7663D423FEB3C4FB2D513 /* QuickLookExtension.appex in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 352BEDC7B3DB544E49929EFE /* QuickLookExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -19,6 +20,7 @@
 		8BB6CB481BBE2BE26FF2D5B2 /* github-markdown.css in Resources */ = {isa = PBXBuildFile; fileRef = 390E52426BC3C4DC62288A82 /* github-markdown.css */; };
 		B83BA9164C99C575DBAE8D92 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBFC2A12B33F67813E413EE /* PreviewViewController.swift */; };
 		B8B1AB3D8D919E7743CCA250 /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = FBDCD36CAE931722CA1AFF43 /* highlight.min.js */; };
+		DB451C3B294956056132FD87 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D73A1567E67B7635B7DC10F /* SettingsView.swift */; };
 		DC1A94FA356CD4CDC7107733 /* marked.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 925940A04E2E9F3C93664D97 /* marked.min.js */; };
 		E18C9014B9B9F67F21502B34 /* github-highlight.css in Resources */ = {isa = PBXBuildFile; fileRef = E91C218A87AB24BE87F0BD77 /* github-highlight.css */; };
 		E6B4D2D10F7A2CC82B294DDD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1759884BFC72F46AC5B65AC4 /* Assets.xcassets */; };
@@ -52,12 +54,14 @@
 
 /* Begin PBXFileReference section */
 		1759884BFC72F46AC5B65AC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1A8842032E0604B7E38B7B6B /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		1FF43CC71D6561F64CDCF7C0 /* MarkdownViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MarkdownViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		352BEDC7B3DB544E49929EFE /* QuickLookExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuickLookExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		390E52426BC3C4DC62288A82 /* github-markdown.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-markdown.css"; sourceTree = "<group>"; };
 		3A4B7EB5D79FCEA968406503 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6B71BDC5EAA0948B17C97EF1 /* MarkdownWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownWebView.swift; sourceTree = "<group>"; };
 		70872DBC9C2FD74199156A2C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		8D73A1567E67B7635B7DC10F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		925940A04E2E9F3C93664D97 /* marked.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = marked.min.js; sourceTree = "<group>"; };
 		A049917F987201752391D625 /* MarkdownViewerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownViewerApp.swift; sourceTree = "<group>"; };
 		A4177D45D1BE4C23A83271AE /* github-highlight-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-highlight-dark.css"; sourceTree = "<group>"; };
@@ -105,6 +109,8 @@
 				C3C680C4E740EFC44BC8B502 /* MainView.swift */,
 				A049917F987201752391D625 /* MarkdownViewerApp.swift */,
 				6B71BDC5EAA0948B17C97EF1 /* MarkdownWebView.swift */,
+				1A8842032E0604B7E38B7B6B /* Preferences.swift */,
+				8D73A1567E67B7635B7DC10F /* SettingsView.swift */,
 				80AE5A95F18CAA6ED45F5646 /* Resources */,
 			);
 			path = MarkdownViewer;
@@ -231,6 +237,8 @@
 				EE69F766A606B52677E78B31 /* MainView.swift in Sources */,
 				FEFBE4E50CC2625DB01F2B04 /* MarkdownViewerApp.swift in Sources */,
 				622BF002C2DB6DFDAA66C561 /* MarkdownWebView.swift in Sources */,
+				06B0CB961C65A5A15D9085FD /* Preferences.swift in Sources */,
+				DB451C3B294956056132FD87 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
