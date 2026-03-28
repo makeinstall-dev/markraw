@@ -1,35 +1,76 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// MARK: - Helpers
+
+extension View {
+    @ViewBuilder
+    func if_available_selectionDisabled() -> some View {
+        if #available(macOS 14.0, *) {
+            self.selectionDisabled()
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - Drop handling
+
+private let validMarkdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
+
+func handleFileDrop(_ providers: [NSItemProvider], appState: AppState) {
+    for provider in providers {
+        provider.loadObject(ofClass: NSURL.self) { reading, _ in
+            guard let url = reading as? URL else { return }
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { return }
+            let isValid = isDir.boolValue || validMarkdownExtensions.contains(url.pathExtension.lowercased())
+            guard isValid else { return }
+            DispatchQueue.main.async {
+                appState.handleOpen(url: url)
+            }
+        }
+    }
+}
+
 // MARK: - Main View
 
 struct MainView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(\.colorScheme) private var systemColorScheme
+    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
+    @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
+
+    private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
+    private var markdownTheme: MarkdownTheme { MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto }
+
+    /// Whether the app is effectively in dark mode (considering auto + system)
+    private var appIsDark: Bool {
+        switch appTheme {
+        case .light: return false
+        case .dark: return true
+        case .auto: return systemColorScheme == .dark
+        }
+    }
+
+    /// The resolved markdown theme (auto → matches app)
+    var resolvedMarkdownTheme: MarkdownTheme {
+        markdownTheme.resolved(appIsDark: appIsDark)
+    }
 
     var body: some View {
         Group {
             if appState.hasSidebarContent {
-                BrowserView()
+                BrowserView(themeColors: resolvedMarkdownTheme.colors)
             } else {
                 WelcomeView()
             }
         }
-        .preferredColorScheme(appState.darkMode ? .dark : .light)
+        .preferredColorScheme(appTheme.colorScheme)
         .frame(minWidth: 600, minHeight: 450)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-            handleDrop(providers)
+            handleFileDrop(providers, appState: appState)
             return true
-        }
-    }
-
-    private func handleDrop(_ providers: [NSItemProvider]) {
-        for provider in providers {
-            provider.loadObject(ofClass: NSURL.self) { reading, _ in
-                guard let url = reading as? URL else { return }
-                DispatchQueue.main.async {
-                    appState.handleOpen(url: url)
-                }
-            }
         }
     }
 }
@@ -44,7 +85,7 @@ struct WelcomeView: View {
         VStack(spacing: 24) {
             Image(systemName: "doc.richtext")
                 .font(.system(size: 64))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
 
             Text("Markdown Viewer")
                 .font(.largeTitle)
@@ -62,7 +103,7 @@ struct WelcomeView: View {
 
             Text("Tip: `open -a \"Markdown Viewer\" /path` from the terminal")
                 .font(.caption)
-                .foregroundStyle(.quaternary)
+                .foregroundStyle(.tertiary)
         }
         .padding(40)
         .overlay(
@@ -72,12 +113,7 @@ struct WelcomeView: View {
                 .padding(16)
         )
         .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
-            for provider in providers {
-                provider.loadObject(ofClass: NSURL.self) { reading, _ in
-                    guard let url = reading as? URL else { return }
-                    DispatchQueue.main.async { appState.handleOpen(url: url) }
-                }
-            }
+            handleFileDrop(providers, appState: appState)
             return true
         }
     }
@@ -87,6 +123,7 @@ struct WelcomeView: View {
 
 struct BrowserView: View {
     @EnvironmentObject var appState: AppState
+    let themeColors: ThemeColors
 
     var body: some View {
         NavigationSplitView {
@@ -94,18 +131,64 @@ struct BrowserView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 260, max: 400)
         } detail: {
             if appState.selectedFileURL != nil {
-                MarkdownPreviewView()
+                MarkdownPreviewView(themeColors: themeColors)
             } else {
                 Text("Select a file from the sidebar")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                ThemeToggleButton()
+    }
+}
+
+// MARK: - File Tree Node
+
+struct FileTreeNode: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let fileURL: URL?            // nil for directories
+    let children: [FileTreeNode]?  // nil for files
+
+    var isDirectory: Bool { children != nil }
+
+    static func buildTree(from files: [MarkdownFileItem]) -> [FileTreeNode] {
+        var rootFiles: [FileTreeNode] = []
+        var dirMap: [String: [MarkdownFileItem]] = [:]
+
+        for file in files {
+            let components = file.relativePath.split(separator: "/")
+            if components.count == 1 {
+                // Root-level file
+                rootFiles.append(FileTreeNode(
+                    id: file.url.absoluteString,
+                    name: file.url.lastPathComponent,
+                    fileURL: file.url,
+                    children: nil
+                ))
+            } else {
+                let dir = String(components[0])
+                dirMap[dir, default: []].append(MarkdownFileItem(
+                    url: file.url,
+                    relativePath: components.dropFirst().joined(separator: "/")
+                ))
             }
         }
+
+        // Build directory nodes recursively, sorted alphabetically
+        var dirNodes: [FileTreeNode] = dirMap.keys.sorted().map { dirName in
+            let subtree = buildTree(from: dirMap[dirName]!)
+            return FileTreeNode(
+                id: "dir-" + dirName + "-" + files.hashValue.description,
+                name: dirName,
+                fileURL: nil,
+                children: subtree
+            )
+        }
+
+        // Sort: directories first, then files
+        let sortedFiles = rootFiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        dirNodes.append(contentsOf: sortedFiles)
+        return dirNodes
     }
 }
 
@@ -117,49 +200,37 @@ struct SidebarView: View {
 
     var body: some View {
         List(selection: $appState.selectedFileURL) {
-            // --- Standalone files on top ---
+            // --- Standalone files ---
             if !filteredStandaloneFiles.isEmpty {
-                Section("Files") {
+                Section {
                     ForEach(filteredStandaloneFiles) { file in
-                        FileRow(name: file.url.lastPathComponent, subtitle: nil)
+                        FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
                             .tag(file.url)
                             .contextMenu {
                                 Button("Remove") { appState.removeStandaloneFile(file) }
                             }
                     }
+                } header: {
+                    SectionHeader(title: "Files", icon: "doc.text", count: filteredStandaloneFiles.count)
                 }
             }
 
-            // --- Folder groups ---
+            // --- Folder groups with tree structure ---
             ForEach(filteredFolders) { folder in
-                Section {
-                    ForEach(folder.files) { file in
-                        FileRow(
-                            name: file.url.deletingPathExtension().lastPathComponent,
-                            subtitle: file.relativePath.contains("/")
-                                ? directoryPart(of: file.relativePath)
-                                : nil
-                        )
-                        .tag(file.url)
-                    }
-                    .contextMenu {
-                        Button("Remove Folder") { appState.removeFolder(folder) }
-                    }
-                } header: {
-                    Label(folder.name, systemImage: "folder.fill")
-                }
+                FolderTreeView(folder: folder, searchText: searchText)
             }
         }
         .searchable(text: $searchText, prompt: "Filter files")
         .listStyle(.sidebar)
         .onChange(of: appState.selectedFileURL) { newURL in
-            if let url = newURL {
+            guard let url = newURL else { return }
+            // Only load actual files, not directories
+            var isDir: ObjCBool = false
+            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue {
                 appState.selectFile(url)
             }
         }
     }
-
-    // MARK: Filtering
 
     private var filteredStandaloneFiles: [MarkdownFileItem] {
         guard !searchText.isEmpty else { return appState.standaloneFiles }
@@ -180,9 +251,81 @@ struct SidebarView: View {
             return copy
         }
     }
+}
 
-    private func directoryPart(of path: String) -> String {
-        path.split(separator: "/").dropLast().joined(separator: " / ")
+// MARK: - Folder Tree View
+
+struct FolderTreeView: View {
+    @EnvironmentObject var appState: AppState
+    let folder: OpenFolder
+    let searchText: String
+    @State private var isExpanded = true
+
+    private var tree: [FileTreeNode] {
+        searchText.isEmpty
+            ? FileTreeNode.buildTree(from: folder.files)
+            : folder.files.map { file in
+                FileTreeNode(id: file.url.absoluteString, name: file.url.lastPathComponent, fileURL: file.url, children: nil)
+            }
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $isExpanded) {
+            OutlineGroup(tree, children: \.children) { node in
+                if let url = node.fileURL {
+                    FileRow(
+                        name: URL(fileURLWithPath: node.name).deletingPathExtension().lastPathComponent,
+                        ext: URL(fileURLWithPath: node.name).pathExtension
+                    )
+                    .tag(url)
+                } else {
+                    Label(node.name, systemImage: "folder")
+                        .font(.body)
+                        .if_available_selectionDisabled()
+                }
+            }
+        } label: {
+            HStack {
+                Label(folder.name, systemImage: "folder.fill")
+                    .font(.body)
+                Spacer()
+                Text("\(folder.files.count)")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(.secondary.opacity(0.15))
+                    .clipShape(Capsule())
+            }
+            .if_available_selectionDisabled()
+        }
+        .contextMenu {
+            Button("Remove Folder") { appState.removeFolder(folder) }
+        }
+    }
+}
+
+// MARK: - Section Header
+
+struct SectionHeader: View {
+    let title: String
+    let icon: String
+    let count: Int
+
+    var body: some View {
+        HStack {
+            Label(title, systemImage: icon)
+            Spacer()
+            Text("\(count)")
+                .font(.caption2)
+                .fontWeight(.medium)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 1)
+                .background(.secondary.opacity(0.15))
+                .clipShape(Capsule())
+        }
     }
 }
 
@@ -190,20 +333,22 @@ struct SidebarView: View {
 
 struct FileRow: View {
     let name: String
-    let subtitle: String?
+    let ext: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 8) {
+            Image(systemName: "doc.text")
+                .font(.system(size: 14))
+                .foregroundStyle(.blue)
+                .frame(width: 20)
             Text(name)
                 .font(.body)
                 .lineLimit(1)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+            Text(".\(ext)")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
         }
+        .padding(.vertical, 1)
     }
 }
 
@@ -211,26 +356,12 @@ struct FileRow: View {
 
 struct MarkdownPreviewView: View {
     @EnvironmentObject var appState: AppState
+    let themeColors: ThemeColors
 
     var body: some View {
         MarkdownWebView(
             markdown: appState.selectedContent,
-            darkMode: appState.darkMode
+            themeColors: themeColors
         )
-    }
-}
-
-// MARK: - Theme Toggle
-
-struct ThemeToggleButton: View {
-    @EnvironmentObject var appState: AppState
-
-    var body: some View {
-        Button {
-            appState.darkMode.toggle()
-        } label: {
-            Image(systemName: appState.darkMode ? "sun.max.fill" : "moon.fill")
-        }
-        .help(appState.darkMode ? "Switch to Light Mode" : "Switch to Dark Mode")
     }
 }
