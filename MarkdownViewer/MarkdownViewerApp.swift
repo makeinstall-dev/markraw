@@ -10,7 +10,7 @@ struct MarkdownViewerApp: App {
             MainView()
                 .environmentObject(appState)
                 .onAppear {
-                    appDelegate.appState = appState
+                    appDelegate.appState = appState 
                     appState.startWatching()
                     handleLaunchArguments()
                 }
