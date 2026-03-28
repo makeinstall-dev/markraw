@@ -146,8 +146,8 @@ class AppState: ObservableObject {
         let folder = OpenFolder(id: url, url: url, name: url.lastPathComponent, files: files)
         openFolders.append(folder)
 
-        if let first = files.first {
-            selectFile(first.url)
+        if let initial = preferredInitialFile(from: files) {
+            selectFile(initial.url)
         }
     }
 
@@ -189,6 +189,29 @@ class AppState: ObservableObject {
         isNavigatingHistory = true
         selectedFileURL = next
         loadFileContent(next)
+    }
+
+    /// Pick the best file to show when opening a folder:
+    /// 1. README file in the root
+    /// 2. First file (a-z) in the root
+    /// 3. First file overall
+    private func preferredInitialFile(from files: [MarkdownFileItem]) -> MarkdownFileItem? {
+        let rootFiles = files.filter { !$0.relativePath.contains("/") }
+
+        // Prefer README
+        if let readme = rootFiles.first(where: {
+            $0.url.deletingPathExtension().lastPathComponent.lowercased() == "readme"
+        }) {
+            return readme
+        }
+
+        // First root-level file alphabetically
+        if let first = rootFiles.first {
+            return first
+        }
+
+        // Fallback to first file overall
+        return files.first
     }
 
     func refreshCurrentFile() {
