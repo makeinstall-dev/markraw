@@ -7,6 +7,7 @@ struct MarkdownWebView: NSViewRepresentable {
     let searchQuery: String
     let currentFileURL: URL?
     var onLocalMdLink: ((String) -> Void)?
+    var onWebViewReady: ((WKWebView) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -21,6 +22,7 @@ struct MarkdownWebView: NSViewRepresentable {
         webView.unregisterDraggedTypes()
         webView.navigationDelegate = context.coordinator
         context.coordinator.webView = webView
+        onWebViewReady?(webView)
         return webView
     }
 
@@ -41,6 +43,7 @@ struct MarkdownWebView: NSViewRepresentable {
             // Just update search highlight
             coordinator.runSearch(searchQuery, in: webView)
         }
+
     }
 
     // MARK: - Coordinator
