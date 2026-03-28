@@ -168,6 +168,55 @@ make release        # 3. Tag, push, and create GitHub Release
 
 For the very first release (already at 1.0.0), skip the bump step.
 
+### Testing a Clean Install
+
+When distributing the app, it helps to verify the install experience as a new user would see it. You can't fully simulate this on your development machine (macOS caches app registrations, icons, QuickLook extensions, etc.), but here are your options:
+
+**Option 1: Test on another Mac (best)**
+
+The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and go through the full install:
+
+1. Build the release zip: `make dist`
+2. Send `MarkdownViewer.zip` to the other Mac
+3. Verify: unzip, right-click > Open (Gatekeeper prompt), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
+
+The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
+
+**Option 2: Test locally with cache clearing**
+
+1. Uninstall the CLI tool (Settings > Command Line Tool > Uninstall)
+2. Remove the app from `/Applications` if previously copied there
+3. Clear caches:
+   ```bash
+   make clean
+   make icon-cache-clear
+   make ql-reset
+   ```
+4. Test from the release zip:
+   ```bash
+   make dist
+   cd /tmp
+   unzip -o ~/projects/markdown-viewer/MarkdownViewer.zip
+   open MarkdownViewer.app
+   ```
+
+**Option 3: Use a macOS virtual machine**
+
+For a truly clean environment:
+
+- **VirtualBuddy** (free) — easiest way to run a macOS VM on Apple Silicon
+- **UTM** (free) — more powerful, supports macOS VMs on Apple Silicon
+
+**Verification checklist:**
+
+- [ ] App opens after right-click > Open (Gatekeeper approval)
+- [ ] App icon shows correctly in Dock and Finder
+- [ ] Opening a `.md` file works (drag and drop or File > Open)
+- [ ] Opening a folder shows the sidebar tree
+- [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
+- [ ] Dark mode and theme switching work
+- [ ] CLI tool installs from Settings and `mdv` command works
+
 ### Other useful commands
 
 ```bash
