@@ -8,10 +8,17 @@ Everything you need to install, use, and build Markdown Viewer.
 - [Using the App](#using-the-app)
   - [Opening Files](#opening-files)
   - [Opening Folders](#opening-folders)
+  - [Navigating Between Files](#navigating-between-files)
+  - [Refreshing a File](#refreshing-a-file)
+  - [Searching Within a File](#searching-within-a-file)
+  - [Following Links](#following-links)
   - [Drag and Drop](#drag-and-drop)
+  - [Sidebar Features](#sidebar-features)
   - [QuickLook Preview (Finder)](#quicklook-preview-finder)
   - [Opening from the Terminal](#opening-from-the-terminal)
+  - [Command Line Tool (mdv)](#command-line-tool-mdv)
   - [Settings](#settings)
+  - [Keyboard Shortcuts](#keyboard-shortcuts)
 - [Troubleshooting](#troubleshooting)
   - [macOS blocks the app ("unidentified developer")](#macos-blocks-the-app)
   - ["App is damaged and can't be opened"](#app-is-damaged)
@@ -51,15 +58,48 @@ Everything you need to install, use, and build Markdown Viewer.
 - The sidebar will show all Markdown files in a tree structure, organized by subfolder
 - You can open multiple folders — each appears as its own collapsible section
 
+### Navigating Between Files
+
+As you open files, the app keeps a navigation history. Use the **Back** and **Forward** buttons in the toolbar (or `Cmd + [` / `Cmd + ]`) to move through your recently viewed files, just like a web browser.
+
+### Refreshing a File
+
+If you edit a Markdown file externally and want to see the latest version, click the **Refresh** button in the toolbar or press `Cmd + R`. This reloads the currently selected file from disk.
+
+### Searching Within a File
+
+The toolbar includes a **Search in file** field on the right side. Type a query to highlight all matches in the rendered Markdown:
+
+- Matches are highlighted in **yellow**
+- The active (first) match is highlighted in **orange** and scrolled into view
+- Clear the field (click the X button) or press Escape to remove highlights
+
+### Following Links
+
+- **External links** (`http://`, `https://`, `mailto:`) open in your default browser
+- **Local `.md` links** — clicking a relative link to another Markdown file (e.g., `[Guide](./guide.md)`) opens that file directly in the app
+
 ### Drag and Drop
 
-Drag any `.md` file or folder directly onto the app window. This works from Finder, the Desktop, or other apps. Only Markdown files (`.md`, `.markdown`, `.mdown`, `.mkd`) and folders are accepted.
+Drag any `.md` file or folder directly onto the app window or the sidebar. This works from Finder, the Desktop, or other apps. Only Markdown files (`.md`, `.markdown`, `.mdown`, `.mkd`) and folders are accepted.
+
+### Sidebar Features
+
+- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name
+- **Live updates** — when you switch back to Markdown Viewer from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
+- **Drag and drop** — drop files or folders onto the sidebar to add them
+- **Expand/collapse folders** — click the folder name or icon to toggle a folder open or closed
+- **Right-click context menu** — right-click a folder in the sidebar for options:
+  - **Refresh** — rescan the folder immediately
+  - **Remove Folder** — close the folder from the sidebar
 
 ### QuickLook Preview (Finder)
 
 After launching Markdown Viewer at least once, you can preview Markdown files in Finder by selecting a `.md` file and pressing **Space**. The rendered Markdown appears in the QuickLook popup — no need to open the full app.
 
 ### Opening from the Terminal
+
+You can use the standard macOS `open` command:
 
 ```bash
 # Open a file
@@ -72,6 +112,36 @@ open -a "Markdown Viewer" ~/projects/my-project
 open -a "Markdown Viewer" file1.md file2.md
 ```
 
+For a shorter command, install the [mdv command line tool](#command-line-tool-mdv).
+
+### Command Line Tool (mdv)
+
+Markdown Viewer includes an optional `mdv` command line tool that lets you open files and folders directly from the terminal.
+
+**Installing:**
+- From the menu bar: **Markdown Viewer > Install Command Line Tool...**
+- From Settings: **Settings** (`Cmd + ,`) > **Command Line Tool** section > click **Install**
+
+Installation places the tool at `/usr/local/bin/mdv` and requires an admin password.
+
+**Usage:**
+```bash
+# Open a file
+mdv README.md
+
+# Open a folder
+mdv docs/
+
+# Open multiple files and folders
+mdv file1.md file2.md docs/
+
+# Launch the app with no arguments
+mdv
+```
+
+**Uninstalling:**
+Open **Settings** (`Cmd + ,`) > **Command Line Tool** section > click **Uninstall**.
+
 ### Settings
 
 Open Settings with `Cmd + ,` or **Markdown Viewer > Settings...**
@@ -81,8 +151,21 @@ Open Settings with `Cmd + ,` or **Markdown Viewer > Settings...**
 | **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
 | **Markdown Theme** | Auto, GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark | Controls the Markdown preview styling |
 | **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
+| **Command Line Tool** | Install / Uninstall | Shows whether `mdv` is installed and lets you install or remove it |
 
 The **Auto** option for both themes follows your macOS system appearance.
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Cmd + O` | Open file |
+| `Cmd + Shift + O` | Open folder |
+| `Cmd + R` | Refresh current file |
+| `Cmd + [` | Navigate back |
+| `Cmd + ]` | Navigate forward |
+| `Cmd + ,` | Open Settings |
+| `Space` (in Finder) | QuickLook preview |
 
 ---
 

@@ -44,7 +44,6 @@ struct MainView: View {
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
     private var markdownTheme: MarkdownTheme { MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto }
 
-    /// Whether the app is effectively in dark mode (considering auto + system)
     private var appIsDark: Bool {
         switch appTheme {
         case .light: return false
@@ -53,7 +52,6 @@ struct MainView: View {
         }
     }
 
-    /// The resolved markdown theme (auto → matches app)
     var resolvedMarkdownTheme: MarkdownTheme {
         markdownTheme.resolved(appIsDark: appIsDark)
     }
@@ -124,6 +122,7 @@ struct WelcomeView: View {
 struct BrowserView: View {
     @EnvironmentObject var appState: AppState
     let themeColors: ThemeColors
+    @State private var searchInFileQuery = ""
 
     var body: some View {
         NavigationSplitView {
@@ -131,13 +130,74 @@ struct BrowserView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 260, max: 400)
         } detail: {
             if appState.selectedFileURL != nil {
-                MarkdownPreviewView(themeColors: themeColors)
+                MarkdownPreviewView(themeColors: themeColors, searchQuery: searchInFileQuery)
             } else {
                 Text("Select a file from the sidebar")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                Button { appState.goBack() } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .disabled(!appState.canGoBack)
+                .help("Back (Cmd+[)")
+
+                Button { appState.goForward() } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .disabled(!appState.canGoForward)
+                .help("Forward (Cmd+])")
+
+                Button { appState.refreshCurrentFile() } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help("Refresh (Cmd+R)")
+                .disabled(appState.selectedFileURL == nil)
+            }
+
+            ToolbarItemGroup(placement: .automatic) {
+                SearchInFileField(query: $searchInFileQuery)
+            }
+        }
+    }
+}
+
+// MARK: - Search in File (toolbar field)
+
+struct SearchInFileField: View {
+    @Binding var query: String
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Search in file", text: $query)
+                .textFieldStyle(.plain)
+                .focused($isFocused)
+                .onExitCommand { query = ""; isFocused = false }
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .frame(width: 200)
+        .background(Color(.textBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 7))
+        .overlay(
+            RoundedRectangle(cornerRadius: 7)
+                .strokeBorder(isFocused ? Color.accentColor.opacity(0.8) : Color.primary.opacity(0.15), lineWidth: 1)
+        )
     }
 }
 
@@ -146,8 +206,8 @@ struct BrowserView: View {
 struct FileTreeNode: Identifiable, Hashable {
     let id: String
     let name: String
-    let fileURL: URL?            // nil for directories
-    let children: [FileTreeNode]?  // nil for files
+    let fileURL: URL?
+    let children: [FileTreeNode]?
 
     var isDirectory: Bool { children != nil }
 
@@ -158,7 +218,6 @@ struct FileTreeNode: Identifiable, Hashable {
         for file in files {
             let components = file.relativePath.split(separator: "/")
             if components.count == 1 {
-                // Root-level file
                 rootFiles.append(FileTreeNode(
                     id: file.url.absoluteString,
                     name: file.url.lastPathComponent,
@@ -174,7 +233,6 @@ struct FileTreeNode: Identifiable, Hashable {
             }
         }
 
-        // Build directory nodes recursively, sorted alphabetically
         var dirNodes: [FileTreeNode] = dirMap.keys.sorted().map { dirName in
             let subtree = buildTree(from: dirMap[dirName]!)
             return FileTreeNode(
@@ -185,7 +243,6 @@ struct FileTreeNode: Identifiable, Hashable {
             )
         }
 
-        // Sort: directories first, then files
         let sortedFiles = rootFiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         dirNodes.append(contentsOf: sortedFiles)
         return dirNodes
@@ -198,37 +255,70 @@ struct SidebarView: View {
     @EnvironmentObject var appState: AppState
     @State private var searchText = ""
 
-    var body: some View {
-        List(selection: $appState.selectedFileURL) {
-            // --- Standalone files ---
-            if !filteredStandaloneFiles.isEmpty {
-                Section {
-                    ForEach(filteredStandaloneFiles) { file in
-                        FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
-                            .tag(file.url)
-                            .contextMenu {
-                                Button("Remove") { appState.removeStandaloneFile(file) }
-                            }
-                    }
-                } header: {
-                    SectionHeader(title: "Files", icon: "doc.text", count: filteredStandaloneFiles.count)
+    /// Custom binding so selectFile is called BEFORE selectedFileURL changes,
+    /// allowing navigation history to capture the previous file.
+    private var selectionBinding: Binding<URL?> {
+        Binding(
+            get: { appState.selectedFileURL },
+            set: { newURL in
+                guard let url = newURL else { return }
+                var isDir: ObjCBool = false
+                if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue {
+                    appState.selectFile(url)
                 }
             }
+        )
+    }
 
-            // --- Folder groups with tree structure ---
-            ForEach(filteredFolders) { folder in
-                FolderTreeView(folder: folder, searchText: searchText)
+    var body: some View {
+        VStack(spacing: 0) {
+            // File search at top of sidebar
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+                TextField("Filter files...", text: $searchText)
+                    .textFieldStyle(.plain)
+                    .font(.body)
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .font(.caption)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+            .padding(8)
+
+            Divider()
+
+            List(selection: selectionBinding) {
+                if !filteredStandaloneFiles.isEmpty {
+                    Section {
+                        ForEach(filteredStandaloneFiles) { file in
+                            FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
+                                .tag(file.url)
+                                .contextMenu {
+                                    Button("Remove") { appState.removeStandaloneFile(file) }
+                                }
+                        }
+                    } header: {
+                        SectionHeader(title: "Files", icon: "doc.text", count: filteredStandaloneFiles.count)
+                    }
+                }
+
+                ForEach(filteredFolders) { folder in
+                    FolderTreeView(folder: folder, searchText: searchText)
+                }
+            }
+            .listStyle(.sidebar)
         }
-        .searchable(text: $searchText, prompt: "Filter files")
-        .listStyle(.sidebar)
-        .onChange(of: appState.selectedFileURL) { newURL in
-            guard let url = newURL else { return }
-            // Only load actual files, not directories
-            var isDir: ObjCBool = false
-            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue {
-                appState.selectFile(url)
-            }
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            handleFileDrop(providers, appState: appState)
+            return true
         }
     }
 
@@ -271,19 +361,7 @@ struct FolderTreeView: View {
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            OutlineGroup(tree, children: \.children) { node in
-                if let url = node.fileURL {
-                    FileRow(
-                        name: URL(fileURLWithPath: node.name).deletingPathExtension().lastPathComponent,
-                        ext: URL(fileURLWithPath: node.name).pathExtension
-                    )
-                    .tag(url)
-                } else {
-                    Label(node.name, systemImage: "folder")
-                        .font(.body)
-                        .if_available_selectionDisabled()
-                }
-            }
+            RecursiveTreeView(nodes: tree)
         } label: {
             HStack {
                 Label(folder.name, systemImage: "folder.fill")
@@ -298,10 +376,54 @@ struct FolderTreeView: View {
                     .background(.secondary.opacity(0.15))
                     .clipShape(Capsule())
             }
+            .contentShape(Rectangle())
+            .onTapGesture { isExpanded.toggle() }
             .if_available_selectionDisabled()
         }
         .contextMenu {
+            Button("Refresh") {
+                appState.rescanAllFolders()
+            }
+            Divider()
             Button("Remove Folder") { appState.removeFolder(folder) }
+        }
+    }
+}
+
+// MARK: - Recursive Tree View (clickable folders at every level)
+
+struct RecursiveTreeView: View {
+    let nodes: [FileTreeNode]
+
+    var body: some View {
+        ForEach(nodes) { node in
+            if let url = node.fileURL {
+                FileRow(
+                    name: URL(fileURLWithPath: node.name).deletingPathExtension().lastPathComponent,
+                    ext: URL(fileURLWithPath: node.name).pathExtension
+                )
+                .tag(url)
+            } else if let children = node.children {
+                SubfolderTreeView(name: node.name, children: children)
+            }
+        }
+    }
+}
+
+struct SubfolderTreeView: View {
+    let name: String
+    let children: [FileTreeNode]
+    @State private var isExpanded = false
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $isExpanded) {
+            RecursiveTreeView(nodes: children)
+        } label: {
+            Label(name, systemImage: "folder")
+                .font(.body)
+                .contentShape(Rectangle())
+                .onTapGesture { isExpanded.toggle() }
+                .if_available_selectionDisabled()
         }
     }
 }
@@ -357,11 +479,17 @@ struct FileRow: View {
 struct MarkdownPreviewView: View {
     @EnvironmentObject var appState: AppState
     let themeColors: ThemeColors
+    let searchQuery: String
 
     var body: some View {
         MarkdownWebView(
             markdown: appState.selectedContent,
-            themeColors: themeColors
+            themeColors: themeColors,
+            searchQuery: searchQuery,
+            currentFileURL: appState.selectedFileURL,
+            onLocalMdLink: { relativePath in
+                appState.navigateToLocalMdFile(relativePath: relativePath)
+            }
         )
     }
 }

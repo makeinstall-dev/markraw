@@ -4,19 +4,136 @@ import WebKit
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
     let themeColors: ThemeColors
+    let searchQuery: String
+    let currentFileURL: URL?
+    var onLocalMdLink: ((String) -> Void)?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(parent: self)
+    }
 
     func makeNSView(context: Context) -> WKWebView {
-        let webView = WKWebView(frame: .zero)
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(context.coordinator, name: "linkClick")
+
+        let webView = WKWebView(frame: .zero, configuration: config)
         webView.setValue(false, forKey: "drawsBackground")
-        // Let drag events pass through to SwiftUI's onDrop handler
         webView.unregisterDraggedTypes()
+        webView.navigationDelegate = context.coordinator
+        context.coordinator.webView = webView
         return webView
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
-        let html = buildHTML()
-        webView.loadHTMLString(html, baseURL: Bundle.main.resourceURL)
+        let coordinator = context.coordinator
+        let themeKey = themeColors.colorMode + themeColors.background
+        coordinator.parent = self
+
+        // Only reload HTML if content or theme changed
+        if markdown != coordinator.currentMarkdown || themeKey != coordinator.currentTheme {
+            coordinator.currentMarkdown = markdown
+            coordinator.currentTheme = themeKey
+            let html = buildHTML()
+            webView.loadHTMLString(html, baseURL: Bundle.main.resourceURL)
+            // Search will be applied after page loads (in didFinish)
+            coordinator.pendingSearch = searchQuery
+        } else if searchQuery != coordinator.currentSearch {
+            // Just update search highlight
+            coordinator.runSearch(searchQuery, in: webView)
+        }
     }
+
+    // MARK: - Coordinator
+
+    class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        var parent: MarkdownWebView
+        weak var webView: WKWebView?
+        var currentMarkdown = ""
+        var currentTheme = ""
+        var currentSearch = ""
+        var pendingSearch = ""
+
+        init(parent: MarkdownWebView) {
+            self.parent = parent
+        }
+
+        // Handle messages from JavaScript
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {}
+
+        // Intercept link clicks
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            guard let url = navigationAction.request.url else {
+                decisionHandler(.allow)
+                return
+            }
+
+            // Allow initial page load and anchor links
+            if navigationAction.navigationType == .other {
+                decisionHandler(.allow)
+                return
+            }
+
+            // Handle anchor links (scroll within page)
+            if url.fragment != nil && url.path == "" {
+                decisionHandler(.allow)
+                return
+            }
+
+            let ext = url.pathExtension.lowercased()
+            let mdExtensions = ["md", "markdown", "mdown", "mkd"]
+
+            // Local .md file link
+            if mdExtensions.contains(ext) {
+                decisionHandler(.cancel)
+                // Extract relative path from the URL
+                let path = url.lastPathComponent
+                // If it's a relative link, the browser resolves it against baseURL (resources dir)
+                // We need the original href, so let's try to get the relative path
+                if let scheme = url.scheme, scheme == "file" {
+                    // Try to reconstruct relative path from the link
+                    let href = url.lastPathComponent
+                    DispatchQueue.main.async {
+                        self.parent.onLocalMdLink?(href)
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.parent.onLocalMdLink?(path)
+                    }
+                }
+                return
+            }
+
+            // External link — open in default browser
+            if let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) {
+                decisionHandler(.cancel)
+                NSWorkspace.shared.open(url)
+                return
+            }
+
+            decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            // Apply pending search after page loads
+            if !pendingSearch.isEmpty {
+                runSearch(pendingSearch, in: webView)
+            }
+        }
+
+        func runSearch(_ query: String, in webView: WKWebView) {
+            currentSearch = query
+            if query.isEmpty {
+                webView.evaluateJavaScript("clearSearch()") { _, _ in }
+            } else {
+                let escaped = query
+                    .replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "'", with: "\\'")
+                webView.evaluateJavaScript("searchInPage('\(escaped)')") { _, _ in }
+            }
+        }
+    }
+
+    // MARK: - HTML Builder
 
     private func buildHTML() -> String {
         let escaped = markdown
@@ -26,6 +143,8 @@ struct MarkdownWebView: NSViewRepresentable {
             .replacingOccurrences(of: "</script>", with: "<\\/script>")
 
         let c = themeColors
+        let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
+        let activeHighlight = c.isDark ? "rgba(255, 152, 0, 0.5)" : "rgba(255, 152, 0, 0.7)"
 
         return """
         <!DOCTYPE html>
@@ -64,7 +183,15 @@ struct MarkdownWebView: NSViewRepresentable {
                 .hljs {
                     background: \(c.hljsBg) !important;
                 }
-                /* Override github-markdown.css link/heading colors for non-GitHub themes */
+                mark.search-hl {
+                    background-color: \(highlightColor);
+                    color: inherit;
+                    border-radius: 2px;
+                    padding: 0 1px;
+                }
+                mark.search-hl.active {
+                    background-color: \(activeHighlight);
+                }
                 \(c.colorMode == "dark" ? """
                 .markdown-body a { color: #58a6ff; }
                 .markdown-body h1, .markdown-body h2 {
@@ -98,6 +225,71 @@ struct MarkdownWebView: NSViewRepresentable {
                 const md = `\(escaped)`;
                 document.getElementById('content').innerHTML = marked.parse(md);
                 hljs.highlightAll();
+
+                // --- In-file search ---
+                let searchMatches = [];
+                let activeMatchIndex = -1;
+
+                function clearSearch() {
+                    document.querySelectorAll('mark.search-hl').forEach(m => {
+                        const parent = m.parentNode;
+                        parent.replaceChild(document.createTextNode(m.textContent), m);
+                        parent.normalize();
+                    });
+                    searchMatches = [];
+                    activeMatchIndex = -1;
+                }
+
+                function searchInPage(query) {
+                    clearSearch();
+                    if (!query) return;
+
+                    const content = document.getElementById('content');
+                    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
+                    const textNodes = [];
+                    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+                    const lowerQuery = query.toLowerCase();
+
+                    // Find and wrap matches (reverse to preserve offsets)
+                    textNodes.reverse().forEach(node => {
+                        const text = node.textContent;
+                        const lowerText = text.toLowerCase();
+                        let idx = lowerText.lastIndexOf(lowerQuery);
+                        while (idx >= 0) {
+                            const range = document.createRange();
+                            range.setStart(node, idx);
+                            range.setEnd(node, idx + query.length);
+                            const mark = document.createElement('mark');
+                            mark.className = 'search-hl';
+                            range.surroundContents(mark);
+                            idx = lowerText.lastIndexOf(lowerQuery, idx - 1);
+                        }
+                    });
+
+                    searchMatches = Array.from(document.querySelectorAll('mark.search-hl'));
+                    if (searchMatches.length > 0) {
+                        activeMatchIndex = 0;
+                        searchMatches[0].classList.add('active');
+                        searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+
+                function nextMatch() {
+                    if (searchMatches.length === 0) return;
+                    searchMatches[activeMatchIndex]?.classList.remove('active');
+                    activeMatchIndex = (activeMatchIndex + 1) % searchMatches.length;
+                    searchMatches[activeMatchIndex].classList.add('active');
+                    searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                function prevMatch() {
+                    if (searchMatches.length === 0) return;
+                    searchMatches[activeMatchIndex]?.classList.remove('active');
+                    activeMatchIndex = (activeMatchIndex - 1 + searchMatches.length) % searchMatches.length;
+                    searchMatches[activeMatchIndex].classList.add('active');
+                    searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             </script>
         </body>
         </html>
