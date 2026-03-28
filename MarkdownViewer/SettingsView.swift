@@ -4,6 +4,7 @@ struct SettingsView: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
     @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
     @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
+    @State private var cliToggle = false // forces re-render after install/uninstall
 
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
 
@@ -83,6 +84,88 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
 
                 ExcludedFoldersView(raw: $excludedFolders)
+            }
+
+            Divider()
+
+            // Command Line Tool
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Command Line Tool", systemImage: "terminal")
+                    .font(.headline)
+
+                if CLIInstaller.isInstalled {
+                    // Installed state
+                    HStack(spacing: 0) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(.green)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("`mdv` is installed")
+                                    .font(.body)
+                                    .fontWeight(.medium)
+                                Text(CLIInstaller.installPath)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Button {
+                            CLIInstaller.uninstall()
+                            cliToggle.toggle()
+                        } label: {
+                            Text("Uninstall")
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(12)
+                    .background(Color(.controlBackgroundColor))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                } else {
+                    // Not installed state
+                    VStack(spacing: 12) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "terminal")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Open files from the terminal")
+                                    .font(.body)
+                                Text("mdv README.md  ·  mdv docs/")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fontDesign(.monospaced)
+                            }
+                            Spacer()
+                        }
+
+                        Button {
+                            CLIInstaller.install()
+                            cliToggle.toggle()
+                        } label: {
+                            HStack {
+                                Image(systemName: "arrow.down.circle")
+                                Text("Install `mdv` Command")
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    }
+                    .padding(12)
+                    .background(Color(.controlBackgroundColor))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                }
             }
         }
         .padding(24)

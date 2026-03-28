@@ -32,6 +32,9 @@ class AppState: ObservableObject {
     @Published var openFolders: [OpenFolder] = []
     @Published var selectedFileURL: URL?
     @Published var selectedContent: String = ""
+    @Published var backStack: [URL] = []
+    @Published var forwardStack: [URL] = []
+
     static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
 
     @AppStorage("excludedFolders") private var excludedFoldersRaw: String = AppState.defaultExcludedFolders
@@ -40,9 +43,25 @@ class AppState: ObservableObject {
         Set(excludedFoldersRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
     }
 
-    /// Whether the sidebar should be visible (has any content)
     var hasSidebarContent: Bool {
         !standaloneFiles.isEmpty || !openFolders.isEmpty
+    }
+
+    var canGoBack: Bool { !backStack.isEmpty }
+    var canGoForward: Bool { !forwardStack.isEmpty }
+
+    private var isNavigatingHistory = false
+
+    // MARK: - Lifecycle
+
+    func startWatching() {
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.rescanAllFolders()
+        }
     }
 
     // MARK: - Open handling
@@ -61,9 +80,7 @@ class AppState: ObservableObject {
     func openFolder(_ url: URL) {
         _ = url.startAccessingSecurityScopedResource()
 
-        // Don't add the same folder twice
         guard !openFolders.contains(where: { $0.url == url }) else {
-            // Already open — just select first file
             if let first = openFolders.first(where: { $0.url == url })?.files.first {
                 selectFile(first.url)
             }
@@ -74,14 +91,12 @@ class AppState: ObservableObject {
         let folder = OpenFolder(id: url, url: url, name: url.lastPathComponent, files: files)
         openFolders.append(folder)
 
-        // Auto-select first file in the new folder
         if let first = files.first {
             selectFile(first.url)
         }
     }
 
     func openFile(_ url: URL) {
-        // Don't add duplicates
         if !standaloneFiles.contains(where: { $0.url == url }) {
             let item = MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
             standaloneFiles.append(item)
@@ -89,8 +104,44 @@ class AppState: ObservableObject {
         selectFile(url)
     }
 
+    // MARK: - Selection & Navigation
+
     func selectFile(_ url: URL) {
+        if !isNavigatingHistory, let current = selectedFileURL, current != url {
+            backStack.append(current)
+            forwardStack.removeAll()
+        }
         selectedFileURL = url
+        loadFileContent(url)
+        isNavigatingHistory = false
+    }
+
+    func goBack() {
+        guard let prev = backStack.popLast() else { return }
+        if let current = selectedFileURL {
+            forwardStack.append(current)
+        }
+        isNavigatingHistory = true
+        selectedFileURL = prev
+        loadFileContent(prev)
+    }
+
+    func goForward() {
+        guard let next = forwardStack.popLast() else { return }
+        if let current = selectedFileURL {
+            backStack.append(current)
+        }
+        isNavigatingHistory = true
+        selectedFileURL = next
+        loadFileContent(next)
+    }
+
+    func refreshCurrentFile() {
+        guard let url = selectedFileURL else { return }
+        loadFileContent(url)
+    }
+
+    private func loadFileContent(_ url: URL) {
         do {
             selectedContent = try String(contentsOf: url, encoding: .utf8)
         } catch {
@@ -98,9 +149,30 @@ class AppState: ObservableObject {
         }
     }
 
+    // MARK: - Local link navigation
+
+    func navigateToLocalMdFile(relativePath: String) {
+        guard let currentFile = selectedFileURL else { return }
+        let currentDir = currentFile.deletingLastPathComponent()
+        let resolved = currentDir.appendingPathComponent(relativePath).standardized
+
+        guard FileManager.default.fileExists(atPath: resolved.path) else { return }
+
+        // Add to standalone if not already tracked
+        let isTracked = standaloneFiles.contains { $0.url == resolved }
+            || openFolders.contains { folder in folder.files.contains { $0.url == resolved } }
+
+        if !isTracked {
+            let item = MarkdownFileItem(url: resolved, relativePath: resolved.lastPathComponent)
+            standaloneFiles.append(item)
+        }
+        selectFile(resolved)
+    }
+
+    // MARK: - Folder management
+
     func removeFolder(_ folder: OpenFolder) {
         openFolders.removeAll { $0.id == folder.id }
-        // If the selected file was in this folder, clear selection
         if let selected = selectedFileURL,
            folder.files.contains(where: { $0.url == selected }) {
             selectedFileURL = nil
@@ -117,6 +189,16 @@ class AppState: ObservableObject {
     }
 
     // MARK: - File scanning
+
+    func rescanAllFolders() {
+        for i in openFolders.indices {
+            let folder = openFolders[i]
+            let newFiles = scanMarkdownFiles(in: folder.url)
+            if newFiles.map(\.url) != folder.files.map(\.url) {
+                openFolders[i].files = newFiles
+            }
+        }
+    }
 
     private func scanMarkdownFiles(in folder: URL) -> [MarkdownFileItem] {
         var found: [MarkdownFileItem] = []

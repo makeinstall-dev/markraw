@@ -36,12 +36,12 @@ Thanks for your interest in contributing! This guide will help you get set up an
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for handling file/folder open events |
-| `AppState.swift` | Observable state: open folders, file scanning, selection |
-| `MainView.swift` | All UI views: welcome screen, sidebar, folder tree, file preview |
-| `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering |
+| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for handling file/folder open events, `CLIInstaller` for the `mdv` command line tool |
+| `AppState.swift` | Observable state: open folders, file scanning, selection, navigation history, auto-rescan |
+| `MainView.swift` | All UI views: welcome screen, sidebar with file filter, folder tree, file preview, toolbar (back/forward, refresh, search) |
+| `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
 | `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with color definitions |
-| `SettingsView.swift` | Settings dialog (themes, ignored folders) |
+| `SettingsView.swift` | Settings dialog (themes, ignored folders, CLI tool install/uninstall) |
 | `QuickLookExtension/` | Finder spacebar preview extension |
 | `scripts/generate-icon.swift` | Swift script to regenerate the app icon |
 
@@ -50,9 +50,12 @@ Thanks for your interest in contributing! This guide will help you get set up an
 1. User opens a `.md` file or folder
 2. `AppState` scans for Markdown files (respecting the excluded folders list)
 3. Files are displayed in a tree-structured sidebar (`OutlineGroup` / `DisclosureGroup`)
-4. When a file is selected, its content is read and passed to `MarkdownWebView`
+4. When a file is selected, its content is read and passed to `MarkdownWebView`; the previous file URL is pushed onto the back stack for navigation history
 5. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
 6. The HTML is loaded into a `WKWebView` via `loadHTMLString`
+7. The `Coordinator` (WKNavigationDelegate) intercepts link clicks: external URLs open in the default browser, local `.md` links are resolved relative to the current file and opened in the app
+8. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
+9. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
 
 ## Making Changes
 
@@ -65,9 +68,28 @@ Thanks for your interest in contributing! This guide will help you get set up an
 ### Modifying the sidebar
 
 The sidebar views are in `MainView.swift`:
-- `SidebarView` — top-level list with standalone files and folder trees
-- `FolderTreeView` — expandable folder with `DisclosureGroup` + `OutlineGroup`
+- `SidebarView` — contains the file filter search field at the top, followed by the file list with standalone files and folder trees; supports drag and drop via `.onDrop`
+- `FolderTreeView` — expandable folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
+- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level
 - `FileTreeNode` — tree data model built from flat file lists
+
+### Modifying the toolbar
+
+The toolbar is defined in `BrowserView` (in `MainView.swift`):
+- **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons all grouped together
+- **Automatic group** — `SearchInFileField` custom view for in-file search (uses `textBackgroundColor` for a native look)
+- Keyboard shortcuts for navigation actions are registered in `MarkdownViewerApp.swift` under `CommandGroup(after: .toolbar)`
+
+### Modifying the sidebar file filter
+
+The file filter search field is part of `SidebarView` (in `MainView.swift`), placed at the top of the sidebar above the file list. It filters both standalone files and folder contents using a `searchText` state variable.
+
+### Modifying link handling
+
+Link interception lives in `MarkdownWebView.Coordinator`:
+- `decidePolicyFor navigationAction` — routes external URLs to `NSWorkspace.shared.open()` and local `.md` links to `AppState.navigateToLocalMdFile()`
+- Supported external schemes: `http`, `https`, `mailto`
+- Local link resolution: the relative path is resolved against the directory of the currently viewed file
 
 ### Updating bundled resources
 
