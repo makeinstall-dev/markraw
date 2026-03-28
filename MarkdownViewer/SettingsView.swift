@@ -2,9 +2,30 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
+
+    private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
+
+    var body: some View {
+        TabView {
+            AppearanceTab()
+                .tabItem { Label("Appearance", systemImage: "paintbrush") }
+
+            ContentTab()
+                .tabItem { Label("Content", systemImage: "doc.text") }
+
+            GeneralTab()
+                .tabItem { Label("General", systemImage: "gearshape") }
+        }
+        .frame(width: 460, height: 380)
+        .preferredColorScheme(appTheme.colorScheme)
+    }
+}
+
+// MARK: - Appearance Tab
+
+struct AppearanceTab: View {
+    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
     @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
-    @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
-    @State private var cliToggle = false // forces re-render after install/uninstall
 
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
 
@@ -24,7 +45,6 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            // App Theme
             VStack(alignment: .leading, spacing: 10) {
                 Label("App Theme", systemImage: "paintbrush")
                     .font(.headline)
@@ -44,7 +64,6 @@ struct SettingsView: View {
 
             Divider()
 
-            // Markdown Theme
             VStack(alignment: .leading, spacing: 10) {
                 Label("Markdown Theme", systemImage: "doc.richtext")
                     .font(.headline)
@@ -64,19 +83,98 @@ struct SettingsView: View {
                     }
                 }
             }
+        }
+        .padding(24)
+    }
+
+    private func iconFor(_ theme: AppTheme) -> String {
+        switch theme {
+        case .auto: return "circle.lefthalf.filled"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+}
+
+// MARK: - Content Tab
+
+struct ContentTab: View {
+    @AppStorage("contentMaxWidth") private var contentMaxWidth: Double = 980
+    @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Content Width", systemImage: "arrow.left.and.right")
+                    .font(.headline)
+
+                HStack {
+                    Text("Max width")
+                    Spacer()
+                    if contentMaxWidth == 0 {
+                        Text("Full width")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("\(Int(contentMaxWidth))px")
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Slider(value: $contentMaxWidth, in: 0...1400, step: 20) {}
+                    .controlSize(.small)
+                HStack {
+                    Text("Full").font(.caption2).foregroundStyle(.tertiary)
+                    Spacer()
+                    Button("Reset") { contentMaxWidth = 980 }.font(.caption).buttonStyle(.link)
+                    Spacer()
+                    Text("1400px").font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+
             Divider()
 
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Image max width")
+                    Spacer()
+                    Text("\(Int(imageMaxWidth))%")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $imageMaxWidth, in: 10...100, step: 5) {}
+                    .controlSize(.small)
+                HStack {
+                    Text("10%").font(.caption2).foregroundStyle(.tertiary)
+                    Spacer()
+                    Button("Reset") { imageMaxWidth = 100 }.font(.caption).buttonStyle(.link)
+                    Spacer()
+                    Text("100%").font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .padding(24)
+    }
+}
+
+// MARK: - General Tab
+
+struct GeneralTab: View {
+    @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
+    @State private var cliToggle = false
+
+    var body: some View {
+        ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
             // Ignored Folders
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label("Ignored Folders", systemImage: "folder.badge.minus")
                         .font(.headline)
                     Spacer()
-                    Button("Reset") {
-                        excludedFolders = AppState.defaultExcludedFolders
-                    }
-                    .font(.caption)
-                    .buttonStyle(.link)
+                    Button("Reset") { excludedFolders = AppState.defaultExcludedFolders }
+                        .font(.caption)
+                        .buttonStyle(.link)
                 }
 
                 Text("Folders with these names are skipped when scanning.")
@@ -93,10 +191,8 @@ struct SettingsView: View {
                 Label("Command Line Tool", systemImage: "terminal")
                     .font(.headline)
 
-                // cliToggle forces re-evaluation after install/uninstall
                 let _ = cliToggle
                 if CLIInstaller.isInstalled {
-                    // Installed state
                     HStack(spacing: 0) {
                         HStack(spacing: 10) {
                             Image(systemName: "checkmark.circle.fill")
@@ -130,7 +226,6 @@ struct SettingsView: View {
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     )
                 } else {
-                    // Not installed state
                     VStack(spacing: 12) {
                         HStack(spacing: 10) {
                             Image(systemName: "terminal")
@@ -171,16 +266,6 @@ struct SettingsView: View {
             }
         }
         .padding(24)
-        .frame(width: 440)
-        .fixedSize(horizontal: false, vertical: true)
-        .preferredColorScheme(appTheme.colorScheme)
-    }
-
-    private func iconFor(_ theme: AppTheme) -> String {
-        switch theme {
-        case .auto: return "circle.lefthalf.filled"
-        case .light: return "sun.max.fill"
-        case .dark: return "moon.fill"
         }
     }
 }
@@ -226,12 +311,10 @@ struct MarkdownThemeCard: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                // Color preview swatch
                 themePreview
                     .frame(height: 40)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous).path(in: CGRect(x: 0, y: 0, width: 200, height: 40)))
 
-                // Label
                 Text(theme.label)
                     .font(.caption2)
                     .fontWeight(.medium)
@@ -307,7 +390,6 @@ struct ExcludedFoldersView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Chips in a wrapping layout
             FlowLayout(spacing: 6) {
                 ForEach(folders, id: \.self) { folder in
                     HStack(spacing: 4) {
@@ -332,7 +414,6 @@ struct ExcludedFoldersView: View {
                 }
             }
 
-            // Add field
             HStack(spacing: 6) {
                 TextField("Add folder name...", text: $newFolder)
                     .textFieldStyle(.roundedBorder)
