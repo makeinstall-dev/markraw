@@ -1,0 +1,221 @@
+# Getting Started
+
+Everything you need to install, use, and build Markdown Viewer.
+
+## Table of Contents
+
+- [Download and Install](#download-and-install)
+- [Using the App](#using-the-app)
+  - [Opening Files](#opening-files)
+  - [Opening Folders](#opening-folders)
+  - [Drag and Drop](#drag-and-drop)
+  - [QuickLook Preview (Finder)](#quicklook-preview-finder)
+  - [Opening from the Terminal](#opening-from-the-terminal)
+  - [Settings](#settings)
+- [Troubleshooting](#troubleshooting)
+  - [macOS blocks the app ("unidentified developer")](#macos-blocks-the-app)
+  - ["App is damaged and can't be opened"](#app-is-damaged)
+  - [QuickLook preview doesn't work](#quicklook-preview-doesnt-work)
+  - [App icon shows as generic](#app-icon-shows-as-generic)
+  - [Folders or files not showing up](#folders-or-files-not-showing-up)
+- [Building from Source](#building-from-source)
+  - [Prerequisites](#prerequisites)
+  - [Clone and Build](#clone-and-build)
+  - [Build via Command Line](#build-via-command-line)
+  - [Running the Built App](#running-the-built-app)
+
+---
+
+## Download and Install
+
+<!-- TODO: Replace with actual GitHub Releases URL -->
+1. Download the latest `MarkdownViewer.zip` from [GitHub Releases](https://github.com/your-username/markdown-viewer/releases)
+2. Unzip the file
+3. Drag **Markdown Viewer.app** to your `/Applications` folder
+4. **Right-click** the app and select **Open** (see [Troubleshooting](#macos-blocks-the-app) if needed)
+
+> **Requirements:** macOS 13.0 (Ventura) or later.
+
+---
+
+## Using the App
+
+### Opening Files
+
+- **From the app:** `Cmd + O` or **File > Open File...** — select a `.md` file
+- **From Finder:** Right-click a `.md` file > **Open With** > **Markdown Viewer**
+
+### Opening Folders
+
+- **From the app:** `Cmd + Shift + O` or **File > Open Folder...** — select a folder
+- The sidebar will show all Markdown files in a tree structure, organized by subfolder
+- You can open multiple folders — each appears as its own collapsible section
+
+### Drag and Drop
+
+Drag any `.md` file or folder directly onto the app window. This works from Finder, the Desktop, or other apps. Only Markdown files (`.md`, `.markdown`, `.mdown`, `.mkd`) and folders are accepted.
+
+### QuickLook Preview (Finder)
+
+After launching Markdown Viewer at least once, you can preview Markdown files in Finder by selecting a `.md` file and pressing **Space**. The rendered Markdown appears in the QuickLook popup — no need to open the full app.
+
+### Opening from the Terminal
+
+```bash
+# Open a file
+open -a "Markdown Viewer" README.md
+
+# Open a folder
+open -a "Markdown Viewer" ~/projects/my-project
+
+# Open multiple files
+open -a "Markdown Viewer" file1.md file2.md
+```
+
+### Settings
+
+Open Settings with `Cmd + ,` or **Markdown Viewer > Settings...**
+
+| Setting | Options | Description |
+|---|---|---|
+| **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
+| **Markdown Theme** | Auto, GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark | Controls the Markdown preview styling |
+| **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
+
+The **Auto** option for both themes follows your macOS system appearance.
+
+---
+
+## Troubleshooting
+
+### macOS blocks the app
+
+Since the app is not signed with an Apple Developer certificate, macOS Gatekeeper will block it on first launch.
+
+**Fix:**
+1. **Right-click** (or Control-click) the app in Finder
+2. Select **Open**
+3. Click **Open** in the confirmation dialog
+
+You only need to do this once. After that, the app opens normally.
+
+### App is damaged
+
+If you see *"Markdown Viewer.app is damaged and can't be opened"*, macOS has quarantined the downloaded file.
+
+**Fix:**
+```bash
+xattr -cr /Applications/Markdown\ Viewer.app
+```
+
+Then open the app normally.
+
+### QuickLook preview doesn't work
+
+The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder doesn't show a Markdown preview:
+
+1. Make sure you've launched Markdown Viewer at least once
+2. Reset the QuickLook daemon:
+   ```bash
+   qlmanage -r
+   ```
+3. If it still doesn't work, try logging out and back in
+
+You can test QuickLook directly from the terminal:
+```bash
+qlmanage -p /path/to/file.md
+```
+
+### App icon shows as generic
+
+macOS caches app icons aggressively. If you see a generic icon instead of the `.MD` icon:
+
+```bash
+sudo rm -rf /Library/Caches/com.apple.iconservices.store
+sudo find /private/var/folders -name "com.apple.iconservices" -exec rm -rf {} +
+killall Dock
+```
+
+Then relaunch the app.
+
+### Folders or files not showing up
+
+If some Markdown files don't appear when you open a folder:
+
+- **Check the ignored folders list** — go to **Settings** (`Cmd + ,`) and check the **Ignored Folders** section. Files inside ignored folders are skipped.
+- **File extensions** — only `.md`, `.markdown`, `.mdown`, and `.mkd` files are recognized.
+- **Permissions** — the app needs read access to the folder. If you opened a folder from a restricted location, macOS may have blocked access.
+
+---
+
+## Building from Source
+
+### Prerequisites
+
+- **macOS 13.0+** (Ventura or later)
+- **Xcode 15+** — install from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
+- **xcodegen** — install via Homebrew:
+  ```bash
+  brew install xcodegen
+  ```
+
+  If you don't have Homebrew, install it first:
+  ```bash
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  ```
+
+### Clone and Build
+
+```bash
+# Clone the repository
+git clone https://github.com/your-username/markdown-viewer.git
+cd markdown-viewer
+
+# Generate the Xcode project
+xcodegen generate
+
+# Open in Xcode
+open MarkdownViewer.xcodeproj
+```
+
+In Xcode:
+1. Make sure the **MarkdownViewer** scheme is selected (top center, next to the play button)
+2. Press `Cmd + R` to build and run
+
+### Build via Command Line
+
+If you prefer not to use the Xcode GUI:
+
+```bash
+# Generate the project
+xcodegen generate
+
+# Build (Debug)
+xcodebuild -project MarkdownViewer.xcodeproj \
+  -scheme MarkdownViewer \
+  -configuration Debug \
+  build
+
+# Build (Release — optimized, smaller binary)
+xcodebuild -project MarkdownViewer.xcodeproj \
+  -scheme MarkdownViewer \
+  -configuration Release \
+  build
+```
+
+### Running the Built App
+
+After building, the app is located in Xcode's DerivedData directory:
+
+```bash
+# Debug build
+open ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug/MarkdownViewer.app
+
+# Release build
+open ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app
+```
+
+To install it permanently:
+```bash
+cp -R ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app "/Applications/Markdown Viewer.app"
+```
