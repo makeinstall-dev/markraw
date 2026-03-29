@@ -67,9 +67,26 @@ struct BrowserView: View {
                 .disabled(appState.activeTab == nil)
                 .help("Switch view mode (Cmd+E)")
 
+                // Save button
+                Button {
+                    appState.saveCurrentFile()
+                } label: {
+                    ZStack(alignment: .topTrailing) {
+                        Image(systemName: "square.and.arrow.down")
+                        if appState.hasUnsavedChanges {
+                            Circle()
+                                .fill(Color.orange)
+                                .frame(width: 6, height: 6)
+                                .offset(x: 3, y: -3)
+                        }
+                    }
+                }
+                .disabled(!appState.hasUnsavedChanges)
+                .help("Save (Cmd+S)")
+
                 SearchInFileField(query: $searchInFileQuery)
                     .disabled(appState.activeTab == nil)
-                    .help("Search in file (Cmd+F)")
+                    .help("Search in file")
 
                 Button { showTOC.toggle() } label: {
                     Image(systemName: "list.bullet.indent")
@@ -96,27 +113,7 @@ struct BrowserView: View {
     private var detailContent: some View {
         if appState.selectedFileURL != nil {
             VStack(spacing: 0) {
-                // Unsaved changes indicator
-                if appState.hasUnsavedChanges {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(Color.orange)
-                            .frame(width: 6, height: 6)
-                        Text("Unsaved changes")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Save") {
-                            appState.saveCurrentFile()
-                        }
-                        .font(.caption2)
-                        .buttonStyle(.borderless)
-                        .foregroundColor(.accentColor)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(Color.orange.opacity(0.08))
-                }
+                // Unsaved changes — no banner, handled in toolbar
 
                 HStack(spacing: 0) {
                     switch appState.viewMode {
