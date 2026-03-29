@@ -36,9 +36,16 @@ struct TabItemView: View {
                 appState.selectTab(tab)
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "doc.text")
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
+                    // Orange dot for unsaved changes on active tab
+                    if isActive && appState.hasUnsavedChanges {
+                        Circle()
+                            .fill(Color.orange)
+                            .frame(width: 6, height: 6)
+                    } else {
+                        Image(systemName: "doc.text")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                    }
 
                     Text(tab.fileURL.deletingPathExtension().lastPathComponent)
                         .font(.system(size: 12))
