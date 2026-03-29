@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
+import Combine
 
 // MARK: - Data models
 
@@ -8,11 +9,13 @@ struct MarkdownFileItem: Identifiable, Hashable {
     let id: URL
     let url: URL
     let relativePath: String
+    let modificationDate: Date?
 
-    init(url: URL, relativePath: String) {
+    init(url: URL, relativePath: String, modificationDate: Date? = nil) {
         self.id = url
         self.url = url
         self.relativePath = relativePath
+        self.modificationDate = modificationDate
     }
 }
 
@@ -58,14 +61,18 @@ struct TOCItem: Identifiable {
             guard rest.hasPrefix(" ") else { continue }
             let text = rest.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty else { continue }
-            let slug = text.lowercased()
-                .replacingOccurrences(of: "[^\\w\\s-]", with: "", options: .regularExpression)
-                .replacingOccurrences(of: "\\s+", with: "-", options: .regularExpression)
-                .replacingOccurrences(of: "-+", with: "-", options: .regularExpression)
-                .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            let slug = TOCItem.slugify(text)
             results.append(TOCItem(level: level, text: text, slug: slug))
         }
         return results
+    }
+
+    static func slugify(_ text: String) -> String {
+        text.lowercased()
+            .replacingOccurrences(of: "[^\\w\\s-]", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "\\s+", with: "-", options: .regularExpression)
+            .replacingOccurrences(of: "-+", with: "-", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
 }
 
@@ -74,20 +81,71 @@ struct TOCItem: Identifiable {
 class AppState: ObservableObject {
     @Published var standaloneFiles: [MarkdownFileItem] = []
     @Published var openFolders: [OpenFolder] = []
-    @Published var selectedFileURL: URL?
-    @Published var selectedContent: String = ""
-    @Published var backStack: [URL] = []
-    @Published var forwardStack: [URL] = []
     @Published var focusFileSearch = false
-    @Published var scrollToAnchor: String?
-    @Published var tableOfContents: [TOCItem] = []
-    weak var webView: WKWebView?
+    @Published var showCommandPalette = false
+    @Published var activeSidebarPanel: SidebarPanel = .explorer
+    @Published var isSidebarVisible = true
+    @Published var viewMode: ViewMode = .preview
+    @Published var hasUnsavedChanges = false
+    @Published var showUnsavedAlert = false
+    /// The URL that the user wants to navigate to when there are unsaved changes
+    var pendingFileURL: URL?
+    /// Content as it was last read from disk (delegates to active tab)
+    private var contentOnDisk: String {
+        get { activeTab?.contentOnDisk ?? "" }
+        set { activeTab?.contentOnDisk = newValue }
+    }
+
+    // MARK: - Tab Management
+
+    @Published var tabs: [TabState] = []
+    @Published var activeTabID: UUID? {
+        didSet { hasUnsavedChanges = false }
+    }
+
+    private var tabObservers: [UUID: AnyCancellable] = [:]
+
+    var activeTab: TabState? {
+        guard let id = activeTabID else { return nil }
+        return tabs.first { $0.id == id }
+    }
+
+    // MARK: - Compatibility Shims (delegate to active tab)
+
+    var selectedFileURL: URL? {
+        get { activeTab?.fileURL }
+        set {
+            if newValue == nil {
+                activeTabID = nil
+            }
+        }
+    }
+
+    var selectedContent: String {
+        get { activeTab?.content ?? "" }
+        set { activeTab?.content = newValue }
+    }
+
+    var tableOfContents: [TOCItem] {
+        get { activeTab?.tableOfContents ?? [] }
+        set { activeTab?.tableOfContents = newValue }
+    }
+
+    var canGoBack: Bool { activeTab?.canGoBack ?? false }
+    var canGoForward: Bool { activeTab?.canGoForward ?? false }
+
+    var scrollToAnchor: String? {
+        get { activeTab?.scrollToAnchor }
+        set { activeTab?.scrollToAnchor = newValue }
+    }
+
+    var webView: WKWebView? {
+        get { activeTab?.webView }
+        set { activeTab?.webView = newValue }
+    }
 
     func scrollToWebView(anchor: String) {
-        let escaped = anchor.replacingOccurrences(of: "'", with: "\\'")
-        webView?.evaluateJavaScript(
-            "document.getElementById('\(escaped)')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-        ) { _, _ in }
+        activeTab?.scrollToWebView(anchor: anchor)
     }
 
     static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
@@ -98,14 +156,43 @@ class AppState: ObservableObject {
         Set(excludedFoldersRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
     }
 
+    @AppStorage("sortOrder") private var sortOrderRaw: String = SortOrder.nameAscending.rawValue
+
+    var sortOrder: SortOrder {
+        get { SortOrder(rawValue: sortOrderRaw) ?? .nameAscending }
+        set { sortOrderRaw = newValue.rawValue }
+    }
+
+    @AppStorage("recentFiles") private var recentFilesRaw: String = "[]"
+
+    var recentFiles: [URL] {
+        get {
+            guard let data = recentFilesRaw.data(using: .utf8),
+                  let paths = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+            return paths.map { URL(fileURLWithPath: $0) }
+        }
+        set {
+            let paths = newValue.map { $0.path }
+            if let data = try? JSONEncoder().encode(paths),
+               let json = String(data: data, encoding: .utf8) {
+                recentFilesRaw = json
+            }
+        }
+    }
+
+    private func addToRecentFiles(_ url: URL) {
+        var recents = recentFiles
+        recents.removeAll { $0 == url }
+        recents.insert(url, at: 0)
+        if recents.count > 10 {
+            recents = Array(recents.prefix(10))
+        }
+        recentFiles = recents
+    }
+
     var hasSidebarContent: Bool {
         !standaloneFiles.isEmpty || !openFolders.isEmpty
     }
-
-    var canGoBack: Bool { !backStack.isEmpty }
-    var canGoForward: Bool { !forwardStack.isEmpty }
-
-    private var isNavigatingHistory = false
 
     // MARK: - Lifecycle
 
@@ -116,6 +203,114 @@ class AppState: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             self?.rescanAllFolders()
+        }
+    }
+
+    func restoreSession() {
+        guard let session = SessionStore.restore() else { return }
+        for tab in session.tabs {
+            tabs.append(tab)
+            observeTab(tab)
+
+            // Also add to standaloneFiles so sidebar shows content
+            let url = tab.fileURL
+            if !standaloneFiles.contains(where: { $0.url == url }) &&
+               !openFolders.contains(where: { folder in folder.files.contains { $0.url == url } }) {
+                let item = MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
+                standaloneFiles.append(item)
+            }
+        }
+        if let idx = session.activeIndex, idx < tabs.count {
+            activeTabID = tabs[idx].id
+        }
+    }
+
+    func saveSession() {
+        SessionStore.save(tabs: tabs, activeTabID: activeTabID)
+    }
+
+    // MARK: - Tab Operations
+
+    func openInTab(_ url: URL) {
+        // If there's already a tab with this URL, select it
+        if let existing = tabs.first(where: { $0.fileURL == url }) {
+            activeTabID = existing.id
+            objectWillChange.send()
+            return
+        }
+
+        let tab = TabState(fileURL: url)
+        tabs.append(tab)
+        activeTabID = tab.id
+        observeTab(tab)
+        saveSession()
+    }
+
+    func closeTab(_ tab: TabState) {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+
+        tabObservers.removeValue(forKey: tab.id)
+        tabs.remove(at: index)
+
+        // Select adjacent tab
+        if activeTabID == tab.id {
+            if tabs.isEmpty {
+                activeTabID = nil
+            } else if index < tabs.count {
+                activeTabID = tabs[index].id
+            } else {
+                activeTabID = tabs[tabs.count - 1].id
+            }
+        }
+        saveSession()
+    }
+
+    func closeOtherTabs(_ tab: TabState) {
+        let toRemove = tabs.filter { $0.id != tab.id }
+        for t in toRemove {
+            tabObservers.removeValue(forKey: t.id)
+        }
+        tabs = [tab]
+        activeTabID = tab.id
+        saveSession()
+    }
+
+    func closeAllTabs() {
+        tabObservers.removeAll()
+        tabs.removeAll()
+        activeTabID = nil
+        saveSession()
+    }
+
+    func selectTab(_ tab: TabState) {
+        activeTabID = tab.id
+        objectWillChange.send()
+    }
+
+    func selectNextTab() {
+        guard tabs.count > 1, let currentID = activeTabID,
+              let index = tabs.firstIndex(where: { $0.id == currentID }) else { return }
+        let nextIndex = (index + 1) % tabs.count
+        activeTabID = tabs[nextIndex].id
+        objectWillChange.send()
+    }
+
+    func selectPreviousTab() {
+        guard tabs.count > 1, let currentID = activeTabID,
+              let index = tabs.firstIndex(where: { $0.id == currentID }) else { return }
+        let prevIndex = (index - 1 + tabs.count) % tabs.count
+        activeTabID = tabs[prevIndex].id
+        objectWillChange.send()
+    }
+
+    func closeActiveTab() {
+        guard let tab = activeTab else { return }
+        closeTab(tab)
+    }
+
+    private func observeTab(_ tab: TabState) {
+        tabObservers[tab.id] = tab.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
         }
     }
 
@@ -146,7 +341,7 @@ class AppState: ObservableObject {
         let folder = OpenFolder(id: url, url: url, name: url.lastPathComponent, files: files)
         openFolders.append(folder)
 
-        if let initial = preferredInitialFile(from: files) {
+        if let initial = AppState.preferredInitialFile(from: files) {
             selectFile(initial.url)
         }
     }
@@ -162,40 +357,43 @@ class AppState: ObservableObject {
     // MARK: - Selection & Navigation
 
     func selectFile(_ url: URL) {
-        if !isNavigatingHistory, let current = selectedFileURL, current != url {
-            backStack.append(current)
-            forwardStack.removeAll()
+        // If active tab exists, navigate within it or switch to existing tab
+        if let tab = activeTab {
+            if tab.fileURL == url {
+                // Same file, do nothing
+                return
+            }
+            // Check if there's already a tab for this URL
+            if let existingTab = tabs.first(where: { $0.fileURL == url }) {
+                activeTabID = existingTab.id
+                objectWillChange.send()
+            } else {
+                // Navigate within current tab (preserves history)
+                tab.navigate(to: url)
+                saveSession()
+            }
+        } else {
+            // No active tab, create one
+            openInTab(url)
         }
-        selectedFileURL = url
-        loadFileContent(url)
-        isNavigatingHistory = false
+        addToRecentFiles(url)
     }
 
     func goBack() {
-        guard let prev = backStack.popLast() else { return }
-        if let current = selectedFileURL {
-            forwardStack.append(current)
-        }
-        isNavigatingHistory = true
-        selectedFileURL = prev
-        loadFileContent(prev)
+        activeTab?.goBack()
+        saveSession()
     }
 
     func goForward() {
-        guard let next = forwardStack.popLast() else { return }
-        if let current = selectedFileURL {
-            backStack.append(current)
-        }
-        isNavigatingHistory = true
-        selectedFileURL = next
-        loadFileContent(next)
+        activeTab?.goForward()
+        saveSession()
     }
 
     /// Pick the best file to show when opening a folder:
     /// 1. README file in the root
     /// 2. First file (a-z) in the root
     /// 3. First file overall
-    private func preferredInitialFile(from files: [MarkdownFileItem]) -> MarkdownFileItem? {
+    static func preferredInitialFile(from files: [MarkdownFileItem]) -> MarkdownFileItem? {
         let rootFiles = files.filter { !$0.relativePath.contains("/") }
 
         // Prefer README
@@ -215,17 +413,59 @@ class AppState: ObservableObject {
     }
 
     func refreshCurrentFile() {
-        guard let url = selectedFileURL else { return }
-        loadFileContent(url)
+        activeTab?.reload()
     }
 
-    private func loadFileContent(_ url: URL) {
+    // MARK: - Edit mode helpers
+
+    /// Update unsaved changes state by comparing current content with what's on disk
+    func checkUnsavedChanges() {
+        hasUnsavedChanges = selectedContent != contentOnDisk
+    }
+
+    /// Write the current selectedContent back to the selected file URL
+    func saveCurrentFile() {
+        guard let url = selectedFileURL else { return }
         do {
-            selectedContent = try String(contentsOf: url, encoding: .utf8)
+            try selectedContent.write(to: url, atomically: true, encoding: .utf8)
+            contentOnDisk = selectedContent
+            hasUnsavedChanges = false
         } catch {
-            selectedContent = "> **Error:** Could not read file.\n>\n> `\(error.localizedDescription)`"
+            let alert = NSAlert()
+            alert.messageText = "Save Failed"
+            alert.informativeText = error.localizedDescription
+            alert.alertStyle = .critical
+            alert.addButton(withTitle: "OK")
+            alert.runModal()
         }
-        tableOfContents = TOCItem.extract(from: selectedContent)
+    }
+
+    /// Attempt to navigate to a file; if there are unsaved changes, show a confirmation alert.
+    func selectFileWithUnsavedCheck(_ url: URL) {
+        if hasUnsavedChanges {
+            pendingFileURL = url
+            showUnsavedAlert = true
+        } else {
+            selectFile(url)
+        }
+    }
+
+    /// Called when user confirms they want to discard unsaved changes and navigate away
+    func discardAndNavigate() {
+        hasUnsavedChanges = false
+        if let url = pendingFileURL {
+            pendingFileURL = nil
+            selectFile(url)
+        }
+    }
+
+    /// Called when user saves and then navigates
+    func saveAndNavigate() {
+        saveCurrentFile()
+        if let url = pendingFileURL {
+            pendingFileURL = nil
+            selectFile(url)
+        }
     }
 
     // MARK: - Local link navigation
@@ -254,16 +494,14 @@ class AppState: ObservableObject {
         openFolders.removeAll { $0.id == folder.id }
         if let selected = selectedFileURL,
            folder.files.contains(where: { $0.url == selected }) {
-            selectedFileURL = nil
-            selectedContent = ""
+            activeTabID = nil
         }
     }
 
     func removeStandaloneFile(_ file: MarkdownFileItem) {
         standaloneFiles.removeAll { $0.id == file.id }
         if selectedFileURL == file.url {
-            selectedFileURL = nil
-            selectedContent = ""
+            activeTabID = nil
         }
     }
 
@@ -287,34 +525,7 @@ class AppState: ObservableObject {
     }
 
     private func scanMarkdownFiles(in folder: URL) -> [MarkdownFileItem] {
-        var found: [MarkdownFileItem] = []
-        let fm = FileManager.default
-        guard let enumerator = fm.enumerator(
-            at: folder,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: []
-        ) else { return [] }
-
-        let basePath = folder.path + "/"
-
-        for case let fileURL as URL in enumerator {
-            if excludedFolders.contains(fileURL.lastPathComponent) {
-                enumerator.skipDescendants()
-                continue
-            }
-
-            let ext = fileURL.pathExtension.lowercased()
-            guard ["md", "markdown", "mdown", "mkd"].contains(ext) else { continue }
-
-            let relative = fileURL.path.hasPrefix(basePath)
-                ? String(fileURL.path.dropFirst(basePath.count))
-                : fileURL.lastPathComponent
-            found.append(MarkdownFileItem(url: fileURL, relativePath: relative))
-        }
-
-        return found.sorted {
-            $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending
-        }
+        FileScanner.scanMarkdownFiles(in: folder, excludedFolders: excludedFolders)
     }
 
     // MARK: - Open panels

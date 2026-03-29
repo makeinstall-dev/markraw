@@ -1,6 +1,6 @@
 # Markdown Viewer
 
-A lightweight, native macOS app for previewing Markdown files with GitHub-flavored styling, syntax highlighting, and dark mode support.
+A lightweight, native macOS app for previewing and editing Markdown files with GitHub-flavored styling, syntax highlighting, tabs, and dark mode support.
 
 ![Markdown Viewer Screenshot](docs/screenshot.png)
 
@@ -10,9 +10,20 @@ A lightweight, native macOS app for previewing Markdown files with GitHub-flavor
 - **Syntax highlighting** — 190+ languages powered by highlight.js
 - **Multiple themes** — GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark
 - **App theme** — Auto (follows system), Light, or Dark — independent from the Markdown theme
+- **Tabs** — open multiple files in tabs, each with its own content, scroll position, and navigation history
+- **Session persistence** — tabs are remembered between app launches
+- **Edit mode** — preview, edit, or side-by-side split view with live preview (Cmd+E to cycle)
+- **Markdown editor** — syntax-highlighted editing with monospaced font, undo support, and regex-based highlighting
+- **File saving** — save edited files with Cmd+S, unsaved changes indicator, confirmation dialog on navigation
+- **Command palette** — Cmd+P opens a fuzzy file search across all open folders
+- **Global text search** — search file contents across all folders, results grouped by file with line previews
+- **Activity bar** — vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel, like VS Code
+- **Favorites** — star files via right-click context menu, access them from the Favorites sidebar panel
 - **Folder browsing** — open a folder and browse all `.md` files in a tree-structured sidebar
 - **Multi-folder support** — open multiple folders at once, each shown as a collapsible tree
-- **Navigation history** — back/forward buttons in the toolbar to revisit previously viewed files
+- **Sort options** — sort files by name (A-Z / Z-A) or by modification date (newest / oldest)
+- **Recents** — sidebar section showing the last 10 viewed files
+- **Navigation history** — per-tab back/forward buttons in the toolbar to revisit previously viewed files
 - **In-file search** — search field in the toolbar highlights matches in yellow, with the active match in orange
 - **File filter** — search bar at the top of the sidebar to filter files across all open folders
 - **Drag and drop** — drag `.md` files or folders onto the app window or the sidebar
@@ -43,12 +54,19 @@ See the [Getting Started Guide](GETTING_STARTED.md) for installation instruction
 |---|---|
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
+| `Cmd + W` | Close tab |
+| `Ctrl + Tab` | Next tab |
+| `Ctrl + Shift + Tab` | Previous tab |
+| `Cmd + P` | Go to file (command palette) |
+| `Cmd + E` | Toggle edit mode (preview → edit → split) |
+| `Cmd + S` | Save file |
 | `Cmd + R` | Refresh current file |
 | `Cmd + F` | Focus "Search in file" field |
 | `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + ,` | Settings |
+| `Cmd + Shift + Return` | Toggle full screen |
 | `Space` (in Finder) | QuickLook preview |
 
 ## Command Line Tool
@@ -82,12 +100,42 @@ The CLI validates that files exist before opening them and shows clear error mes
 
 ```
 MarkdownViewer/
-├── MarkdownViewerApp.swift    # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow
-├── AppState.swift             # State management, file scanning, navigation history, auto-rescan
-├── MainView.swift             # All views: welcome, sidebar, file filter, tree, preview, toolbar
+├── MarkdownViewerApp.swift    # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow, HelpWindow
+├── AppState.swift             # Tab management, file selection, navigation, edit/save, folder scanning
+├── MainView.swift             # Top-level router (WelcomeView vs BrowserView), command palette overlay
 ├── MarkdownWebView.swift      # WKWebView wrapper, in-file search, link handling
 ├── Preferences.swift          # Theme enums and color definitions
-├── SettingsView.swift         # Settings dialog with theme cards and CLI tool management
+├── SettingsView.swift         # Settings tabs: Appearance, Content, General (ignored folders, CLI tool)
+├── Views/
+│   ├── BrowserView.swift          # Activity bar + sidebar + tab bar + detail area layout
+│   ├── SidebarView.swift          # File filter, sort menu, Favorites/Recents/Files sections
+│   ├── TabBarView.swift           # Tab bar with close buttons and context menu
+│   ├── ActivityBarView.swift      # Vertical icon strip (Explorer, Search, Favorites)
+│   ├── CommandPaletteView.swift   # Cmd+P fuzzy file search overlay
+│   ├── GlobalSearchView.swift     # Cross-file text search with line previews
+│   ├── FavoritesPanelView.swift   # Favorites sidebar panel
+│   ├── MarkdownEditorView.swift   # Markdown editor (NSTextView) with syntax highlighting
+│   ├── MarkdownPreviewView.swift  # Preview wrapper with TOC scroll binding
+│   ├── FolderTreeView.swift       # Folder/subfolder tree with context menus
+│   ├── WelcomeView.swift          # Welcome screen with Open File/Folder cards
+│   ├── TOCView.swift              # Table of contents (right sidebar)
+│   └── SearchInFileField.swift    # Toolbar search field
+├── Models/
+│   ├── TabState.swift             # Per-tab state (content, history, TOC)
+│   ├── FavoritesStore.swift       # Favorite file persistence
+│   ├── SessionStore.swift         # Tab session save/restore
+│   ├── FileTreeNode.swift         # Tree data model for sidebar
+│   ├── SidebarPanel.swift         # Activity bar panel enum
+│   ├── SortOrder.swift            # File sort options
+│   ├── ViewMode.swift             # Preview/Edit/Split mode enum
+│   └── SearchResult.swift         # Global search result structs
+├── Helpers/
+│   ├── DropHandler.swift          # Drag-and-drop file handling
+│   └── FuzzyMatch.swift           # Fuzzy matching for command palette
+├── Services/
+│   ├── FileSearchService.swift    # Async cross-file content search
+│   ├── SyntaxHighlighter.swift    # Regex-based markdown syntax highlighting
+│   └── FileScanner.swift          # Folder scanning for .md files
 ├── Info.plist                 # File type associations
 ├── Assets.xcassets/           # App icon
 └── Resources/
@@ -96,6 +144,16 @@ MarkdownViewer/
     ├── github-highlight-dark.css
     ├── highlight.min.js       # highlight.js library
     └── marked.min.js          # Markdown parser library
+
+MarkdownViewerTests/
+├── TOCItemTests.swift
+├── FileTreeNodeTests.swift
+├── AppStateTests.swift
+├── SlugTests.swift
+├── TabStateTests.swift
+├── FavoritesStoreTests.swift
+├── FuzzyMatchTests.swift
+└── FileSearchServiceTests.swift
 
 QuickLookExtension/
 ├── PreviewViewController.swift  # QuickLook preview rendering
@@ -110,9 +168,11 @@ scripts/
 
 - **SwiftUI** — app UI and layout
 - **WKWebView** — Markdown rendering via HTML/CSS/JS
+- **NSTextView** — Markdown editing with syntax highlighting
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
+- **XCTest** — 89 unit tests
 
 ## License
 

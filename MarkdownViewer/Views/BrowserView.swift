@@ -1,0 +1,212 @@
+import SwiftUI
+
+// MARK: - Browser View (activity bar + sidebar + detail)
+
+struct BrowserView: View {
+    @EnvironmentObject var appState: AppState
+    let themeColors: ThemeColors
+    @State private var searchInFileQuery = ""
+    @AppStorage("showTOC") private var showTOC = true
+    @State private var sidebarWidth: CGFloat = 260
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ActivityBarView()
+
+            if appState.isSidebarVisible {
+                Divider()
+
+                sidebarContent
+                    .frame(width: sidebarWidth)
+
+                DraggableDivider(width: $sidebarWidth, minWidth: 200, maxWidth: 400)
+            }
+
+            Divider()
+
+            VStack(spacing: 0) {
+                TabBarView()
+
+                detailContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                Button { appState.goBack() } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .disabled(!appState.canGoBack)
+                .help("Back (Cmd+[)")
+
+                Button { appState.goForward() } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .disabled(!appState.canGoForward)
+                .help("Forward (Cmd+])")
+
+                Button { appState.refreshCurrentFile() } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help("Refresh (Cmd+R)")
+                .disabled(appState.selectedFileURL == nil)
+            }
+
+            ToolbarItemGroup(placement: .automatic) {
+                // View mode segmented control
+                if appState.selectedFileURL != nil {
+                    Picker("View Mode", selection: $appState.viewMode) {
+                        ForEach(ViewMode.allCases, id: \.self) { mode in
+                            Label(mode.label, systemImage: mode.icon)
+                                .tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 180)
+                    .help("Switch view mode (Cmd+E)")
+                }
+
+                SearchInFileField(query: $searchInFileQuery)
+
+                Button { showTOC.toggle() } label: {
+                    Image(systemName: "list.bullet.indent")
+                }
+                .help("Toggle Table of Contents")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sidebarContent: some View {
+        switch appState.activeSidebarPanel {
+        case .explorer:
+            SidebarView()
+        case .search:
+            GlobalSearchView()
+        case .favorites:
+            FavoritesPanelView()
+        }
+    }
+
+    @ViewBuilder
+    private var detailContent: some View {
+        if appState.selectedFileURL != nil {
+            VStack(spacing: 0) {
+                // Unsaved changes indicator
+                if appState.hasUnsavedChanges {
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(Color.orange)
+                            .frame(width: 6, height: 6)
+                        Text("Unsaved changes")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Save") {
+                            appState.saveCurrentFile()
+                        }
+                        .font(.caption2)
+                        .buttonStyle(.borderless)
+                        .foregroundColor(.accentColor)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Color.orange.opacity(0.08))
+                }
+
+                HStack(spacing: 0) {
+                    switch appState.viewMode {
+                    case .preview:
+                        MarkdownPreviewView(themeColors: themeColors, searchQuery: searchInFileQuery)
+
+                    case .edit:
+                        editView
+
+                    case .split:
+                        editView
+
+                        Divider()
+
+                        MarkdownPreviewView(themeColors: themeColors, searchQuery: searchInFileQuery)
+                    }
+
+                    if showTOC && !appState.tableOfContents.isEmpty && appState.viewMode != .edit {
+                        Divider()
+                        TOCView()
+                            .frame(minWidth: 180, idealWidth: 250, maxWidth: 350)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: showTOC)
+                .animation(.easeInOut(duration: 0.2), value: appState.tableOfContents.isEmpty)
+            }
+            .alert("Unsaved Changes", isPresented: $appState.showUnsavedAlert) {
+                Button("Save", role: nil) {
+                    appState.saveAndNavigate()
+                }
+                Button("Discard", role: .destructive) {
+                    appState.discardAndNavigate()
+                }
+                Button("Cancel", role: .cancel) {
+                    appState.pendingFileURL = nil
+                }
+            } message: {
+                Text("You have unsaved changes. Do you want to save before leaving?")
+            }
+        } else {
+            Text("Select a file from the sidebar")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private var editView: some View {
+        MarkdownEditorView(
+            text: Binding(
+                get: { appState.selectedContent },
+                set: { newValue in
+                    appState.selectedContent = newValue
+                    appState.checkUnsavedChanges()
+                    // Update TOC live in split mode
+                    appState.tableOfContents = TOCItem.extract(from: newValue)
+                }
+            ),
+            themeColors: themeColors
+        )
+    }
+}
+
+// MARK: - Draggable Divider for sidebar resize
+
+struct DraggableDivider: View {
+    @Binding var width: CGFloat
+    let minWidth: CGFloat
+    let maxWidth: CGFloat
+    @State private var dragStartWidth: CGFloat?
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.clear)
+            .frame(width: 5)
+            .contentShape(Rectangle())
+            .onHover { hovering in
+                if hovering {
+                    NSCursor.resizeLeftRight.push()
+                } else {
+                    NSCursor.pop()
+                }
+            }
+            .gesture(
+                DragGesture(minimumDistance: 1)
+                    .onChanged { value in
+                        if dragStartWidth == nil { dragStartWidth = width }
+                        let newWidth = (dragStartWidth ?? width) + value.translation.width
+                        width = min(max(newWidth, minWidth), maxWidth)
+                    }
+                    .onEnded { _ in
+                        dragStartWidth = nil
+                    }
+            )
+    }
+}
