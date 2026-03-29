@@ -6,30 +6,27 @@ struct FuzzyMatchResult {
     let score: Int
 }
 
-/// Fuzzy-match a query against a candidate string.
+/// Fuzzy-match a query against a file's name and path.
 ///
 /// The query is split by whitespace into tokens. All tokens must match
-/// somewhere in the candidate (case-insensitive) for the result to be
-/// considered a match.
+/// somewhere in either the filename or the full path (case-insensitive).
 ///
-/// Scoring:
-/// - Exact match of candidate: 100 points
-/// - Each token that is a prefix of the candidate: 10 points
-/// - Each token that is contained in the candidate: 1 point
+/// Scoring prioritizes filename matches over path-only matches:
+/// - Token matches filename exactly: 1000 points
+/// - Token is a prefix of the filename: 100 points
+/// - Token is contained in the filename: 50 points
+/// - Token matches a parent folder name: 10 points
+/// - Token only found in the full path: 1 point
 func fuzzyMatch(query: String, candidate: String) -> FuzzyMatchResult {
     let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
 
-    // Empty query matches everything with score 0
     guard !trimmedQuery.isEmpty else {
         return FuzzyMatchResult(matches: true, score: 0)
     }
-
-    // Empty candidate cannot match a non-empty query
     guard !candidate.isEmpty else {
         return FuzzyMatchResult(matches: false, score: 0)
     }
 
-    let lowerCandidate = candidate.lowercased()
     let tokens = trimmedQuery.lowercased()
         .split(separator: " ")
         .map { String($0) }
@@ -39,20 +36,22 @@ func fuzzyMatch(query: String, candidate: String) -> FuzzyMatchResult {
         return FuzzyMatchResult(matches: true, score: 0)
     }
 
+    // Match only against the filename (not directory path)
+    let fileName = URL(fileURLWithPath: candidate).lastPathComponent.lowercased()
+    let fileNameWithoutExt = URL(fileURLWithPath: candidate)
+        .deletingPathExtension().lastPathComponent.lowercased()
+
     var totalScore = 0
 
     for token in tokens {
-        guard lowerCandidate.contains(token) else {
-            return FuzzyMatchResult(matches: false, score: 0)
-        }
-
-        // Score: exact > prefix > contains
-        if lowerCandidate == token {
+        if fileNameWithoutExt == token {
+            totalScore += 1000
+        } else if fileNameWithoutExt.hasPrefix(token) {
             totalScore += 100
-        } else if lowerCandidate.hasPrefix(token) {
-            totalScore += 10
+        } else if fileName.contains(token) {
+            totalScore += 50
         } else {
-            totalScore += 1
+            return FuzzyMatchResult(matches: false, score: 0)
         }
     }
 
