@@ -91,12 +91,13 @@ struct CommandPaletteView: View {
                     }
                 }
             }
-            .background(.ultraThinMaterial)
+            .background(Color(.windowBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
             )
+            .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
             .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
             .frame(width: 500)
             .padding(.top, 60)
