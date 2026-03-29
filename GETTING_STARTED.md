@@ -8,12 +8,19 @@ Everything you need to install, use, and build Markdown Viewer.
 - [Using the App](#using-the-app)
   - [Opening Files](#opening-files)
   - [Opening Folders](#opening-folders)
+  - [Tabs](#tabs)
   - [Navigating Between Files](#navigating-between-files)
+  - [Command Palette](#command-palette)
+  - [Editing Files](#editing-files)
+  - [Saving Files](#saving-files)
   - [Refreshing a File](#refreshing-a-file)
   - [Searching Within a File](#searching-within-a-file)
+  - [Searching Across Files](#searching-across-files)
   - [Following Links](#following-links)
   - [Drag and Drop](#drag-and-drop)
   - [Sidebar Features](#sidebar-features)
+  - [Activity Bar](#activity-bar)
+  - [Favorites](#favorites)
   - [QuickLook Preview (Finder)](#quicklook-preview-finder)
   - [Opening from the Terminal](#opening-from-the-terminal)
   - [Command Line Tool (mdv)](#command-line-tool-mdv)
@@ -61,9 +68,44 @@ Everything you need to install, use, and build Markdown Viewer.
 - The sidebar will show all Markdown files in a tree structure, organized by subfolder
 - You can open multiple folders — each appears as its own collapsible section
 
+### Tabs
+
+Files open in tabs, similar to a code editor or web browser:
+
+- **Each tab has its own state** — content, scroll position, and navigation history are preserved per tab
+- **Close a tab:** Click the X on the tab, or press `Cmd + W`
+- **Switch tabs:** Click a tab, or use `Ctrl + Tab` (next) / `Ctrl + Shift + Tab` (previous)
+- **Context menu:** Right-click a tab for Close, Close Others, or Close All
+- **Session persistence:** Your open tabs are remembered between app launches. When you reopen the app, your previous tabs are restored automatically.
+
 ### Navigating Between Files
 
-As you open files, the app keeps a navigation history. Use the **Back** and **Forward** buttons in the toolbar (or `Cmd + [` / `Cmd + ]`) to move through your recently viewed files, just like a web browser.
+Each tab keeps its own navigation history. Use the **Back** and **Forward** buttons in the toolbar (or `Cmd + [` / `Cmd + ]`) to move through previously viewed files within the current tab, just like a web browser.
+
+### Command Palette
+
+Press `Cmd + P` to open the command palette — a quick file search overlay that lets you jump to any file across all open folders:
+
+- Type to filter files using fuzzy matching (split your query into words — all must match)
+- Use **Up/Down arrows** to navigate the results
+- Press **Enter** to open the selected file
+- Press **Escape** to dismiss
+
+### Editing Files
+
+Press `Cmd + E` to cycle through view modes:
+
+1. **Preview** — rendered Markdown (default)
+2. **Edit** — raw Markdown editor with syntax highlighting
+3. **Split** — side-by-side editor and live preview
+
+The editor uses a monospaced font with regex-based syntax highlighting for headings, bold, italic, code, links, lists, and blockquotes. The preview updates live as you type in split mode.
+
+### Saving Files
+
+- Press `Cmd + S` to save the current file
+- An **unsaved changes indicator** (orange dot) appears in the toolbar when the file has been modified
+- When navigating away from an unsaved file, a **confirmation dialog** asks whether to Save, Discard, or Cancel
 
 ### Refreshing a File
 
@@ -77,6 +119,16 @@ The toolbar includes a **Search in file** field on the right side. Press `Cmd + 
 - The active (first) match is highlighted in **orange** and scrolled into view
 - Clear the field (click the X button) or press Escape to remove highlights
 
+### Searching Across Files
+
+Click the **Search** icon in the activity bar (or switch to the Search panel) to search file contents across all open folders:
+
+- Type your query to search across all Markdown files
+- Results are grouped by file, with matching lines shown as previews
+- Each match shows the line number and highlights the matched text
+- Click a result to open that file
+- Search runs asynchronously with a 300ms debounce, so it responds as you type
+
 ### Following Links
 
 - **External links** (`http://`, `https://`, `mailto:`) open in your default browser
@@ -89,6 +141,9 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 ### Sidebar Features
 
 - **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Shift + F` to focus it.
+- **Sort options** — click the sort icon next to the filter field to change the sort order: Name (A-Z), Name (Z-A), Date (Newest), Date (Oldest)
+- **Favorites section** — files you have starred appear at the top of the sidebar
+- **Recents section** — the last 10 files you viewed are shown for quick access
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
 - **Live updates** — when you switch back to Markdown Viewer from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
@@ -96,6 +151,27 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 - **Right-click context menu** — right-click a folder in the sidebar for options:
   - **Refresh** — rescan the folder immediately
   - **Remove Folder** — close the folder from the sidebar
+- **Right-click files** — right-click a file to add or remove it from Favorites
+
+### Activity Bar
+
+The left edge of the window has a vertical icon strip (activity bar) with three panels:
+
+| Icon | Panel | Description |
+|---|---|---|
+| Folder | **Explorer** | File tree with filter, sort, favorites, recents, and folder trees |
+| Magnifying glass | **Search** | Search file contents across all open folders |
+| Star | **Favorites** | Quick access to your starred files |
+
+Click a panel icon to switch to it. Click the active panel icon again to toggle the sidebar closed/open.
+
+### Favorites
+
+Star your most-used files for quick access:
+
+- **Add a favorite:** Right-click any file in the sidebar or folder tree and select **Add to Favorites**
+- **Remove a favorite:** Right-click and select **Remove from Favorites**
+- **Access favorites:** Favorites appear at the top of the Explorer sidebar and in the dedicated Favorites panel (star icon in the activity bar)
 
 ### QuickLook Preview (Finder)
 
@@ -124,7 +200,7 @@ Markdown Viewer includes an optional `mdv` command line tool that lets you open 
 
 **Installing:**
 - From the menu bar: **Markdown Viewer > Install Command Line Tool...**
-- From Settings: **Settings** (`Cmd + ,`) > **Command Line Tool** section > click **Install**
+- From Settings: **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Install**
 
 Installation places the tool at `/usr/local/bin/mdv` and requires an admin password.
 
@@ -146,20 +222,36 @@ mdv
 The tool validates that files exist before opening and shows an error message for missing files. If the app itself cannot be found, it prints a helpful message — see [Troubleshooting](#mdv-command-shows-app-not-found).
 
 **Uninstalling:**
-Open **Settings** (`Cmd + ,`) > **Command Line Tool** section > click **Uninstall**.
+Open **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Uninstall**.
 
 ### Settings
 
 Open Settings with `Cmd + ,` or **Markdown Viewer > Settings...**
 
+Settings are organized into three tabs:
+
+#### Appearance
+
 | Setting | Options | Description |
 |---|---|---|
 | **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
 | **Markdown Theme** | Auto, GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark | Controls the Markdown preview styling |
-| **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
-| **Command Line Tool** | Install / Uninstall | Shows whether `mdv` is installed and lets you install or remove it |
 
 The **Auto** option for both themes follows your macOS system appearance.
+
+#### Content
+
+| Setting | Options | Description |
+|---|---|---|
+| **Content Width** | Slider (full width to 1400px) | Maximum width of the rendered Markdown content (default: 980px) |
+| **Image Max Width** | Slider (10% to 100%) | Maximum width of images relative to the content area (default: 100%) |
+
+#### General
+
+| Setting | Options | Description |
+|---|---|---|
+| **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
+| **Command Line Tool** | Install / Uninstall | Shows whether `mdv` is installed and lets you install or remove it |
 
 ### Keyboard Shortcuts
 
@@ -167,12 +259,19 @@ The **Auto** option for both themes follows your macOS system appearance.
 |---|---|
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
+| `Cmd + W` | Close tab |
+| `Ctrl + Tab` | Next tab |
+| `Ctrl + Shift + Tab` | Previous tab |
+| `Cmd + P` | Go to file (command palette) |
+| `Cmd + E` | Toggle edit mode (preview → edit → split) |
+| `Cmd + S` | Save file |
 | `Cmd + R` | Refresh current file |
 | `Cmd + F` | Focus "Search in file" field |
 | `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + ,` | Open Settings |
+| `Cmd + Shift + Return` | Toggle full screen |
 | `Space` (in Finder) | QuickLook preview |
 
 ---
@@ -233,7 +332,7 @@ Then relaunch the app.
 
 If some Markdown files don't appear when you open a folder:
 
-- **Check the ignored folders list** — go to **Settings** (`Cmd + ,`) and check the **Ignored Folders** section. Files inside ignored folders are skipped.
+- **Check the ignored folders list** — go to **Settings** (`Cmd + ,`) > **General** tab and check the **Ignored Folders** section. Files inside ignored folders are skipped.
 - **File extensions** — only `.md`, `.markdown`, `.mdown`, and `.mkd` files are recognized.
 - **Permissions** — the app needs read access to the folder. If you opened a folder from a restricted location, macOS may have blocked access.
 
@@ -247,7 +346,7 @@ The `mdv` CLI tool uses `open -a` to launch Markdown Viewer. If you see an "app 
 
 If you see `LSCopyApplicationURLsForBundleIdentifier() failed`, you are using an older version of the CLI tool that relied on a bundle identifier to launch the app.
 
-**Fix:** Re-install the CLI tool from **Settings** (`Cmd + ,`) > **Command Line Tool** > click **Uninstall**, then click **Install**. The updated tool uses `open -a` with the app name instead.
+**Fix:** Re-install the CLI tool from **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** > click **Uninstall**, then click **Install**. The updated tool uses `open -a` with the app name instead.
 
 ### Settings don't update after CLI install/uninstall
 
@@ -332,4 +431,3 @@ To install it permanently:
 ```bash
 cp -R ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app "/Applications/Markdown Viewer.app"
 ```
-

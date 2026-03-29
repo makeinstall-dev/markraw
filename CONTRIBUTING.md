@@ -33,29 +33,103 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 ## Project Overview
 
+The codebase is organized into four directories under `MarkdownViewer/`:
+
+### Root Files
+
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for handling file/folder open events, `CLIInstaller` for the `mdv` command line tool, `AboutWindow` for the About screen |
-| `AppState.swift` | Observable state: open folders, file scanning, selection, navigation history, auto-rescan |
-| `MainView.swift` | All UI views: welcome screen, sidebar with file filter, folder tree, file preview, toolbar (back/forward, refresh, search) |
+| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for file/folder open events, menu commands and keyboard shortcuts, `CLIInstaller` for the `mdv` CLI, `AboutWindow`, `HelpWindow` |
+| `AppState.swift` | Central `ObservableObject`: tab management, file selection, navigation history (delegated to tabs), edit/save workflow, folder scanning, sort order, recent files |
+| `MainView.swift` | Top-level router: shows `WelcomeView` or `BrowserView` depending on whether content is open. Hosts the command palette overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
-| `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with color definitions |
-| `SettingsView.swift` | Settings dialog (themes, ignored folders, CLI tool install/uninstall) |
-| `QuickLookExtension/` | Finder spacebar preview extension |
-| `scripts/generate-icon.swift` | Swift script to regenerate the app icon |
+| `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with `ThemeColors` struct |
+| `SettingsView.swift` | Settings dialog with three tabs: Appearance (themes), Content (width sliders), General (ignored folders, CLI tool) |
+
+### Views/ Directory
+
+| File | Purpose |
+|---|---|
+| `BrowserView.swift` | Main workspace layout: activity bar + sidebar + tab bar + detail area, toolbar (nav buttons, view mode picker, search, TOC toggle) |
+| `SidebarView.swift` | File filter, sort menu, Favorites/Recents/Files sections, folder trees with drag-and-drop support |
+| `TabBarView.swift` | Horizontal tab bar with file tabs, close buttons, hover states, context menu (Close/Close Others/Close All) |
+| `ActivityBarView.swift` | Vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel |
+| `CommandPaletteView.swift` | Cmd+P overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
+| `GlobalSearchView.swift` | Cross-file text search panel: search field, debounced async search, results grouped by file with line-number previews |
+| `FavoritesPanelView.swift` | Favorites sidebar panel: shows starred files with parent folder context |
+| `MarkdownEditorView.swift` | `NSViewRepresentable` wrapping `NSTextView` for editing, with debounced syntax highlighting and undo support |
+| `MarkdownPreviewView.swift` | Wrapper around `MarkdownWebView` with TOC scroll anchor binding |
+| `FolderTreeView.swift` | `DisclosureGroup`-based folder/subfolder trees with recursive file counts and context menus |
+| `WelcomeView.swift` | Welcome screen with Open File/Folder cards and drag-drop zone |
+| `TOCView.swift` | Table of contents panel (right sidebar) |
+| `SearchInFileField.swift` | Toolbar search field for in-file text search |
+
+### Models/ Directory
+
+| File | Purpose |
+|---|---|
+| `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
+| `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
+| `SessionStore.swift` | Save/restore open tabs and active tab index to UserDefaults |
+| `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
+| `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
+| `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
+| `ViewMode.swift` | Enum: `preview`, `edit`, `split` (cycles via `.next`) |
+| `SearchResult.swift` | `SearchResult` and `SearchMatch` structs for global search |
+
+### Helpers/ Directory
+
+| File | Purpose |
+|---|---|
+| `DropHandler.swift` | `handleFileDrop()` function for drag-and-drop, `View.if_available_selectionDisabled()` extension |
+| `FuzzyMatch.swift` | Token-based fuzzy matching for command palette (scoring: exact > prefix > contains) |
+
+### Services/ Directory
+
+| File | Purpose |
+|---|---|
+| `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
+| `SyntaxHighlighter.swift` | Regex-based `NSAttributedString` highlighting for the Markdown editor (headings, bold, italic, code, links, lists, blockquotes, horizontal rules) |
+| `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
+
+### Other Directories
+
+| Directory | Purpose |
+|---|---|
+| `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
+| `MarkdownViewerTests/` | 89 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService |
+| `scripts/` | Icon generator script |
 
 ## How It Works
 
 1. User opens a `.md` file or folder
-2. `AppState` scans for Markdown files (respecting the excluded folders list)
-3. Files are displayed in a tree-structured sidebar (`OutlineGroup` / `DisclosureGroup`)
-4. When a file is selected, its content is read and passed to `MarkdownWebView`; the previous file URL is pushed onto the back stack for navigation history
-5. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
-6. The HTML is loaded into a `WKWebView` via `loadHTMLString`
-7. The `Coordinator` (WKNavigationDelegate) intercepts link clicks: external URLs open in the default browser, local `.md` links are resolved relative to the current file and opened in the app
-8. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
-9. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
+2. `AppState` scans for Markdown files (respecting the excluded folders list) using `FileScanner`
+3. Files are displayed in a tree-structured sidebar (`DisclosureGroup`-based)
+4. When a file is selected, `AppState` opens it in a tab (`TabState`). If a tab for that file already exists, it is selected instead of creating a new one. If no tab exists, the current tab navigates to the file (pushing the previous URL onto the back stack).
+5. `TabState` reads the file content and extracts the table of contents
+6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
+7. The HTML is written to a temp file next to the markdown file and loaded via `loadFileURL` (this allows relative image paths to resolve correctly)
+8. The `Coordinator` (WKNavigationDelegate) intercepts link clicks: external URLs open in the default browser, local `.md` links are resolved relative to the current file and opened in the app
+9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
+10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
+11. On quit or when tabs change, `SessionStore` persists the open tab URLs and active tab index to UserDefaults, restoring them on next launch
+
+## Running Tests
+
+```bash
+make test
+```
+
+This runs the full XCTest suite (89 tests) covering:
+- `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
+- `FileTreeNodeTests` — tree building from flat file lists, file counts
+- `AppStateTests` — file opening, folder management, navigation
+- `SlugTests` — GitHub-style heading slug generation
+- `TabStateTests` — tab creation, navigation history, session save/restore, tab cycling
+- `FavoritesStoreTests` — add/remove/toggle favorites
+- `FuzzyMatchTests` — token matching, scoring, edge cases
+- `FileSearchServiceTests` — content search, result grouping
 
 ## Making Changes
 
@@ -67,23 +141,64 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 ### Modifying the sidebar
 
-The sidebar views are in `MainView.swift`:
-- `SidebarView` — contains the file filter search field at the top, followed by the file list with standalone files and folder trees; supports drag and drop via `.onDrop`
-- `FolderTreeView` — expandable folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
-- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level
-- `FileTreeNode` — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
+The sidebar views are in `Views/SidebarView.swift`:
+- `SidebarView` — contains the file filter search field and sort menu at the top, followed by the file list with Favorites, Recents, Files sections and folder trees; supports drag and drop via `.onDrop`
+- `SectionHeader` — reusable header with icon, title, and count badge
+- `FavoriteFileRow` / `FileRow` — row views for files in the sidebar
+
+Folder tree views are in `Views/FolderTreeView.swift`:
+- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
+- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click context menu for Add/Remove from Favorites
+- `FileTreeNode` (in `Models/FileTreeNode.swift`) — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
 ### Modifying the toolbar
 
-The toolbar is defined in `BrowserView` (in `MainView.swift`):
-- **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons all grouped together
-- **Automatic group** — `SearchInFileField` custom view for in-file search (uses `textBackgroundColor` for a native look)
-- Keyboard shortcuts for navigation actions are registered in `MarkdownViewerApp.swift` under `CommandGroup(after: .toolbar)`
-- Search shortcuts (`Cmd+F` for in-file search, `Cmd+Shift+F` for file filter) are registered under `CommandGroup(after: .textEditing)` and use `focusContentSearch` / `focusFileSearch` published properties on `AppState`
+The toolbar is defined in `BrowserView` (in `Views/BrowserView.swift`):
+- **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons
+- **Automatic group** — View mode picker (segmented control for Preview/Edit/Split), `SearchInFileField` for in-file search, TOC toggle button
+- Keyboard shortcuts for navigation, tabs, edit mode, and save are registered in `MarkdownViewerApp.swift` under various `CommandGroup` blocks
+
+### Modifying the tab bar
+
+The tab bar is in `Views/TabBarView.swift`:
+- `TabBarView` — horizontal scroll view of tab items, shown when tabs are non-empty
+- `TabItemView` — individual tab with file name, close button (visible on hover/active), accent underline for active tab, context menu
+
+Tab state management is in `Models/TabState.swift` (per-tab) and `AppState.swift` (tab array management).
+
+### Modifying the activity bar
+
+The activity bar is in `Views/ActivityBarView.swift`:
+- `ActivityBarView` — vertical stack of `ActivityBarButton` items, one per `SidebarPanel` case
+- `ActivityBarButton` — icon button with active indicator (accent bar on left edge), hover state
+- Clicking the active panel toggles sidebar visibility; clicking a different panel switches to it
+
+### Modifying the command palette
+
+The command palette is in `Views/CommandPaletteView.swift`:
+- `CommandPaletteView` — modal overlay with search field, filtered results list, keyboard navigation
+- `CommandPaletteRow` — row displaying file name and relative path
+- `KeyEventHandlingView` — `NSViewRepresentable` that captures up/down arrow key events
+- Fuzzy matching logic is in `Helpers/FuzzyMatch.swift`
+
+### Modifying global search
+
+The global search panel is in `Views/GlobalSearchView.swift`:
+- `GlobalSearchView` — search field with debounced query, result list
+- `SearchResultFileSection` — expandable file group header with match count
+- `SearchMatchRow` — individual match with line number and highlighted text
+- Search logic is in `Services/FileSearchService.swift`
+
+### Modifying the editor
+
+The Markdown editor is in `Views/MarkdownEditorView.swift`:
+- `MarkdownEditorView` — `NSViewRepresentable` wrapping `NSTextView` with monospaced font, line wrapping, padding
+- `Coordinator` — handles `textDidChange` with debounced binding update (300ms) and syntax highlighting (200ms)
+- Syntax highlighting rules are in `Services/SyntaxHighlighter.swift` — regex patterns for headings, bold, italic, code fences, inline code, links, list markers, blockquotes, horizontal rules
 
 ### Modifying the sidebar file filter
 
-The file filter search field is part of `SidebarView` (in `MainView.swift`), placed at the top of the sidebar above the file list. It filters both standalone files and folder contents using a `searchText` state variable.
+The file filter search field is at the top of `SidebarView` (in `Views/SidebarView.swift`), placed above the file list. It filters both standalone files and folder contents using a `searchText` state variable. The sort menu is adjacent to the filter field.
 
 ### Modifying link handling
 
@@ -139,6 +254,7 @@ make setup          # First time: install xcodegen and generate project
 make open           # Open in Xcode
 make run            # Build and launch from the terminal
 make build          # Build without launching
+make test           # Run unit tests
 make clean          # Wipe build cache (DerivedData)
 make clean-build    # Clean + rebuild
 ```
@@ -182,9 +298,11 @@ make release-notes     # Preview auto-generated release notes
 ## Code Style
 
 - **Swift conventions** — follow standard Swift naming and formatting
-- **No external Swift dependencies** — the app uses only system frameworks (SwiftUI, WebKit, Quartz) and bundled JS/CSS
-- **Keep it simple** — this is a focused viewer app; avoid adding editing features or heavy abstractions
-- **Organize by MARK comments** — use `// MARK: -` to section code within files
+- **No external Swift dependencies** — the app uses only system frameworks (SwiftUI, WebKit, AppKit, Quartz) and bundled JS/CSS
+- **Organize by directory** — views in `Views/`, models in `Models/`, helpers in `Helpers/`, services in `Services/`
+- **Use `// MARK: -`** to section code within files
+- **Keep files focused** — each file should have a clear, single responsibility
+- **Write tests** — add unit tests in `MarkdownViewerTests/` for new models, services, and helpers
 
 ## Submitting Changes
 
@@ -195,17 +313,22 @@ make release-notes     # Preview auto-generated release notes
 
 2. Make your changes and test by building and running in Xcode (`Cmd + R`)
 
-3. Commit with a clear message:
+3. Run the test suite:
+   ```bash
+   make test
+   ```
+
+4. Commit with a clear message:
    ```bash
    git commit -m "Add description of what you changed"
    ```
 
-4. Push and open a Pull Request:
+5. Push and open a Pull Request:
    ```bash
    git push origin feature/your-feature-name
    ```
 
-5. Describe what you changed and why in the PR description
+6. Describe what you changed and why in the PR description
 
 ## Testing a Clean Install
 
@@ -223,7 +346,7 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
 
 **Option 2: Test locally with cache clearing**
 
-1. Uninstall the CLI tool (Settings > Command Line Tool > Uninstall)
+1. Uninstall the CLI tool (Settings > General > Command Line Tool > Uninstall)
 2. Remove the app from `/Applications` if previously copied there
 3. Clear caches:
    ```bash
@@ -252,6 +375,11 @@ For a truly clean environment:
 - [ ] App icon shows correctly in Dock and Finder
 - [ ] Opening a `.md` file works (drag and drop or File > Open)
 - [ ] Opening a folder shows the sidebar tree
+- [ ] Tabs work (open multiple files, close tabs, session restores on relaunch)
+- [ ] Edit mode works (Cmd+E to toggle, Cmd+S to save)
+- [ ] Command palette works (Cmd+P to open, fuzzy search)
+- [ ] Global search works (search panel in activity bar)
+- [ ] Favorites work (right-click to star, check Favorites panel)
 - [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
 - [ ] Dark mode and theme switching work
 - [ ] CLI tool installs from Settings and `mdv` command works
