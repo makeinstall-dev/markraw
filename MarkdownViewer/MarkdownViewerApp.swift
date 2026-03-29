@@ -4,15 +4,21 @@ import SwiftUI
 struct MarkdownViewerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState()
+    @StateObject private var favoritesStore = FavoritesStore()
 
     var body: some Scene {
         WindowGroup {
             MainView()
                 .environmentObject(appState)
+                .environmentObject(favoritesStore)
                 .onAppear {
-                    appDelegate.appState = appState 
+                    appDelegate.appState = appState
                     appState.startWatching()
+                    appState.restoreSession()
                     handleLaunchArguments()
+                }
+                .onDisappear {
+                    appState.saveSession()
                 }
         }
         .windowStyle(.titleBar)
@@ -35,10 +41,51 @@ struct MarkdownViewerApp: App {
                     .disabled(!appState.canGoForward)
             }
             CommandGroup(after: .textEditing) {
+                Button("Go to File...") {
+                    appState.showCommandPalette = true
+                }
+                .keyboardShortcut("p")
+
                 Button("Find File...") {
                     appState.focusFileSearch = true
                 }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
+
+                Divider()
+
+                Button("Save") {
+                    appState.saveCurrentFile()
+                }
+                .keyboardShortcut("s")
+                .disabled(appState.selectedFileURL == nil || !appState.hasUnsavedChanges)
+
+                Button("Toggle Edit Mode") {
+                    appState.viewMode = appState.viewMode.next
+                }
+                .keyboardShortcut("e")
+                .disabled(appState.selectedFileURL == nil)
+            }
+            // Tab commands
+            CommandGroup(before: .windowArrangement) {
+                Button("Close Tab") {
+                    appState.closeActiveTab()
+                }
+                .keyboardShortcut("w")
+                .disabled(appState.activeTab == nil)
+
+                Button("Next Tab") {
+                    appState.selectNextTab()
+                }
+                .keyboardShortcut(.tab, modifiers: [.control])
+                .disabled(appState.tabs.count <= 1)
+
+                Button("Previous Tab") {
+                    appState.selectPreviousTab()
+                }
+                .keyboardShortcut(.tab, modifiers: [.control, .shift])
+                .disabled(appState.tabs.count <= 1)
+
+                Divider()
             }
             CommandGroup(after: .sidebar) {
                 Divider()
@@ -101,7 +148,13 @@ struct ShortcutsView: View {
     private let shortcuts: [(String, String)] = [
         ("Cmd + O", "Open file"),
         ("Cmd + Shift + O", "Open folder"),
+        ("Cmd + W", "Close tab"),
+        ("Ctrl + Tab", "Next tab"),
+        ("Ctrl + Shift + Tab", "Previous tab"),
         ("Cmd + R", "Refresh current file"),
+        ("Cmd + S", "Save file"),
+        ("Cmd + E", "Toggle edit mode"),
+        ("Cmd + P", "Go to file (command palette)"),
         ("Cmd + F", "Search in file"),
         ("Cmd + Shift + F", "Filter files in sidebar"),
         ("Cmd + [", "Navigate back"),
@@ -359,11 +412,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingURLs: [URL] = []
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard let url = urls.first else { return }
-        if let appState {
-            appState.handleOpen(url: url)
-        } else {
-            pendingURLs.append(url)
+        for url in urls {
+            if let appState {
+                appState.handleOpen(url: url)
+            } else {
+                pendingURLs.append(url)
+            }
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        appState?.saveSession()
     }
 }

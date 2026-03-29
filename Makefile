@@ -75,6 +75,9 @@ clean: ## Clean build cache (DerivedData)
 
 clean-build: clean build ## Clean and rebuild
 
+test: ## Run unit tests
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' test
+
 # --- Run ---
 
 open: ## Open project in Xcode
@@ -210,5 +213,5 @@ ql-reset: ## Reset QuickLook daemon
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: generate build clean clean-build open run icon icon-cache-clear dist install release-notes prepare release bump-patch bump-minor bump-major version setup ql-reset help
+.PHONY: generate build clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release bump-patch bump-minor bump-major version setup ql-reset help
 .DEFAULT_GOAL := help

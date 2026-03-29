@@ -1,0 +1,125 @@
+import SwiftUI
+
+// MARK: - Favorites Panel (sidebar panel view)
+
+struct FavoritesPanelView: View {
+    @EnvironmentObject var appState: AppState
+    @EnvironmentObject var favoritesStore: FavoritesStore
+
+    private var favoriteItems: [MarkdownFileItem] {
+        favoritesStore.favorites.compactMap { url in
+            if let item = appState.standaloneFiles.first(where: { $0.url == url }) {
+                return item
+            }
+            for folder in appState.openFolders {
+                if let item = folder.files.first(where: { $0.url == url }) {
+                    return item
+                }
+            }
+            return nil
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                Label("Favorites", systemImage: "star.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(0.5)
+                Spacer()
+                if !favoriteItems.isEmpty {
+                    Text("\(favoriteItems.count)")
+                        .font(.caption2)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(.secondary.opacity(0.15))
+                        .clipShape(Capsule())
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
+
+            Divider()
+                .padding(.horizontal, 12)
+
+            if favoriteItems.isEmpty {
+                VStack(spacing: 8) {
+                    Spacer()
+                    Image(systemName: "star")
+                        .font(.title2)
+                        .foregroundStyle(.tertiary)
+                    Text("No favorites yet")
+                        .font(.callout)
+                        .foregroundStyle(.tertiary)
+                    Text("Right-click a file to add it")
+                        .font(.caption)
+                        .foregroundStyle(.quaternary)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                List {
+                    ForEach(favoriteItems) { item in
+                        Button {
+                            if appState.hasUnsavedChanges && appState.viewMode != .preview {
+                                appState.selectFileWithUnsavedCheck(item.url)
+                            } else {
+                                appState.selectFile(item.url)
+                            }
+                        } label: {
+                            FavoritePanelRow(item: item, isSelected: appState.selectedFileURL == item.url)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("Remove from Favorites") {
+                                favoritesStore.removeFavorite(item.url)
+                            }
+                        }
+                    }
+                }
+                .listStyle(.sidebar)
+            }
+        }
+    }
+}
+
+// MARK: - Favorite Panel Row
+
+struct FavoritePanelRow: View {
+    let item: MarkdownFileItem
+    let isSelected: Bool
+    @State private var isHovered = false
+
+    private var parentFolderName: String {
+        item.url.deletingLastPathComponent().lastPathComponent
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "star.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(.yellow)
+                .frame(width: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.url.deletingPathExtension().lastPathComponent)
+                    .font(.body)
+                    .lineLimit(1)
+                Text(parentFolderName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(isHovered ? Color.primary.opacity(0.06) : .clear)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .onHover { isHovered = $0 }
+    }
+}

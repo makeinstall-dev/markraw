@@ -64,12 +64,30 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         SKIP_INSTALL: true
 
+  MarkdownViewerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: MarkdownViewerTests
+    dependencies:
+      - target: MarkdownViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer.tests
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        GENERATE_INFOPLIST_FILE: true
+
 schemes:
   MarkdownViewer:
     build:
       targets:
         MarkdownViewer: all
         QuickLookExtension: all
+        MarkdownViewerTests: [test]
     run:
       config: Debug
       executable: MarkdownViewer
+    test:
+      targets:
+        - MarkdownViewerTests
