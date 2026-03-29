@@ -48,29 +48,31 @@ struct BrowserView: View {
                 Button { appState.refreshCurrentFile() } label: {
                     Image(systemName: "arrow.clockwise")
                 }
+                .disabled(appState.activeTab == nil)
                 .help("Refresh (Cmd+R)")
-                .disabled(appState.selectedFileURL == nil)
             }
 
             ToolbarItemGroup(placement: .automatic) {
                 // View mode segmented control
-                if appState.selectedFileURL != nil {
-                    Picker("View Mode", selection: $appState.viewMode) {
-                        ForEach(ViewMode.allCases, id: \.self) { mode in
-                            Label(mode.label, systemImage: mode.icon)
-                                .tag(mode)
-                        }
+                Picker("View Mode", selection: $appState.viewMode) {
+                    ForEach(ViewMode.allCases, id: \.self) { mode in
+                        Label(mode.label, systemImage: mode.icon)
+                            .tag(mode)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(width: 180)
-                    .help("Switch view mode (Cmd+E)")
                 }
+                .pickerStyle(.segmented)
+                .frame(width: 180)
+                .disabled(appState.activeTab == nil)
+                .help("Switch view mode (Cmd+E)")
 
                 SearchInFileField(query: $searchInFileQuery)
+                    .disabled(appState.activeTab == nil)
+                    .help("Search in file (Cmd+F)")
 
                 Button { showTOC.toggle() } label: {
                     Image(systemName: "list.bullet.indent")
                 }
+                .disabled(appState.activeTab == nil)
                 .help("Toggle Table of Contents")
             }
         }
@@ -172,7 +174,8 @@ struct BrowserView: View {
                     appState.tableOfContents = TOCItem.extract(from: newValue)
                 }
             ),
-            themeColors: themeColors
+            themeColors: themeColors,
+            searchQuery: searchInFileQuery
         )
     }
 }

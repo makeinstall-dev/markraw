@@ -18,7 +18,7 @@ struct FolderTreeView: View {
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            RecursiveTreeView(nodes: tree)
+            RecursiveTreeView(nodes: tree, searchText: searchText)
         } label: {
             HStack {
                 Label(folder.name, systemImage: "folder.fill")
@@ -52,13 +52,15 @@ struct FolderTreeView: View {
 struct RecursiveTreeView: View {
     @EnvironmentObject var favoritesStore: FavoritesStore
     let nodes: [FileTreeNode]
+    var searchText: String = ""
 
     var body: some View {
         ForEach(nodes) { node in
             if let url = node.fileURL {
                 FileRow(
                     name: URL(fileURLWithPath: node.name).deletingPathExtension().lastPathComponent,
-                    ext: URL(fileURLWithPath: node.name).pathExtension
+                    ext: URL(fileURLWithPath: node.name).pathExtension,
+                    searchQuery: searchText
                 )
                 .tag(url)
                 .contextMenu {
@@ -73,7 +75,7 @@ struct RecursiveTreeView: View {
                     }
                 }
             } else if node.children != nil {
-                SubfolderTreeView(node: node)
+                SubfolderTreeView(node: node, searchText: searchText)
             }
         }
     }
@@ -81,11 +83,12 @@ struct RecursiveTreeView: View {
 
 struct SubfolderTreeView: View {
     let node: FileTreeNode
+    var searchText: String = ""
     @State private var isExpanded = false
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            RecursiveTreeView(nodes: node.children ?? [])
+            RecursiveTreeView(nodes: node.children ?? [], searchText: searchText)
         } label: {
             HStack {
                 Label(node.name, systemImage: "folder")
