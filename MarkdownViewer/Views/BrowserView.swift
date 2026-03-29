@@ -26,10 +26,12 @@ struct BrowserView: View {
 
             VStack(spacing: 0) {
                 TabBarView()
+                    .zIndex(1)
 
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {

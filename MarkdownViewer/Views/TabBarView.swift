@@ -7,14 +7,13 @@ struct TabBarView: View {
 
     var body: some View {
         if !appState.tabs.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(appState.tabs) { tab in
-                        TabItemView(tab: tab, isActive: tab.id == appState.activeTabID)
-                    }
+            HStack(spacing: 0) {
+                ForEach(appState.tabs) { tab in
+                    TabItemView(tab: tab, isActive: tab.id == appState.activeTabID)
                 }
+                Spacer()
             }
-            .frame(height: 32)
+            .frame(height: 34)
             .background(Color(.windowBackgroundColor))
             .overlay(Divider(), alignment: .bottom)
         }
@@ -22,6 +21,7 @@ struct TabBarView: View {
 }
 
 // MARK: - Tab Item View
+// Uses two SIBLING Buttons (not nested) to avoid SwiftUI gesture conflicts.
 
 struct TabItemView: View {
     @EnvironmentObject var appState: AppState
@@ -30,65 +30,66 @@ struct TabItemView: View {
     @State private var isHovered = false
 
     var body: some View {
-        Button {
-            appState.selectTab(tab)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 0) {
+            // Tab select button
+            Button {
+                appState.selectTab(tab)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.text")
+                        .font(.system(size: 10))
+                        .foregroundColor(.secondary)
 
-                Text(tab.fileURL.deletingPathExtension().lastPathComponent)
-                    .font(.system(size: 12))
-                    .lineLimit(1)
+                    Text(tab.fileURL.deletingPathExtension().lastPathComponent)
+                        .font(.system(size: 12))
+                        .lineLimit(1)
 
-                Text("." + tab.fileURL.pathExtension)
-                    .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
+                    Text("." + tab.fileURL.pathExtension)
+                        .font(.system(size: 10))
+                        .foregroundColor(.gray)
+                }
+                .padding(.leading, 12)
+                .padding(.trailing, 4)
+                .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
 
-                // Close button: visible on hover or when active
+            // Close button — separate sibling, not nested
+            Button {
+                appState.closeTab(tab)
+            } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 14, height: 14)
+                    .foregroundColor(.secondary)
+                    .frame(width: 16, height: 16)
                     .background(isHovered ? Color.primary.opacity(0.08) : .clear)
                     .clipShape(Circle())
-                    .opacity(isHovered || isActive ? 1 : 0)
-                    .onTapGesture {
-                        appState.closeTab(tab)
-                    }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(height: 32)
-            .background(isActive ? Color(.controlBackgroundColor) : Color.clear)
-            .overlay(
-                Rectangle()
-                    .fill(isActive ? Color.accentColor : .clear)
-                    .frame(height: 2),
-                alignment: .bottom
-            )
-            .overlay(
-                Rectangle()
-                    .fill(Color.primary.opacity(0.08))
-                    .frame(width: 1),
-                alignment: .trailing
-            )
+            .buttonStyle(.plain)
+            .opacity(isHovered || isActive ? 1 : 0)
+            .padding(.trailing, 8)
+            .help("Close tab")
         }
-        .buttonStyle(.plain)
+        .frame(height: 34)
+        .background(isActive ? Color(.controlBackgroundColor) : Color.clear)
+        .overlay(
+            Rectangle()
+                .fill(isActive ? Color.accentColor : .clear)
+                .frame(height: 2),
+            alignment: .bottom
+        )
+        .overlay(
+            Rectangle()
+                .fill(Color.primary.opacity(0.08))
+                .frame(width: 1),
+            alignment: .trailing
+        )
         .onHover { isHovered = $0 }
         .contextMenu {
-            Button("Close") {
-                appState.closeTab(tab)
-            }
-            Button("Close Others") {
-                appState.closeOtherTabs(tab)
-            }
-            .disabled(appState.tabs.count <= 1)
-            Button("Close All") {
-                appState.closeAllTabs()
-            }
+            Button("Close") { appState.closeTab(tab) }
+            Button("Close Others") { appState.closeOtherTabs(tab) }
+                .disabled(appState.tabs.count <= 1)
+            Button("Close All") { appState.closeAllTabs() }
         }
         .help(tab.fileURL.path)
     }

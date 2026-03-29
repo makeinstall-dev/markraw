@@ -78,14 +78,8 @@ struct MarkdownViewerApp: App {
                 .keyboardShortcut("e")
                 .disabled(appState.selectedFileURL == nil)
             }
-            // Tab commands
+            // Tab commands (Cmd+W handled by AppDelegate key monitor)
             CommandGroup(before: .windowArrangement) {
-                Button("Close Tab") {
-                    appState.closeActiveTab()
-                }
-                .keyboardShortcut("w")
-                .disabled(appState.activeTab == nil)
-
                 Button("Next Tab") {
                     appState.selectNextTab()
                 }
@@ -427,6 +421,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     private var pendingURLs: [URL] = []
+    private var keyMonitor: Any?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Intercept Cmd+W: close tab first, close window only when no tabs remain
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard event.modifierFlags.contains(.command),
+                  !event.modifierFlags.contains(.shift),
+                  event.charactersIgnoringModifiers == "w" else { return event }
+
+            guard let appState = self?.appState else { return event }
+
+            if appState.activeTab != nil {
+                appState.closeActiveTab()
+                return nil // consume event — don't close window
+            }
+
+            return event // no tabs — let system close the window
+        }
+    }
 
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
