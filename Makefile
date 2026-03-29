@@ -70,7 +70,8 @@ build: ## Build debug version
 release: ## Build universal release (ARM + Intel)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
-clean: ## Clean build cache (DerivedData)
+clean: ## Clean build cache (DerivedData) and kill running app
+	@pkill -x $(APP_NAME) 2>/dev/null || true
 	rm -rf $(DERIVED_DATA)
 
 clean-build: clean build ## Clean and rebuild
@@ -84,7 +85,8 @@ open: ## Open project in Xcode
 	open $(PROJECT)
 
 run: build ## Build and launch the app
-	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
+	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	open "$$APP"
 
 # --- Icon ---
