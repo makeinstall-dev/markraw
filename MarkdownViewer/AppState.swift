@@ -90,6 +90,8 @@ class AppState: ObservableObject {
     @Published var showUnsavedAlert = false
     /// The URL that the user wants to navigate to when there are unsaved changes
     var pendingFileURL: URL?
+    /// Whether the pending navigation should update the recents list
+    var pendingAddToRecents: Bool = true
     /// Content as it was last read from disk (delegates to active tab)
     private var contentOnDisk: String {
         get { activeTab?.contentOnDisk ?? "" }
@@ -356,27 +358,12 @@ class AppState: ObservableObject {
 
     // MARK: - Selection & Navigation
 
-    func selectFile(_ url: URL) {
-        // If active tab exists, navigate within it or switch to existing tab
-        if let tab = activeTab {
-            if tab.fileURL == url {
-                // Same file, do nothing
-                return
-            }
-            // Check if there's already a tab for this URL
-            if let existingTab = tabs.first(where: { $0.fileURL == url }) {
-                activeTabID = existingTab.id
-                objectWillChange.send()
-            } else {
-                // Navigate within current tab (preserves history)
-                tab.navigate(to: url)
-                saveSession()
-            }
-        } else {
-            // No active tab, create one
-            openInTab(url)
+    func selectFile(_ url: URL, addToRecents: Bool = true) {
+        // Always open in a new tab (or switch to existing tab for this URL)
+        openInTab(url)
+        if addToRecents {
+            addToRecentFiles(url)
         }
-        addToRecentFiles(url)
     }
 
     func goBack() {
@@ -441,12 +428,13 @@ class AppState: ObservableObject {
     }
 
     /// Attempt to navigate to a file; if there are unsaved changes, show a confirmation alert.
-    func selectFileWithUnsavedCheck(_ url: URL) {
+    func selectFileWithUnsavedCheck(_ url: URL, addToRecents: Bool = true) {
         if hasUnsavedChanges {
             pendingFileURL = url
+            pendingAddToRecents = addToRecents
             showUnsavedAlert = true
         } else {
-            selectFile(url)
+            selectFile(url, addToRecents: addToRecents)
         }
     }
 
@@ -454,8 +442,10 @@ class AppState: ObservableObject {
     func discardAndNavigate() {
         hasUnsavedChanges = false
         if let url = pendingFileURL {
+            let addToRecents = pendingAddToRecents
             pendingFileURL = nil
-            selectFile(url)
+            pendingAddToRecents = true
+            selectFile(url, addToRecents: addToRecents)
         }
     }
 
@@ -463,8 +453,10 @@ class AppState: ObservableObject {
     func saveAndNavigate() {
         saveCurrentFile()
         if let url = pendingFileURL {
+            let addToRecents = pendingAddToRecents
             pendingFileURL = nil
-            selectFile(url)
+            pendingAddToRecents = true
+            selectFile(url, addToRecents: addToRecents)
         }
     }
 
@@ -553,5 +545,63 @@ class AppState: ObservableObject {
         for url in panel.urls {
             openFolder(url)
         }
+    }
+
+    // MARK: - New File
+
+    func newFile() {
+        let panel = NSSavePanel()
+        panel.title = "New Markdown File"
+        panel.nameFieldStringValue = "Untitled.md"
+        if let mdType = UTType(filenameExtension: "md") {
+            panel.allowedContentTypes = [mdType]
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        // Create empty file
+        do {
+            try "".write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could Not Create File"
+            alert.informativeText = error.localizedDescription
+            alert.alertStyle = .critical
+            alert.addButton(withTitle: "OK")
+            alert.runModal()
+            return
+        }
+
+        // Open the new file and switch to edit mode
+        openFile(url)
+        viewMode = .edit
+    }
+
+    // MARK: - Save As
+
+    func saveAsFile() {
+        guard let currentURL = selectedFileURL else { return }
+        let panel = NSSavePanel()
+        panel.title = "Save As"
+        panel.nameFieldStringValue = currentURL.lastPathComponent
+        if let mdType = UTType(filenameExtension: "md") {
+            panel.allowedContentTypes = [mdType]
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            try selectedContent.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Save Failed"
+            alert.informativeText = error.localizedDescription
+            alert.alertStyle = .critical
+            alert.addButton(withTitle: "OK")
+            alert.runModal()
+            return
+        }
+
+        // Open the saved-as file (adds to sidebar and selects it)
+        openFile(url)
+        hasUnsavedChanges = false
     }
 }

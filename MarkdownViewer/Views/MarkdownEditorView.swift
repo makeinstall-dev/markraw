@@ -7,6 +7,7 @@ import Combine
 struct MarkdownEditorView: NSViewRepresentable {
     @Binding var text: String
     let themeColors: ThemeColors
+    var searchQuery: String = ""
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -71,15 +72,27 @@ struct MarkdownEditorView: NSViewRepresentable {
         if !context.coordinator.isUpdatingFromTextView && textView.string != text {
             applyText(to: textView, context: context)
         }
+
+        // Apply search highlighting
+        context.coordinator.applySearchHighlighting(query: searchQuery)
     }
 
     // MARK: - Helpers
 
     private func applyTheme(to textView: NSTextView) {
         let bgColor = NSColor(hex: themeColors.background)
+        let fgColor = NSColor(hex: themeColors.foreground)
         textView.backgroundColor = bgColor
+        textView.textColor = fgColor
         textView.insertionPointColor = themeColors.isDark ? .white : .black
         textView.enclosingScrollView?.backgroundColor = bgColor
+
+        // Update typing attributes so new text uses the theme foreground color
+        let font = textView.font ?? NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        textView.typingAttributes = [
+            .font: font,
+            .foregroundColor: fgColor
+        ]
     }
 
     private func applyText(to textView: NSTextView, context: Context) {
@@ -132,6 +145,49 @@ struct MarkdownEditorView: NSViewRepresentable {
             highlightDebounceTimer?.invalidate()
             highlightDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
                 self?.applySyntaxHighlighting()
+            }
+        }
+
+        private var lastSearchQuery: String = ""
+
+        func applySearchHighlighting(query: String) {
+            guard let textView, let layoutManager = textView.layoutManager else { return }
+
+            let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
+
+            // Remove previous search highlights
+            layoutManager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: fullRange)
+            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
+
+            lastSearchQuery = query
+
+            let trimmed = query.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else { return }
+
+            let text = textView.string as NSString
+            let highlightBg = NSColor.systemYellow.withAlphaComponent(0.4)
+            let highlightFg = parent.themeColors.isDark ? NSColor.black : NSColor.black
+            var searchRange = NSRange(location: 0, length: text.length)
+            var firstMatch: NSRange?
+
+            while searchRange.location < text.length {
+                let foundRange = text.range(of: trimmed, options: .caseInsensitive, range: searchRange)
+                guard foundRange.location != NSNotFound else { break }
+
+                layoutManager.addTemporaryAttribute(.backgroundColor, value: highlightBg, forCharacterRange: foundRange)
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: highlightFg, forCharacterRange: foundRange)
+
+                if firstMatch == nil {
+                    firstMatch = foundRange
+                }
+
+                searchRange.location = foundRange.location + foundRange.length
+                searchRange.length = text.length - searchRange.location
+            }
+
+            // Scroll to first match
+            if let match = firstMatch {
+                textView.scrollRangeToVisible(match)
             }
         }
 
