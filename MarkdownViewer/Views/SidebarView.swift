@@ -100,11 +100,20 @@ struct SidebarView: View {
                 if !recentFileItems.isEmpty && searchText.isEmpty {
                     Section {
                         ForEach(recentFileItems) { file in
-                            FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
-                                .tag(file.url)
-                                .contextMenu {
-                                    favoriteContextMenuItem(for: file.url)
+                            Button {
+                                if appState.hasUnsavedChanges && appState.viewMode != .preview {
+                                    appState.selectFileWithUnsavedCheck(file.url, addToRecents: false)
+                                } else {
+                                    appState.selectFile(file.url, addToRecents: false)
                                 }
+                            } label: {
+                                FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
+                            }
+                            .buttonStyle(.plain)
+                            .listRowBackground(appState.selectedFileURL == file.url ? Color.accentColor.opacity(0.15) : Color.clear)
+                            .contextMenu {
+                                favoriteContextMenuItem(for: file.url)
+                            }
                         }
                     } header: {
                         SectionHeader(title: "Recents", icon: "clock", count: recentFileItems.count)
@@ -114,7 +123,7 @@ struct SidebarView: View {
                 if !filteredStandaloneFiles.isEmpty {
                     Section {
                         ForEach(sortedFiles(filteredStandaloneFiles)) { file in
-                            FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
+                            FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension, searchQuery: searchText)
                                 .tag(file.url)
                                 .contextMenu {
                                     favoriteContextMenuItem(for: file.url)
@@ -183,6 +192,7 @@ struct SidebarView: View {
         guard !searchText.isEmpty else { return appState.standaloneFiles }
         return appState.standaloneFiles.filter {
             $0.relativePath.localizedCaseInsensitiveContains(searchText)
+            || $0.url.path.localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -191,6 +201,7 @@ struct SidebarView: View {
         return appState.openFolders.compactMap { folder in
             let filtered = folder.files.filter {
                 $0.relativePath.localizedCaseInsensitiveContains(searchText)
+                || $0.url.path.localizedCaseInsensitiveContains(searchText)
             }
             guard !filtered.isEmpty else { return nil }
             var copy = folder
@@ -265,10 +276,16 @@ struct FavoriteFileRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "star.fill")
-                .font(.system(size: 12))
-                .foregroundStyle(.yellow)
-                .frame(width: 20)
+            ZStack {
+                Image(systemName: "doc.text")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.blue)
+                    .frame(width: 20)
+                Image(systemName: "star.fill")
+                    .font(.system(size: 7))
+                    .foregroundStyle(.yellow)
+                    .offset(x: 7, y: -6)
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(file.url.deletingPathExtension().lastPathComponent)
                     .font(.body)
@@ -288,6 +305,7 @@ struct FavoriteFileRow: View {
 struct FileRow: View {
     let name: String
     let ext: String
+    var searchQuery: String = ""
 
     var body: some View {
         HStack(spacing: 8) {
@@ -295,7 +313,7 @@ struct FileRow: View {
                 .font(.system(size: 14))
                 .foregroundStyle(.blue)
                 .frame(width: 20)
-            Text(name)
+            highlightedName
                 .font(.body)
                 .lineLimit(1)
             Text(".\(ext)")
@@ -304,4 +322,38 @@ struct FileRow: View {
         }
         .padding(.vertical, 1)
     }
+
+    @ViewBuilder
+    private var highlightedName: some View {
+        if searchQuery.isEmpty {
+            Text(name)
+        } else {
+            Text(highlightedAttributedString(name, query: searchQuery))
+        }
+    }
+}
+
+// MARK: - Search Highlight Helper
+
+/// Build an `AttributedString` where all case-insensitive occurrences of `query` are bold + accent colored.
+func highlightedAttributedString(_ text: String, query: String) -> AttributedString {
+    var result = AttributedString(text)
+    let lowerText = text.lowercased()
+    let lowerQuery = query.lowercased()
+
+    guard !lowerQuery.isEmpty else { return result }
+
+    var searchStart = lowerText.startIndex
+    while searchStart < lowerText.endIndex,
+          let range = lowerText.range(of: lowerQuery, range: searchStart..<lowerText.endIndex) {
+        // Convert String range to AttributedString range
+        if let attrStart = AttributedString.Index(range.lowerBound, within: result),
+           let attrEnd = AttributedString.Index(range.upperBound, within: result) {
+            result[attrStart..<attrEnd].font = .body.bold()
+            result[attrStart..<attrEnd].foregroundColor = .accentColor
+        }
+        searchStart = range.upperBound
+    }
+
+    return result
 }

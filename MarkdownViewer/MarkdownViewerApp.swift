@@ -24,14 +24,31 @@ struct MarkdownViewerApp: App {
         .windowStyle(.titleBar)
         .commands {
             CommandGroup(replacing: .newItem) {
+                Button("New File...") { appState.newFile() }
+                    .keyboardShortcut("n")
                 Button("Open File...") { appState.openFilePanel() }
                     .keyboardShortcut("o")
                 Button("Open Folder...") { appState.openFolderPanel() }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
+
+                Divider()
+
+                Button("Save") {
+                    appState.saveCurrentFile()
+                }
+                .keyboardShortcut("s")
+                .disabled(appState.selectedFileURL == nil || !appState.hasUnsavedChanges)
+
+                Button("Save As...") {
+                    appState.saveAsFile()
+                }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+                .disabled(appState.selectedFileURL == nil)
             }
             CommandGroup(after: .toolbar) {
                 Button("Refresh") { appState.refreshCurrentFile() }
                     .keyboardShortcut("r")
+                    .disabled(appState.activeTab == nil)
                 Divider()
                 Button("Back") { appState.goBack() }
                     .keyboardShortcut("[")
@@ -41,6 +58,20 @@ struct MarkdownViewerApp: App {
                     .disabled(!appState.canGoForward)
             }
             CommandGroup(after: .textEditing) {
+                Button("Undo") {
+                    NSApp.sendAction(Selector(("undo:")), to: nil, from: nil)
+                }
+                .keyboardShortcut("z")
+                .disabled(appState.viewMode == .preview)
+
+                Button("Redo") {
+                    NSApp.sendAction(Selector(("redo:")), to: nil, from: nil)
+                }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+                .disabled(appState.viewMode == .preview)
+
+                Divider()
+
                 Button("Go to File...") {
                     appState.showCommandPalette = true
                 }
@@ -52,12 +83,6 @@ struct MarkdownViewerApp: App {
                 .keyboardShortcut("f", modifiers: [.command, .shift])
 
                 Divider()
-
-                Button("Save") {
-                    appState.saveCurrentFile()
-                }
-                .keyboardShortcut("s")
-                .disabled(appState.selectedFileURL == nil || !appState.hasUnsavedChanges)
 
                 Button("Toggle Edit Mode") {
                     appState.viewMode = appState.viewMode.next
@@ -146,13 +171,17 @@ enum HelpWindow {
 
 struct ShortcutsView: View {
     private let shortcuts: [(String, String)] = [
+        ("Cmd + N", "New file"),
         ("Cmd + O", "Open file"),
         ("Cmd + Shift + O", "Open folder"),
+        ("Cmd + S", "Save file"),
+        ("Cmd + Shift + S", "Save as"),
         ("Cmd + W", "Close tab"),
         ("Ctrl + Tab", "Next tab"),
         ("Ctrl + Shift + Tab", "Previous tab"),
         ("Cmd + R", "Refresh current file"),
-        ("Cmd + S", "Save file"),
+        ("Cmd + Z", "Undo (edit mode)"),
+        ("Cmd + Shift + Z", "Redo (edit mode)"),
         ("Cmd + E", "Toggle edit mode"),
         ("Cmd + P", "Go to file (command palette)"),
         ("Cmd + F", "Search in file"),

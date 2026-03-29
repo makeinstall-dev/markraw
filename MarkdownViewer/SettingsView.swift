@@ -2,22 +2,29 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
+    @State private var selectedTab = 0
 
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             AppearanceTab()
                 .tabItem { Label("Appearance", systemImage: "paintbrush") }
+                .tag(0)
 
             ContentTab()
                 .tabItem { Label("Content", systemImage: "doc.text") }
+                .tag(1)
 
             GeneralTab()
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(2)
         }
         .frame(width: 460, height: 380)
         .preferredColorScheme(appTheme.colorScheme)
+        .onAppear {
+            selectedTab = 0
+        }
     }
 }
 

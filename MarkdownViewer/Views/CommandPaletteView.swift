@@ -101,10 +101,15 @@ struct CommandPaletteView: View {
             .frame(width: 500)
             .padding(.top, 60)
             .frame(maxHeight: .infinity, alignment: .top)
+            .contentShape(Rectangle())
+            .onTapGesture { /* absorb taps so they don't reach the dismiss overlay */ }
         }
         .onAppear {
-            isSearchFocused = true
             selectedIndex = 0
+            // Slight delay so the view is fully in the responder chain before focusing
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                isSearchFocused = true
+            }
         }
         .onChange(of: query) { _ in
             selectedIndex = 0
