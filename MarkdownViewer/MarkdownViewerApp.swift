@@ -95,7 +95,21 @@ struct MarkdownViewerApp: App {
                 Divider()
             }
             CommandGroup(after: .sidebar) {
+                Button("Toggle Sidebar") {
+                    appState.isSidebarVisible.toggle()
+                }
+                .keyboardShortcut("b", modifiers: [.command])
+
+                Button("Toggle Table of Contents") {
+                    UserDefaults.standard.set(
+                        !UserDefaults.standard.bool(forKey: "showTOC"),
+                        forKey: "showTOC"
+                    )
+                }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+
                 Divider()
+
                 Button("Toggle Full Screen") {
                     NSApp.keyWindow?.toggleFullScreen(nil)
                 }
@@ -146,7 +160,8 @@ enum HelpWindow {
         window.title = "Keyboard Shortcuts"
         window.center()
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: ShortcutsView())
+        let appTheme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "auto") ?? .auto
+        window.contentView = NSHostingView(rootView: ShortcutsView().preferredColorScheme(appTheme.colorScheme))
         window.makeKeyAndOrderFront(nil)
     }
 }
@@ -166,10 +181,11 @@ struct ShortcutsView: View {
         ("Cmd + Shift + Z", "Redo (edit mode)"),
         ("Cmd + E", "Toggle edit mode"),
         ("Cmd + P", "Go to file (command palette)"),
-        ("Cmd + F", "Search in file"),
         ("Cmd + Shift + F", "Filter files in sidebar"),
         ("Cmd + [", "Navigate back"),
         ("Cmd + ]", "Navigate forward"),
+        ("Cmd + B", "Toggle sidebar"),
+        ("Cmd + Shift + T", "Toggle Table of Contents"),
         ("Cmd + ,", "Settings"),
         ("Cmd + Shift + Return", "Toggle full screen"),
     ]
@@ -217,7 +233,8 @@ enum AboutWindow {
         window.center()
         window.isReleasedWhenClosed = false
 
-        let view = NSHostingView(rootView: AboutView(version: version, build: build))
+        let appTheme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "auto") ?? .auto
+        let view = NSHostingView(rootView: AboutView(version: version, build: build).preferredColorScheme(appTheme.colorScheme))
         window.contentView = view
         window.makeKeyAndOrderFront(nil)
     }
