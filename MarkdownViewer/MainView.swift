@@ -33,6 +33,7 @@ struct MainView: View {
             }
         }
         .preferredColorScheme(appTheme.colorScheme)
+        .id("theme-\(appThemeRaw)-\(systemColorScheme == .dark ? "dark" : "light")")
         .frame(minWidth: 600, minHeight: 450)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleFileDrop(providers, appState: appState)

@@ -189,8 +189,8 @@ struct DraggableDivider: View {
 
     var body: some View {
         Rectangle()
-            .fill(Color.clear)
-            .frame(width: 5)
+            .fill(Color(.separatorColor).opacity(0.01))
+            .frame(width: 3)
             .contentShape(Rectangle())
             .onHover { hovering in
                 if hovering {

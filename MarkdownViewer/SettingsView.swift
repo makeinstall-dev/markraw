@@ -20,7 +20,7 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
                 .tag(2)
         }
-        .frame(width: 460, height: 380)
+        .frame(width: 540, height: 510)
         .preferredColorScheme(appTheme.colorScheme)
         .onAppear {
             selectedTab = 0
@@ -75,17 +75,20 @@ struct AppearanceTab: View {
                 Label("Markdown Theme", systemImage: "doc.richtext")
                     .font(.headline)
 
-                LazyVGrid(columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible()),
-                    GridItem(.flexible())
-                ], spacing: 10) {
-                    ForEach(MarkdownTheme.allCases) { theme in
-                        MarkdownThemeCard(
-                            theme: theme,
-                            isSelected: (MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto) == theme
-                        ) {
-                            selectedMarkdownTheme.wrappedValue = theme
+                ScrollView {
+                    LazyVGrid(columns: [
+                        GridItem(.flexible()),
+                        GridItem(.flexible()),
+                        GridItem(.flexible()),
+                        GridItem(.flexible())
+                    ], spacing: 8) {
+                        ForEach(MarkdownTheme.allCases) { theme in
+                            MarkdownThemeCard(
+                                theme: theme,
+                                isSelected: (MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto) == theme
+                            ) {
+                                selectedMarkdownTheme.wrappedValue = theme
+                            }
                         }
                     }
                 }
