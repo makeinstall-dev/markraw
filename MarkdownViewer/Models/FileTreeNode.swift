@@ -8,11 +8,13 @@ struct FileTreeNode: Identifiable, Hashable {
     let fileURL: URL?
     let children: [FileTreeNode]?
     let modificationDate: Date?
+    let isMarkdown: Bool
 
     var isDirectory: Bool { children != nil }
 
+    /// Count of markdown files only (used for badges)
     var fileCount: Int {
-        if children == nil { return 1 }
+        if children == nil { return isMarkdown ? 1 : 0 }
         return children?.reduce(0) { $0 + $1.fileCount } ?? 0
     }
 
@@ -28,19 +30,20 @@ struct FileTreeNode: Identifiable, Hashable {
                     name: file.url.lastPathComponent,
                     fileURL: file.url,
                     children: nil,
-                    modificationDate: file.modificationDate
+                    modificationDate: file.modificationDate,
+                    isMarkdown: file.isMarkdown
                 ))
             } else {
                 let dir = String(components[0])
                 dirMap[dir, default: []].append(MarkdownFileItem(
                     url: file.url,
                     relativePath: components.dropFirst().joined(separator: "/"),
-                    modificationDate: file.modificationDate
+                    modificationDate: file.modificationDate,
+                    isMarkdown: file.isMarkdown
                 ))
             }
         }
 
-        // Directories first, always sorted by name
         var dirNodes: [FileTreeNode] = dirMap.keys.sorted().map { dirName in
             let dirPath = parentPath + "/" + dirName
             let subtree = buildTree(from: dirMap[dirName]!, parentPath: dirPath, sortOrder: sortOrder)
@@ -49,11 +52,11 @@ struct FileTreeNode: Identifiable, Hashable {
                 name: dirName,
                 fileURL: nil,
                 children: subtree,
-                modificationDate: nil
+                modificationDate: nil,
+                isMarkdown: true
             )
         }
 
-        // Files sorted by the chosen order
         let sorted: [FileTreeNode]
         switch sortOrder {
         case .nameAscending:

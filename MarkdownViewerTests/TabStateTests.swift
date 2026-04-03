@@ -314,9 +314,12 @@ final class TabStateTests: XCTestCase {
         // Save a session
         let tab1 = TabState(fileURL: url1)
         let tab2 = TabState(fileURL: url2)
-        SessionStore.save(tabs: [tab1, tab2], activeTabID: tab2.id)
+        let folder = OpenFolder(id: URL(fileURLWithPath: NSTemporaryDirectory()), url: URL(fileURLWithPath: NSTemporaryDirectory()), name: "tmp", files: [
+            MarkdownFileItem(url: url1, relativePath: url1.lastPathComponent),
+            MarkdownFileItem(url: url2, relativePath: url2.lastPathComponent)
+        ])
+        SessionStore.save(folders: [folder], tabs: [tab1, tab2], activeTabID: tab2.id)
 
-        // Restore it
         guard let session = SessionStore.restore() else {
             XCTFail("Session should be restorable")
             return
@@ -337,7 +340,11 @@ final class TabStateTests: XCTestCase {
 
         let tab1 = TabState(fileURL: url)
         let tab2 = TabState(fileURL: missingURL)
-        SessionStore.save(tabs: [tab1, tab2], activeTabID: tab1.id)
+        let folder = OpenFolder(id: URL(fileURLWithPath: NSTemporaryDirectory()), url: URL(fileURLWithPath: NSTemporaryDirectory()), name: "tmp", files: [
+            MarkdownFileItem(url: url, relativePath: url.lastPathComponent),
+            MarkdownFileItem(url: missingURL, relativePath: missingURL.lastPathComponent)
+        ])
+        SessionStore.save(folders: [folder], tabs: [tab1, tab2], activeTabID: tab1.id)
 
         guard let session = SessionStore.restore() else {
             XCTFail("Session should be restorable")
