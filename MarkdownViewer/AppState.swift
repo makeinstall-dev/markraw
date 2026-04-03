@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 import Combine
+import CoreServices
 
 // MARK: - Data models
 
@@ -25,7 +26,9 @@ struct OpenFolder: Identifiable, Hashable {
     let name: String
     var files: [MarkdownFileItem]
 
-    static func == (lhs: OpenFolder, rhs: OpenFolder) -> Bool { lhs.id == rhs.id }
+    static func == (lhs: OpenFolder, rhs: OpenFolder) -> Bool {
+        lhs.id == rhs.id && lhs.files == rhs.files
+    }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
@@ -86,22 +89,21 @@ class AppState: ObservableObject {
     @Published var activeSidebarPanel: SidebarPanel = .explorer
     @Published var isSidebarVisible = true
     @Published var viewMode: ViewMode = .preview
-    @Published var hasUnsavedChanges = false
     @Published var showUnsavedAlert = false
-    /// The URL that the user wants to navigate to when there are unsaved changes
+    @Published var showCloseTabAlert = false
     var pendingFileURL: URL?
-    /// Content as it was last read from disk (delegates to active tab)
-    private var contentOnDisk: String {
-        get { activeTab?.contentOnDisk ?? "" }
-        set { activeTab?.contentOnDisk = newValue }
+    var pendingCloseTab: TabState?
+
+    /// Per-tab unsaved state: compares active tab's content with what's on disk
+    var hasUnsavedChanges: Bool {
+        guard let tab = activeTab else { return false }
+        return tab.content != tab.contentOnDisk
     }
 
     // MARK: - Tab Management
 
     @Published var tabs: [TabState] = []
-    @Published var activeTabID: UUID? {
-        didSet { hasUnsavedChanges = false }
-    }
+    @Published var activeTabID: UUID?
 
     private var tabObservers: [UUID: AnyCancellable] = [:]
 
@@ -169,7 +171,11 @@ class AppState: ObservableObject {
 
     // MARK: - Lifecycle
 
+    private var fsEventStream: FSEventStreamRef?
+    private var rescanDebounceTimer: Timer?
+
     func startWatching() {
+        // Fallback: rescan on app focus
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
@@ -179,27 +185,59 @@ class AppState: ObservableObject {
         }
     }
 
-    func restoreSession() {
-        guard let session = SessionStore.restore() else { return }
-        for tab in session.tabs {
-            tabs.append(tab)
-            observeTab(tab)
+    func updateFileWatchers() {
+        stopFileWatchers()
 
-            // Also add to standaloneFiles so sidebar shows content
-            let url = tab.fileURL
-            if !standaloneFiles.contains(where: { $0.url == url }) &&
-               !openFolders.contains(where: { folder in folder.files.contains { $0.url == url } }) {
-                let item = MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
-                standaloneFiles.append(item)
-            }
-        }
-        if let idx = session.activeIndex, idx < tabs.count {
-            activeTabID = tabs[idx].id
+        let paths = openFolders.map { $0.url.path }
+        guard !paths.isEmpty else { return }
+
+        var context = FSEventStreamContext(
+            version: 0,
+            info: Unmanaged.passUnretained(self).toOpaque(),
+            retain: nil,
+            release: nil,
+            copyDescription: nil
+        )
+
+        guard let stream = FSEventStreamCreate(
+            kCFAllocatorDefault,
+            { (_, info, _, _, _, _) in
+                guard let info else { return }
+                let appState = Unmanaged<AppState>.fromOpaque(info).takeUnretainedValue()
+                DispatchQueue.main.async {
+                    appState.rescanDebounceTimer?.invalidate()
+                    appState.rescanDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
+                        appState.rescanAllFolders()
+                    }
+                }
+            },
+            &context,
+            paths as CFArray,
+            FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
+            0.3,
+            UInt32(kFSEventStreamCreateFlagUseCFTypes)
+        ) else { return }
+
+        fsEventStream = stream
+        FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
+        FSEventStreamStart(stream)
+    }
+
+    func stopFileWatchers() {
+        if let stream = fsEventStream {
+            FSEventStreamStop(stream)
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+            fsEventStream = nil
         }
     }
 
+    func restoreSession() {
+        // No session restore — app starts fresh each time
+    }
+
     func saveSession() {
-        SessionStore.save(tabs: tabs, activeTabID: activeTabID)
+        // No session persistence
     }
 
     // MARK: - Tab Operations
@@ -217,6 +255,16 @@ class AppState: ObservableObject {
         activeTabID = tab.id
         observeTab(tab)
         saveSession()
+    }
+
+    /// Close tab with unsaved changes check
+    func closeTabWithCheck(_ tab: TabState) {
+        if hasUnsavedChanges && tab.id == activeTabID && viewMode != .preview {
+            pendingCloseTab = tab
+            showCloseTabAlert = true
+        } else {
+            closeTab(tab)
+        }
     }
 
     func closeTab(_ tab: TabState) {
@@ -286,7 +334,7 @@ class AppState: ObservableObject {
 
     func closeActiveTab() {
         guard let tab = activeTab else { return }
-        closeTab(tab)
+        closeTabWithCheck(tab)
     }
 
     private func observeTab(_ tab: TabState) {
@@ -321,6 +369,7 @@ class AppState: ObservableObject {
         let files = scanMarkdownFiles(in: url)
         let folder = OpenFolder(id: url, url: url, name: url.lastPathComponent, files: files)
         openFolders.append(folder)
+        updateFileWatchers()
 
         if let initial = AppState.preferredInitialFile(from: files) {
             selectFile(initial.url)
@@ -380,9 +429,9 @@ class AppState: ObservableObject {
 
     // MARK: - Edit mode helpers
 
-    /// Update unsaved changes state by comparing current content with what's on disk
+    /// Trigger a re-evaluation of unsaved state (forces SwiftUI to re-check the computed property)
     func checkUnsavedChanges() {
-        hasUnsavedChanges = selectedContent != contentOnDisk
+        objectWillChange.send()
     }
 
     /// Write the current selectedContent back to the selected file URL
@@ -390,8 +439,7 @@ class AppState: ObservableObject {
         guard let url = selectedFileURL else { return }
         do {
             try selectedContent.write(to: url, atomically: true, encoding: .utf8)
-            contentOnDisk = selectedContent
-            hasUnsavedChanges = false
+            activeTab?.contentOnDisk = selectedContent
         } catch {
             let alert = NSAlert()
             alert.messageText = "Save Failed"
@@ -413,7 +461,10 @@ class AppState: ObservableObject {
     }
 
     func discardAndNavigate() {
-        hasUnsavedChanges = false
+        // Reset content to what's on disk
+        if let tab = activeTab {
+            tab.content = tab.contentOnDisk
+        }
         if let url = pendingFileURL {
             pendingFileURL = nil
             selectFile(url)
@@ -452,6 +503,7 @@ class AppState: ObservableObject {
 
     func removeFolder(_ folder: OpenFolder) {
         openFolders.removeAll { $0.id == folder.id }
+        updateFileWatchers()
         if let selected = selectedFileURL,
            folder.files.contains(where: { $0.url == selected }) {
             activeTabID = nil
@@ -570,6 +622,5 @@ class AppState: ObservableObject {
 
         // Open the saved-as file (adds to sidebar and selects it)
         openFile(url)
-        hasUnsavedChanges = false
     }
 }

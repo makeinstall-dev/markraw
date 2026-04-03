@@ -18,6 +18,7 @@ struct BrowserView: View {
 
                 sidebarContent
                     .frame(width: sidebarWidth)
+                    .transition(.move(edge: .leading).combined(with: .opacity))
 
                 DraggableDivider(width: $sidebarWidth, minWidth: 200, maxWidth: 400)
             }
@@ -32,12 +33,13 @@ struct BrowserView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .overlay {
                         if appState.showCommandPalette {
-                            CommandPaletteView()
+                            QuickOpenView()
                         }
                     }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .animation(.easeInOut(duration: 0.2), value: appState.isSidebarVisible)
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button { appState.goBack() } label: {
@@ -146,18 +148,29 @@ struct BrowserView: View {
                 .animation(.easeInOut(duration: 0.2), value: showTOC)
                 .animation(.easeInOut(duration: 0.2), value: appState.tableOfContents.isEmpty)
             }
-            .alert("Unsaved Changes", isPresented: $appState.showUnsavedAlert) {
-                Button("Save", role: nil) {
-                    appState.saveAndNavigate()
+            .alert("Unsaved Changes", isPresented: $appState.showCloseTabAlert) {
+                Button("Save and Close", role: nil) {
+                    appState.saveCurrentFile()
+                    if let tab = appState.pendingCloseTab {
+                        appState.pendingCloseTab = nil
+                        appState.closeTab(tab)
+                    }
                 }
                 Button("Discard", role: .destructive) {
-                    appState.discardAndNavigate()
+                    // Reset content to disk version so hasUnsavedChanges becomes false
+                    if let tab = appState.activeTab {
+                        tab.content = tab.contentOnDisk
+                    }
+                    if let tab = appState.pendingCloseTab {
+                        appState.pendingCloseTab = nil
+                        appState.closeTab(tab)
+                    }
                 }
                 Button("Cancel", role: .cancel) {
-                    appState.pendingFileURL = nil
+                    appState.pendingCloseTab = nil
                 }
             } message: {
-                Text("You have unsaved changes. Do you want to save before leaving?")
+                Text("This file has unsaved changes. Do you want to save before closing?")
             }
         } else {
             GeometryReader { geo in
@@ -175,11 +188,9 @@ struct BrowserView: View {
                 set: { newValue in
                     appState.selectedContent = newValue
                     appState.checkUnsavedChanges()
-                    // Update TOC live in split mode
                     appState.tableOfContents = TOCItem.extract(from: newValue)
                 }
             ),
-            themeColors: themeColors,
             searchQuery: searchInFileQuery
         )
     }

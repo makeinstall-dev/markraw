@@ -36,8 +36,8 @@ struct TabItemView: View {
                 appState.selectTab(tab)
             } label: {
                 HStack(spacing: 6) {
-                    // Orange dot for unsaved changes on active tab
-                    if isActive && appState.hasUnsavedChanges {
+                    // Orange dot for any tab with unsaved changes
+                    if tab.content != tab.contentOnDisk {
                         Circle()
                             .fill(Color.orange)
                             .frame(width: 6, height: 6)
@@ -63,7 +63,7 @@ struct TabItemView: View {
 
             // Close button — separate sibling, not nested
             Button {
-                appState.closeTab(tab)
+                appState.closeTabWithCheck(tab)
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))
@@ -93,7 +93,7 @@ struct TabItemView: View {
         )
         .onHover { isHovered = $0 }
         .contextMenu {
-            Button("Close") { appState.closeTab(tab) }
+            Button("Close") { appState.closeTabWithCheck(tab) }
             Button("Close Others") { appState.closeOtherTabs(tab) }
                 .disabled(appState.tabs.count <= 1)
             Button("Close All") { appState.closeAllTabs() }
