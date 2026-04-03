@@ -132,6 +132,12 @@ struct MarkdownEditorView: NSViewRepresentable {
             guard !isApplyingExternalUpdate else { return }
             guard let textView = notification.object as? NSTextView else { return }
 
+            // Reset typing attributes to base font immediately so new keystrokes
+            // don't inherit heading/bold/italic styles from the cursor position
+            let baseFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+            let baseFg = NSColor(hex: parent.themeColors.foreground) ?? .textColor
+            textView.typingAttributes = [.font: baseFont, .foregroundColor: baseFg]
+
             // Debounce binding update (~300ms)
             debounceTimer?.invalidate()
             debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: false) { [weak self] _ in
