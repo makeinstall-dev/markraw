@@ -56,26 +56,40 @@ struct MarkdownWebView: NSViewRepresentable {
     func updateNSView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
+        let fileDirPath = currentFileURL?.deletingLastPathComponent().path ?? ""
         coordinator.parent = self
 
         // Keep the webView reference up to date (important when switching tabs)
         onWebViewReady?(webView)
 
-        if markdown != coordinator.currentMarkdown || themeKey != coordinator.currentTheme {
+        let themeChanged = themeKey != coordinator.currentTheme
+        let dirChanged = fileDirPath != coordinator.currentFileDir
+        let contentChanged = markdown != coordinator.currentMarkdown
+
+        if themeChanged || dirChanged || !coordinator.templateLoaded {
+            // Full reload needed: theme or file directory changed
             coordinator.currentMarkdown = markdown
             coordinator.currentTheme = themeKey
+            coordinator.currentFileDir = fileDirPath
+            coordinator.templateLoaded = true
             let html = buildHTML()
 
-            // Write temp HTML next to the markdown file so loadFileURL can
-            // access both the HTML and relative images in the same directory tree.
-            // CSS/JS are inlined so no bundle access is needed.
             let fileDir = currentFileURL?.deletingLastPathComponent()
                 ?? FileManager.default.temporaryDirectory
             let tempFile = fileDir.appendingPathComponent(".mdviewer-preview.html")
             try? html.write(to: tempFile, atomically: true, encoding: .utf8)
             webView.loadFileURL(tempFile, allowingReadAccessTo: fileDir)
             coordinator.tempFileToClean = tempFile
-
+            coordinator.pendingSearch = searchQuery
+        } else if contentChanged {
+            // Fast path: just update the markdown content via JavaScript
+            coordinator.currentMarkdown = markdown
+            let escaped = markdown
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "`", with: "\\`")
+                .replacingOccurrences(of: "$", with: "\\$")
+                .replacingOccurrences(of: "</script>", with: "<\\/script>")
+            webView.evaluateJavaScript("renderMarkdown(`\(escaped)`, `\(fileDirPath)`)") { _, _ in }
             coordinator.pendingSearch = searchQuery
         } else if searchQuery != coordinator.currentSearch {
             coordinator.runSearch(searchQuery, in: webView)
@@ -89,8 +103,10 @@ struct MarkdownWebView: NSViewRepresentable {
         weak var webView: WKWebView?
         var currentMarkdown = ""
         var currentTheme = ""
+        var currentFileDir = ""
         var currentSearch = ""
         var pendingSearch = ""
+        var templateLoaded = false
         var tempFileToClean: URL?
 
         init(parent: MarkdownWebView) {
@@ -187,6 +203,7 @@ struct MarkdownWebView: NSViewRepresentable {
             .replacingOccurrences(of: "</script>", with: "<\\/script>")
 
         let c = themeColors
+        let fileDir = currentFileURL?.deletingLastPathComponent().path ?? ""
         let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
         let activeHighlight = c.isDark ? "rgba(255, 152, 0, 0.5)" : "rgba(255, 152, 0, 0.7)"
 
@@ -288,9 +305,23 @@ struct MarkdownWebView: NSViewRepresentable {
                     return '<h' + depth + ' id="' + slug + '">' + text + '</h' + depth + '>';
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
-                const md = `\(escaped)`;
-                document.getElementById('content').innerHTML = marked.parse(md);
-                hljs.highlightAll();
+
+                function renderMarkdown(md, fileDir) {
+                    document.getElementById('content').innerHTML = marked.parse(md);
+                    if (fileDir) {
+                        document.querySelectorAll('img').forEach(img => {
+                            const src = img.getAttribute('src');
+                            if (src && !src.startsWith('http') && !src.startsWith('file:') && !src.startsWith('data:')) {
+                                img.src = fileDir + '/' + src;
+                            }
+                        });
+                    }
+                    hljs.highlightAll();
+                    window.scrollTo(0, 0);
+                }
+
+                // Initial render
+                renderMarkdown(`\(escaped)`, `\(fileDir)`);
 
                 // --- In-file search ---
                 let searchMatches = [];
