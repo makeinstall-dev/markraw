@@ -7,16 +7,16 @@ struct FileTreeNode: Identifiable, Hashable {
     let name: String
     let fileURL: URL?
     let children: [FileTreeNode]?
+    let modificationDate: Date?
 
     var isDirectory: Bool { children != nil }
 
-    /// Total number of files in this node (recursive)
     var fileCount: Int {
         if children == nil { return 1 }
         return children?.reduce(0) { $0 + $1.fileCount } ?? 0
     }
 
-    static func buildTree(from files: [MarkdownFileItem], parentPath: String = "") -> [FileTreeNode] {
+    static func buildTree(from files: [MarkdownFileItem], parentPath: String = "", sortOrder: SortOrder = .nameAscending) -> [FileTreeNode] {
         var rootFiles: [FileTreeNode] = []
         var dirMap: [String: [MarkdownFileItem]] = [:]
 
@@ -27,30 +27,46 @@ struct FileTreeNode: Identifiable, Hashable {
                     id: file.url.absoluteString,
                     name: file.url.lastPathComponent,
                     fileURL: file.url,
-                    children: nil
+                    children: nil,
+                    modificationDate: file.modificationDate
                 ))
             } else {
                 let dir = String(components[0])
                 dirMap[dir, default: []].append(MarkdownFileItem(
                     url: file.url,
-                    relativePath: components.dropFirst().joined(separator: "/")
+                    relativePath: components.dropFirst().joined(separator: "/"),
+                    modificationDate: file.modificationDate
                 ))
             }
         }
 
+        // Directories first, always sorted by name
         var dirNodes: [FileTreeNode] = dirMap.keys.sorted().map { dirName in
             let dirPath = parentPath + "/" + dirName
-            let subtree = buildTree(from: dirMap[dirName]!, parentPath: dirPath)
+            let subtree = buildTree(from: dirMap[dirName]!, parentPath: dirPath, sortOrder: sortOrder)
             return FileTreeNode(
                 id: dirPath,
                 name: dirName,
                 fileURL: nil,
-                children: subtree
+                children: subtree,
+                modificationDate: nil
             )
         }
 
-        let sortedFiles = rootFiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        dirNodes.append(contentsOf: sortedFiles)
+        // Files sorted by the chosen order
+        let sorted: [FileTreeNode]
+        switch sortOrder {
+        case .nameAscending:
+            sorted = rootFiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .nameDescending:
+            sorted = rootFiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedDescending }
+        case .dateNewest:
+            sorted = rootFiles.sorted { ($0.modificationDate ?? .distantPast) > ($1.modificationDate ?? .distantPast) }
+        case .dateOldest:
+            sorted = rootFiles.sorted { ($0.modificationDate ?? .distantPast) < ($1.modificationDate ?? .distantPast) }
+        }
+
+        dirNodes.append(contentsOf: sorted)
         return dirNodes
     }
 }

@@ -18,11 +18,7 @@ struct SidebarView: View {
                 guard let url = newURL else { return }
                 var isDir: ObjCBool = false
                 if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue {
-                    if appState.hasUnsavedChanges && appState.viewMode != .preview {
-                        appState.selectFileWithUnsavedCheck(url)
-                    } else {
-                        appState.selectFile(url)
-                    }
+                    appState.selectFile(url)
                 }
             }
         )

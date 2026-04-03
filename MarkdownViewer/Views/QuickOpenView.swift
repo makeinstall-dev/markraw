@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CommandPaletteView: View {
+struct QuickOpenView: View {
     @EnvironmentObject var appState: AppState
     @State private var query = ""
     @State private var selectedIndex = 0
@@ -10,7 +10,6 @@ struct CommandPaletteView: View {
     private var sortedFiles: [MarkdownFileItem] {
         var files: [MarkdownFileItem] = []
         var seen = Set<URL>()
-        // Folder files first, then standalone (deduplicate by URL)
         for folder in appState.openFolders {
             for file in folder.files where seen.insert(file.url).inserted {
                 files.append(file)
@@ -27,7 +26,6 @@ struct CommandPaletteView: View {
         }
     }
 
-    /// Filter files: match query tokens against FILENAME ONLY (not path)
     private var results: [MarkdownFileItem] {
         let trimmed = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !trimmed.isEmpty else { return sortedFiles }
@@ -37,72 +35,61 @@ struct CommandPaletteView: View {
 
         return sortedFiles.filter { file in
             let name = file.url.deletingPathExtension().lastPathComponent.lowercased()
-            // ALL tokens must be found in the filename
             return tokens.allSatisfy { name.contains($0) }
         }
     }
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Color.black.opacity(0.25)
                 .ignoresSafeArea()
                 .onTapGesture { dismiss() }
 
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
+                // Search field
+                HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
+                        .font(.system(size: 14))
                     TextField("Go to file...", text: $query)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 16))
+                        .font(.system(size: 15))
                         .focused($isSearchFocused)
                         .onSubmit { openSelected() }
                 }
-                .padding(12)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
 
                 Divider()
 
+                // Results
                 if results.isEmpty {
-                    Text("No files found")
-                        .foregroundColor(.secondary)
-                        .padding(.vertical, 24)
-                        .frame(maxWidth: .infinity)
+                    HStack {
+                        Spacer()
+                        Text("No files found")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                        Spacer()
+                    }
+                    .padding(.vertical, 20)
                 } else {
                     ScrollViewReader { proxy in
                         ScrollView {
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(Array(results.enumerated()), id: \.element.id) { index, file in
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "doc.text")
-                                            .font(.system(size: 12))
-                                            .foregroundColor(.blue)
-                                            .frame(width: 18)
-                                        VStack(alignment: .leading, spacing: 1) {
-                                            Text(file.url.deletingPathExtension().lastPathComponent)
-                                                .font(.system(size: 13))
-                                                .lineLimit(1)
-                                            if file.relativePath.contains("/") {
-                                                Text(file.relativePath)
-                                                    .font(.system(size: 10))
-                                                    .foregroundColor(.secondary)
-                                                    .lineLimit(1)
-                                            }
-                                        }
-                                        Spacer()
-                                    }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 5)
-                                    .background(index == selectedIndex ? Color.accentColor.opacity(0.15) : .clear)
-                                    .contentShape(Rectangle())
+                                    QuickOpenRow(
+                                        file: file,
+                                        isSelected: index == selectedIndex
+                                    )
+                                    .id(index)
                                     .onTapGesture {
                                         selectedIndex = index
                                         openSelected()
                                     }
-                                    .id(index)
                                 }
                             }
                         }
-                        .frame(maxHeight: 300)
+                        .frame(maxHeight: 280)
                         .onChange(of: selectedIndex) { idx in
                             withAnimation { proxy.scrollTo(idx, anchor: .center) }
                         }
@@ -110,14 +97,14 @@ struct CommandPaletteView: View {
                 }
             }
             .background(Color(.windowBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
-            .frame(width: 500)
-            .padding(.top, 60)
+            .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
+            .frame(width: 460)
+            .padding(.top, 40)
             .frame(maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
             .onTapGesture {}
@@ -129,13 +116,13 @@ struct CommandPaletteView: View {
             }
             arrowMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                 switch event.keyCode {
-                case 126: // Up
+                case 126:
                     if self.selectedIndex > 0 { self.selectedIndex -= 1 }
                     return nil
-                case 125: // Down
+                case 125:
                     if self.selectedIndex < self.results.count - 1 { self.selectedIndex += 1 }
                     return nil
-                case 53: // Escape
+                case 53:
                     self.dismiss()
                     return nil
                 default:
@@ -156,12 +143,53 @@ struct CommandPaletteView: View {
 
     private func openSelected() {
         guard !results.isEmpty, selectedIndex < results.count else { return }
-        let file = results[selectedIndex]
-        appState.selectFile(file.url)
+        appState.selectFile(results[selectedIndex].url)
         dismiss()
     }
 
     private func dismiss() {
         appState.showCommandPalette = false
+    }
+}
+
+// MARK: - Quick Open Row
+
+struct QuickOpenRow: View {
+    let file: MarkdownFileItem
+    let isSelected: Bool
+
+    private var fileName: String {
+        file.url.deletingPathExtension().lastPathComponent
+    }
+
+    private var hasPath: Bool {
+        file.relativePath.contains("/")
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "doc.text")
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .frame(width: 16)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(fileName)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                if hasPath {
+                    Text(file.relativePath)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, hasPath ? 5 : 7)
+        .background(isSelected ? Color.accentColor.opacity(0.12) : .clear)
+        .contentShape(Rectangle())
     }
 }
