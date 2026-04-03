@@ -58,6 +58,9 @@ struct MarkdownWebView: NSViewRepresentable {
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
         coordinator.parent = self
 
+        // Keep the webView reference up to date (important when switching tabs)
+        onWebViewReady?(webView)
+
         if markdown != coordinator.currentMarkdown || themeKey != coordinator.currentTheme {
             coordinator.currentMarkdown = markdown
             coordinator.currentTheme = themeKey
@@ -224,7 +227,14 @@ struct MarkdownWebView: NSViewRepresentable {
                 }
                 .hljs {
                     background: \(c.hljsBg) !important;
+                    color: \(c.syntax.base) !important;
                 }
+                .hljs-comment, .hljs-quote { color: \(c.syntax.comment); }
+                .hljs-keyword, .hljs-selector-tag, .hljs-type { color: \(c.syntax.keyword); }
+                .hljs-string, .hljs-attr, .hljs-addition { color: \(c.syntax.string); }
+                .hljs-number, .hljs-literal, .hljs-variable { color: \(c.syntax.number); }
+                .hljs-title, .hljs-section, .hljs-built_in { color: \(c.syntax.function); }
+                .hljs-name, .hljs-tag { color: \(c.syntax.tag); }
                 mark.search-hl {
                     background-color: \(highlightColor);
                     color: inherit;
@@ -235,7 +245,7 @@ struct MarkdownWebView: NSViewRepresentable {
                     background-color: \(activeHighlight);
                 }
                 \(c.colorMode == "dark" ? """
-                .markdown-body a { color: #58a6ff; }
+                .markdown-body a { color: \(c.syntax.link); }
                 .markdown-body h1, .markdown-body h2 {
                     border-bottom-color: \(c.codeBg);
                 }

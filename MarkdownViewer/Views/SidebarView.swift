@@ -140,7 +140,9 @@ struct SidebarView: View {
                 }
             }
             .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
         }
+        .background(Color(.windowBackgroundColor).overlay(Color.primary.opacity(0.04)))
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleFileDrop(providers, appState: appState)
             return true
