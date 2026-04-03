@@ -89,6 +89,11 @@ run: build ## Build and launch the app (logs visible in terminal)
 	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	"$$APP/Contents/MacOS/$(APP_NAME)"
 
+run-bg: build ## Build and launch the app (non-blocking)
+	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
+	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	open "$$APP"
+
 # --- Icon ---
 
 icon: ## Regenerate app icon
