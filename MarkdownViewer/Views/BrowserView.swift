@@ -62,7 +62,6 @@ struct BrowserView: View {
             }
 
             ToolbarItemGroup(placement: .automatic) {
-                // View mode segmented control
                 Picker("View Mode", selection: $appState.viewMode) {
                     ForEach(ViewMode.allCases, id: \.self) { mode in
                         Label(mode.label, systemImage: mode.icon)
@@ -70,36 +69,41 @@ struct BrowserView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 180)
                 .disabled(appState.activeTab == nil)
                 .help("Switch view mode (Cmd+E)")
+                .padding(.horizontal, 4)
+            }
 
-                // Save button
-                Button {
-                    appState.saveCurrentFile()
-                } label: {
-                    ZStack(alignment: .topTrailing) {
-                        Image(systemName: "square.and.arrow.down")
-                        if appState.hasUnsavedChanges {
-                            Circle()
-                                .fill(Color.orange)
-                                .frame(width: 6, height: 6)
-                                .offset(x: 3, y: -3)
+            ToolbarItem(placement: .automatic) {
+                HStack(spacing: 6) {
+                    Button {
+                        appState.saveCurrentFile()
+                    } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "square.and.arrow.down")
+                            if appState.hasUnsavedChanges {
+                                Circle()
+                                    .fill(Color.orange)
+                                    .frame(width: 6, height: 6)
+                                    .offset(x: 3, y: -3)
+                            }
                         }
                     }
-                }
-                .disabled(!appState.hasUnsavedChanges)
-                .help("Save (Cmd+S)")
+                    .disabled(!appState.hasUnsavedChanges)
+                    .help("Save (Cmd+S)")
 
-                SearchInFileField(query: $searchInFileQuery)
+                    Button { showTOC.toggle() } label: {
+                        Image(systemName: "list.bullet.indent")
+                    }
                     .disabled(appState.activeTab == nil)
-                    .help("Search in file")
+                    .help("Toggle Table of Contents (Cmd+Shift+T)")
 
-                Button { showTOC.toggle() } label: {
-                    Image(systemName: "list.bullet.indent")
+
+                    SearchInFileField(query: $searchInFileQuery)
+                        .disabled(appState.activeTab == nil)
+                        .help("Search in file")
                 }
-                .disabled(appState.activeTab == nil)
-                .help("Toggle Table of Contents (Cmd+Shift+T)")
+                .padding(.horizontal, 6)
             }
         }
     }

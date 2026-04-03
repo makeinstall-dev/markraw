@@ -163,8 +163,10 @@ struct SidebarView: View {
     private var filteredStandaloneFiles: [MarkdownFileItem] {
         guard !searchText.isEmpty else { return appState.standaloneFiles }
         return appState.standaloneFiles.filter {
-            $0.relativePath.localizedCaseInsensitiveContains(searchText)
-            || $0.url.path.localizedCaseInsensitiveContains(searchText)
+            $0.isMarkdown && (
+                $0.relativePath.localizedCaseInsensitiveContains(searchText)
+                || $0.url.path.localizedCaseInsensitiveContains(searchText)
+            )
         }
     }
 
@@ -172,8 +174,10 @@ struct SidebarView: View {
         guard !searchText.isEmpty else { return appState.openFolders }
         return appState.openFolders.compactMap { folder in
             let filtered = folder.files.filter {
-                $0.relativePath.localizedCaseInsensitiveContains(searchText)
-                || $0.url.path.localizedCaseInsensitiveContains(searchText)
+                $0.isMarkdown && (
+                    $0.relativePath.localizedCaseInsensitiveContains(searchText)
+                    || $0.url.path.localizedCaseInsensitiveContains(searchText)
+                )
             }
             guard !filtered.isEmpty else { return nil }
             var copy = folder

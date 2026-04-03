@@ -22,14 +22,14 @@ class FileSearchService: ObservableObject {
 
         isSearching = true
 
-        // Gather all files
+        // Gather all markdown files only
         var allFiles: [(url: URL, fileName: String, relativePath: String)] = []
         for folder in folders {
-            for file in folder.files {
+            for file in folder.files where file.isMarkdown {
                 allFiles.append((url: file.url, fileName: file.url.lastPathComponent, relativePath: file.relativePath))
             }
         }
-        for file in standaloneFiles {
+        for file in standaloneFiles where file.isMarkdown {
             allFiles.append((url: file.url, fileName: file.url.lastPathComponent, relativePath: file.relativePath))
         }
 
@@ -50,27 +50,19 @@ class FileSearchService: ObservableObject {
                     if Task.isCancelled { return }
 
                     let lowerLine = line.lowercased()
-                    var searchStart = lowerLine.startIndex
+                    guard let range = lowerLine.range(of: lowerQuery) else { continue }
 
-                    while searchStart < lowerLine.endIndex {
-                        guard let range = lowerLine.range(of: lowerQuery, range: searchStart..<lowerLine.endIndex) else {
-                            break
-                        }
+                    // One match per line, using the first occurrence
+                    let originalRange = Range(uncheckedBounds: (
+                        lower: String.Index(utf16Offset: range.lowerBound.utf16Offset(in: lowerLine), in: line),
+                        upper: String.Index(utf16Offset: range.upperBound.utf16Offset(in: lowerLine), in: line)
+                    ))
 
-                        // Map the range back to the original string indices
-                        let originalRange = Range(uncheckedBounds: (
-                            lower: String.Index(utf16Offset: range.lowerBound.utf16Offset(in: lowerLine), in: line),
-                            upper: String.Index(utf16Offset: range.upperBound.utf16Offset(in: lowerLine), in: line)
-                        ))
-
-                        matches.append(SearchMatch(
-                            lineNumber: lineIndex + 1,
-                            lineContent: line,
-                            matchRange: originalRange
-                        ))
-
-                        searchStart = range.upperBound
-                    }
+                    matches.append(SearchMatch(
+                        lineNumber: lineIndex + 1,
+                        lineContent: line,
+                        matchRange: originalRange
+                    ))
                 }
 
                 if !matches.isEmpty {

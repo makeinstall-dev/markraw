@@ -5,17 +5,19 @@ struct QuickOpenView: View {
     @State private var query = ""
     @State private var selectedIndex = 0
     @State private var arrowMonitor: Any?
+    @State private var clickMonitor: Any?
+    @State private var isMouseOverPanel = false
     @FocusState private var isSearchFocused: Bool
 
     private var sortedFiles: [MarkdownFileItem] {
         var files: [MarkdownFileItem] = []
         var seen = Set<URL>()
         for folder in appState.openFolders {
-            for file in folder.files where seen.insert(file.url).inserted {
+            for file in folder.files where file.isMarkdown && seen.insert(file.url).inserted {
                 files.append(file)
             }
         }
-        for file in appState.standaloneFiles where seen.insert(file.url).inserted {
+        for file in appState.standaloneFiles where file.isMarkdown && seen.insert(file.url).inserted {
             files.append(file)
         }
         return files.sorted { a, b in
@@ -41,10 +43,8 @@ struct QuickOpenView: View {
 
     var body: some View {
         ZStack {
-            // Invisible dismiss area (no backdrop)
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { dismiss() }
+            // Background (click-to-dismiss handled by mouse monitor)
+            Color.black.opacity(0.001)
 
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
@@ -96,16 +96,19 @@ struct QuickOpenView: View {
                 }
             }
             .background(Color(.windowBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(
+                UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: 0)
+            )
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
+                UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: 0)
                     .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                    .padding(.top, -1) // hide top border behind toolbar
             )
             .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
             .frame(width: 500)
+            .onHover { isMouseOverPanel = $0 }
             .padding(.top, 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .contentShape(Rectangle())
             .onTapGesture {}
         }
         .onAppear {
@@ -128,11 +131,23 @@ struct QuickOpenView: View {
                     return event
                 }
             }
+
+            // Click outside panel to dismiss (uses hover tracking)
+            clickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { event in
+                if !self.isMouseOverPanel {
+                    self.dismiss()
+                }
+                return event
+            }
         }
         .onDisappear {
             if let monitor = arrowMonitor {
                 NSEvent.removeMonitor(monitor)
                 arrowMonitor = nil
+            }
+            if let monitor = clickMonitor {
+                NSEvent.removeMonitor(monitor)
+                clickMonitor = nil
             }
         }
         .onChange(of: query) { _ in
