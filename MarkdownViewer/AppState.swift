@@ -225,6 +225,14 @@ class AppState: ObservableObject {
         tabObservers.removeValue(forKey: tab.id)
         tabs.remove(at: index)
 
+        // Remove from standalone files if not in any open folder
+        let isInFolder = openFolders.contains { folder in
+            folder.files.contains { $0.url == tab.fileURL }
+        }
+        if !isInFolder {
+            standaloneFiles.removeAll { $0.url == tab.fileURL }
+        }
+
         // Select adjacent tab
         if activeTabID == tab.id {
             if tabs.isEmpty {

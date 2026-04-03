@@ -90,10 +90,13 @@ struct SidebarView: View {
                                     Button("Remove from Favorites") {
                                         favoritesStore.removeFavorite(file.url)
                                     }
+                                    Button("Reveal in Finder") {
+                                        NSWorkspace.shared.activateFileViewerSelecting([file.url])
+                                    }
                                 }
                         }
                     } header: {
-                        SectionHeader(title: "Favorites", icon: "star.fill", count: favoriteFileItems.count)
+                        SectionHeader(title: "Favorites", count: favoriteFileItems.count)
                     }
                 }
 
@@ -104,12 +107,11 @@ struct SidebarView: View {
                             FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension, searchQuery: searchText)
                                 .tag(file.url)
                                 .contextMenu {
-                                    favoriteContextMenuItem(for: file.url)
-                                    Button("Remove") { appState.removeStandaloneFile(file) }
+                                    fileContextMenu(for: file.url, isStandalone: true)
                                 }
                         }
                     } header: {
-                        SectionHeader(title: "Files", icon: "doc.text", count: filteredStandaloneFiles.count)
+                        SectionHeader(title: "Files", count: filteredStandaloneFiles.count)
                     }
                 }
 
@@ -202,27 +204,40 @@ struct SidebarView: View {
             }
         }
     }
+
+    @ViewBuilder
+    private func fileContextMenu(for url: URL, isStandalone: Bool = false) -> some View {
+        favoriteContextMenuItem(for: url)
+        Button("Reveal in Finder") {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
+        if isStandalone {
+            Divider()
+            Button("Remove") { appState.removeStandaloneFile(MarkdownFileItem(url: url, relativePath: url.lastPathComponent)) }
+        }
+    }
 }
 
 // MARK: - Section Header
 
 struct SectionHeader: View {
     let title: String
-    let icon: String
-    let count: Int
+    var count: Int = 0
 
     var body: some View {
         HStack {
-            Label(title, systemImage: icon)
+            Text(title)
             Spacer()
-            Text("\(count)")
-                .font(.caption2)
-                .fontWeight(.medium)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 1)
-                .background(.secondary.opacity(0.15))
-                .clipShape(Capsule())
+            if count > 0 {
+                Text("\(count)")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(.secondary.opacity(0.15))
+                    .clipShape(Capsule())
+            }
         }
     }
 }
