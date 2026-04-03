@@ -33,6 +33,7 @@ struct GlobalSearchView: View {
                             .font(.caption)
                     }
                     .buttonStyle(.plain)
+                    .help("Clear search")
                 }
             }
             .padding(8)
@@ -159,6 +160,7 @@ struct SearchResultFileSection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .help(result.fileName)
 
             // Match lines
             if isExpanded {

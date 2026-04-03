@@ -48,6 +48,7 @@ struct SidebarView: View {
                             .font(.caption)
                     }
                     .buttonStyle(.plain)
+                    .help("Clear filter")
                 }
 
                 Menu {
@@ -72,7 +73,7 @@ struct SidebarView: View {
                 }
                 .menuStyle(.borderlessButton)
                 .frame(width: 20)
-                .help("Sort order")
+                .help("Sort files")
             }
             .padding(8)
 
