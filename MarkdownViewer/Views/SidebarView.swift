@@ -70,6 +70,18 @@ struct SidebarView: View {
                 .menuStyle(.borderlessButton)
                 .frame(width: 20)
                 .help("Sort files")
+
+                Button {
+                    appState.showAllFiles.toggle()
+                    appState.rescanAllFolders()
+                } label: {
+                    Image(systemName: appState.showAllFiles ? "eye.fill" : "eye")
+                        .foregroundStyle(appState.showAllFiles ? .primary : .secondary)
+                        .font(.caption)
+                }
+                .buttonStyle(.plain)
+                .frame(width: 20)
+                .help(appState.showAllFiles ? "Show markdown files only" : "Show all files")
             }
             .padding(8)
 
@@ -278,13 +290,14 @@ struct FavoriteFileRow: View {
 struct FileRow: View {
     let name: String
     let ext: String
+    var isMarkdown: Bool = true
     var searchQuery: String = ""
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "doc.text")
+            Image(systemName: isMarkdown ? "doc.text" : "doc")
                 .font(.system(size: 14))
-                .foregroundStyle(.blue)
+                .foregroundStyle(isMarkdown ? .blue : .secondary)
                 .frame(width: 20)
             highlightedName
                 .font(.body)
@@ -293,6 +306,7 @@ struct FileRow: View {
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }
+        .opacity(isMarkdown ? 1.0 : 0.5)
         .padding(.vertical, 1)
     }
 

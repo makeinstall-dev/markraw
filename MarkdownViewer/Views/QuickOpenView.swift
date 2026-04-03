@@ -41,12 +41,12 @@ struct QuickOpenView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.25)
-                .ignoresSafeArea()
+            // Invisible dismiss area (no backdrop)
+            Color.clear
+                .contentShape(Rectangle())
                 .onTapGesture { dismiss() }
 
             VStack(spacing: 0) {
-                // Search field
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
@@ -62,7 +62,6 @@ struct QuickOpenView: View {
 
                 Divider()
 
-                // Results
                 if results.isEmpty {
                     HStack {
                         Spacer()
@@ -97,15 +96,15 @@ struct QuickOpenView: View {
                 }
             }
             .background(Color(.windowBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
-            .frame(width: 460)
-            .padding(.top, 40)
-            .frame(maxHeight: .infinity, alignment: .top)
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+            .frame(width: 500)
+            .padding(.top, 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
             .onTapGesture {}
         }

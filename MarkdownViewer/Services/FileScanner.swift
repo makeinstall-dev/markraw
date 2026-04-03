@@ -3,8 +3,10 @@ import Foundation
 enum FileScanner {
     static let validExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
 
-    /// Scan a folder for markdown files, excluding folders in the given set.
-    static func scanMarkdownFiles(in folder: URL, excludedFolders: Set<String>) -> [MarkdownFileItem] {
+    /// Scan a folder for files, excluding folders in the given set.
+    /// When `includeAllFiles` is true, returns all files (with `isMarkdown` flag).
+    /// When false, only returns markdown files.
+    static func scanFiles(in folder: URL, excludedFolders: Set<String>, includeAllFiles: Bool = false) -> [MarkdownFileItem] {
         var found: [MarkdownFileItem] = []
         let fm = FileManager.default
         guard let enumerator = fm.enumerator(
@@ -21,15 +23,21 @@ enum FileScanner {
                 continue
             }
 
+            // Skip directories themselves (we only want files)
+            let isFile = (try? fileURL.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) ?? false
+            guard isFile else { continue }
+
             let ext = fileURL.pathExtension.lowercased()
-            guard validExtensions.contains(ext) else { continue }
+            let isMarkdown = validExtensions.contains(ext)
+
+            guard isMarkdown || includeAllFiles else { continue }
 
             let relative = fileURL.path.hasPrefix(basePath)
                 ? String(fileURL.path.dropFirst(basePath.count))
                 : fileURL.lastPathComponent
 
             let modDate = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            found.append(MarkdownFileItem(url: fileURL, relativePath: relative, modificationDate: modDate))
+            found.append(MarkdownFileItem(url: fileURL, relativePath: relative, modificationDate: modDate, isMarkdown: isMarkdown))
         }
 
         return found.sorted {

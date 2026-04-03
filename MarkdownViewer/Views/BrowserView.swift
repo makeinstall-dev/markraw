@@ -31,13 +31,13 @@ struct BrowserView: View {
 
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .overlay {
-                        if appState.showCommandPalette {
-                            QuickOpenView()
-                        }
-                    }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .overlay {
+            if appState.showCommandPalette {
+                QuickOpenView()
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: appState.isSidebarVisible)
         .toolbar {

@@ -11,12 +11,14 @@ struct MarkdownFileItem: Identifiable, Hashable {
     let url: URL
     let relativePath: String
     let modificationDate: Date?
+    let isMarkdown: Bool
 
-    init(url: URL, relativePath: String, modificationDate: Date? = nil) {
+    init(url: URL, relativePath: String, modificationDate: Date? = nil, isMarkdown: Bool = true) {
         self.id = url
         self.url = url
         self.relativePath = relativePath
         self.modificationDate = modificationDate
+        self.isMarkdown = isMarkdown
     }
 }
 
@@ -88,6 +90,7 @@ class AppState: ObservableObject {
     @Published var showCommandPalette = false
     @Published var activeSidebarPanel: SidebarPanel = .explorer
     @Published var isSidebarVisible = true
+    @AppStorage("showAllFiles") var showAllFiles = false
     @Published var viewMode: ViewMode = .preview
     @Published var showUnsavedAlert = false
     @Published var showCloseTabAlert = false
@@ -510,6 +513,86 @@ class AppState: ObservableObject {
         }
     }
 
+    /// Create a new .md file inside a directory, open it in edit mode
+    func createFileInFolder(directory: URL) {
+        let alert = NSAlert()
+        alert.messageText = "New Markdown File"
+        alert.informativeText = "Enter a name for the new file:"
+        alert.addButton(withTitle: "Create")
+        alert.addButton(withTitle: "Cancel")
+
+        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        input.stringValue = "untitled.md"
+        alert.accessoryView = input
+        alert.window.initialFirstResponder = input
+
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        var name = input.stringValue.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+
+        // Ensure .md extension
+        if !name.hasSuffix(".md") && !name.hasSuffix(".markdown") && !name.hasSuffix(".mdown") {
+            name += ".md"
+        }
+
+        let fileURL = directory.appendingPathComponent(name)
+
+        guard !FileManager.default.fileExists(atPath: fileURL.path) else {
+            let err = NSAlert()
+            err.messageText = "File already exists"
+            err.informativeText = "\(name) already exists in this folder."
+            err.alertStyle = .warning
+            err.runModal()
+            return
+        }
+
+        do {
+            try "".write(to: fileURL, atomically: true, encoding: .utf8)
+            rescanAllFolders()
+            selectFile(fileURL)
+            viewMode = .edit
+        } catch {
+            let err = NSAlert()
+            err.messageText = "Error"
+            err.informativeText = error.localizedDescription
+            err.alertStyle = .critical
+            err.runModal()
+        }
+    }
+
+    /// Create a new subfolder inside a directory
+    func createSubfolder(in directory: URL) {
+        let alert = NSAlert()
+        alert.messageText = "New Folder"
+        alert.informativeText = "Enter a name for the new folder:"
+        alert.addButton(withTitle: "Create")
+        alert.addButton(withTitle: "Cancel")
+
+        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        input.stringValue = "New Folder"
+        alert.accessoryView = input
+        alert.window.initialFirstResponder = input
+
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        let name = input.stringValue.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+
+        let folderURL = directory.appendingPathComponent(name)
+
+        do {
+            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: false)
+            rescanAllFolders()
+        } catch {
+            let err = NSAlert()
+            err.messageText = "Error"
+            err.informativeText = error.localizedDescription
+            err.alertStyle = .critical
+            err.runModal()
+        }
+    }
+
     func removeStandaloneFile(_ file: MarkdownFileItem) {
         standaloneFiles.removeAll { $0.id == file.id }
         if selectedFileURL == file.url {
@@ -537,7 +620,7 @@ class AppState: ObservableObject {
     }
 
     private func scanMarkdownFiles(in folder: URL) -> [MarkdownFileItem] {
-        FileScanner.scanMarkdownFiles(in: folder, excludedFolders: excludedFolders)
+        FileScanner.scanFiles(in: folder, excludedFolders: excludedFolders, includeAllFiles: showAllFiles)
     }
 
     // MARK: - Open panels
