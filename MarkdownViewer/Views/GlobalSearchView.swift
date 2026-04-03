@@ -108,8 +108,28 @@ struct GlobalSearchView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(searchService.results) { result in
-                    SearchResultFileSection(result: result) { url in
+                    SearchResultFileSection(result: result) { url, lineContent in
                         appState.selectFile(url)
+                        // Scroll to the matching line after a brief delay (file needs to load)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            let escaped = lineContent
+                                .replacingOccurrences(of: "\\", with: "\\\\")
+                                .replacingOccurrences(of: "'", with: "\\'")
+                                .replacingOccurrences(of: "\n", with: "")
+                                .trimmingCharacters(in: .whitespaces)
+                            let js = """
+                            (function() {
+                                var walker = document.createTreeWalker(document.getElementById('content'), NodeFilter.SHOW_TEXT);
+                                while (walker.nextNode()) {
+                                    if (walker.currentNode.textContent.includes('\(escaped.prefix(60))')) {
+                                        walker.currentNode.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        break;
+                                    }
+                                }
+                            })();
+                            """
+                            appState.webView?.evaluateJavaScript(js) { _, _ in }
+                        }
                     }
                 }
             }
@@ -121,7 +141,7 @@ struct GlobalSearchView: View {
 
 struct SearchResultFileSection: View {
     let result: SearchResult
-    let onSelect: (URL) -> Void
+    let onSelect: (URL, String) -> Void
     @State private var isExpanded = true
 
     var body: some View {
@@ -166,7 +186,7 @@ struct SearchResultFileSection: View {
             if isExpanded {
                 ForEach(result.matches) { match in
                     SearchMatchRow(match: match) {
-                        onSelect(result.fileURL)
+                        onSelect(result.fileURL, match.lineContent)
                     }
                 }
             }
