@@ -97,7 +97,7 @@ struct BrowserView: View {
                     Image(systemName: "list.bullet.indent")
                 }
                 .disabled(appState.activeTab == nil)
-                .help("Toggle Table of Contents")
+                .help("Toggle Table of Contents (Cmd+Shift+T)")
             }
         }
     }

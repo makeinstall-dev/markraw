@@ -73,6 +73,9 @@ struct RecursiveTreeView: View {
                             favoritesStore.toggle(url)
                         }
                     }
+                    Button("Reveal in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    }
                 }
             } else if node.children != nil {
                 SubfolderTreeView(node: node, searchText: searchText)
