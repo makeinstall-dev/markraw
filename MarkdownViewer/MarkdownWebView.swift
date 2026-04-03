@@ -121,13 +121,15 @@ struct MarkdownWebView: NSViewRepresentable {
                 return
             }
 
-            // Allow initial page load
+            // Allow initial page load and in-page navigation
             if navigationAction.navigationType == .other {
                 decisionHandler(.allow)
                 return
             }
 
             // Handle anchor links (scroll within page)
+            // Check fragment first, regardless of path — anchor links from temp files
+            // have a path but should still scroll
             if let fragment = url.fragment, !fragment.isEmpty {
                 decisionHandler(.cancel)
                 let escaped = fragment.replacingOccurrences(of: "'", with: "\\'")
@@ -305,6 +307,18 @@ struct MarkdownWebView: NSViewRepresentable {
                     return '<h' + depth + ' id="' + slug + '">' + text + '</h' + depth + '>';
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
+
+                // Intercept anchor link clicks and scroll smoothly
+                document.addEventListener('click', function(e) {
+                    var target = e.target.closest('a');
+                    if (!target) return;
+                    var href = target.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        var el = document.getElementById(href.substring(1));
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
 
                 function renderMarkdown(md, fileDir) {
                     document.getElementById('content').innerHTML = marked.parse(md);
