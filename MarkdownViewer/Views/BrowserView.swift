@@ -30,6 +30,11 @@ struct BrowserView: View {
 
                 detailContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay {
+                        if appState.showCommandPalette {
+                            CommandPaletteView()
+                        }
+                    }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -155,9 +160,10 @@ struct BrowserView: View {
                 Text("You have unsaved changes. Do you want to save before leaving?")
             }
         } else {
-            Text("Select a file from the sidebar")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            GeometryReader { geo in
+                WelcomeView()
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
         }
     }
 

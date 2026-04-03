@@ -39,10 +39,5 @@ struct MainView: View {
             handleFileDrop(providers, appState: appState)
             return true
         }
-        .overlay {
-            if appState.showCommandPalette {
-                CommandPaletteView()
-            }
-        }
     }
 }
