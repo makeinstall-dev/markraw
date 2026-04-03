@@ -90,8 +90,6 @@ class AppState: ObservableObject {
     @Published var showUnsavedAlert = false
     /// The URL that the user wants to navigate to when there are unsaved changes
     var pendingFileURL: URL?
-    /// Whether the pending navigation should update the recents list
-    var pendingAddToRecents: Bool = true
     /// Content as it was last read from disk (delegates to active tab)
     private var contentOnDisk: String {
         get { activeTab?.contentOnDisk ?? "" }
@@ -163,33 +161,6 @@ class AppState: ObservableObject {
     var sortOrder: SortOrder {
         get { SortOrder(rawValue: sortOrderRaw) ?? .nameAscending }
         set { sortOrderRaw = newValue.rawValue }
-    }
-
-    @AppStorage("recentFiles") private var recentFilesRaw: String = "[]"
-
-    var recentFiles: [URL] {
-        get {
-            guard let data = recentFilesRaw.data(using: .utf8),
-                  let paths = try? JSONDecoder().decode([String].self, from: data) else { return [] }
-            return paths.map { URL(fileURLWithPath: $0) }
-        }
-        set {
-            let paths = newValue.map { $0.path }
-            if let data = try? JSONEncoder().encode(paths),
-               let json = String(data: data, encoding: .utf8) {
-                recentFilesRaw = json
-            }
-        }
-    }
-
-    private func addToRecentFiles(_ url: URL) {
-        var recents = recentFiles
-        recents.removeAll { $0 == url }
-        recents.insert(url, at: 0)
-        if recents.count > 10 {
-            recents = Array(recents.prefix(10))
-        }
-        recentFiles = recents
     }
 
     var hasSidebarContent: Bool {
@@ -358,12 +329,8 @@ class AppState: ObservableObject {
 
     // MARK: - Selection & Navigation
 
-    func selectFile(_ url: URL, addToRecents: Bool = true) {
-        // Always open in a new tab (or switch to existing tab for this URL)
+    func selectFile(_ url: URL) {
         openInTab(url)
-        if addToRecents {
-            addToRecentFiles(url)
-        }
     }
 
     func goBack() {
@@ -428,35 +395,28 @@ class AppState: ObservableObject {
     }
 
     /// Attempt to navigate to a file; if there are unsaved changes, show a confirmation alert.
-    func selectFileWithUnsavedCheck(_ url: URL, addToRecents: Bool = true) {
+    func selectFileWithUnsavedCheck(_ url: URL) {
         if hasUnsavedChanges {
             pendingFileURL = url
-            pendingAddToRecents = addToRecents
             showUnsavedAlert = true
         } else {
-            selectFile(url, addToRecents: addToRecents)
+            selectFile(url)
         }
     }
 
-    /// Called when user confirms they want to discard unsaved changes and navigate away
     func discardAndNavigate() {
         hasUnsavedChanges = false
         if let url = pendingFileURL {
-            let addToRecents = pendingAddToRecents
             pendingFileURL = nil
-            pendingAddToRecents = true
-            selectFile(url, addToRecents: addToRecents)
+            selectFile(url)
         }
     }
 
-    /// Called when user saves and then navigates
     func saveAndNavigate() {
         saveCurrentFile()
         if let url = pendingFileURL {
-            let addToRecents = pendingAddToRecents
             pendingFileURL = nil
-            pendingAddToRecents = true
-            selectFile(url, addToRecents: addToRecents)
+            selectFile(url)
         }
     }
 

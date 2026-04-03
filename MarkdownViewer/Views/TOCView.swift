@@ -67,10 +67,12 @@ struct TOCRow: View {
             .padding(.vertical, 4)
             .padding(.horizontal, 10)
             .padding(.leading, indent)
+            .contentShape(Rectangle())
             .background(isHovered ? Color.primary.opacity(0.06) : .clear)
             .clipShape(RoundedRectangle(cornerRadius: 4))
         }
         .buttonStyle(.plain)
+        .contentShape(Rectangle())
         .padding(.horizontal, 4)
         .onHover { isHovered = $0 }
     }

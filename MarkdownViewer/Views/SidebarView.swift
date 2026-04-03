@@ -96,29 +96,6 @@ struct SidebarView: View {
                     }
                 }
 
-                // Recents section
-                if !recentFileItems.isEmpty && searchText.isEmpty {
-                    Section {
-                        ForEach(recentFileItems) { file in
-                            Button {
-                                if appState.hasUnsavedChanges && appState.viewMode != .preview {
-                                    appState.selectFileWithUnsavedCheck(file.url, addToRecents: false)
-                                } else {
-                                    appState.selectFile(file.url, addToRecents: false)
-                                }
-                            } label: {
-                                FileRow(name: file.url.deletingPathExtension().lastPathComponent, ext: file.url.pathExtension)
-                            }
-                            .buttonStyle(.plain)
-                            .listRowBackground(appState.selectedFileURL == file.url ? Color.accentColor.opacity(0.15) : Color.clear)
-                            .contextMenu {
-                                favoriteContextMenuItem(for: file.url)
-                            }
-                        }
-                    } header: {
-                        SectionHeader(title: "Recents", icon: "clock", count: recentFileItems.count)
-                    }
-                }
 
                 if !filteredStandaloneFiles.isEmpty {
                     Section {
@@ -167,24 +144,6 @@ struct SidebarView: View {
             return files.sorted { ($0.modificationDate ?? .distantPast) > ($1.modificationDate ?? .distantPast) }
         case .dateOldest:
             return files.sorted { ($0.modificationDate ?? .distantPast) < ($1.modificationDate ?? .distantPast) }
-        }
-    }
-
-    // MARK: - Recent file items
-
-    private var recentFileItems: [MarkdownFileItem] {
-        appState.recentFiles.compactMap { url in
-            // Check standalone files
-            if let item = appState.standaloneFiles.first(where: { $0.url == url }) {
-                return item
-            }
-            // Check folder files
-            for folder in appState.openFolders {
-                if let item = folder.files.first(where: { $0.url == url }) {
-                    return item
-                }
-            }
-            return nil
         }
     }
 
