@@ -10,9 +10,9 @@ struct FolderTreeView: View {
 
     private var tree: [FileTreeNode] {
         searchText.isEmpty
-            ? FileTreeNode.buildTree(from: folder.files, parentPath: folder.url.path)
+            ? FileTreeNode.buildTree(from: folder.files, parentPath: folder.url.path, sortOrder: appState.sortOrder)
             : folder.files.map { file in
-                FileTreeNode(id: file.url.absoluteString, name: file.url.lastPathComponent, fileURL: file.url, children: nil)
+                FileTreeNode(id: file.url.absoluteString, name: file.url.lastPathComponent, fileURL: file.url, children: nil, modificationDate: file.modificationDate)
             }
     }
 

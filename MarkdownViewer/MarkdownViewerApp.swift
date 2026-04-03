@@ -468,6 +468,39 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let appState else { return .terminateNow }
+
+        let unsavedTabs = appState.tabs.filter { $0.content != $0.contentOnDisk }
+        guard !unsavedTabs.isEmpty else { return .terminateNow }
+
+        let count = unsavedTabs.count
+        let fileNames = unsavedTabs.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
+
+        let alert = NSAlert()
+        alert.messageText = "Unsaved Changes"
+        alert.informativeText = count == 1
+            ? "\"\(fileNames)\" has unsaved changes. Do you want to save before quitting?"
+            : "\(count) files have unsaved changes: \(fileNames)"
+        alert.addButton(withTitle: "Save All and Quit")
+        alert.addButton(withTitle: "Discard and Quit")
+        alert.addButton(withTitle: "Cancel")
+        alert.alertStyle = .warning
+
+        let response = alert.runModal()
+        switch response {
+        case .alertFirstButtonReturn:
+            for tab in unsavedTabs {
+                try? tab.content.write(to: tab.fileURL, atomically: true, encoding: .utf8)
+            }
+            return .terminateNow
+        case .alertSecondButtonReturn:
+            return .terminateNow
+        default:
+            return .terminateCancel
+        }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         appState?.saveSession()
     }

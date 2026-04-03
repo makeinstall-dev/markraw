@@ -6,8 +6,10 @@ import Combine
 
 struct MarkdownEditorView: NSViewRepresentable {
     @Binding var text: String
-    let themeColors: ThemeColors
+    @Environment(\.colorScheme) private var colorScheme
     var searchQuery: String = ""
+
+    private var isDark: Bool { colorScheme == .dark }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -31,68 +33,66 @@ struct MarkdownEditorView: NSViewRepresentable {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.usesFindBar = true
 
-        // Monospaced font
         let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
         textView.font = font
-        textView.typingAttributes = [
-            .font: font,
-            .foregroundColor: NSColor.textColor
-        ]
+        textView.typingAttributes = [.font: font, .foregroundColor: NSColor.textColor]
 
-        // Line wrapping
         textView.isHorizontallyResizable = false
         textView.isVerticallyResizable = true
         textView.autoresizingMask = [.width]
         textView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
         textView.textContainer?.widthTracksTextView = true
-
-        // Padding / margins
         textView.textContainerInset = NSSize(width: 16, height: 16)
 
-        // Delegate
         textView.delegate = context.coordinator
         context.coordinator.textView = textView
 
         scrollView.documentView = textView
 
-        // Apply initial text + theme
-        applyTheme(to: textView)
+        applyAppearance(to: textView)
         applyText(to: textView, context: context)
+
+        // Focus the editor
+        DispatchQueue.main.async {
+            textView.window?.makeFirstResponder(textView)
+        }
 
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else { return }
-        context.coordinator.parent = self
+        let coordinator = context.coordinator
+        coordinator.parent = self
 
-        applyTheme(to: textView)
+        // Only update appearance when dark/light mode changes
+        let darkKey = isDark ? "dark" : "light"
+        if darkKey != coordinator.lastAppearance {
+            coordinator.lastAppearance = darkKey
+            applyAppearance(to: textView)
+            coordinator.applySyntaxHighlighting()
+        }
 
         // Only update text if it changed externally (not from user typing)
-        if !context.coordinator.isUpdatingFromTextView && textView.string != text {
+        if !coordinator.isUpdatingFromTextView && textView.string != text {
             applyText(to: textView, context: context)
         }
 
-        // Apply search highlighting
-        context.coordinator.applySearchHighlighting(query: searchQuery)
+        coordinator.applySearchHighlighting(query: searchQuery)
     }
 
     // MARK: - Helpers
 
-    private func applyTheme(to textView: NSTextView) {
-        let bgColor = NSColor(hex: themeColors.background)
-        let fgColor = NSColor(hex: themeColors.foreground)
-        textView.backgroundColor = bgColor
-        textView.textColor = fgColor
-        textView.insertionPointColor = themeColors.isDark ? .white : .black
-        textView.enclosingScrollView?.backgroundColor = bgColor
+    private func applyAppearance(to textView: NSTextView) {
+        let bg: NSColor = isDark ? NSColor(red: 0.12, green: 0.12, blue: 0.14, alpha: 1) : .white
+        let fg: NSColor = isDark ? NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1) : NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
 
-        // Update typing attributes so new text uses the theme foreground color
-        let font = textView.font ?? NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-        textView.typingAttributes = [
-            .font: font,
-            .foregroundColor: fgColor
-        ]
+        textView.backgroundColor = bg
+        textView.insertionPointColor = isDark ? .white : .black
+        textView.enclosingScrollView?.backgroundColor = bg
+
+        let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        textView.typingAttributes = [.font: font, .foregroundColor: fg]
     }
 
     private func applyText(to textView: NSTextView, context: Context) {
@@ -104,7 +104,6 @@ struct MarkdownEditorView: NSViewRepresentable {
         coordinator.applySyntaxHighlighting()
         coordinator.isApplyingExternalUpdate = false
 
-        // Restore cursor position (clamped to valid range)
         let maxLocation = (textView.string as NSString).length
         let clampedLocation = min(selectedRange.location, maxLocation)
         let clampedLength = min(selectedRange.length, maxLocation - clampedLocation)
@@ -118,11 +117,10 @@ struct MarkdownEditorView: NSViewRepresentable {
         weak var textView: NSTextView?
         var isUpdatingFromTextView = false
         var isApplyingExternalUpdate = false
+        var lastAppearance: String = ""
 
         private var debounceTimer: Timer?
         private var highlightDebounceTimer: Timer?
-        private var highlighter: SyntaxHighlighter?
-        private var lastThemeKey: String = ""
 
         init(parent: MarkdownEditorView) {
             self.parent = parent
@@ -132,13 +130,14 @@ struct MarkdownEditorView: NSViewRepresentable {
             guard !isApplyingExternalUpdate else { return }
             guard let textView = notification.object as? NSTextView else { return }
 
-            // Reset typing attributes to base font immediately so new keystrokes
-            // don't inherit heading/bold/italic styles from the cursor position
+            // Reset typing attributes to base font
             let baseFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-            let baseFg = NSColor(hex: parent.themeColors.foreground) ?? .textColor
+            let baseFg: NSColor = parent.isDark
+                ? NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1)
+                : NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
             textView.typingAttributes = [.font: baseFont, .foregroundColor: baseFg]
 
-            // Debounce binding update (~300ms)
+            // Debounce binding update
             debounceTimer?.invalidate()
             debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: false) { [weak self] _ in
                 guard let self else { return }
@@ -147,7 +146,7 @@ struct MarkdownEditorView: NSViewRepresentable {
                 self.isUpdatingFromTextView = false
             }
 
-            // Debounce syntax highlighting (~200ms)
+            // Debounce syntax highlighting
             highlightDebounceTimer?.invalidate()
             highlightDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
                 self?.applySyntaxHighlighting()
@@ -161,9 +160,7 @@ struct MarkdownEditorView: NSViewRepresentable {
 
             let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
 
-            // Remove previous search highlights
             layoutManager.removeTemporaryAttribute(.backgroundColor, forCharacterRange: fullRange)
-            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
 
             lastSearchQuery = query
 
@@ -172,7 +169,6 @@ struct MarkdownEditorView: NSViewRepresentable {
 
             let text = textView.string as NSString
             let highlightBg = NSColor.systemYellow.withAlphaComponent(0.4)
-            let highlightFg = parent.themeColors.isDark ? NSColor.black : NSColor.black
             var searchRange = NSRange(location: 0, length: text.length)
             var firstMatch: NSRange?
 
@@ -181,64 +177,160 @@ struct MarkdownEditorView: NSViewRepresentable {
                 guard foundRange.location != NSNotFound else { break }
 
                 layoutManager.addTemporaryAttribute(.backgroundColor, value: highlightBg, forCharacterRange: foundRange)
-                layoutManager.addTemporaryAttribute(.foregroundColor, value: highlightFg, forCharacterRange: foundRange)
 
-                if firstMatch == nil {
-                    firstMatch = foundRange
-                }
+                if firstMatch == nil { firstMatch = foundRange }
 
                 searchRange.location = foundRange.location + foundRange.length
                 searchRange.length = text.length - searchRange.location
             }
 
-            // Scroll to first match
-            if let match = firstMatch {
-                textView.scrollRangeToVisible(match)
+            if let first = firstMatch {
+                textView.scrollRangeToVisible(first)
             }
         }
 
         func applySyntaxHighlighting() {
-            guard let textView else { return }
-            let themeKey = parent.themeColors.colorMode + parent.themeColors.background
+            guard let textView, let layoutManager = textView.layoutManager else { return }
 
-            // Rebuild highlighter if theme changed
-            if highlighter == nil || lastThemeKey != themeKey {
-                highlighter = SyntaxHighlighter(themeColors: parent.themeColors)
-                lastThemeKey = themeKey
+            let isDark = parent.isDark
+            let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
+            let text = textView.string
+
+            // Clear previous highlighting (no backgroundColor — avoids blink)
+            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
+            layoutManager.removeTemporaryAttribute(.font, forCharacterRange: fullRange)
+
+            let baseFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+            let nsText = text as NSString
+
+            // Simple, fixed color palette for light/dark
+            let colors = EditorSyntaxColors(isDark: isDark)
+
+            // Code fences — highlight first so contents are skipped
+            var codeRanges: [NSRange] = []
+            if let regex = try? NSRegularExpression(pattern: "^(`{3,}|~{3,}).*$\\n([\\s\\S]*?)^\\1\\s*$", options: [.anchorsMatchLines]) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    codeRanges.append(match.range)
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
+                }
             }
 
-            guard let highlighter else { return }
+            func isInCodeBlock(_ range: NSRange) -> Bool {
+                codeRanges.contains { NSIntersectionRange($0, range).length > 0 }
+            }
 
-            let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-            let highlighted = highlighter.highlight(textView.string, font: font)
+            // Headings
+            if let regex = try? NSRegularExpression(pattern: "^(#{1,6})\\s+(.+)$", options: .anchorsMatchLines) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    let level = nsText.substring(with: match.range(at: 1)).count
+                    let size: CGFloat = max(13, 20 - CGFloat(level) * 1.5)
+                    let headingFont = NSFont.monospacedSystemFont(ofSize: size, weight: .bold)
+                    layoutManager.addTemporaryAttribute(.font, value: headingFont, forCharacterRange: match.range)
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.heading, forCharacterRange: match.range)
+                }
+            }
 
-            // Preserve selection
-            let selectedRange = textView.selectedRange()
+            // Bold
+            if let regex = try? NSRegularExpression(pattern: "(\\*\\*|__)(.*?)\\1", options: []) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    let boldFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .bold)
+                    layoutManager.addTemporaryAttribute(.font, value: boldFont, forCharacterRange: match.range)
+                }
+            }
 
-            // Apply to text storage
-            textView.textStorage?.beginEditing()
-            textView.textStorage?.setAttributedString(highlighted)
-            textView.textStorage?.endEditing()
+            // Italic
+            if let regex = try? NSRegularExpression(pattern: "(?<!\\*)\\*(?!\\*)(.*?)(?<!\\*)\\*(?!\\*)|(?<!_)_(?!_)(.*?)(?<!_)_(?!_)", options: []) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    let italicFont = NSFontManager.shared.convert(baseFont, toHaveTrait: .italicFontMask)
+                    layoutManager.addTemporaryAttribute(.font, value: italicFont, forCharacterRange: match.range)
+                }
+            }
 
-            // Restore cursor position
-            let maxLocation = (textView.string as NSString).length
-            let clampedLocation = min(selectedRange.location, maxLocation)
-            let clampedLength = min(selectedRange.length, maxLocation - clampedLocation)
-            textView.setSelectedRange(NSRange(location: clampedLocation, length: clampedLength))
+            // Inline code
+            if let regex = try? NSRegularExpression(pattern: "`([^`]+)`", options: []) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
+                }
+            }
+
+            // Links [text](url)
+            if let regex = try? NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\(([^)]+)\\)", options: []) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.link, forCharacterRange: match.range)
+                }
+            }
+
+            // List markers
+            if let regex = try? NSRegularExpression(pattern: "^(\\s*)([-*+]|\\d+\\.)\\s", options: .anchorsMatchLines) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.listMarker, forCharacterRange: match.range(at: 2))
+                }
+            }
+
+            // Blockquotes
+            if let regex = try? NSRegularExpression(pattern: "^>\\s?(.*)$", options: .anchorsMatchLines) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
+                }
+            }
+
+            // Horizontal rules
+            if let regex = try? NSRegularExpression(pattern: "^(---+|\\*\\*\\*+|___+)\\s*$", options: .anchorsMatchLines) {
+                for match in regex.matches(in: text, range: fullRange) {
+                    guard !isInCodeBlock(match.range) else { continue }
+                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
+                }
+            }
         }
     }
 }
 
-// MARK: - NSColor Hex Helper
+// MARK: - Editor Syntax Colors (light/dark only)
+
+struct EditorSyntaxColors {
+    let heading: NSColor
+    let code: NSColor
+    let codeBg: NSColor
+    let link: NSColor
+    let listMarker: NSColor
+    let comment: NSColor
+
+    init(isDark: Bool) {
+        if isDark {
+            heading = NSColor(red: 0.55, green: 0.75, blue: 1.0, alpha: 1)    // blue
+            code = NSColor(red: 0.75, green: 0.85, blue: 0.65, alpha: 1)      // green
+            codeBg = NSColor(white: 1.0, alpha: 0.05)
+            link = NSColor(red: 0.45, green: 0.70, blue: 1.0, alpha: 1)       // bright blue
+            listMarker = NSColor(red: 0.85, green: 0.65, blue: 0.45, alpha: 1) // orange
+            comment = NSColor(red: 0.50, green: 0.55, blue: 0.60, alpha: 1)   // gray
+        } else {
+            heading = NSColor(red: 0.0, green: 0.30, blue: 0.65, alpha: 1)    // dark blue
+            code = NSColor(red: 0.15, green: 0.45, blue: 0.15, alpha: 1)      // dark green
+            codeBg = NSColor(white: 0.0, alpha: 0.04)
+            link = NSColor(red: 0.0, green: 0.35, blue: 0.75, alpha: 1)       // blue
+            listMarker = NSColor(red: 0.65, green: 0.35, blue: 0.0, alpha: 1) // brown
+            comment = NSColor(red: 0.45, green: 0.48, blue: 0.52, alpha: 1)   // gray
+        }
+    }
+}
+
+// MARK: - NSColor hex helper
 
 extension NSColor {
-    convenience init(hex: String) {
+    convenience init?(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         var int: UInt64 = 0
         Scanner(string: hex).scanHexInt64(&int)
         let r = CGFloat((int >> 16) & 0xFF) / 255.0
         let g = CGFloat((int >> 8) & 0xFF) / 255.0
         let b = CGFloat(int & 0xFF) / 255.0
-        self.init(calibratedRed: r, green: g, blue: b, alpha: 1.0)
+        self.init(red: r, green: g, blue: b, alpha: 1.0)
     }
 }

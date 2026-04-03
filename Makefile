@@ -67,7 +67,7 @@ generate: ## Generate Xcode project from project.yml
 build: ## Build debug version
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug build
 
-release: ## Build universal release (ARM + Intel)
+build-release: ## Build universal release (ARM + Intel)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
 clean: ## Clean build cache (DerivedData) and kill running app
@@ -84,10 +84,10 @@ test: ## Run unit tests
 open: ## Open project in Xcode
 	open $(PROJECT)
 
-run: build ## Build and launch the app
+run: build ## Build and launch the app (logs visible in terminal)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
 	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
-	open "$$APP"
+	"$$APP/Contents/MacOS/$(APP_NAME)"
 
 # --- Icon ---
 
@@ -107,7 +107,7 @@ icon-cache-clear: ## Clear macOS icon cache
 
 # --- Distribution ---
 
-dist: release ## Build release and create distributable zip
+dist: build-release ## Build release and create distributable zip
 	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	rm -f $(APP_NAME).zip && \
 	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME).zip" "$(APP_NAME).app" && \
@@ -159,7 +159,7 @@ release: ## Tag, push, and create GitHub release
 		--notes "$$NOTES" && \
 	echo "Published v$(CUR_VERSION) to GitHub Releases"
 
-install: release ## Build release and copy to /Applications
+install: build-release ## Build release and copy to /Applications
 	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	rm -rf "/Applications/$(APP_NAME).app" && \
 	cp -R "$$APP" "/Applications/$(APP_NAME).app" && \
@@ -215,5 +215,5 @@ ql-reset: ## Reset QuickLook daemon
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: generate build clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release bump-patch bump-minor bump-major version setup ql-reset help
+.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release bump-patch bump-minor bump-major version setup ql-reset help
 .DEFAULT_GOAL := help
