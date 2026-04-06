@@ -1,6 +1,6 @@
 # Sample Markdown File
 
-This is a **test file** for the Markdown Viewer app.
+This is a **test file** for the Markraw app.
 
 ## Features
 

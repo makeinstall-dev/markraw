@@ -12,14 +12,14 @@ func createIcon(size: Int) -> NSImage {
         colorSpaceName: .deviceRGB,
         bytesPerRow: 0, bitsPerPixel: 0
     )!
-    rep.size = NSSize(width: s, height: s) // 1x scale
+    rep.size = NSSize(width: s, height: s)
     let image = NSImage(size: NSSize(width: s, height: s))
     image.addRepresentation(rep)
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
     guard let ctx = NSGraphicsContext.current?.cgContext else {
-        image.unlockFocus()
+        NSGraphicsContext.restoreGraphicsState()
         return image
     }
 
@@ -29,43 +29,88 @@ func createIcon(size: Int) -> NSImage {
     let radius = s * 0.22
     let bgPath = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
-    // Gradient: deep blue to purple
+    // Gradient: dark charcoal to near-black
     let colorSpace = CGColorSpaceCreateDeviceRGB()
     let colors = [
-        CGColor(red: 0.18, green: 0.35, blue: 0.85, alpha: 1.0),
-        CGColor(red: 0.45, green: 0.20, blue: 0.80, alpha: 1.0)
+        CGColor(red: 0.15, green: 0.15, blue: 0.18, alpha: 1.0),
+        CGColor(red: 0.08, green: 0.08, blue: 0.10, alpha: 1.0)
     ] as CFArray
     if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: [0.0, 1.0]) {
         ctx.saveGState()
         ctx.addPath(bgPath)
         ctx.clip()
-        ctx.drawLinearGradient(gradient,
-            start: CGPoint(x: 0, y: s),
-            end: CGPoint(x: s, y: 0),
-            options: [])
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: s), end: CGPoint(x: s, y: 0), options: [])
         ctx.restoreGState()
     }
 
-    // Subtle inner border
+    // === "M" with thick brush strokes ===
+    let cx = s * 0.5
+    let cy = s * 0.48
+
+    let mW = s * 0.42
+    let mH = s * 0.36
+    let mLeft = cx - mW * 0.5
+    let mRight = cx + mW * 0.5
+    let mBottom = cy - mH * 0.5
+    let mTop = cy + mH * 0.5
+    let strokeW = s * 0.08
+
+    // Left leg — clean white
     ctx.saveGState()
-    ctx.addPath(bgPath)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.15))
-    ctx.setLineWidth(s * 0.01)
+    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.95))
+    ctx.setLineWidth(strokeW)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: mLeft, y: mBottom))
+    ctx.addLine(to: CGPoint(x: mLeft, y: mTop))
     ctx.strokePath()
     ctx.restoreGState()
 
-    // === ".MD" text centered ===
-    let fontSize = s * 0.32
-    let font = NSFont.systemFont(ofSize: fontSize, weight: .heavy)
-    let textAttrs: [NSAttributedString.Key: Any] = [
-        .font: font,
-        .foregroundColor: NSColor(red: 1, green: 1, blue: 1, alpha: 0.95)
+    // Left diagonal — clean white
+    ctx.saveGState()
+    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.9))
+    ctx.setLineWidth(strokeW)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: mLeft, y: mTop))
+    ctx.addLine(to: CGPoint(x: cx, y: cy))
+    ctx.strokePath()
+    ctx.restoreGState()
+
+    // Right diagonal — orange, raw
+    ctx.saveGState()
+    ctx.setStrokeColor(CGColor(red: 0.95, green: 0.45, blue: 0.25, alpha: 0.9))
+    ctx.setLineWidth(strokeW * 1.1)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: cx, y: cy))
+    ctx.addLine(to: CGPoint(x: mRight, y: mTop))
+    ctx.strokePath()
+    ctx.restoreGState()
+
+    // Right leg — raw/rough orange
+    ctx.saveGState()
+    ctx.setStrokeColor(CGColor(red: 0.90, green: 0.35, blue: 0.15, alpha: 0.85))
+    ctx.setLineWidth(strokeW * 1.2)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: mRight, y: mTop))
+    ctx.addLine(to: CGPoint(x: mRight, y: mBottom))
+    ctx.strokePath()
+    ctx.restoreGState()
+
+    // Splatter dots — sized for Dock visibility
+    let splatters: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+        (mRight + s * 0.08, mBottom - s * 0.02, s * 0.032, 0.7),
+        (mRight + s * 0.12, mBottom + mH * 0.25, s * 0.025, 0.6),
+        (mRight - s * 0.06, mBottom - s * 0.06, s * 0.028, 0.7),
+        (mRight + s * 0.06, mTop + s * 0.02, s * 0.022, 0.5),
+        (mRight + s * 0.14, mBottom + mH * 0.55, s * 0.020, 0.55),
+        (mRight - s * 0.03, mBottom - s * 0.10, s * 0.030, 0.65),
     ]
-    let text = ".MD" as NSString
-    let textSize = text.size(withAttributes: textAttrs)
-    let textX = (s - textSize.width) / 2
-    let textY = (s - textSize.height) / 2
-    text.draw(at: NSPoint(x: textX, y: textY), withAttributes: textAttrs)
+    for sp in splatters {
+        ctx.saveGState()
+        ctx.setFillColor(CGColor(red: 0.90, green: 0.35, blue: 0.15, alpha: sp.3))
+        ctx.addEllipse(in: CGRect(x: sp.0 - sp.2, y: sp.1 - sp.2, width: sp.2 * 2, height: sp.2 * 2))
+        ctx.fillPath()
+        ctx.restoreGState()
+    }
 
     NSGraphicsContext.restoreGraphicsState()
     return image

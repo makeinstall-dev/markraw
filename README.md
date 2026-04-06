@@ -1,8 +1,8 @@
-# Markdown Viewer
+# Markraw
 
 A lightweight, native macOS app for previewing and editing Markdown files with GitHub-flavored styling, syntax highlighting, tabs, and dark mode support.
 
-![Markdown Viewer Screenshot](docs/screenshot.png)
+![Markraw Screenshot](docs/screenshot.png)
 
 ## Features
 
@@ -31,11 +31,11 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 - **Live sidebar updates** — sidebar auto-rescans folders when you switch back to the app
 - **Subfolder file counts** — subfolders in the sidebar display the number of Markdown files they contain (recursive count)
 - **Folder context menu** — right-click a folder in the sidebar to refresh or remove it; click the folder name/icon to expand or collapse
-- **About screen** — **Markdown Viewer > About Markdown Viewer** shows app name, version, author, and a link to the GitHub repository
+- **About screen** — **Markraw > About Markraw** shows app name, version, author, and a link to the GitHub repository
 - **QuickLook extension** — press Space on any `.md` file in Finder to preview it
 - **Configurable ignored folders** — skip `node_modules`, `.git`, `build`, etc. (customizable in Settings)
-- **Command line tool** — install `mdv` from the app menu to open files and folders from the terminal (`mdv README.md`, `mdv docs/`)
-- **Terminal support** — `open -a "Markdown Viewer" /path/to/file-or-folder` or use the `mdv` command
+- **Command line tool** — install `markraw` from the app menu to open files and folders from the terminal (`markraw README.md`, `markraw docs/`)
+- **Terminal support** — `open -a "Markraw" /path/to/file-or-folder` or use the `markraw` command
 
 ## Requirements
 
@@ -71,23 +71,23 @@ See the [Getting Started Guide](GETTING_STARTED.md) for installation instruction
 
 ## Command Line Tool
 
-Markdown Viewer includes an optional `mdv` command line tool. Install it from **Markdown Viewer > Install Command Line Tool...** or from the **Command Line Tool** section in **Settings** (`Cmd + ,`). Installation requires an admin password.
+Markraw includes an optional `markraw` command line tool. Install it from **Markraw > Install Command Line Tool...** or from the **Command Line Tool** section in **Settings** (`Cmd + ,`). Installation requires an admin password.
 
 ```bash
 # Open a file
-mdv README.md
+markraw README.md
 
 # Open a folder
-mdv docs/
+markraw docs/
 
 # Open multiple files
-mdv file1.md file2.md
+markraw file1.md file2.md
 
 # Launch the app with no arguments
-mdv
+markraw
 ```
 
-The tool is installed to `/usr/local/bin/mdv`. You can uninstall it from Settings.
+The tool is installed to `/usr/local/bin/markraw`. You can uninstall it from Settings.
 
 The CLI validates that files exist before opening them and shows clear error messages if the app cannot be found (the app must be launched at least once so macOS can register it).
 
@@ -99,8 +99,8 @@ The CLI validates that files exist before opening them and shows clear error mes
 ## Project Structure
 
 ```
-MarkdownViewer/
-├── MarkdownViewerApp.swift    # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow, HelpWindow
+Markraw/
+├── MarkrawApp.swift              # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow, HelpWindow
 ├── AppState.swift             # Tab management, file selection, navigation, edit/save, folder scanning
 ├── MainView.swift             # Top-level router (WelcomeView vs BrowserView), command palette overlay
 ├── MarkdownWebView.swift      # WKWebView wrapper, in-file search, link handling
@@ -145,7 +145,7 @@ MarkdownViewer/
     ├── highlight.min.js       # highlight.js library
     └── marked.min.js          # Markdown parser library
 
-MarkdownViewerTests/
+MarkrawTests/
 ├── TOCItemTests.swift
 ├── FileTreeNodeTests.swift
 ├── AppStateTests.swift

@@ -1,5 +1,5 @@
 import XCTest
-@testable import MarkdownViewer
+@testable import Markraw
 
 final class SlugTests: XCTestCase {
 

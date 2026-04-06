@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "C67E8A6179C1E98775DBDA09"
-               BuildableName = "MarkdownViewer.app"
-               BlueprintName = "MarkdownViewer"
-               ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+               BlueprintIdentifier = "D900455D197FDEAB86BFD599"
+               BuildableName = "Markraw.app"
+               BlueprintName = "Markraw"
+               ReferencedContainer = "container:Markraw.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DC766F055D01A804FED92AC0"
-               BuildableName = "MarkdownViewerTests.xctest"
-               BlueprintName = "MarkdownViewerTests"
-               ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+               BlueprintIdentifier = "EE38785E12E4660E4D6C2A1A"
+               BuildableName = "MarkrawTests.xctest"
+               BlueprintName = "MarkrawTests"
+               ReferencedContainer = "container:Markraw.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -43,10 +43,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2BA90E7382A8DD59E51CF5DB"
+               BlueprintIdentifier = "2036F5E71B21AC3ACFE4780E"
                BuildableName = "QuickLookExtension.appex"
                BlueprintName = "QuickLookExtension"
-               ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+               ReferencedContainer = "container:Markraw.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -60,10 +60,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "C67E8A6179C1E98775DBDA09"
-            BuildableName = "MarkdownViewer.app"
-            BlueprintName = "MarkdownViewer"
-            ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+            BlueprintIdentifier = "D900455D197FDEAB86BFD599"
+            BuildableName = "Markraw.app"
+            BlueprintName = "Markraw"
+            ReferencedContainer = "container:Markraw.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -72,10 +72,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DC766F055D01A804FED92AC0"
-               BuildableName = "MarkdownViewerTests.xctest"
-               BlueprintName = "MarkdownViewerTests"
-               ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+               BlueprintIdentifier = "EE38785E12E4660E4D6C2A1A"
+               BuildableName = "MarkrawTests.xctest"
+               BlueprintName = "MarkrawTests"
+               ReferencedContainer = "container:Markraw.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -96,10 +96,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "C67E8A6179C1E98775DBDA09"
-            BuildableName = "MarkdownViewer.app"
-            BlueprintName = "MarkdownViewer"
-            ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+            BlueprintIdentifier = "D900455D197FDEAB86BFD599"
+            BuildableName = "Markraw.app"
+            BlueprintName = "Markraw"
+            ReferencedContainer = "container:Markraw.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -115,10 +115,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "C67E8A6179C1E98775DBDA09"
-            BuildableName = "MarkdownViewer.app"
-            BlueprintName = "MarkdownViewer"
-            ReferencedContainer = "container:MarkdownViewer.xcodeproj">
+            BlueprintIdentifier = "D900455D197FDEAB86BFD599"
+            BuildableName = "Markraw.app"
+            BlueprintName = "Markraw"
+            ReferencedContainer = "container:Markraw.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

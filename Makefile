@@ -1,5 +1,5 @@
 # ============================================================================
-# Markdown Viewer — Makefile
+# Markraw — Makefile
 # ============================================================================
 #
 # Run `make help` to see all available commands.
@@ -39,7 +39,7 @@
 #   make release        2. Tag, push, and create GitHub Release
 #
 # DISTRIBUTING (without GitHub Release):
-#   make dist           Build release + create MarkdownViewer.zip for sharing
+#   make dist           Build release + create Markraw.zip for sharing
 #   make install        Build release + copy to /Applications
 #
 # ICON:
@@ -53,11 +53,11 @@
 #
 # ============================================================================
 
-PROJECT = MarkdownViewer.xcodeproj
-SCHEME = MarkdownViewer
-APP_NAME = MarkdownViewer
-DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*
-ICON_DEST = MarkdownViewer/Assets.xcassets/AppIcon.appiconset
+PROJECT = Markraw.xcodeproj
+SCHEME = Markraw
+APP_NAME = Markraw
+DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*
+ICON_DEST = Markraw/Assets.xcassets/AppIcon.appiconset
 
 # --- Build ---
 
@@ -86,12 +86,12 @@ open: ## Open project in Xcode
 
 run: build ## Build and launch the app (logs visible in terminal)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	"$$APP/Contents/MacOS/$(APP_NAME)"
 
 run-bg: build ## Build and launch the app (non-blocking)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	open "$$APP"
 
 # --- Icon ---
@@ -113,7 +113,7 @@ icon-cache-clear: ## Clear macOS icon cache
 # --- Distribution ---
 
 dist: build-release ## Build release and create distributable zip
-	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	rm -f $(APP_NAME).zip && \
 	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME).zip" "$(APP_NAME).app" && \
 	echo "Created $(APP_NAME).zip"
@@ -146,7 +146,7 @@ prepare: ## Update changelog, commit, and build release zip
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
 	$(MAKE) dist
-	git add project.yml CHANGELOG.md MarkdownViewer.xcodeproj
+	git add project.yml CHANGELOG.md Markraw.xcodeproj
 	git commit -m "Release v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
 
@@ -165,7 +165,7 @@ release: ## Tag, push, and create GitHub release
 	echo "Published v$(CUR_VERSION) to GitHub Releases"
 
 install: build-release ## Build release and copy to /Applications
-	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
 	rm -rf "/Applications/$(APP_NAME).app" && \
 	cp -R "$$APP" "/Applications/$(APP_NAME).app" && \
 	echo "Installed to /Applications/$(APP_NAME).app"

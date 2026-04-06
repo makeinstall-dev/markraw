@@ -209,7 +209,7 @@ struct GeneralTab: View {
                                 .font(.title2)
                                 .foregroundStyle(.green)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("`mdv` is installed")
+                                Text("`markraw` is installed")
                                     .font(.body)
                                     .fontWeight(.medium)
                                 Text(CLIInstaller.installPath)
@@ -244,7 +244,7 @@ struct GeneralTab: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Open files from the terminal")
                                     .font(.body)
-                                Text("mdv README.md  ·  mdv docs/")
+                                Text("markraw README.md  ·  markraw docs/")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .fontDesign(.monospaced)
@@ -258,7 +258,7 @@ struct GeneralTab: View {
                         } label: {
                             HStack {
                                 Image(systemName: "arrow.down.circle")
-                                Text("Install `mdv` Command")
+                                Text("Install `markraw` Command")
                             }
                             .frame(maxWidth: .infinity)
                         }

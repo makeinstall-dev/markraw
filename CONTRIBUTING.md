@@ -1,4 +1,4 @@
-# Contributing to Markdown Viewer
+# Contributing to Markraw
 
 Thanks for your interest in contributing! This guide will help you get set up and familiar with the project.
 
@@ -26,21 +26,21 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 3. **Open in Xcode:**
    ```bash
-   open MarkdownViewer.xcodeproj
+   open Markraw.xcodeproj
    ```
 
-4. **Build and run:** Press `Cmd + R` in Xcode. Make sure the **MarkdownViewer** scheme is selected (not QuickLookExtension).
+4. **Build and run:** Press `Cmd + R` in Xcode. Make sure the **Markraw** scheme is selected (not QuickLookExtension).
 
 ## Project Overview
 
-The codebase is organized into four directories under `MarkdownViewer/`:
+The codebase is organized into four directories under `Markraw/`:
 
 ### Root Files
 
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkdownViewerApp.swift` | App entry point, `AppDelegate` for file/folder open events, menu commands and keyboard shortcuts, `CLIInstaller` for the `mdv` CLI, `AboutWindow`, `HelpWindow` |
+| `MarkrawApp.swift` | App entry point, `AppDelegate` for file/folder open events, menu commands and keyboard shortcuts, `CLIInstaller` for the `markraw` CLI, `AboutWindow`, `HelpWindow` |
 | `AppState.swift` | Central `ObservableObject`: tab management, file selection, navigation history (delegated to tabs), edit/save workflow, folder scanning, sort order, recent files |
 | `MainView.swift` | Top-level router: shows `WelcomeView` or `BrowserView` depending on whether content is open. Hosts the command palette overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
@@ -98,7 +98,7 @@ The codebase is organized into four directories under `MarkdownViewer/`:
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkdownViewerTests/` | 89 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService |
+| `MarkrawTests/` | 89 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService |
 | `scripts/` | Icon generator script |
 
 ## How It Works
@@ -156,7 +156,7 @@ Folder tree views are in `Views/FolderTreeView.swift`:
 The toolbar is defined in `BrowserView` (in `Views/BrowserView.swift`):
 - **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons
 - **Automatic group** — View mode picker (segmented control for Preview/Edit/Split), `SearchInFileField` for in-file search, TOC toggle button
-- Keyboard shortcuts for navigation, tabs, edit mode, and save are registered in `MarkdownViewerApp.swift` under various `CommandGroup` blocks
+- Keyboard shortcuts for navigation, tabs, edit mode, and save are registered in `MarkrawApp.swift` under various `CommandGroup` blocks
 
 ### Modifying the tab bar
 
@@ -209,15 +209,15 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 
 ### Modifying the About screen
 
-The About window is defined in `MarkdownViewerApp.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markdown Viewer > About Markdown Viewer** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
+The About window is defined in `MarkrawApp.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
 
-### Modifying the CLI tool (mdv)
+### Modifying the CLI tool (markraw)
 
-The CLI script is generated inline in `CLIInstaller.scriptContent` (in `MarkdownViewerApp.swift`). It uses `open -a "MarkdownViewer"` with a fallback to `open -a "Markdown Viewer"` to handle both the Xcode build name and the `/Applications` install name. The script validates file existence before opening and prints error messages to stderr. The Settings view (`SettingsView.swift`) uses a `cliToggle` state variable to force an immediate UI update after install or uninstall.
+The CLI script is generated inline in `CLIInstaller.scriptContent` (in `MarkrawApp.swift`). It uses `open -a "Markraw"` to launch the app. The script validates file existence before opening and prints error messages to stderr. The Settings view (`SettingsView.swift`) uses a `cliToggle` state variable to force an immediate UI update after install or uninstall.
 
 ### Updating bundled resources
 
-The CSS and JS libraries are in `MarkdownViewer/Resources/`. To update:
+The CSS and JS libraries are in `Markraw/Resources/`. To update:
 - `marked.min.js` — download from [marked on npm](https://www.npmjs.com/package/marked)
 - `highlight.min.js` — download from [highlight.js](https://highlightjs.org/)
 - `github-markdown.css` — download from [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)
@@ -227,11 +227,11 @@ The CSS and JS libraries are in `MarkdownViewer/Resources/`. To update:
 ```bash
 cd /path/to/markdown-viewer
 swift scripts/generate-icon.swift
-iconutil -c icns AppIcon.iconset -o MarkdownViewer/Resources/AppIcon.icns
+iconutil -c icns AppIcon.iconset -o Markraw/Resources/AppIcon.icns
 rm -rf AppIcon.iconset
 ```
 
-Then update the PNGs in `MarkdownViewer/Assets.xcassets/AppIcon.appiconset/` from the iconset.
+Then update the PNGs in `Markraw/Assets.xcassets/AppIcon.appiconset/` from the iconset.
 
 ### After adding or removing Swift files
 
@@ -302,7 +302,7 @@ make release-notes     # Preview auto-generated release notes
 - **Organize by directory** — views in `Views/`, models in `Models/`, helpers in `Helpers/`, services in `Services/`
 - **Use `// MARK: -`** to section code within files
 - **Keep files focused** — each file should have a clear, single responsibility
-- **Write tests** — add unit tests in `MarkdownViewerTests/` for new models, services, and helpers
+- **Write tests** — add unit tests in `MarkrawTests/` for new models, services, and helpers
 
 ## Submitting Changes
 
@@ -339,7 +339,7 @@ When distributing the app, it helps to verify the install experience as a new us
 The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and go through the full install:
 
 1. Build the release zip: `make dist`
-2. Send `MarkdownViewer.zip` to the other Mac
+2. Send `Markraw.zip` to the other Mac
 3. Verify: unzip, right-click > Open (Gatekeeper prompt), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
 
 The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
@@ -358,8 +358,8 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
    ```bash
    make dist
    cd /tmp
-   unzip -o ~/projects/markdown-viewer/MarkdownViewer.zip
-   open MarkdownViewer.app
+   unzip -o ~/projects/markdown-viewer/Markraw.zip
+   open Markraw.app
    ```
 
 **Option 3: Use a macOS virtual machine**
@@ -382,7 +382,7 @@ For a truly clean environment:
 - [ ] Favorites work (right-click to star, check Favorites panel)
 - [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
 - [ ] Dark mode and theme switching work
-- [ ] CLI tool installs from Settings and `mdv` command works
+- [ ] CLI tool installs from Settings and `markraw` command works
 
 ## Reporting Issues
 

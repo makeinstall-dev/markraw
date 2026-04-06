@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MarkdownViewerApp: App {
+struct MarkrawApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState()
     @StateObject private var favoritesStore = FavoritesStore()
@@ -123,7 +123,7 @@ struct MarkdownViewerApp: App {
                 Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markdown-viewer/issues")!)
             }
             CommandGroup(replacing: .appInfo) {
-                Button("About Markdown Viewer") {
+                Button("About Markraw") {
                     AboutWindow.show()
                 }
                 Divider()
@@ -229,7 +229,7 @@ enum AboutWindow {
             backing: .buffered,
             defer: false
         )
-        window.title = "About Markdown Viewer"
+        window.title = "About Markraw"
         window.center()
         window.isReleasedWhenClosed = false
 
@@ -254,7 +254,7 @@ struct AboutView: View {
             }
 
             // App name
-            Text("Markdown Viewer")
+            Text("Markraw")
                 .font(.title2)
                 .fontWeight(.semibold)
 
@@ -285,7 +285,7 @@ struct AboutView: View {
 // MARK: - CLI Installer
 
 enum CLIInstaller {
-    static let commandName = "mdv"
+    static let commandName = "markraw"
     static let installPath = "/usr/local/bin/\(commandName)"
 
     static var isInstalled: Bool {
@@ -295,32 +295,30 @@ enum CLIInstaller {
     static var scriptContent: String {
         """
         #!/bin/bash
-        # mdv — Markdown Viewer command line tool
-        # Opens files and folders in Markdown Viewer.
+        # markraw — Markraw command line tool
+        # Opens files and folders in Markraw.
         #
         # Usage:
-        #   mdv README.md
-        #   mdv docs/
-        #   mdv file1.md file2.md folder/
+        #   markraw README.md
+        #   markraw docs/
+        #   markraw file1.md file2.md folder/
 
-        APP_NAME="MarkdownViewer"
+        APP_NAME="Markraw"
 
-        open_mdv() {
+        open_markraw() {
             open -a "$APP_NAME" "$@" 2>/dev/null && return
-            # Fallback: try with space in name (for /Applications installs)
-            open -a "Markdown Viewer" "$@" 2>/dev/null && return
-            echo "Error: Markdown Viewer app not found. Make sure it has been launched at least once." >&2
+            echo "Error: Markraw app not found. Make sure it has been launched at least once." >&2
             exit 1
         }
 
         if [ $# -eq 0 ]; then
-            open_mdv
+            open_markraw
         else
             for arg in "$@"; do
                 # Resolve to absolute path
                 if [ -e "$arg" ]; then
                     abs="$(cd "$(dirname "$arg")" 2>/dev/null && pwd)/$(basename "$arg")"
-                    open_mdv "$abs"
+                    open_markraw "$abs"
                 else
                     echo "Error: $arg not found" >&2
                 fi
@@ -333,10 +331,10 @@ enum CLIInstaller {
         // Check if already installed
         if isInstalled {
             let current = (try? String(contentsOfFile: installPath, encoding: .utf8)) ?? ""
-            if current.contains("Markdown Viewer") {
+            if current.contains("Markraw") {
                 showAlert(
                     title: "Already Installed",
-                    message: "The `\(commandName)` command is already installed at \(installPath).\n\nUsage:\n  mdv README.md\n  mdv docs/",
+                    message: "The `\(commandName)` command is already installed at \(installPath).\n\nUsage:\n  markraw README.md\n  markraw docs/",
                     style: .informational
                 )
                 return
@@ -344,7 +342,7 @@ enum CLIInstaller {
             // Different tool at same path
             let overwrite = showConfirm(
                 title: "File Exists",
-                message: "A different file already exists at \(installPath). Do you want to replace it with the Markdown Viewer CLI tool?"
+                message: "A different file already exists at \(installPath). Do you want to replace it with the Markraw CLI tool?"
             )
             if !overwrite { return }
         }
@@ -370,7 +368,7 @@ enum CLIInstaller {
         if success {
             showAlert(
                 title: "Installed",
-                message: "The `\(commandName)` command has been installed.\n\nUsage:\n  mdv README.md\n  mdv path/to/folder/\n  mdv file1.md file2.md",
+                message: "The `\(commandName)` command has been installed.\n\nUsage:\n  markraw README.md\n  markraw path/to/folder/\n  markraw file1.md file2.md",
                 style: .informational
             )
         }

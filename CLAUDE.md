@@ -13,7 +13,7 @@ make generate       # Regenerate .xcodeproj (required after adding/removing .swi
 make test           # Run unit tests
 ```
 
-Or open in Xcode (`make open`) and use Cmd+R. Select the **MarkdownViewer** scheme (not QuickLookExtension).
+Or open in Xcode (`make open`) and use Cmd+R. Select the **Markraw** scheme (not QuickLookExtension).
 
 ## Project Generation
 
@@ -28,8 +28,8 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 ### Directory Structure
 
 ```
-MarkdownViewer/
-├── MarkdownViewerApp.swift          # App entry, AppDelegate, menu commands/shortcuts, CLIInstaller, AboutWindow, HelpWindow
+Markraw/
+├── MarkrawApp.swift                 # App entry, AppDelegate, menu commands/shortcuts, CLIInstaller, AboutWindow, HelpWindow
 ├── AppState.swift                   # ObservableObject: tab management, file selection, navigation, edit/save, folder scanning
 ├── MainView.swift                   # Top-level router: WelcomeView vs BrowserView, command palette overlay
 ├── MarkdownWebView.swift            # NSViewRepresentable wrapping WKWebView, link interception, in-file search
@@ -73,7 +73,7 @@ MarkdownViewer/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkdownViewerTests/
+MarkrawTests/
 ├── TOCItemTests.swift
 ├── FileTreeNodeTests.swift
 ├── AppStateTests.swift
@@ -91,7 +91,7 @@ QuickLookExtension/
 
 ### Key Files
 
-- `MarkdownViewerApp.swift` — App entry point, `AppDelegate` (handles `open -a` and file open events), menu commands/shortcuts (including tab commands and edit mode), `CLIInstaller` (mdv tool), `AboutWindow`, `HelpWindow` (keyboard shortcuts reference)
+- `MarkrawApp.swift` — App entry point, `AppDelegate` (handles `open -a` and file open events), menu commands/shortcuts (including tab commands and edit mode), `CLIInstaller` (markraw tool), `AboutWindow`, `HelpWindow` (keyboard shortcuts reference)
 - `AppState.swift` — Single `ObservableObject` shared via `@EnvironmentObject`. Manages tabs (open, close, cycle, session save/restore), file selection with unsaved-changes guards, navigation history (delegated to active `TabState`), edit mode (save, discard, check changes), folder scanning, sort order, recent files (last 10)
 - `MainView.swift` — Minimal router: shows `WelcomeView` or `BrowserView` based on `hasSidebarContent`. Hosts the command palette overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
@@ -100,9 +100,9 @@ QuickLookExtension/
 
 ### Three Targets in `project.yml`
 
-- `MarkdownViewer` — main app
-- `QuickLookExtension` — Finder spacebar preview (shares `MarkdownViewer/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme).
-- `MarkdownViewerTests` — unit tests (89 tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService)
+- `Markraw` — main app
+- `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme).
+- `MarkrawTests` — unit tests (89 tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService)
 
 ## Key Patterns
 
