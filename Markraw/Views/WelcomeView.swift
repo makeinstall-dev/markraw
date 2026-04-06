@@ -23,7 +23,7 @@ struct WelcomeView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text("Markdown Viewer")
+                Text("Markraw")
                     .font(.system(size: 28, weight: .semibold))
             }
 

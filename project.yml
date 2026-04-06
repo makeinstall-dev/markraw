@@ -1,4 +1,4 @@
-name: MarkdownViewer
+name: Markraw
 options:
   bundleIdPrefix: com.carlosroberto
   deploymentTarget:
@@ -16,11 +16,11 @@ fileGroups:
   - scripts
 
 targets:
-  MarkdownViewer:
+  Markraw:
     type: application
     platform: macOS
     sources:
-      - path: MarkdownViewer
+      - path: Markraw
         excludes:
           - "*.entitlements"
     dependencies:
@@ -31,11 +31,11 @@ targets:
           destination: plugins
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
-        INFOPLIST_FILE: MarkdownViewer/Info.plist
-        CODE_SIGN_ENTITLEMENTS: MarkdownViewer/MarkdownViewer.entitlements
+        INFOPLIST_FILE: Markraw/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Markraw/Markraw.entitlements
         CODE_SIGN_IDENTITY: "-"
         SWIFT_VERSION: "5.9"
         MACOSX_DEPLOYMENT_TARGET: "13.0"
@@ -49,11 +49,11 @@ targets:
       - path: QuickLookExtension
         excludes:
           - "*.entitlements"
-      - path: MarkdownViewer/Resources
+      - path: Markraw/Resources
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer.quicklook
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.quicklook
         CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -64,30 +64,30 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         SKIP_INSTALL: true
 
-  MarkdownViewerTests:
+  MarkrawTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: MarkdownViewerTests
+      - path: MarkrawTests
     dependencies:
-      - target: MarkdownViewer
+      - target: Markraw
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markdown-viewer.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.tests
         SWIFT_VERSION: "5.9"
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         GENERATE_INFOPLIST_FILE: true
 
 schemes:
-  MarkdownViewer:
+  Markraw:
     build:
       targets:
-        MarkdownViewer: all
+        Markraw: all
         QuickLookExtension: all
-        MarkdownViewerTests: [test]
+        MarkrawTests: [test]
     run:
       config: Debug
-      executable: MarkdownViewer
+      executable: Markraw
     test:
       targets:
-        - MarkdownViewerTests
+        - MarkrawTests

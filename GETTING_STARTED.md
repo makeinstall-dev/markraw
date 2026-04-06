@@ -1,6 +1,6 @@
 # Getting Started
 
-Everything you need to install, use, and build Markdown Viewer.
+Everything you need to install, use, and build Markraw.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ Everything you need to install, use, and build Markdown Viewer.
   - [Favorites](#favorites)
   - [QuickLook Preview (Finder)](#quicklook-preview-finder)
   - [Opening from the Terminal](#opening-from-the-terminal)
-  - [Command Line Tool (mdv)](#command-line-tool-mdv)
+  - [Command Line Tool (markraw)](#command-line-tool-markraw)
   - [Settings](#settings)
   - [Keyboard Shortcuts](#keyboard-shortcuts)
 - [Troubleshooting](#troubleshooting)
@@ -32,8 +32,8 @@ Everything you need to install, use, and build Markdown Viewer.
   - [QuickLook preview doesn't work](#quicklook-preview-doesnt-work)
   - [App icon shows as generic](#app-icon-shows-as-generic)
   - [Folders or files not showing up](#folders-or-files-not-showing-up)
-  - [mdv command shows "app not found"](#mdv-command-shows-app-not-found)
-  - [mdv command shows LSCopyApplicationURLsForBundleIdentifier error](#mdv-command-shows-lscopyapplicationurlsforbundleidentifier-error)
+  - [markraw command shows "app not found"](#markraw-command-shows-app-not-found)
+  - [markraw command shows LSCopyApplicationURLsForBundleIdentifier error](#markraw-command-shows-lscopyapplicationurlsforbundleidentifier-error)
   - [Settings don't update after CLI install/uninstall](#settings-dont-update-after-cli-installuninstall)
   - [Search shortcuts not working](#search-shortcuts-not-working)
 - [Building from Source](#building-from-source)
@@ -46,9 +46,9 @@ Everything you need to install, use, and build Markdown Viewer.
 
 ## Download and Install
 
-1. Download the latest `MarkdownViewer.zip` from [GitHub Releases](https://github.com/carlosrberto/markdown-viewer/releases)
+1. Download the latest `Markraw.zip` from [GitHub Releases](https://github.com/carlosrberto/markdown-viewer/releases)
 2. Unzip the file
-3. Drag **Markdown Viewer.app** to your `/Applications` folder
+3. Drag **Markraw.app** to your `/Applications` folder
 4. **Right-click** the app and select **Open** (see [Troubleshooting](#macos-blocks-the-app) if needed)
 
 > **Requirements:** macOS 13.0 (Ventura) or later.
@@ -60,7 +60,7 @@ Everything you need to install, use, and build Markdown Viewer.
 ### Opening Files
 
 - **From the app:** `Cmd + O` or **File > Open File...** — select a `.md` file
-- **From Finder:** Right-click a `.md` file > **Open With** > **Markdown Viewer**
+- **From Finder:** Right-click a `.md` file > **Open With** > **Markraw**
 
 ### Opening Folders
 
@@ -145,7 +145,7 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 - **Favorites section** — files you have starred appear at the top of the sidebar
 - **Recents section** — the last 10 files you viewed are shown for quick access
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
-- **Live updates** — when you switch back to Markdown Viewer from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
+- **Live updates** — when you switch back to Markraw from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
 - **Expand/collapse folders** — click the folder name or icon to toggle a folder open or closed
 - **Right-click context menu** — right-click a folder in the sidebar for options:
@@ -175,7 +175,7 @@ Star your most-used files for quick access:
 
 ### QuickLook Preview (Finder)
 
-After launching Markdown Viewer at least once, you can preview Markdown files in Finder by selecting a `.md` file and pressing **Space**. The rendered Markdown appears in the QuickLook popup — no need to open the full app.
+After launching Markraw at least once, you can preview Markdown files in Finder by selecting a `.md` file and pressing **Space**. The rendered Markdown appears in the QuickLook popup — no need to open the full app.
 
 ### Opening from the Terminal
 
@@ -183,50 +183,50 @@ You can use the standard macOS `open` command:
 
 ```bash
 # Open a file
-open -a "Markdown Viewer" README.md
+open -a "Markraw" README.md
 
 # Open a folder
-open -a "Markdown Viewer" ~/projects/my-project
+open -a "Markraw" ~/projects/my-project
 
 # Open multiple files
-open -a "Markdown Viewer" file1.md file2.md
+open -a "Markraw" file1.md file2.md
 ```
 
-For a shorter command, install the [mdv command line tool](#command-line-tool-mdv).
+For a shorter command, install the [markraw command line tool](#command-line-tool-markraw).
 
-### Command Line Tool (mdv)
+### Command Line Tool (markraw)
 
-Markdown Viewer includes an optional `mdv` command line tool that lets you open files and folders directly from the terminal.
+Markraw includes an optional `markraw` command line tool that lets you open files and folders directly from the terminal.
 
 **Installing:**
-- From the menu bar: **Markdown Viewer > Install Command Line Tool...**
+- From the menu bar: **Markraw > Install Command Line Tool...**
 - From Settings: **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Install**
 
-Installation places the tool at `/usr/local/bin/mdv` and requires an admin password.
+Installation places the tool at `/usr/local/bin/markraw` and requires an admin password.
 
 **Usage:**
 ```bash
 # Open a file
-mdv README.md
+markraw README.md
 
 # Open a folder
-mdv docs/
+markraw docs/
 
 # Open multiple files and folders
-mdv file1.md file2.md docs/
+markraw file1.md file2.md docs/
 
 # Launch the app with no arguments
-mdv
+markraw
 ```
 
-The tool validates that files exist before opening and shows an error message for missing files. If the app itself cannot be found, it prints a helpful message — see [Troubleshooting](#mdv-command-shows-app-not-found).
+The tool validates that files exist before opening and shows an error message for missing files. If the app itself cannot be found, it prints a helpful message — see [Troubleshooting](#markraw-command-shows-app-not-found).
 
 **Uninstalling:**
 Open **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Uninstall**.
 
 ### Settings
 
-Open Settings with `Cmd + ,` or **Markdown Viewer > Settings...**
+Open Settings with `Cmd + ,` or **Markraw > Settings...**
 
 Settings are organized into three tabs:
 
@@ -251,7 +251,7 @@ The **Auto** option for both themes follows your macOS system appearance.
 | Setting | Options | Description |
 |---|---|---|
 | **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
-| **Command Line Tool** | Install / Uninstall | Shows whether `mdv` is installed and lets you install or remove it |
+| **Command Line Tool** | Install / Uninstall | Shows whether `markraw` is installed and lets you install or remove it |
 
 ### Keyboard Shortcuts
 
@@ -291,11 +291,11 @@ You only need to do this once. After that, the app opens normally.
 
 ### App is damaged
 
-If you see *"Markdown Viewer.app is damaged and can't be opened"*, macOS has quarantined the downloaded file.
+If you see *"Markraw.app is damaged and can't be opened"*, macOS has quarantined the downloaded file.
 
 **Fix:**
 ```bash
-xattr -cr /Applications/Markdown\ Viewer.app
+xattr -cr "/Applications/Markraw.app"
 ```
 
 Then open the app normally.
@@ -304,7 +304,7 @@ Then open the app normally.
 
 The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder doesn't show a Markdown preview:
 
-1. Make sure you've launched Markdown Viewer at least once
+1. Make sure you've launched Markraw at least once
 2. Reset the QuickLook daemon:
    ```bash
    qlmanage -r
@@ -336,13 +336,13 @@ If some Markdown files don't appear when you open a folder:
 - **File extensions** — only `.md`, `.markdown`, `.mdown`, and `.mkd` files are recognized.
 - **Permissions** — the app needs read access to the folder. If you opened a folder from a restricted location, macOS may have blocked access.
 
-### mdv command shows "app not found"
+### markraw command shows "app not found"
 
-The `mdv` CLI tool uses `open -a` to launch Markdown Viewer. If you see an "app not found" error, the app must be launched at least once so macOS registers it in its application database.
+The `markraw` CLI tool uses `open -a` to launch Markraw. If you see an "app not found" error, the app must be launched at least once so macOS registers it in its application database.
 
-**Fix:** Open Markdown Viewer manually (double-click the `.app` or use Spotlight), then try the `mdv` command again.
+**Fix:** Open Markraw manually (double-click the `.app` or use Spotlight), then try the `markraw` command again.
 
-### mdv command shows LSCopyApplicationURLsForBundleIdentifier error
+### markraw command shows LSCopyApplicationURLsForBundleIdentifier error
 
 If you see `LSCopyApplicationURLsForBundleIdentifier() failed`, you are using an older version of the CLI tool that relied on a bundle identifier to launch the app.
 
@@ -356,7 +356,7 @@ The Settings window now auto-updates the Command Line Tool section immediately a
 
 `Cmd + F` (Search in file) and `Cmd + Shift + F` (Filter files in sidebar) require the app window to be focused.
 
-**Fix:** Click on the Markdown Viewer window to bring it to the foreground, then try the shortcut again.
+**Fix:** Click on the Markraw window to bring it to the foreground, then try the shortcut again.
 
 ---
 
@@ -387,11 +387,11 @@ cd markdown-viewer
 xcodegen generate
 
 # Open in Xcode
-open MarkdownViewer.xcodeproj
+open Markraw.xcodeproj
 ```
 
 In Xcode:
-1. Make sure the **MarkdownViewer** scheme is selected (top center, next to the play button)
+1. Make sure the **Markraw** scheme is selected (top center, next to the play button)
 2. Press `Cmd + R` to build and run
 
 ### Build via Command Line
@@ -403,14 +403,14 @@ If you prefer not to use the Xcode GUI:
 xcodegen generate
 
 # Build (Debug)
-xcodebuild -project MarkdownViewer.xcodeproj \
-  -scheme MarkdownViewer \
+xcodebuild -project Markraw.xcodeproj \
+  -scheme Markraw \
   -configuration Debug \
   build
 
 # Build (Release — optimized, smaller binary)
-xcodebuild -project MarkdownViewer.xcodeproj \
-  -scheme MarkdownViewer \
+xcodebuild -project Markraw.xcodeproj \
+  -scheme Markraw \
   -configuration Release \
   build
 ```
@@ -421,13 +421,13 @@ After building, the app is located in Xcode's DerivedData directory:
 
 ```bash
 # Debug build
-open ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Debug/MarkdownViewer.app
+open ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/Markraw.app
 
 # Release build
-open ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app
+open ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/Markraw.app
 ```
 
 To install it permanently:
 ```bash
-cp -R ~/Library/Developer/Xcode/DerivedData/MarkdownViewer-*/Build/Products/Release/MarkdownViewer.app "/Applications/Markdown Viewer.app"
+cp -R ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/Markraw.app "/Applications/Markraw.app"
 ```
