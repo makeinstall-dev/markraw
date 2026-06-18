@@ -61,6 +61,10 @@ APP_NAME = Markraw
 DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*
 ICON_DEST = Markraw/Assets.xcassets/AppIcon.appiconset
 
+# GitHub CLI binary used by `make release`. Defaults to the standard `gh`.
+# Override if you use a wrapper for multiple accounts, e.g. `make release GH=gh-p`.
+GH ?= gh
+
 # --- Build ---
 
 generate: ## Generate Xcode project from project.yml
@@ -161,7 +165,7 @@ release: ## Tag, push, and create GitHub release
 	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
 	git push && git push origin "v$(CUR_VERSION)" && \
-	gh-p release create "v$(CUR_VERSION)" $(APP_NAME).zip \
+	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME).zip \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
 	echo "Published v$(CUR_VERSION) to GitHub Releases"
