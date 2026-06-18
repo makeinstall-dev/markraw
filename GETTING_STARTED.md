@@ -76,7 +76,6 @@ Files open in tabs, similar to a code editor or web browser:
 - **Close a tab:** Click the X on the tab, or press `Cmd + W`
 - **Switch tabs:** Click a tab, or use `Ctrl + Tab` (next) / `Ctrl + Shift + Tab` (previous)
 - **Context menu:** Right-click a tab for Close, Close Others, or Close All
-- **Session persistence:** Your open tabs are remembered between app launches. When you reopen the app, your previous tabs are restored automatically.
 
 ### Navigating Between Files
 
