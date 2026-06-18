@@ -484,10 +484,22 @@ class AppState: ObservableObject {
 
     // MARK: - Local link navigation
 
+    /// Resolve a markdown link target to a concrete file URL. The target may
+    /// arrive already absolute (WebKit resolved it against the page's base
+    /// file URL) or as a path relative to the current file — including
+    /// subdirectories ("docs/setup.md") or parent references ("../foo.md").
+    /// Pure: does not check whether the file exists.
+    static func resolveLinkedFileURL(target: String, relativeTo currentFile: URL) -> URL {
+        if target.hasPrefix("/") {
+            return URL(fileURLWithPath: target).standardized
+        }
+        return currentFile.deletingLastPathComponent()
+            .appendingPathComponent(target).standardized
+    }
+
     func navigateToLocalMdFile(relativePath: String) {
         guard let currentFile = selectedFileURL else { return }
-        let currentDir = currentFile.deletingLastPathComponent()
-        let resolved = currentDir.appendingPathComponent(relativePath).standardized
+        let resolved = AppState.resolveLinkedFileURL(target: relativePath, relativeTo: currentFile)
 
         guard FileManager.default.fileExists(atPath: resolved.path) else { return }
 
