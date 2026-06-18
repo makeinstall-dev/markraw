@@ -113,7 +113,33 @@ struct MarkdownWebView: NSViewRepresentable {
             self.parent = parent
         }
 
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {}
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "linkClick",
+                  let body = message.body as? [String: Any],
+                  let resolved = body["resolved"] as? String,
+                  let url = URL(string: resolved) else { return }
+            routeLinkClick(url)
+        }
+
+        /// Handle a link the user clicked: local .md files open in the app,
+        /// web links open in the default browser. Anchor scrolling is handled
+        /// in JavaScript before the message is ever posted.
+        func routeLinkClick(_ url: URL) {
+            let mdExtensions = ["md", "markdown", "mdown", "mkd"]
+            let ext = url.pathExtension.lowercased()
+
+            if url.isFileURL, mdExtensions.contains(ext) {
+                let target = url.path
+                DispatchQueue.main.async {
+                    self.parent.onLocalMdLink?(target)
+                }
+                return
+            }
+
+            if let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) {
+                NSWorkspace.shared.open(url)
+            }
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = navigationAction.request.url else {
@@ -142,30 +168,15 @@ struct MarkdownWebView: NSViewRepresentable {
                 return
             }
 
-            let ext = url.pathExtension.lowercased()
+            // Fallback for any link click not caught by the JS interceptor
+            // (which posts to the linkClick message handler). Cancel the
+            // navigation and route it the same way; otherwise allow it.
             let mdExtensions = ["md", "markdown", "mdown", "mkd"]
-
-            // Local .md file link
-            if mdExtensions.contains(ext) {
+            let isLocalMd = url.isFileURL && mdExtensions.contains(url.pathExtension.lowercased())
+            let isExternal = url.scheme.map { ["http", "https", "mailto"].contains($0) } ?? false
+            if isLocalMd || isExternal {
                 decisionHandler(.cancel)
-                let path = url.lastPathComponent
-                if let scheme = url.scheme, scheme == "file" {
-                    let href = url.lastPathComponent
-                    DispatchQueue.main.async {
-                        self.parent.onLocalMdLink?(href)
-                    }
-                } else {
-                    DispatchQueue.main.async {
-                        self.parent.onLocalMdLink?(path)
-                    }
-                }
-                return
-            }
-
-            // External link — open in default browser
-            if let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) {
-                decisionHandler(.cancel)
-                NSWorkspace.shared.open(url)
+                routeLinkClick(url)
                 return
             }
 
@@ -308,16 +319,29 @@ struct MarkdownWebView: NSViewRepresentable {
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
 
-                // Intercept anchor link clicks and scroll smoothly
+                // Intercept all link clicks. In-page anchors scroll here; every
+                // other link is handed to Swift via the linkClick message
+                // handler. We do this instead of relying on the navigation
+                // delegate because programmatic/file-URL clicks don't always
+                // reach decidePolicyFor, which left local .md links dead.
                 document.addEventListener('click', function(e) {
                     var target = e.target.closest('a');
                     if (!target) return;
                     var href = target.getAttribute('href');
-                    if (href && href.startsWith('#')) {
+                    if (!href) return;
+                    if (href.startsWith('#')) {
                         e.preventDefault();
                         var el = document.getElementById(href.substring(1));
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        return;
                     }
+                    e.preventDefault();
+                    try {
+                        window.webkit.messageHandlers.linkClick.postMessage({
+                            href: href,
+                            resolved: target.href
+                        });
+                    } catch (err) {}
                 });
 
                 function renderMarkdown(md, fileDir) {

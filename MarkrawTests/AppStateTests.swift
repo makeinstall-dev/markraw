@@ -72,4 +72,39 @@ final class AppStateTests: XCTestCase {
         let result = AppState.preferredInitialFile(from: files)
         XCTAssertEqual(result?.url.lastPathComponent, "deep.md")
     }
+
+    // MARK: - Resolving local markdown links
+
+    func testResolveLinkedFileURLSiblingFile() {
+        let current = URL(fileURLWithPath: "/docs/index.md")
+        let resolved = AppState.resolveLinkedFileURL(target: "other.md", relativeTo: current)
+        XCTAssertEqual(resolved.path, "/docs/other.md")
+    }
+
+    func testResolveLinkedFileURLSubdirectory() {
+        // Regression: a link into a subdirectory must keep the subdirectory,
+        // not collapse to just the filename.
+        let current = URL(fileURLWithPath: "/project/README.md")
+        let resolved = AppState.resolveLinkedFileURL(target: "docs/setup.md", relativeTo: current)
+        XCTAssertEqual(resolved.path, "/project/docs/setup.md")
+    }
+
+    func testResolveLinkedFileURLParentReference() {
+        let current = URL(fileURLWithPath: "/project/docs/setup.md")
+        let resolved = AppState.resolveLinkedFileURL(target: "../README.md", relativeTo: current)
+        XCTAssertEqual(resolved.path, "/project/README.md")
+    }
+
+    func testResolveLinkedFileURLAbsolutePath() {
+        // WebKit may hand us an already-resolved absolute path.
+        let current = URL(fileURLWithPath: "/project/README.md")
+        let resolved = AppState.resolveLinkedFileURL(target: "/other/notes/foo.md", relativeTo: current)
+        XCTAssertEqual(resolved.path, "/other/notes/foo.md")
+    }
+
+    func testResolveLinkedFileURLNestedThenParent() {
+        let current = URL(fileURLWithPath: "/project/a/b/page.md")
+        let resolved = AppState.resolveLinkedFileURL(target: "../../c/target.md", relativeTo: current)
+        XCTAssertEqual(resolved.path, "/project/c/target.md")
+    }
 }
