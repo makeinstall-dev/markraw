@@ -53,6 +53,12 @@ struct MarkdownWebView: NSViewRepresentable {
         return webView
     }
 
+    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
+        // Balance the add(_:name:) in makeNSView so the controller stops
+        // strongly retaining the coordinator when the view goes away.
+        webView.configuration.userContentController.removeAllScriptMessageHandlers()
+    }
+
     func updateNSView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
@@ -99,6 +105,8 @@ struct MarkdownWebView: NSViewRepresentable {
     // MARK: - Coordinator
 
     class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        static let mdExtensions: Set<String> = ["md", "markdown", "mdown", "mkd"]
+
         var parent: MarkdownWebView
         weak var webView: WKWebView?
         var currentMarkdown = ""
@@ -121,24 +129,34 @@ struct MarkdownWebView: NSViewRepresentable {
             routeLinkClick(url)
         }
 
-        /// Handle a link the user clicked: local .md files open in the app,
-        /// web links open in the default browser. Anchor scrolling is handled
-        /// in JavaScript before the message is ever posted.
-        func routeLinkClick(_ url: URL) {
-            let mdExtensions = ["md", "markdown", "mdown", "mkd"]
-            let ext = url.pathExtension.lowercased()
-
-            if url.isFileURL, mdExtensions.contains(ext) {
-                let target = url.path
-                DispatchQueue.main.async {
-                    self.parent.onLocalMdLink?(target)
+        /// Handle a clicked link. Local `.md` files open in the app; other local
+        /// files (images, PDFs, HTML…) and web/mail/tel links open in the user's
+        /// default app. Anchor scrolling is handled in JavaScript before the
+        /// message is ever posted. Returns `true` if the link was handled, so a
+        /// navigation-delegate caller knows to cancel the pending navigation.
+        @discardableResult
+        func routeLinkClick(_ url: URL) -> Bool {
+            if url.isFileURL {
+                if Coordinator.mdExtensions.contains(url.pathExtension.lowercased()) {
+                    let target = url.path
+                    DispatchQueue.main.async {
+                        self.parent.onLocalMdLink?(target)
+                    }
+                } else {
+                    // Non-markdown local files open in their default app.
+                    NSWorkspace.shared.open(url)
                 }
-                return
+                return true
             }
 
-            if let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) {
+            if let scheme = url.scheme?.lowercased(),
+               ["http", "https", "mailto", "tel"].contains(scheme) {
                 NSWorkspace.shared.open(url)
+                return true
             }
+
+            // Unknown schemes (javascript:, data:, …) are intentionally ignored.
+            return false
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -168,19 +186,14 @@ struct MarkdownWebView: NSViewRepresentable {
                 return
             }
 
-            // Fallback for any link click not caught by the JS interceptor
-            // (which posts to the linkClick message handler). Cancel the
-            // navigation and route it the same way; otherwise allow it.
-            let mdExtensions = ["md", "markdown", "mdown", "mkd"]
-            let isLocalMd = url.isFileURL && mdExtensions.contains(url.pathExtension.lowercased())
-            let isExternal = url.scheme.map { ["http", "https", "mailto"].contains($0) } ?? false
-            if isLocalMd || isExternal {
+            // Fallback for any link navigation not caught by the JS interceptor
+            // (which posts to the linkClick message handler). If routeLinkClick
+            // handles it, cancel the navigation; otherwise allow it through.
+            if routeLinkClick(url) {
                 decisionHandler(.cancel)
-                routeLinkClick(url)
-                return
+            } else {
+                decisionHandler(.allow)
             }
-
-            decisionHandler(.allow)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
