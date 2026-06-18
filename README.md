@@ -11,7 +11,6 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 - **Multiple themes** — GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark
 - **App theme** — Auto (follows system), Light, or Dark — independent from the Markdown theme
 - **Tabs** — open multiple files in tabs, each with its own content, scroll position, and navigation history
-- **Session persistence** — tabs are remembered between app launches
 - **Edit mode** — preview, edit, or side-by-side split view with live preview (Cmd+E to cycle)
 - **Markdown editor** — syntax-highlighted editing with monospaced font, undo support, and regex-based highlighting
 - **File saving** — save edited files with Cmd+S, unsaved changes indicator, confirmation dialog on navigation
@@ -50,46 +49,11 @@ See the [Getting Started Guide](GETTING_STARTED.md) for installation instruction
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-|---|---|
-| `Cmd + O` | Open file |
-| `Cmd + Shift + O` | Open folder |
-| `Cmd + W` | Close tab |
-| `Ctrl + Tab` | Next tab |
-| `Ctrl + Shift + Tab` | Previous tab |
-| `Cmd + P` | Go to file (command palette) |
-| `Cmd + E` | Toggle edit mode (preview → edit → split) |
-| `Cmd + S` | Save file |
-| `Cmd + R` | Refresh current file |
-| `Cmd + F` | Focus "Search in file" field |
-| `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
-| `Cmd + [` | Navigate back |
-| `Cmd + ]` | Navigate forward |
-| `Cmd + ,` | Settings |
-| `Cmd + Shift + Return` | Toggle full screen |
-| `Space` (in Finder) | QuickLook preview |
+Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, and more). See the full table in [Keyboard Shortcuts](GETTING_STARTED.md#keyboard-shortcuts).
 
 ## Command Line Tool
 
-Markraw includes an optional `markraw` command line tool. Install it from **Markraw > Install Command Line Tool...** or from the **Command Line Tool** section in **Settings** (`Cmd + ,`). Installation requires an admin password.
-
-```bash
-# Open a file
-markraw README.md
-
-# Open a folder
-markraw docs/
-
-# Open multiple files
-markraw file1.md file2.md
-
-# Launch the app with no arguments
-markraw
-```
-
-The tool is installed to `/usr/local/bin/markraw`. You can uninstall it from Settings.
-
-The CLI validates that files exist before opening them and shows clear error messages if the app cannot be found (the app must be launched at least once so macOS can register it).
+Markraw includes an optional `markraw` command line tool (`markraw README.md`, `markraw docs/`) — install it from **Markraw > Install Command Line Tool...**. See [Command Line Tool](GETTING_STARTED.md#command-line-tool-markraw) for installation, usage, and uninstall.
 
 ## Documentation
 
@@ -111,7 +75,7 @@ Markraw/
 │   ├── SidebarView.swift          # File filter, sort menu, Favorites/Recents/Files sections
 │   ├── TabBarView.swift           # Tab bar with close buttons and context menu
 │   ├── ActivityBarView.swift      # Vertical icon strip (Explorer, Search, Favorites)
-│   ├── CommandPaletteView.swift   # Cmd+P fuzzy file search overlay
+│   ├── QuickOpenView.swift        # Cmd+P fuzzy file search overlay (Quick Open)
 │   ├── GlobalSearchView.swift     # Cross-file text search with line previews
 │   ├── FavoritesPanelView.swift   # Favorites sidebar panel
 │   ├── MarkdownEditorView.swift   # Markdown editor (NSTextView) with syntax highlighting
@@ -123,7 +87,7 @@ Markraw/
 ├── Models/
 │   ├── TabState.swift             # Per-tab state (content, history, TOC)
 │   ├── FavoritesStore.swift       # Favorite file persistence
-│   ├── SessionStore.swift         # Tab session save/restore
+│   ├── SessionStore.swift         # Tab save/restore helper (not currently wired up)
 │   ├── FileTreeNode.swift         # Tree data model for sidebar
 │   ├── SidebarPanel.swift         # Activity bar panel enum
 │   ├── SortOrder.swift            # File sort options
@@ -134,7 +98,6 @@ Markraw/
 │   └── FuzzyMatch.swift           # Fuzzy matching for command palette
 ├── Services/
 │   ├── FileSearchService.swift    # Async cross-file content search
-│   ├── SyntaxHighlighter.swift    # Regex-based markdown syntax highlighting
 │   └── FileScanner.swift          # Folder scanning for .md files
 ├── Info.plist                 # File type associations
 ├── Assets.xcassets/           # App icon
@@ -153,7 +116,9 @@ MarkrawTests/
 ├── TabStateTests.swift
 ├── FavoritesStoreTests.swift
 ├── FuzzyMatchTests.swift
-└── FileSearchServiceTests.swift
+├── FileSearchServiceTests.swift
+├── FileScannerTests.swift
+└── LinkRoutingTests.swift
 
 QuickLookExtension/
 ├── PreviewViewController.swift  # QuickLook preview rendering
@@ -172,7 +137,7 @@ scripts/
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 89 unit tests
+- **XCTest** — 102 unit tests
 
 ## License
 

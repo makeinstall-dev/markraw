@@ -55,7 +55,7 @@ The codebase is organized into four directories under `Markraw/`:
 | `SidebarView.swift` | File filter, sort menu, Favorites/Recents/Files sections, folder trees with drag-and-drop support |
 | `TabBarView.swift` | Horizontal tab bar with file tabs, close buttons, hover states, context menu (Close/Close Others/Close All) |
 | `ActivityBarView.swift` | Vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel |
-| `CommandPaletteView.swift` | Cmd+P overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
+| `QuickOpenView.swift` | Cmd+P "Quick Open" overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
 | `GlobalSearchView.swift` | Cross-file text search panel: search field, debounced async search, results grouped by file with line-number previews |
 | `FavoritesPanelView.swift` | Favorites sidebar panel: shows starred files with parent folder context |
 | `MarkdownEditorView.swift` | `NSViewRepresentable` wrapping `NSTextView` for editing, with debounced syntax highlighting and undo support |
@@ -71,7 +71,7 @@ The codebase is organized into four directories under `Markraw/`:
 |---|---|
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
-| `SessionStore.swift` | Save/restore open tabs and active tab index to UserDefaults |
+| `SessionStore.swift` | Tab/active-index save/restore helper for UserDefaults — present but **not currently wired up** (see "How It Works") |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
 | `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
@@ -83,22 +83,23 @@ The codebase is organized into four directories under `Markraw/`:
 | File | Purpose |
 |---|---|
 | `DropHandler.swift` | `handleFileDrop()` function for drag-and-drop, `View.if_available_selectionDisabled()` extension |
-| `FuzzyMatch.swift` | Token-based fuzzy matching for command palette (scoring: exact > prefix > contains) |
+| `FuzzyMatch.swift` | Token-based fuzzy matching for Quick Open (scoring: exact > prefix > contains) |
 
 ### Services/ Directory
 
 | File | Purpose |
 |---|---|
 | `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
-| `SyntaxHighlighter.swift` | Regex-based `NSAttributedString` highlighting for the Markdown editor (headings, bold, italic, code, links, lists, blockquotes, horizontal rules) |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
+
+(Editor syntax highlighting is implemented inline in `Views/MarkdownEditorView.swift`, not a separate service.)
 
 ### Other Directories
 
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 89 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService |
+| `MarkrawTests/` | 102 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, link routing |
 | `scripts/` | Icon generator script |
 
 ## How It Works
@@ -110,10 +111,10 @@ The codebase is organized into four directories under `Markraw/`:
 5. `TabState` reads the file content and extracts the table of contents
 6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
 7. The HTML is written to a temp file next to the markdown file and loaded via `loadFileURL` (this allows relative image paths to resolve correctly)
-8. The `Coordinator` (WKNavigationDelegate) intercepts link clicks: external URLs open in the default browser, local `.md` links are resolved relative to the current file and opened in the app
+8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
 9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
 10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
-11. On quit or when tabs change, `SessionStore` persists the open tab URLs and active tab index to UserDefaults, restoring them on next launch
+11. Session persistence is currently disabled: `AppState.restoreSession`/`saveSession` are no-ops, so the app starts with no tabs each launch. `SessionStore` contains the save/restore logic but is not wired up.
 
 ## Running Tests
 
@@ -121,15 +122,17 @@ The codebase is organized into four directories under `Markraw/`:
 make test
 ```
 
-This runs the full XCTest suite (89 tests) covering:
+This runs the full XCTest suite (102 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
-- `AppStateTests` — file opening, folder management, navigation
+- `AppStateTests` — file opening, folder management, navigation, link-target resolution
 - `SlugTests` — GitHub-style heading slug generation
 - `TabStateTests` — tab creation, navigation history, session save/restore, tab cycling
 - `FavoritesStoreTests` — add/remove/toggle favorites
 - `FuzzyMatchTests` — token matching, scoring, edge cases
 - `FileSearchServiceTests` — content search, result grouping
+- `FileScannerTests` — folder scanning, exclusion handling (incl. excluded-file edge cases)
+- `LinkRoutingTests` — local-markdown vs other link routing
 
 ## Making Changes
 
@@ -173,12 +176,11 @@ The activity bar is in `Views/ActivityBarView.swift`:
 - `ActivityBarButton` — icon button with active indicator (accent bar on left edge), hover state
 - Clicking the active panel toggles sidebar visibility; clicking a different panel switches to it
 
-### Modifying the command palette
+### Modifying Quick Open (Cmd+P)
 
-The command palette is in `Views/CommandPaletteView.swift`:
-- `CommandPaletteView` — modal overlay with search field, filtered results list, keyboard navigation
-- `CommandPaletteRow` — row displaying file name and relative path
-- `KeyEventHandlingView` — `NSViewRepresentable` that captures up/down arrow key events
+The Quick Open overlay is in `Views/QuickOpenView.swift`:
+- `QuickOpenView` — modal overlay with search field, filtered results list, keyboard navigation
+- `QuickOpenRow` — row displaying file name and relative path
 - Fuzzy matching logic is in `Helpers/FuzzyMatch.swift`
 
 ### Modifying global search
@@ -194,7 +196,7 @@ The global search panel is in `Views/GlobalSearchView.swift`:
 The Markdown editor is in `Views/MarkdownEditorView.swift`:
 - `MarkdownEditorView` — `NSViewRepresentable` wrapping `NSTextView` with monospaced font, line wrapping, padding
 - `Coordinator` — handles `textDidChange` with debounced binding update (300ms) and syntax highlighting (200ms)
-- Syntax highlighting rules are in `Services/SyntaxHighlighter.swift` — regex patterns for headings, bold, italic, code fences, inline code, links, list markers, blockquotes, horizontal rules
+- Syntax highlighting rules live inline in `MarkdownEditorView.swift` (no separate highlighter class) — regex patterns for headings, bold, italic, code fences, inline code, links, list markers, blockquotes, horizontal rules
 
 ### Modifying the sidebar file filter
 
