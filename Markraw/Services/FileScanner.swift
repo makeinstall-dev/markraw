@@ -11,21 +11,30 @@ enum FileScanner {
         let fm = FileManager.default
         guard let enumerator = fm.enumerator(
             at: folder,
-            includingPropertiesForKeys: [.isRegularFileKey, .contentModificationDateKey],
+            includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey, .contentModificationDateKey],
             options: []
         ) else { return [] }
 
         let basePath = folder.path + "/"
 
         for case let fileURL as URL in enumerator {
+            let resourceValues = try? fileURL.resourceValues(
+                forKeys: [.isRegularFileKey, .isDirectoryKey, .contentModificationDateKey]
+            )
+
             if excludedFolders.contains(fileURL.lastPathComponent) {
-                enumerator.skipDescendants()
+                // Only skip recursion for matched *directories*. Calling
+                // skipDescendants() for a matched file (e.g. ".DS_Store", which
+                // is in the excluded set) corrupts the enumerator's traversal
+                // and silently drops a sibling directory's contents.
+                if resourceValues?.isDirectory ?? false {
+                    enumerator.skipDescendants()
+                }
                 continue
             }
 
             // Skip directories themselves (we only want files)
-            let isFile = (try? fileURL.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) ?? false
-            guard isFile else { continue }
+            guard resourceValues?.isRegularFile ?? false else { continue }
 
             let ext = fileURL.pathExtension.lowercased()
             let isMarkdown = validExtensions.contains(ext)
@@ -36,7 +45,7 @@ enum FileScanner {
                 ? String(fileURL.path.dropFirst(basePath.count))
                 : fileURL.lastPathComponent
 
-            let modDate = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            let modDate = resourceValues?.contentModificationDate
             found.append(MarkdownFileItem(url: fileURL, relativePath: relative, modificationDate: modDate, isMarkdown: isMarkdown))
         }
 
