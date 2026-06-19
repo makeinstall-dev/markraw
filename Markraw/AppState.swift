@@ -197,10 +197,10 @@ class AppState: ObservableObject {
 
     // MARK: - Lifecycle
 
-    private var fsEventStream: FSEventStreamRef?
-    private var rescanDebounceTimer: Timer?
+    private let fileWatcher = FileWatcherService()
 
     func startWatching() {
+        fileWatcher.onChange = { [weak self] in self?.rescanAllFolders() }
         // Fallback: rescan on app focus
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
@@ -212,50 +212,11 @@ class AppState: ObservableObject {
     }
 
     func updateFileWatchers() {
-        stopFileWatchers()
-
-        let paths = openFolders.map { $0.url.path }
-        guard !paths.isEmpty else { return }
-
-        var context = FSEventStreamContext(
-            version: 0,
-            info: Unmanaged.passUnretained(self).toOpaque(),
-            retain: nil,
-            release: nil,
-            copyDescription: nil
-        )
-
-        guard let stream = FSEventStreamCreate(
-            kCFAllocatorDefault,
-            { (_, info, _, _, _, _) in
-                guard let info else { return }
-                let appState = Unmanaged<AppState>.fromOpaque(info).takeUnretainedValue()
-                DispatchQueue.main.async {
-                    appState.rescanDebounceTimer?.invalidate()
-                    appState.rescanDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
-                        appState.rescanAllFolders()
-                    }
-                }
-            },
-            &context,
-            paths as CFArray,
-            FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            0.3,
-            UInt32(kFSEventStreamCreateFlagUseCFTypes)
-        ) else { return }
-
-        fsEventStream = stream
-        FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
-        FSEventStreamStart(stream)
+        fileWatcher.watch(paths: openFolders.map { $0.url.path })
     }
 
     func stopFileWatchers() {
-        if let stream = fsEventStream {
-            FSEventStreamStop(stream)
-            FSEventStreamInvalidate(stream)
-            FSEventStreamRelease(stream)
-            fsEventStream = nil
-        }
+        fileWatcher.stop()
     }
 
     func restoreSession() {
