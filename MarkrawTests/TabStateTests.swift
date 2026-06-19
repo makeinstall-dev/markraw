@@ -305,4 +305,21 @@ final class TabStateTests: XCTestCase {
         XCTAssertFalse(appState.canGoForward)
     }
 
+    // MARK: - File loading via injected FileSystemClient
+
+    func testLoadsContentFromInjectedFileSystem() {
+        let url = URL(fileURLWithPath: "/virtual/doc.md")
+        let fs = InMemoryFileSystem(files: [url: "# Hello\n\nbody"])
+        let tab = TabState(fileURL: url, fs: fs)
+        XCTAssertEqual(tab.content, "# Hello\n\nbody")
+        XCTAssertEqual(tab.contentOnDisk, tab.content)
+        XCTAssertEqual(tab.tableOfContents.first?.text, "Hello")
+    }
+
+    func testShowsErrorContentWhenReadFails() {
+        let url = URL(fileURLWithPath: "/virtual/missing.md")
+        let tab = TabState(fileURL: url, fs: InMemoryFileSystem()) // empty fs → read throws
+        XCTAssertTrue(tab.content.contains("Could not read file"))
+    }
+
 }

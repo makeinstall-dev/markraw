@@ -1,0 +1,60 @@
+import Foundation
+
+/// Abstraction over the file operations the app performs, so callers (TabState,
+/// AppState, future stores/services) can be unit-tested with an in-memory fake
+/// instead of touching the real disk.
+protocol FileSystemClient {
+    func read(_ url: URL) throws -> String
+    func write(_ string: String, to url: URL) throws
+    func fileExists(_ url: URL) -> Bool
+    func createDirectory(_ url: URL) throws
+}
+
+/// Production implementation backed by `FileManager` / `String`.
+struct LiveFileSystem: FileSystemClient {
+    func read(_ url: URL) throws -> String {
+        try String(contentsOf: url, encoding: .utf8)
+    }
+
+    func write(_ string: String, to url: URL) throws {
+        try string.write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    func fileExists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
+
+    func createDirectory(_ url: URL) throws {
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+    }
+}
+
+/// In-memory fake for tests. Paths are keyed by `url.path`.
+final class InMemoryFileSystem: FileSystemClient {
+    private var files: [String: String]
+    private var directories: Set<String>
+
+    init(files: [URL: String] = [:], directories: [URL] = []) {
+        self.files = Dictionary(uniqueKeysWithValues: files.map { ($0.key.path, $0.value) })
+        self.directories = Set(directories.map { $0.path })
+    }
+
+    func read(_ url: URL) throws -> String {
+        guard let contents = files[url.path] else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        return contents
+    }
+
+    func write(_ string: String, to url: URL) throws {
+        files[url.path] = string
+    }
+
+    func fileExists(_ url: URL) -> Bool {
+        files[url.path] != nil || directories.contains(url.path)
+    }
+
+    func createDirectory(_ url: URL) throws {
+        directories.insert(url.path)
+    }
+}
