@@ -84,14 +84,22 @@ struct TOCItem: Identifiable {
 // MARK: - App State
 
 class AppState: ObservableObject {
-    /// Injected seams so file IO and AppKit dialogs can be faked in tests.
+    /// Injected seams so file IO, AppKit dialogs, and settings can be faked in tests.
     private let fs: FileSystemClient
     private let dialogs: DialogService
+    let settings: SettingsStore
+    private var settingsObserver: AnyCancellable?
 
     init(fileSystem: FileSystemClient = LiveFileSystem(),
-         dialogs: DialogService = LiveDialogService()) {
+         dialogs: DialogService = LiveDialogService(),
+         settings: SettingsStore = SettingsStore()) {
         self.fs = fileSystem
         self.dialogs = dialogs
+        self.settings = settings
+        // Re-publish settings changes so views observing AppState update.
+        settingsObserver = settings.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
     }
 
     @Published var standaloneFiles: [MarkdownFileItem] = []
@@ -100,7 +108,10 @@ class AppState: ObservableObject {
     @Published var showCommandPalette = false
     @Published var activeSidebarPanel: SidebarPanel = .explorer
     @Published var isSidebarVisible = true
-    @AppStorage("showAllFiles") var showAllFiles = false
+    var showAllFiles: Bool {
+        get { settings.showAllFiles }
+        set { settings.showAllFiles = newValue }
+    }
     @Published var viewMode: ViewMode = .preview
     @Published var showUnsavedAlert = false
     @Published var showCloseTabAlert = false
@@ -163,19 +174,14 @@ class AppState: ObservableObject {
         activeTab?.scrollToWebView(anchor: anchor)
     }
 
-    static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
+    /// Kept for callers that reference the default list (e.g. SettingsView's Reset).
+    static let defaultExcludedFolders = SettingsStore.defaultExcludedFolders
 
-    @AppStorage("excludedFolders") private var excludedFoldersRaw: String = AppState.defaultExcludedFolders
-
-    var excludedFolders: Set<String> {
-        Set(excludedFoldersRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
-    }
-
-    @AppStorage("sortOrder") private var sortOrderRaw: String = SortOrder.nameAscending.rawValue
+    var excludedFolders: Set<String> { settings.excludedFolders }
 
     var sortOrder: SortOrder {
-        get { SortOrder(rawValue: sortOrderRaw) ?? .nameAscending }
-        set { sortOrderRaw = newValue.rawValue }
+        get { settings.sortOrder }
+        set { settings.sortOrder = newValue }
     }
 
     var hasSidebarContent: Bool {
