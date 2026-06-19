@@ -90,6 +90,7 @@ class AppState: ObservableObject {
     private let dialogs: DialogService
     let settings: SettingsStore
     let workspace: WorkspaceStore
+    let tabStore: TabStore
     private var storeObservers = Set<AnyCancellable>()
 
     init(fileSystem: FileSystemClient = LiveFileSystem(),
@@ -100,11 +101,14 @@ class AppState: ObservableObject {
         self.dialogs = dialogs
         self.settings = settings
         self.workspace = workspace ?? WorkspaceStore(settings: settings)
-        // Re-publish settings + workspace changes so views observing AppState update.
-        self.settings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &storeObservers)
-        self.workspace.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &storeObservers)
+        self.tabStore = TabStore(fs: fileSystem)
+        // Re-publish store changes so views observing AppState update.
+        for publisher in [self.settings.objectWillChange,
+                          self.workspace.objectWillChange,
+                          self.tabStore.objectWillChange] {
+            publisher.sink { [weak self] _ in self?.objectWillChange.send() }
+                .store(in: &storeObservers)
+        }
     }
 
     /// Workspace data — delegated to `workspace` (views observe AppState, which
@@ -132,17 +136,14 @@ class AppState: ObservableObject {
         return tab.content != tab.contentOnDisk
     }
 
-    // MARK: - Tab Management
+    // MARK: - Tab Management (delegated to tabStore)
 
-    @Published var tabs: [TabState] = []
-    @Published var activeTabID: UUID?
-
-    private var tabObservers: [UUID: AnyCancellable] = [:]
-
-    var activeTab: TabState? {
-        guard let id = activeTabID else { return nil }
-        return tabs.first { $0.id == id }
+    var tabs: [TabState] { tabStore.tabs }
+    var activeTabID: UUID? {
+        get { tabStore.activeTabID }
+        set { tabStore.activeTabID = newValue }
     }
+    var activeTab: TabState? { tabStore.activeTab }
 
     // MARK: - Compatibility Shims (delegate to active tab)
 
@@ -268,18 +269,7 @@ class AppState: ObservableObject {
     // MARK: - Tab Operations
 
     func openInTab(_ url: URL) {
-        // If there's already a tab with this URL, select it
-        if let existing = tabs.first(where: { $0.fileURL == url }) {
-            activeTabID = existing.id
-            objectWillChange.send()
-            return
-        }
-
-        let tab = TabState(fileURL: url, fs: fs)
-        tabs.append(tab)
-        activeTabID = tab.id
-        observeTab(tab)
-        saveSession()
+        tabStore.openInTab(url)
     }
 
     /// Close tab with unsaved changes check
@@ -293,76 +283,37 @@ class AppState: ObservableObject {
     }
 
     func closeTab(_ tab: TabState) {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
-
-        tabObservers.removeValue(forKey: tab.id)
-        tabs.remove(at: index)
-
-        // Remove from standalone files if not in any open folder
+        // Drop the standalone entry if the file isn't part of an open folder,
+        // then let the tab store remove the tab and reselect.
         if !workspace.isInAnyFolder(tab.fileURL) {
             workspace.removeStandaloneFile(matching: tab.fileURL)
         }
-
-        // Select adjacent tab
-        if activeTabID == tab.id {
-            if tabs.isEmpty {
-                activeTabID = nil
-            } else if index < tabs.count {
-                activeTabID = tabs[index].id
-            } else {
-                activeTabID = tabs[tabs.count - 1].id
-            }
-        }
-        saveSession()
+        tabStore.closeTab(tab)
     }
 
     func closeOtherTabs(_ tab: TabState) {
-        let toRemove = tabs.filter { $0.id != tab.id }
-        for t in toRemove {
-            tabObservers.removeValue(forKey: t.id)
-        }
-        tabs = [tab]
-        activeTabID = tab.id
-        saveSession()
+        tabStore.closeOtherTabs(tab)
     }
 
     func closeAllTabs() {
-        tabObservers.removeAll()
-        tabs.removeAll()
-        activeTabID = nil
-        saveSession()
+        tabStore.closeAllTabs()
     }
 
     func selectTab(_ tab: TabState) {
-        activeTabID = tab.id
-        objectWillChange.send()
+        tabStore.selectTab(tab)
     }
 
     func selectNextTab() {
-        guard tabs.count > 1, let currentID = activeTabID,
-              let index = tabs.firstIndex(where: { $0.id == currentID }) else { return }
-        let nextIndex = (index + 1) % tabs.count
-        activeTabID = tabs[nextIndex].id
-        objectWillChange.send()
+        tabStore.selectNextTab()
     }
 
     func selectPreviousTab() {
-        guard tabs.count > 1, let currentID = activeTabID,
-              let index = tabs.firstIndex(where: { $0.id == currentID }) else { return }
-        let prevIndex = (index - 1 + tabs.count) % tabs.count
-        activeTabID = tabs[prevIndex].id
-        objectWillChange.send()
+        tabStore.selectPreviousTab()
     }
 
     func closeActiveTab() {
         guard let tab = activeTab else { return }
         closeTabWithCheck(tab)
-    }
-
-    private func observeTab(_ tab: TabState) {
-        tabObservers[tab.id] = tab.objectWillChange.sink { [weak self] _ in
-            self?.objectWillChange.send()
-        }
     }
 
     // MARK: - Open handling
