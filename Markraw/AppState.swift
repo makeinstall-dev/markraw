@@ -84,26 +84,34 @@ struct TOCItem: Identifiable {
 // MARK: - App State
 
 class AppState: ObservableObject {
-    /// Injected seams so file IO, AppKit dialogs, and settings can be faked in tests.
+    /// Injected seams/stores so file IO, dialogs, settings, and the workspace
+    /// can be faked in tests.
     private let fs: FileSystemClient
     private let dialogs: DialogService
     let settings: SettingsStore
-    private var settingsObserver: AnyCancellable?
+    let workspace: WorkspaceStore
+    private var storeObservers = Set<AnyCancellable>()
 
     init(fileSystem: FileSystemClient = LiveFileSystem(),
          dialogs: DialogService = LiveDialogService(),
-         settings: SettingsStore = SettingsStore()) {
+         settings: SettingsStore = SettingsStore(),
+         workspace: WorkspaceStore? = nil) {
         self.fs = fileSystem
         self.dialogs = dialogs
         self.settings = settings
-        // Re-publish settings changes so views observing AppState update.
-        settingsObserver = settings.objectWillChange.sink { [weak self] _ in
-            self?.objectWillChange.send()
-        }
+        self.workspace = workspace ?? WorkspaceStore(settings: settings)
+        // Re-publish settings + workspace changes so views observing AppState update.
+        self.settings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &storeObservers)
+        self.workspace.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &storeObservers)
     }
 
-    @Published var standaloneFiles: [MarkdownFileItem] = []
-    @Published var openFolders: [OpenFolder] = []
+    /// Workspace data — delegated to `workspace` (views observe AppState, which
+    /// re-publishes workspace changes).
+    var standaloneFiles: [MarkdownFileItem] { workspace.standaloneFiles }
+    var openFolders: [OpenFolder] { workspace.openFolders }
+
     @Published var focusFileSearch = false
     @Published var showCommandPalette = false
     @Published var activeSidebarPanel: SidebarPanel = .explorer
@@ -184,9 +192,7 @@ class AppState: ObservableObject {
         set { settings.sortOrder = newValue }
     }
 
-    var hasSidebarContent: Bool {
-        !standaloneFiles.isEmpty || !openFolders.isEmpty
-    }
+    var hasSidebarContent: Bool { workspace.hasSidebarContent }
 
     // MARK: - Lifecycle
 
@@ -293,11 +299,8 @@ class AppState: ObservableObject {
         tabs.remove(at: index)
 
         // Remove from standalone files if not in any open folder
-        let isInFolder = openFolders.contains { folder in
-            folder.files.contains { $0.url == tab.fileURL }
-        }
-        if !isInFolder {
-            standaloneFiles.removeAll { $0.url == tab.fileURL }
+        if !workspace.isInAnyFolder(tab.fileURL) {
+            workspace.removeStandaloneFile(matching: tab.fileURL)
         }
 
         // Select adjacent tab
@@ -378,16 +381,12 @@ class AppState: ObservableObject {
     func openFolder(_ url: URL) {
         _ = url.startAccessingSecurityScopedResource()
 
-        guard !openFolders.contains(where: { $0.url == url }) else {
-            if let first = openFolders.first(where: { $0.url == url })?.files.first {
-                selectFile(first.url)
-            }
+        if let existing = workspace.folder(for: url) {
+            if let first = existing.files.first { selectFile(first.url) }
             return
         }
 
-        let files = scanMarkdownFiles(in: url)
-        let folder = OpenFolder(id: url, url: url, name: url.lastPathComponent, files: files)
-        openFolders.append(folder)
+        let files = workspace.addFolder(url)
         updateFileWatchers()
 
         if let initial = AppState.preferredInitialFile(from: files) {
@@ -396,10 +395,7 @@ class AppState: ObservableObject {
     }
 
     func openFile(_ url: URL) {
-        if !standaloneFiles.contains(where: { $0.url == url }) {
-            let item = MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
-            standaloneFiles.append(item)
-        }
+        workspace.addStandaloneFile(url)
         selectFile(url)
     }
 
@@ -512,15 +508,11 @@ class AppState: ObservableObject {
         guard let currentFile = selectedFileURL else { return }
         let resolved = AppState.resolveLinkedFileURL(target: relativePath, relativeTo: currentFile)
 
-        guard FileManager.default.fileExists(atPath: resolved.path) else { return }
+        guard fs.fileExists(resolved) else { return }
 
-        // Add to standalone if not already tracked
-        let isTracked = standaloneFiles.contains { $0.url == resolved }
-            || openFolders.contains { folder in folder.files.contains { $0.url == resolved } }
-
-        if !isTracked {
-            let item = MarkdownFileItem(url: resolved, relativePath: resolved.lastPathComponent)
-            standaloneFiles.append(item)
+        // Add to standalone if not already tracked (in a folder or standalone).
+        if !workspace.isTracked(resolved) {
+            workspace.addStandaloneFile(resolved)
         }
         selectFile(resolved)
     }
@@ -528,7 +520,7 @@ class AppState: ObservableObject {
     // MARK: - Folder management
 
     func removeFolder(_ folder: OpenFolder) {
-        openFolders.removeAll { $0.id == folder.id }
+        workspace.removeFolder(folder)
         updateFileWatchers()
         if let selected = selectedFileURL,
            folder.files.contains(where: { $0.url == selected }) {
@@ -586,7 +578,7 @@ class AppState: ObservableObject {
     }
 
     func removeStandaloneFile(_ file: MarkdownFileItem) {
-        standaloneFiles.removeAll { $0.id == file.id }
+        workspace.removeStandaloneFile(file)
         if selectedFileURL == file.url {
             activeTabID = nil
         }
@@ -595,24 +587,11 @@ class AppState: ObservableObject {
     // MARK: - File scanning
 
     func rescanAllFolders() {
-        for i in openFolders.indices {
-            rescanFolder(at: i)
-        }
+        workspace.rescanAll()
     }
 
     func rescanFolder(_ folder: OpenFolder) {
-        guard let i = openFolders.firstIndex(where: { $0.id == folder.id }) else { return }
-        rescanFolder(at: i)
-    }
-
-    private func rescanFolder(at index: Int) {
-        let folder = openFolders[index]
-        let newFiles = scanMarkdownFiles(in: folder.url)
-        openFolders[index].files = newFiles
-    }
-
-    private func scanMarkdownFiles(in folder: URL) -> [MarkdownFileItem] {
-        FileScanner.scanFiles(in: folder, excludedFolders: excludedFolders, includeAllFiles: showAllFiles)
+        workspace.rescanFolder(folder)
     }
 
     // MARK: - Open panels
