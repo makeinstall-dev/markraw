@@ -142,7 +142,6 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 - **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Shift + F` to focus it.
 - **Sort options** — click the sort icon next to the filter field to change the sort order: Name (A-Z), Name (Z-A), Date (Newest), Date (Oldest)
 - **Favorites section** — files you have starred appear at the top of the sidebar
-- **Recents section** — the last 10 files you viewed are shown for quick access
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
 - **Live updates** — when you switch back to Markraw from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them

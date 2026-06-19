@@ -50,7 +50,9 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 
 ## Architecture
 
-**Rendering pipeline:** User opens `.md` file → `AppState` opens a `TabState` → `TabState` reads file content → `MarkdownWebView` builds an HTML page using `marked.js` (GFM parser) + `highlight.js` (syntax highlighting) + GitHub CSS → loaded into `WKWebView` via `loadFileURL`. All rendering happens in JavaScript inside the WebView.
+**Coordinator + stores:** `AppState` is a thin coordinator. It injects and owns focused stores/services — `SettingsStore`, `WorkspaceStore` (folders/scan), `TabStore` (tabs), plus the `FileSystemClient`, `DialogService`, and `FileWatcherService` seams — and re-publishes their `objectWillChange` so SwiftUI views (which observe `AppState` via `@EnvironmentObject`) refresh. Side effects (file IO, AppKit dialogs, FSEvents) live behind protocols so the logic is unit-testable with fakes.
+
+**Rendering pipeline:** User opens `.md` file → `AppState` opens a `TabState` (via `TabStore`) → `TabState` reads file content (through `FileSystemClient`) → `MarkdownWebView` builds an HTML page using `marked.js` (GFM parser) + `highlight.js` (syntax highlighting) + GitHub CSS → loaded into `WKWebView` via `loadFileURL`. All rendering happens in JavaScript inside the WebView.
 
 **Edit pipeline:** User toggles edit mode (Cmd+E) → `MarkdownEditorView` (`NSViewRepresentable` wrapping `NSTextView`) displays raw markdown → applies regex-based syntax highlighting inline (no separate highlighter class) → edits update `AppState.selectedContent` (debounced 300ms) → preview updates live in split mode. Cmd+S saves to disk.
 
@@ -58,40 +60,52 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 
 ```
 Markraw/
-├── MarkrawApp.swift                 # App entry, AppDelegate, menu commands/shortcuts, CLIInstaller, AboutWindow, HelpWindow
-├── AppState.swift                   # ObservableObject: tab management, file selection, navigation, edit/save, folder scanning
-├── MainView.swift                   # Top-level router: WelcomeView vs BrowserView, command palette overlay
+├── MarkrawApp.swift                 # App entry + AppDelegate (open -a / file-open events), menu commands/shortcuts
+├── AppState.swift                   # Coordinator: owns the stores/services below, re-publishes their changes, holds cross-cutting UI state + the unsaved-changes guard
+├── MainView.swift                   # Top-level router: WelcomeView vs BrowserView, Quick Open overlay
 ├── MarkdownWebView.swift            # NSViewRepresentable wrapping WKWebView, link interception, in-file search
 ├── Preferences.swift                # AppTheme, MarkdownTheme enums, ThemeColors struct
 ├── SettingsView.swift               # Settings tabs (Appearance, Content, General), excluded folders chip editor
-├── Views/
-│   ├── BrowserView.swift            # Activity bar + sidebar + tab bar + detail area, toolbar, view mode picker
-│   ├── SidebarView.swift            # File filter, sort menu, Favorites/Recents/Files sections, folder trees
-│   ├── TabBarView.swift             # Horizontal tab bar with close buttons, context menu (Close/Close Others/Close All)
-│   ├── ActivityBarView.swift        # Vertical icon strip: Explorer, Search, Favorites (switches sidebar panel)
-│   ├── QuickOpenView.swift          # Cmd+P overlay: fuzzy file search, keyboard navigation (up/down/enter/esc)
-│   ├── GlobalSearchView.swift       # Search file contents across all folders, results grouped by file with line previews
-│   ├── FavoritesPanelView.swift     # Favorites sidebar panel (star icon in activity bar)
-│   ├── MarkdownEditorView.swift     # NSViewRepresentable wrapping NSTextView, syntax highlighting, edit mode
-│   ├── MarkdownPreviewView.swift    # Wrapper around MarkdownWebView with TOC scroll binding
-│   ├── FolderTreeView.swift         # Folder/subfolder DisclosureGroup trees with context menus
-│   ├── WelcomeView.swift            # Welcome screen with Open File/Folder cards and drag-drop zone
-│   ├── TOCView.swift                # Table of contents panel (right sidebar)
-│   └── SearchInFileField.swift      # Toolbar search field for in-file text search
+├── Stores/
+│   ├── WorkspaceStore.swift         # Open folders + standalone files + folder scanning (ObservableObject)
+│   └── TabStore.swift               # Tabs array, active selection, open/close/cycle, per-tab observation
+├── Services/
+│   ├── DialogService.swift          # Protocol + LiveDialogService (NSOpenPanel/NSSavePanel/NSAlert) — keeps modals out of AppState
+│   ├── FileWatcherService.swift     # FSEvents wrapper with debounced onChange (deinit-safe), extracted from AppState
+│   ├── FileSearchService.swift      # Async file content search across all open folders (cancellable Task)
+│   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
+├── Helpers/
+│   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake)
+│   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)
+│   ├── DropHandler.swift            # handleFileDrop() + View extension for selectionDisabled availability
+│   └── FuzzyMatch.swift             # Token-based fuzzy matching for Quick Open (exact > prefix > contains)
 ├── Models/
-│   ├── TabState.swift               # Per-tab state: fileURL, content, back/forward stacks, TOC, WKWebView ref
+│   ├── MarkdownFileItem.swift       # MarkdownFileItem + OpenFolder value types
+│   ├── TOCItem.swift                # TOC entry + heading extraction/slugify (matches marked.js slugs)
+│   ├── TabState.swift               # Per-tab ObservableObject: fileURL, content, back/forward stacks, TOC, WKWebView ref
+│   ├── SettingsStore.swift          # Typed, injectable UserDefaults settings (excludedFolders/sortOrder/showAllFiles)
 │   ├── FavoritesStore.swift         # ObservableObject persisting favorite file paths via @AppStorage
 │   ├── FileTreeNode.swift           # Tree structure built from flat [MarkdownFileItem], recursive fileCount
 │   ├── SidebarPanel.swift           # Enum: explorer, search, favorites (activity bar panels)
 │   ├── SortOrder.swift              # Enum: nameAscending, nameDescending, dateNewest, dateOldest
 │   ├── ViewMode.swift               # Enum: preview, edit, split (cycles via .next)
 │   └── SearchResult.swift           # SearchResult and SearchMatch structs for global search
-├── Helpers/
-│   ├── DropHandler.swift            # handleFileDrop() + View extension for selectionDisabled availability
-│   └── FuzzyMatch.swift             # Token-based fuzzy matching for command palette (exact > prefix > contains)
-├── Services/
-│   ├── FileSearchService.swift      # Async file content search across all open folders (cancellable Task)
-│   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
+├── Views/
+│   ├── BrowserView.swift            # Activity bar + sidebar + tab bar + detail area, toolbar, view mode picker
+│   ├── SidebarView.swift            # File filter, sort menu, Favorites/Files sections, folder trees
+│   ├── TabBarView.swift             # Horizontal tab bar with close buttons, context menu (Close/Close Others/Close All)
+│   ├── ActivityBarView.swift        # Vertical icon strip: Explorer, Search, Favorites (switches sidebar panel)
+│   ├── QuickOpenView.swift          # Cmd+P overlay: fuzzy file search, keyboard navigation (up/down/enter/esc)
+│   ├── GlobalSearchView.swift       # Search file contents across all folders, results grouped by file with line previews
+│   ├── FavoritesPanelView.swift     # Favorites sidebar panel (star icon in activity bar)
+│   ├── MarkdownEditorView.swift     # NSViewRepresentable wrapping NSTextView, inline syntax highlighting, edit mode
+│   ├── MarkdownPreviewView.swift    # Wrapper around MarkdownWebView with TOC scroll binding
+│   ├── FolderTreeView.swift         # Folder/subfolder DisclosureGroup trees with context menus
+│   ├── WelcomeView.swift            # Welcome screen with Open File/Folder cards and drag-drop zone
+│   ├── TOCView.swift                # Table of contents panel (right sidebar)
+│   ├── SearchInFileField.swift      # Toolbar search field for in-file text search
+│   ├── HelpWindow.swift             # HelpWindow + ShortcutsView (keyboard shortcuts reference)
+│   └── AboutWindow.swift            # AboutWindow + AboutView (About Markraw)
 ├── Info.plist
 ├── Assets.xcassets/
 └── Resources/                       # CSS/JS bundled into HTML (shared with QuickLookExtension)
@@ -100,17 +114,15 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/
-├── TOCItemTests.swift
-├── FileTreeNodeTests.swift
-├── AppStateTests.swift
-├── SlugTests.swift
-├── TabStateTests.swift
-├── FavoritesStoreTests.swift
-├── FuzzyMatchTests.swift
-├── FileSearchServiceTests.swift
-├── FileScannerTests.swift
-└── LinkRoutingTests.swift
+MarkrawTests/                        # 156 tests
+├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
+├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
+├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
+├── SettingsStoreTests.swift / WorkspaceStoreTests.swift / TabStoreTests.swift   # Per-store tests
+├── FileSystemClientTests.swift      # In-memory FileSystem fake
+├── TabStateTests.swift / AppStateTests.swift / FileScannerTests.swift / FileSearchServiceTests.swift
+├── LinkRoutingTests.swift / TOCItemTests.swift / SlugTests.swift
+└── FileTreeNodeTests.swift / FuzzyMatchTests.swift / FavoritesStoreTests.swift
 
 QuickLookExtension/
 ├── PreviewViewController.swift      # Independent HTML generation (uses prefers-color-scheme media queries)
@@ -120,8 +132,9 @@ QuickLookExtension/
 
 ### Key Files
 
-- `MarkrawApp.swift` — App entry point, `AppDelegate` (handles `open -a` and file open events), menu commands/shortcuts (including tab commands and edit mode), `CLIInstaller` (markraw tool), `AboutWindow`, `HelpWindow` (keyboard shortcuts reference)
-- `AppState.swift` — Single `ObservableObject` shared via `@EnvironmentObject`. Manages tabs (open, close, cycle), file selection with unsaved-changes guards, navigation history (delegated to active `TabState`), edit mode (save, discard, check changes), folder scanning, sort order, recent files (last 10). Note: `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
+- `MarkrawApp.swift` — App entry point + `AppDelegate` (handles `open -a` and file open events); menu commands/shortcuts (tab commands, edit mode, etc.). The About/Help windows (`AboutWindow`/`HelpWindow`) and the `CLIInstaller` live in their own files now (`Views/`, `Helpers/`).
+- `AppState.swift` — The **coordinator**, shared via `@EnvironmentObject`. Owns the injected stores/services (`SettingsStore`, `WorkspaceStore`, `TabStore`, `FileSystemClient`, `DialogService`, `FileWatcherService`), re-publishes their `objectWillChange` so views observing AppState update, and holds cross-cutting UI state (view mode, alert flags, active sidebar panel) plus the unsaved-changes guard routing. Most of its methods are thin delegations to the stores. `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
+- **Stores/services** — `WorkspaceStore` (folders/standalone files + scanning), `TabStore` (tab lifecycle), `SettingsStore` (typed UserDefaults settings), `FileSystemClient` (file IO seam), `DialogService` (AppKit panels/alerts seam), `FileWatcherService` (FSEvents). All injectable, so AppState's logic is unit-testable with in-memory/scripted fakes.
 - `MainView.swift` — Minimal router: shows `WelcomeView` or `BrowserView` based on `hasSidebarContent`. Hosts the Quick Open (Cmd+P) overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
 - `MarkdownWebView.swift` — `NSViewRepresentable` wrapping `WKWebView`. Writes a temp HTML file next to the markdown file so `loadFileURL` can resolve relative images. A JS click handler intercepts every link, scrolls in-page anchors itself, and posts other links to a `linkClick` `WKScriptMessageHandler`; the Coordinator's `routeLinkClick` then routes them (local `.md` → app navigation, other local files & web/mail/tel → default app via `NSWorkspace`). The `decidePolicyFor` navigation delegate reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch. Search runs via `evaluateJavaScript` without reload.
@@ -131,11 +144,12 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — unit tests (100 tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, and link routing)
+- `MarkrawTests` — 156 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) and AppState behavior/dialog/guard coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
-- **Tab-based architecture** — Each open file gets a `TabState` (ObservableObject). `AppState` manages the tab array and `activeTabID`. Properties like `selectedFileURL`, `selectedContent`, `canGoBack`, `tableOfContents` are shims that delegate to the active tab. Session persistence is currently disabled — `AppState.restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
+- **Tab-based architecture** — Each open file gets a `TabState` (ObservableObject). `TabStore` owns the tab array and `activeTabID` (open/close/cycle, per-tab observation); `AppState` delegates to it. Properties like `selectedFileURL`, `selectedContent`, `canGoBack`, `tableOfContents` are shims on `AppState` that delegate to the active tab. The close-with-unsaved guard and standalone-file cleanup on close stay in `AppState`. Session persistence is currently disabled — `restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
+- **Decomposed stores + injectable seams** — `AppState(fileSystem:dialogs:settings:workspace:)` defaults to live implementations but accepts fakes. Tests construct `AppState`/stores with `InMemoryFileSystem`, a scripted `FakeDialogService`, and an isolated `UserDefaults` suite — no disk, no modal dialogs. Each store/service has its own test file.
 - **Sidebar selection uses a custom `Binding`** (in `SidebarView`) instead of `onChange` — this allows navigation history to capture the previous file before `selectedFileURL` changes. The binding also checks for unsaved changes before navigating.
 - **Activity bar + sidebar panels** — `SidebarPanel` enum (explorer/search/favorites) controls which view appears in the sidebar. Clicking the same panel icon toggles sidebar visibility. Layout: `ActivityBarView` (44px) | sidebar (resizable 200-400px via `DraggableDivider`) | detail.
 - **File tree** is built from flat `[MarkdownFileItem]` into `[FileTreeNode]` via `FileTreeNode.buildTree()`. Uses recursive `DisclosureGroup` (not `OutlineGroup`) so folder labels are clickable to expand/collapse at every level.
@@ -144,12 +158,10 @@ QuickLookExtension/
 - **Global search** (`GlobalSearchView` in search panel) reads file contents, finds matches with line numbers, groups by file. Uses `FileSearchService` (cancellable async `Task`) with 300ms debounce.
 - **Edit mode** cycles preview → edit → split via `ViewMode.next`. `MarkdownEditorView` wraps `NSTextView` and applies regex-based syntax highlighting inline (no separate highlighter class). Text changes are debounced (300ms for binding, 200ms for highlighting). Unsaved state tracked by comparing `content` vs `contentOnDisk`.
 - **TOC** is cached in `TabState.tableOfContents` (rebuilt on file load, not computed on every render). In split mode, TOC updates live as you type. Scrolling uses `tabState.scrollToWebView(anchor:)` which calls `evaluateJavaScript` directly on the stored `WKWebView` reference.
-- **Excluded folders** config uses `@AppStorage("excludedFolders")` as a comma-separated string. No `.skipsHiddenFiles` — the excluded list is the single source of truth for which folders to skip.
-- **Sort order** uses `@AppStorage("sortOrder")` — options: name ascending/descending, date newest/oldest. Applied in `SidebarView.sortedFiles()`.
-- **Recent files** tracked in `@AppStorage("recentFiles")` as JSON array of paths (max 10). Shown in sidebar Recents section.
+- **Settings** are centralized in `SettingsStore` (typed wrapper over `UserDefaults`, injectable for tests): `excludedFolders` (comma-separated string; the single source of truth for which folders to skip — no `.skipsHiddenFiles`), `sortOrder` (name asc/desc, date newest/oldest; applied in `SidebarView.sortedFiles()`), and `showAllFiles`. Settings-bound views still use `@AppStorage` on the same keys, so they stay in sync.
 - **Themes** are independent: app theme (`preferredColorScheme`) and markdown theme (CSS colors injected into HTML) can differ.
 - **Heading IDs** are generated by a custom `marked.js` renderer in the HTML template (GitHub-style slugs). The TOC parser in Swift (`TOCItem.extract`) uses matching slug logic and skips fenced code blocks.
-- **File scanning** lives in `FileScanner.scanFiles(in:excludedFolders:includeAllFiles:)` — returns `MarkdownFileItem`s with `modificationDate` for sort-by-date support. It only calls `enumerator.skipDescendants()` for excluded *directories*, not excluded files like `.DS_Store` (doing so would drop sibling folders).
+- **File scanning** — `WorkspaceStore` owns the open folders/standalone files and calls `FileScanner.scanFiles(in:excludedFolders:includeAllFiles:)`, which returns `MarkdownFileItem`s with `modificationDate` for sort-by-date support. The scanner only calls `enumerator.skipDescendants()` for excluded *directories*, not excluded files like `.DS_Store` (doing so would drop sibling folders). Scanning is currently synchronous (async/off-main is a noted future improvement). The `FileWatcherService` (FSEvents) triggers a debounced rescan; `AppState` also rescans on app re-activation.
 
 ## Version & Release
 
