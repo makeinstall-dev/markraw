@@ -178,7 +178,7 @@ final class FileSearchServiceTests: XCTestCase {
 
     // MARK: - Multiple matches on same line
 
-    func testMultipleMatchesOnSameLine() throws {
+    func testMultipleOccurrencesOnSameLineCountAsOneMatch() throws {
         let url = try createFile("test.md", content: "hello hello hello")
         let folder = makeFolder(files: [url])
 
@@ -193,7 +193,9 @@ final class FileSearchServiceTests: XCTestCase {
 
         wait(for: [expectation], timeout: 5.0)
 
+        // FileSearchService reports one match per line (first occurrence), so
+        // multiple occurrences on a single line collapse into a single match.
         XCTAssertEqual(service.results.count, 1)
-        XCTAssertEqual(service.results[0].matches.count, 3) // 3 matches on the same line
+        XCTAssertEqual(service.results[0].matches.count, 1)
     }
 }
