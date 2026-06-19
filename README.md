@@ -21,7 +21,6 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 - **Folder browsing** — open a folder and browse all `.md` files in a tree-structured sidebar
 - **Multi-folder support** — open multiple folders at once, each shown as a collapsible tree
 - **Sort options** — sort files by name (A-Z / Z-A) or by modification date (newest / oldest)
-- **Recents** — sidebar section showing the last 10 viewed files
 - **Navigation history** — per-tab back/forward buttons in the toolbar to revisit previously viewed files
 - **In-file search** — search field in the toolbar highlights matches in yellow, with the active match in orange
 - **File filter** — search bar at the top of the sidebar to filter files across all open folders
@@ -64,15 +63,39 @@ Markraw includes an optional `markraw` command line tool (`markraw README.md`, `
 
 ```
 Markraw/
-├── MarkrawApp.swift              # App entry point, AppDelegate, keyboard shortcuts, CLIInstaller, AboutWindow, HelpWindow
-├── AppState.swift             # Tab management, file selection, navigation, edit/save, folder scanning
-├── MainView.swift             # Top-level router (WelcomeView vs BrowserView), command palette overlay
+├── MarkrawApp.swift           # App entry point + AppDelegate, menu commands/keyboard shortcuts
+├── AppState.swift             # Coordinator: owns the stores/services, holds cross-cutting UI state
+├── MainView.swift             # Top-level router (WelcomeView vs BrowserView), Quick Open overlay
 ├── MarkdownWebView.swift      # WKWebView wrapper, in-file search, link handling
 ├── Preferences.swift          # Theme enums and color definitions
 ├── SettingsView.swift         # Settings tabs: Appearance, Content, General (ignored folders, CLI tool)
+├── Stores/
+│   ├── WorkspaceStore.swift       # Open folders + standalone files + folder scanning
+│   └── TabStore.swift             # Tabs array, active selection, open/close/cycle
+├── Services/
+│   ├── DialogService.swift        # NSOpenPanel/NSSavePanel/NSAlert behind a protocol
+│   ├── FileWatcherService.swift   # FSEvents folder watching
+│   ├── FileSearchService.swift    # Async cross-file content search
+│   └── FileScanner.swift          # Folder scanning for .md files
+├── Helpers/
+│   ├── FileSystemClient.swift     # File IO seam (live + in-memory fake)
+│   ├── CLIInstaller.swift         # Installs/uninstalls the `markraw` CLI
+│   ├── DropHandler.swift          # Drag-and-drop file handling
+│   └── FuzzyMatch.swift           # Fuzzy matching for Quick Open
+├── Models/
+│   ├── MarkdownFileItem.swift     # MarkdownFileItem + OpenFolder value types
+│   ├── TOCItem.swift              # TOC entry + heading extraction
+│   ├── TabState.swift             # Per-tab state (content, history, TOC)
+│   ├── SettingsStore.swift        # Typed UserDefaults-backed settings
+│   ├── FavoritesStore.swift       # Favorite file persistence
+│   ├── FileTreeNode.swift         # Tree data model for sidebar
+│   ├── SidebarPanel.swift         # Activity bar panel enum
+│   ├── SortOrder.swift            # File sort options
+│   ├── ViewMode.swift             # Preview/Edit/Split mode enum
+│   └── SearchResult.swift         # Global search result structs
 ├── Views/
 │   ├── BrowserView.swift          # Activity bar + sidebar + tab bar + detail area layout
-│   ├── SidebarView.swift          # File filter, sort menu, Favorites/Recents/Files sections
+│   ├── SidebarView.swift          # File filter, sort menu, Favorites/Files sections
 │   ├── TabBarView.swift           # Tab bar with close buttons and context menu
 │   ├── ActivityBarView.swift      # Vertical icon strip (Explorer, Search, Favorites)
 │   ├── QuickOpenView.swift        # Cmd+P fuzzy file search overlay (Quick Open)
@@ -83,41 +106,14 @@ Markraw/
 │   ├── FolderTreeView.swift       # Folder/subfolder tree with context menus
 │   ├── WelcomeView.swift          # Welcome screen with Open File/Folder cards
 │   ├── TOCView.swift              # Table of contents (right sidebar)
-│   └── SearchInFileField.swift    # Toolbar search field
-├── Models/
-│   ├── TabState.swift             # Per-tab state (content, history, TOC)
-│   ├── FavoritesStore.swift       # Favorite file persistence
-│   ├── FileTreeNode.swift         # Tree data model for sidebar
-│   ├── SidebarPanel.swift         # Activity bar panel enum
-│   ├── SortOrder.swift            # File sort options
-│   ├── ViewMode.swift             # Preview/Edit/Split mode enum
-│   └── SearchResult.swift         # Global search result structs
-├── Helpers/
-│   ├── DropHandler.swift          # Drag-and-drop file handling
-│   └── FuzzyMatch.swift           # Fuzzy matching for command palette
-├── Services/
-│   ├── FileSearchService.swift    # Async cross-file content search
-│   └── FileScanner.swift          # Folder scanning for .md files
+│   ├── SearchInFileField.swift    # Toolbar search field
+│   ├── HelpWindow.swift           # Keyboard shortcuts window
+│   └── AboutWindow.swift          # About Markraw window
 ├── Info.plist                 # File type associations
 ├── Assets.xcassets/           # App icon
-└── Resources/
-    ├── github-markdown.css    # GitHub Markdown styling
-    ├── github-highlight.css   # Syntax highlighting (light)
-    ├── github-highlight-dark.css
-    ├── highlight.min.js       # highlight.js library
-    └── marked.min.js          # Markdown parser library
+└── Resources/                 # github-markdown.css, github-highlight[-dark].css, highlight.min.js, marked.min.js
 
-MarkrawTests/
-├── TOCItemTests.swift
-├── FileTreeNodeTests.swift
-├── AppStateTests.swift
-├── SlugTests.swift
-├── TabStateTests.swift
-├── FavoritesStoreTests.swift
-├── FuzzyMatchTests.swift
-├── FileSearchServiceTests.swift
-├── FileScannerTests.swift
-└── LinkRoutingTests.swift
+MarkrawTests/                  # 156 unit tests (pure logic + stores/seams + AppState behavior)
 
 QuickLookExtension/
 ├── PreviewViewController.swift  # QuickLook preview rendering
@@ -136,7 +132,7 @@ scripts/
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 100 unit tests
+- **XCTest** — 156 unit tests
 
 ## License
 

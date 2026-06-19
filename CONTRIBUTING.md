@@ -40,9 +40,9 @@ The codebase is organized into four directories under `Markraw/`:
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkrawApp.swift` | App entry point, `AppDelegate` for file/folder open events, menu commands and keyboard shortcuts, `CLIInstaller` for the `markraw` CLI, `AboutWindow`, `HelpWindow` |
-| `AppState.swift` | Central `ObservableObject`: tab management, file selection, navigation history (delegated to tabs), edit/save workflow, folder scanning, sort order, recent files |
-| `MainView.swift` | Top-level router: shows `WelcomeView` or `BrowserView` depending on whether content is open. Hosts the command palette overlay. |
+| `MarkrawApp.swift` | App entry point + `AppDelegate` (file/folder open events), menu commands and keyboard shortcuts |
+| `AppState.swift` | **Coordinator** `ObservableObject`: owns the stores/services (Settings/Workspace/Tab + FileSystem/Dialog/FileWatcher seams), re-publishes their changes, and holds cross-cutting UI state + the unsaved-changes guard. Most methods are thin delegations. |
+| `MainView.swift` | Top-level router: shows `WelcomeView` or `BrowserView` depending on whether content is open. Hosts the Quick Open overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
 | `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with `ThemeColors` struct |
 | `SettingsView.swift` | Settings dialog with three tabs: Appearance (themes), Content (width sliders), General (ignored folders, CLI tool) |
@@ -52,7 +52,9 @@ The codebase is organized into four directories under `Markraw/`:
 | File | Purpose |
 |---|---|
 | `BrowserView.swift` | Main workspace layout: activity bar + sidebar + tab bar + detail area, toolbar (nav buttons, view mode picker, search, TOC toggle) |
-| `SidebarView.swift` | File filter, sort menu, Favorites/Recents/Files sections, folder trees with drag-and-drop support |
+| `SidebarView.swift` | File filter, sort menu, Favorites/Files sections, folder trees with drag-and-drop support |
+| `HelpWindow.swift` | `HelpWindow` (window controller) + `ShortcutsView` (keyboard shortcuts reference) |
+| `AboutWindow.swift` | `AboutWindow` (window controller) + `AboutView` (About Markraw) |
 | `TabBarView.swift` | Horizontal tab bar with file tabs, close buttons, hover states, context menu (Close/Close Others/Close All) |
 | `ActivityBarView.swift` | Vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel |
 | `QuickOpenView.swift` | Cmd+P "Quick Open" overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
@@ -65,11 +67,21 @@ The codebase is organized into four directories under `Markraw/`:
 | `TOCView.swift` | Table of contents panel (right sidebar) |
 | `SearchInFileField.swift` | Toolbar search field for in-file text search |
 
+### Stores/ Directory
+
+| File | Purpose |
+|---|---|
+| `WorkspaceStore.swift` | `ObservableObject` owning open folders + standalone files and folder scanning |
+| `TabStore.swift` | `ObservableObject` owning the tabs array, active selection, open/close/cycle, per-tab observation |
+
 ### Models/ Directory
 
 | File | Purpose |
 |---|---|
+| `MarkdownFileItem.swift` | `MarkdownFileItem` and `OpenFolder` value types |
+| `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
+| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles) |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
@@ -81,6 +93,8 @@ The codebase is organized into four directories under `Markraw/`:
 
 | File | Purpose |
 |---|---|
+| `FileSystemClient.swift` | File IO seam: protocol + `LiveFileSystem` + `InMemoryFileSystem` (test fake) |
+| `CLIInstaller.swift` | Installs/uninstalls the `markraw` CLI (privileged via `NSAppleScript`) |
 | `DropHandler.swift` | `handleFileDrop()` function for drag-and-drop, `View.if_available_selectionDisabled()` extension |
 | `FuzzyMatch.swift` | Token-based fuzzy matching for Quick Open (scoring: exact > prefix > contains) |
 
@@ -88,6 +102,8 @@ The codebase is organized into four directories under `Markraw/`:
 
 | File | Purpose |
 |---|---|
+| `DialogService.swift` | Protocol + `LiveDialogService` (NSOpenPanel/NSSavePanel/NSAlert) — keeps modals out of AppState |
+| `FileWatcherService.swift` | FSEvents folder watcher with a debounced `onChange` closure (deinit-safe) |
 | `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
 
@@ -98,15 +114,15 @@ The codebase is organized into four directories under `Markraw/`:
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 100 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, link routing |
+| `MarkrawTests/` | 156 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) + AppState behavior/dialog/guard coverage via fakes |
 | `scripts/` | Icon generator script |
 
 ## How It Works
 
 1. User opens a `.md` file or folder
-2. `AppState` scans for Markdown files (respecting the excluded folders list) using `FileScanner`
+2. `WorkspaceStore` scans for Markdown files (respecting the excluded folders list via `SettingsStore`) using `FileScanner`
 3. Files are displayed in a tree-structured sidebar (`DisclosureGroup`-based)
-4. When a file is selected, `AppState` opens it in a tab (`TabState`). If a tab for that file already exists, it is selected instead of creating a new one. If no tab exists, the current tab navigates to the file (pushing the previous URL onto the back stack).
+4. When a file is selected, `TabStore` opens it in a tab (`TabState`). If a tab for that file already exists, it is selected instead of creating a new one.
 5. `TabState` reads the file content and extracts the table of contents
 6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
 7. The HTML is written to a temp file next to the markdown file and loaded via `loadFileURL` (this allows relative image paths to resolve correctly)
@@ -121,7 +137,7 @@ The codebase is organized into four directories under `Markraw/`:
 make test
 ```
 
-This runs the full XCTest suite (100 tests) covering:
+This runs the full XCTest suite (156 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -132,6 +148,13 @@ This runs the full XCTest suite (100 tests) covering:
 - `FileSearchServiceTests` — content search, result grouping
 - `FileScannerTests` — folder scanning, exclusion handling (incl. excluded-file edge cases)
 - `LinkRoutingTests` — local-markdown vs other link routing
+- `FileSystemClientTests` — in-memory file system fake (read/write/exists)
+- `SettingsStoreTests` — typed settings parse/persist (isolated UserDefaults suite)
+- `WorkspaceStoreTests` — folder scan/add/rescan/remove, dedup, exclusions
+- `TabStoreTests` — tab open/dedup/close-adjacent/close-others/close-all/cycle
+- `AppStateBehaviorTests` — coordinator open/tabs/navigation/save (real temp dirs)
+- `AppStateDialogTests` — dialog-driven methods via a scripted `FakeDialogService`
+- `CoordinatorGuardTests` — unsaved-changes guard routing
 
 ## Making Changes
 
@@ -144,7 +167,7 @@ This runs the full XCTest suite (100 tests) covering:
 ### Modifying the sidebar
 
 The sidebar views are in `Views/SidebarView.swift`:
-- `SidebarView` — contains the file filter search field and sort menu at the top, followed by the file list with Favorites, Recents, Files sections and folder trees; supports drag and drop via `.onDrop`
+- `SidebarView` — contains the file filter search field and sort menu at the top, followed by the file list with Favorites and Files sections and folder trees; supports drag and drop via `.onDrop`
 - `SectionHeader` — reusable header with icon, title, and count badge
 - `FavoriteFileRow` / `FileRow` — row views for files in the sidebar
 
@@ -166,7 +189,7 @@ The tab bar is in `Views/TabBarView.swift`:
 - `TabBarView` — horizontal scroll view of tab items, shown when tabs are non-empty
 - `TabItemView` — individual tab with file name, close button (visible on hover/active), accent underline for active tab, context menu
 
-Tab state management is in `Models/TabState.swift` (per-tab) and `AppState.swift` (tab array management).
+Tab state management is in `Models/TabState.swift` (per-tab) and `Stores/TabStore.swift` (the tab array + active selection); `AppState` delegates to the store.
 
 ### Modifying the activity bar
 
@@ -210,11 +233,11 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 
 ### Modifying the About screen
 
-The About window is defined in `MarkrawApp.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
+The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
 
 ### Modifying the CLI tool (markraw)
 
-The CLI script is generated inline in `CLIInstaller.scriptContent` (in `MarkrawApp.swift`). It uses `open -a "Markraw"` to launch the app. The script validates file existence before opening and prints error messages to stderr. The Settings view (`SettingsView.swift`) uses a `cliToggle` state variable to force an immediate UI update after install or uninstall.
+The CLI script is generated inline in `CLIInstaller.scriptContent` (in `Helpers/CLIInstaller.swift`). It uses `open -a "Markraw"` to launch the app. The script validates file existence before opening and prints error messages to stderr. The Settings view (`SettingsView.swift`) uses a `cliToggle` state variable to force an immediate UI update after install or uninstall.
 
 ### Updating bundled resources
 
