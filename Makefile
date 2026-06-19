@@ -61,9 +61,10 @@ APP_NAME = Markraw
 DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*
 ICON_DEST = Markraw/Assets.xcassets/AppIcon.appiconset
 
-# GitHub CLI binary used by `make release`. Defaults to the standard `gh`.
-# Override if you use a wrapper for multiple accounts, e.g. `make release GH=gh-p`.
-GH ?= gh
+# GitHub CLI invocation used by `make release`. Defaults to `gh p` (a `gh`
+# alias the maintainer uses to select the right account). Contributors without
+# that alias can override with the standard CLI: `make release GH=gh`.
+GH ?= gh p
 
 # --- Build ---
 
