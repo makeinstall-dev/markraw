@@ -38,6 +38,7 @@
 		822C01581C9BA7E07990704E /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C688A9D518309ED5A2F555C6 /* BrowserView.swift */; };
 		83D453D5900F128FA8779FA1 /* FileScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */; };
 		8507BDADC888615498146C98 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCAF41391C40958E31DDF15 /* SettingsView.swift */; };
+		8C28532F3E5EF2416A014AFE /* AppStateDialogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */; };
 		9191EFE8CA306BEBAEBD4C3F /* MarkdownWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169FB381AAEBEB65364491CD /* MarkdownWebView.swift */; };
 		97C79DF3A85B356496637374 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916908A1052F954A99B27AEA /* Preferences.swift */; };
 		A3C8329743FFEB48825F37F3 /* FuzzyMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */; };
@@ -60,6 +61,7 @@
 		EC2F82A03C7B2CD776589D9F /* FavoritesPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD2A96B3E53591D32FD5974 /* FavoritesPanelView.swift */; };
 		F106FDEFB4CD2D794CD4712C /* ActivityBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84BB8AB715E2E0C7E39AC7A1 /* ActivityBarView.swift */; };
 		F5144974D332AD5AE2DC148C /* FileSystemClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */; };
+		F6FD39F71EB6DE3B21B1E36E /* DialogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448C271054C3DB8DF66A8D54 /* DialogService.swift */; };
 		F99A505DD1468E1A56D87588 /* FileSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E560E315515596403303FB9 /* FileSearchService.swift */; };
 		F9A6F8EA04AB6586A8FDD55E /* FileScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA0EC9FE22987D487B16058 /* FileScanner.swift */; };
 		FFCAE21A7DA885E6CDDE3C47 /* github-markdown.css in Resources */ = {isa = PBXBuildFile; fileRef = C3B3E9C5161BA05484A4DC4D /* github-markdown.css */; };
@@ -112,6 +114,7 @@
 		3C74D9CD30CEEA35F15574A1 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		3FE898B3E5A7689B233A0F1F /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
 		427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemClient.swift; sourceTree = "<group>"; };
+		448C271054C3DB8DF66A8D54 /* DialogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialogService.swift; sourceTree = "<group>"; };
 		4B22CA2ECE3BB8449ECE2951 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		4B3B818C89F9348E49FDFE47 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4DEF70186F4A4779E4FCC523 /* SearchResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResult.swift; sourceTree = "<group>"; };
@@ -130,6 +133,7 @@
 		916908A1052F954A99B27AEA /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		926D32656923F836A3DD9997 /* TOCItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOCItemTests.swift; sourceTree = "<group>"; };
 		92FC5F48B059F8A3F2BB7172 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDialogTests.swift; sourceTree = "<group>"; };
 		9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatch.swift; sourceTree = "<group>"; };
 		9AA0EC9FE22987D487B16058 /* FileScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScanner.swift; sourceTree = "<group>"; };
 		9ED3B6A943678D882A874E4E /* SearchInFileField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchInFileField.swift; sourceTree = "<group>"; };
@@ -224,6 +228,7 @@
 		AFA80B03551D5BE7369549E1 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				448C271054C3DB8DF66A8D54 /* DialogService.swift */,
 				9AA0EC9FE22987D487B16058 /* FileScanner.swift */,
 				5E560E315515596403303FB9 /* FileSearchService.swift */,
 			);
@@ -234,6 +239,7 @@
 			isa = PBXGroup;
 			children = (
 				AB5D0DAC28AE7062FED8B787 /* AppStateBehaviorTests.swift */,
+				971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */,
 				DCF62D1F540778427D797635 /* AppStateTests.swift */,
 				5482644D80147591B082D30C /* FavoritesStoreTests.swift */,
 				3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */,
@@ -435,6 +441,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E4021692CE367AD069058F6D /* AppStateBehaviorTests.swift in Sources */,
+				8C28532F3E5EF2416A014AFE /* AppStateDialogTests.swift in Sources */,
 				042E7F8322822F99843577CC /* AppStateTests.swift in Sources */,
 				558CE4AF875D55FDAEAAA6DA /* FavoritesStoreTests.swift in Sources */,
 				83D453D5900F128FA8779FA1 /* FileScannerTests.swift in Sources */,
@@ -464,6 +471,7 @@
 				F106FDEFB4CD2D794CD4712C /* ActivityBarView.swift in Sources */,
 				297BA5DFFD9762C640641B50 /* AppState.swift in Sources */,
 				822C01581C9BA7E07990704E /* BrowserView.swift in Sources */,
+				F6FD39F71EB6DE3B21B1E36E /* DialogService.swift in Sources */,
 				BE083B11BFD5C4F02DE38A65 /* DropHandler.swift in Sources */,
 				EC2F82A03C7B2CD776589D9F /* FavoritesPanelView.swift in Sources */,
 				7BB4D10DAE79B9931A4AA411 /* FavoritesStore.swift in Sources */,
