@@ -84,11 +84,14 @@ struct TOCItem: Identifiable {
 // MARK: - App State
 
 class AppState: ObservableObject {
-    /// Injected file-access seam so file IO can be faked in tests.
+    /// Injected seams so file IO and AppKit dialogs can be faked in tests.
     private let fs: FileSystemClient
+    private let dialogs: DialogService
 
-    init(fileSystem: FileSystemClient = LiveFileSystem()) {
+    init(fileSystem: FileSystemClient = LiveFileSystem(),
+         dialogs: DialogService = LiveDialogService()) {
         self.fs = fileSystem
+        self.dialogs = dialogs
     }
 
     @Published var standaloneFiles: [MarkdownFileItem] = []
@@ -451,12 +454,7 @@ class AppState: ObservableObject {
             try fs.write(selectedContent, to: url)
             activeTab?.contentOnDisk = selectedContent
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Save Failed"
-            alert.informativeText = error.localizedDescription
-            alert.alertStyle = .critical
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
+            dialogs.presentError(title: "Save Failed", message: error.localizedDescription)
         }
     }
 
@@ -534,21 +532,11 @@ class AppState: ObservableObject {
 
     /// Create a new .md file inside a directory, open it in edit mode
     func createFileInFolder(directory: URL) {
-        let alert = NSAlert()
-        alert.messageText = "New Markdown File"
-        alert.informativeText = "Enter a name for the new file:"
-        alert.addButton(withTitle: "Create")
-        alert.addButton(withTitle: "Cancel")
-
-        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
-        input.stringValue = "untitled.md"
-        alert.accessoryView = input
-        alert.window.initialFirstResponder = input
-
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-
-        var name = input.stringValue.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
+        guard var name = dialogs.promptForName(
+            title: "New Markdown File",
+            message: "Enter a name for the new file:",
+            defaultName: "untitled.md"
+        ) else { return }
 
         // Ensure .md extension
         if !name.hasSuffix(".md") && !name.hasSuffix(".markdown") && !name.hasSuffix(".mdown") {
@@ -557,58 +545,37 @@ class AppState: ObservableObject {
 
         let fileURL = directory.appendingPathComponent(name)
 
-        guard !FileManager.default.fileExists(atPath: fileURL.path) else {
-            let err = NSAlert()
-            err.messageText = "File already exists"
-            err.informativeText = "\(name) already exists in this folder."
-            err.alertStyle = .warning
-            err.runModal()
+        guard !fs.fileExists(fileURL) else {
+            dialogs.presentError(title: "File already exists",
+                                 message: "\(name) already exists in this folder.")
             return
         }
 
         do {
-            try "".write(to: fileURL, atomically: true, encoding: .utf8)
+            try fs.write("", to: fileURL)
             rescanAllFolders()
             selectFile(fileURL)
             viewMode = .edit
         } catch {
-            let err = NSAlert()
-            err.messageText = "Error"
-            err.informativeText = error.localizedDescription
-            err.alertStyle = .critical
-            err.runModal()
+            dialogs.presentError(title: "Error", message: error.localizedDescription)
         }
     }
 
     /// Create a new subfolder inside a directory
     func createSubfolder(in directory: URL) {
-        let alert = NSAlert()
-        alert.messageText = "New Folder"
-        alert.informativeText = "Enter a name for the new folder:"
-        alert.addButton(withTitle: "Create")
-        alert.addButton(withTitle: "Cancel")
-
-        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
-        input.stringValue = "New Folder"
-        alert.accessoryView = input
-        alert.window.initialFirstResponder = input
-
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-
-        let name = input.stringValue.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
+        guard let name = dialogs.promptForName(
+            title: "New Folder",
+            message: "Enter a name for the new folder:",
+            defaultName: "New Folder"
+        ) else { return }
 
         let folderURL = directory.appendingPathComponent(name)
 
         do {
-            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: false)
+            try fs.createDirectory(folderURL)
             rescanAllFolders()
         } catch {
-            let err = NSAlert()
-            err.messageText = "Error"
-            err.informativeText = error.localizedDescription
-            err.alertStyle = .critical
-            err.runModal()
+            dialogs.presentError(title: "Error", message: error.localizedDescription)
         }
     }
 
@@ -645,26 +612,13 @@ class AppState: ObservableObject {
     // MARK: - Open panels
 
     func openFilePanel() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = true
-        if let mdType = UTType(filenameExtension: "md") {
-            panel.allowedContentTypes = [mdType]
-        }
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
+        for url in dialogs.chooseOpenFiles() {
             openFile(url)
         }
     }
 
     func openFolderPanel() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = true
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
+        for url in dialogs.chooseOpenFolders() {
             openFolder(url)
         }
     }
@@ -672,24 +626,14 @@ class AppState: ObservableObject {
     // MARK: - New File
 
     func newFile() {
-        let panel = NSSavePanel()
-        panel.title = "New Markdown File"
-        panel.nameFieldStringValue = "Untitled.md"
-        if let mdType = UTType(filenameExtension: "md") {
-            panel.allowedContentTypes = [mdType]
-        }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = dialogs.chooseSaveURL(title: "New Markdown File",
+                                              suggestedName: "Untitled.md") else { return }
 
         // Create empty file
         do {
-            try "".write(to: url, atomically: true, encoding: .utf8)
+            try fs.write("", to: url)
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Could Not Create File"
-            alert.informativeText = error.localizedDescription
-            alert.alertStyle = .critical
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
+            dialogs.presentError(title: "Could Not Create File", message: error.localizedDescription)
             return
         }
 
@@ -702,23 +646,13 @@ class AppState: ObservableObject {
 
     func saveAsFile() {
         guard let currentURL = selectedFileURL else { return }
-        let panel = NSSavePanel()
-        panel.title = "Save As"
-        panel.nameFieldStringValue = currentURL.lastPathComponent
-        if let mdType = UTType(filenameExtension: "md") {
-            panel.allowedContentTypes = [mdType]
-        }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = dialogs.chooseSaveURL(title: "Save As",
+                                              suggestedName: currentURL.lastPathComponent) else { return }
 
         do {
             try fs.write(selectedContent, to: url)
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Save Failed"
-            alert.informativeText = error.localizedDescription
-            alert.alertStyle = .critical
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
+            dialogs.presentError(title: "Save Failed", message: error.localizedDescription)
             return
         }
 
