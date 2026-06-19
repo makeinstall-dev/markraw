@@ -301,14 +301,15 @@ Then open the app normally.
 
 ### QuickLook preview doesn't work
 
-The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder doesn't show a Markdown preview:
+The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder shows the Markdown as **raw text** instead of a rendered preview, macOS is using its built-in text previewer because Markraw isn't yet the handler for `.md` files. Fix it by making Markraw the default app for Markdown:
 
 1. Make sure you've launched Markraw at least once
-2. Reset the QuickLook daemon:
+2. In Finder, right-click any `.md` file → **Open With** → **Other…** (or **Markraw** if listed) → select **Markraw**, check **Always Open With**, and confirm. This makes Markraw the handler for `.md`, so QuickLook uses its preview extension.
+3. Reset the QuickLook daemon:
    ```bash
    qlmanage -r
    ```
-3. If it still doesn't work, try logging out and back in
+4. If it still doesn't work, try logging out and back in
 
 You can test QuickLook directly from the terminal:
 ```bash
