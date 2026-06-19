@@ -195,4 +195,29 @@ final class AppStateBehaviorTests: XCTestCase {
         XCTAssertEqual(app.selectedFileURL, b)
         XCTAssertEqual(try String(contentsOf: a, encoding: .utf8), "# Edited A")
     }
+
+    // MARK: - closeTab standalone cleanup (split between AppState and TabStore)
+
+    func testClosingStandaloneFileTabRemovesStandaloneEntry() throws {
+        let url = try write("solo.md")
+        app.openFile(url)
+        XCTAssertEqual(app.standaloneFiles.count, 1)
+
+        app.closeTab(app.activeTab!)
+
+        XCTAssertTrue(app.standaloneFiles.isEmpty, "Closing a standalone-file tab should drop the standalone entry")
+        XCTAssertTrue(app.tabs.isEmpty)
+    }
+
+    func testClosingFolderFileTabKeepsFileInFolder() throws {
+        try write("a.md")
+        app.openFolder(tempRoot) // opens a tab on a.md (a folder file, not standalone)
+        let folderFileCount = app.openFolders[0].files.count
+
+        app.closeTab(app.activeTab!)
+
+        // The file stays in the folder and was never a standalone entry.
+        XCTAssertEqual(app.openFolders[0].files.count, folderFileCount)
+        XCTAssertTrue(app.standaloneFiles.isEmpty)
+    }
 }
