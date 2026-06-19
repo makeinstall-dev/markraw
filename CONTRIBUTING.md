@@ -71,7 +71,6 @@ The codebase is organized into four directories under `Markraw/`:
 |---|---|
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
-| `SessionStore.swift` | Tab/active-index save/restore helper for UserDefaults — present but **not currently wired up** (see "How It Works") |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
 | `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
@@ -99,7 +98,7 @@ The codebase is organized into four directories under `Markraw/`:
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 102 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, link routing |
+| `MarkrawTests/` | 100 unit tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, link routing |
 | `scripts/` | Icon generator script |
 
 ## How It Works
@@ -114,7 +113,7 @@ The codebase is organized into four directories under `Markraw/`:
 8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
 9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
 10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
-11. Session persistence is currently disabled: `AppState.restoreSession`/`saveSession` are no-ops, so the app starts with no tabs each launch. `SessionStore` contains the save/restore logic but is not wired up.
+11. Session persistence is currently disabled: `AppState.restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
 
 ## Running Tests
 
@@ -122,12 +121,12 @@ The codebase is organized into four directories under `Markraw/`:
 make test
 ```
 
-This runs the full XCTest suite (102 tests) covering:
+This runs the full XCTest suite (100 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
 - `SlugTests` — GitHub-style heading slug generation
-- `TabStateTests` — tab creation, navigation history, session save/restore, tab cycling
+- `TabStateTests` — tab creation, navigation history, tab cycling
 - `FavoritesStoreTests` — add/remove/toggle favorites
 - `FuzzyMatchTests` — token matching, scoring, edge cases
 - `FileSearchServiceTests` — content search, result grouping

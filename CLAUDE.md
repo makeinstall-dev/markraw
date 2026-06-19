@@ -42,7 +42,7 @@ make help           # List all targets
 
 Or open in Xcode (`make open`) and use Cmd+R. Select the **Markraw** scheme (not QuickLookExtension).
 
-`make` commands use only `$(HOME)`-relative and standard macOS paths, so they work for any contributor. `make release` uses `gh` by default; override with `make release GH=gh-p` if you wrap the GitHub CLI for multiple accounts.
+`make` commands use only `$(HOME)`-relative and standard macOS paths, so they work for any contributor. `make release` defaults to `gh p` (the maintainer's `gh` alias for account selection); contributors using the standard CLI can override with `make release GH=gh`.
 
 ## Project Generation
 
@@ -81,7 +81,6 @@ Markraw/
 ├── Models/
 │   ├── TabState.swift               # Per-tab state: fileURL, content, back/forward stacks, TOC, WKWebView ref
 │   ├── FavoritesStore.swift         # ObservableObject persisting favorite file paths via @AppStorage
-│   ├── SessionStore.swift           # Tab save/restore helper (UserDefaults) — currently NOT wired up; see note below
 │   ├── FileTreeNode.swift           # Tree structure built from flat [MarkdownFileItem], recursive fileCount
 │   ├── SidebarPanel.swift           # Enum: explorer, search, favorites (activity bar panels)
 │   ├── SortOrder.swift              # Enum: nameAscending, nameDescending, dateNewest, dateOldest
@@ -122,7 +121,7 @@ QuickLookExtension/
 ### Key Files
 
 - `MarkrawApp.swift` — App entry point, `AppDelegate` (handles `open -a` and file open events), menu commands/shortcuts (including tab commands and edit mode), `CLIInstaller` (markraw tool), `AboutWindow`, `HelpWindow` (keyboard shortcuts reference)
-- `AppState.swift` — Single `ObservableObject` shared via `@EnvironmentObject`. Manages tabs (open, close, cycle), file selection with unsaved-changes guards, navigation history (delegated to active `TabState`), edit mode (save, discard, check changes), folder scanning, sort order, recent files (last 10). Note: `restoreSession`/`saveSession` are currently no-ops — session persistence is disabled (the app starts fresh each launch).
+- `AppState.swift` — Single `ObservableObject` shared via `@EnvironmentObject`. Manages tabs (open, close, cycle), file selection with unsaved-changes guards, navigation history (delegated to active `TabState`), edit mode (save, discard, check changes), folder scanning, sort order, recent files (last 10). Note: `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
 - `MainView.swift` — Minimal router: shows `WelcomeView` or `BrowserView` based on `hasSidebarContent`. Hosts the Quick Open (Cmd+P) overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
 - `MarkdownWebView.swift` — `NSViewRepresentable` wrapping `WKWebView`. Writes a temp HTML file next to the markdown file so `loadFileURL` can resolve relative images. A JS click handler intercepts every link, scrolls in-page anchors itself, and posts other links to a `linkClick` `WKScriptMessageHandler`; the Coordinator's `routeLinkClick` then routes them (local `.md` → app navigation, other local files & web/mail/tel → default app via `NSWorkspace`). The `decidePolicyFor` navigation delegate reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch. Search runs via `evaluateJavaScript` without reload.
@@ -132,11 +131,11 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme).
-- `MarkrawTests` — unit tests (102 tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, and link routing)
+- `MarkrawTests` — unit tests (100 tests covering TOCItem, FileTreeNode, AppState, slugify, TabState, FuzzyMatch, FavoritesStore, FileSearchService, FileScanner, and link routing)
 
 ## Key Patterns
 
-- **Tab-based architecture** — Each open file gets a `TabState` (ObservableObject). `AppState` manages the tab array and `activeTabID`. Properties like `selectedFileURL`, `selectedContent`, `canGoBack`, `tableOfContents` are shims that delegate to the active tab. `SessionStore` (UserDefaults) contains tab save/restore logic but is **not currently wired up** — `AppState.restoreSession`/`saveSession` are no-ops, so the app starts with no tabs each launch.
+- **Tab-based architecture** — Each open file gets a `TabState` (ObservableObject). `AppState` manages the tab array and `activeTabID`. Properties like `selectedFileURL`, `selectedContent`, `canGoBack`, `tableOfContents` are shims that delegate to the active tab. Session persistence is currently disabled — `AppState.restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
 - **Sidebar selection uses a custom `Binding`** (in `SidebarView`) instead of `onChange` — this allows navigation history to capture the previous file before `selectedFileURL` changes. The binding also checks for unsaved changes before navigating.
 - **Activity bar + sidebar panels** — `SidebarPanel` enum (explorer/search/favorites) controls which view appears in the sidebar. Clicking the same panel icon toggles sidebar visibility. Layout: `ActivityBarView` (44px) | sidebar (resizable 200-400px via `DraggableDivider`) | detail.
 - **File tree** is built from flat `[MarkdownFileItem]` into `[FileTreeNode]` via `FileTreeNode.buildTree()`. Uses recursive `DisclosureGroup` (not `OutlineGroup`) so folder labels are clickable to expand/collapse at every level.
@@ -158,11 +157,11 @@ QuickLookExtension/
 make version        # Show current version
 make bump-minor     # 1.0.0 → 1.1.0 (updates project.yml, regenerates .xcodeproj)
 make prepare        # Update CHANGELOG.md from commits, build universal zip, commit
-make release        # Tag, push, create GitHub Release (uses `gh`; override with GH=gh-p)
+make release        # Tag, push, create GitHub Release (uses `gh p`; override with GH=gh)
 ```
 
 Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (both targets must match). The `make bump-*` commands update both targets automatically.
 
 ## GitHub CLI
 
-`make release` uses the standard `gh` CLI by default. If you wrap `gh` for multiple GitHub accounts, override the binary per-invocation: `make release GH=gh-p`.
+`make release` defaults to `gh p` — a `gh` alias the maintainer uses to select the correct account for this repo. Contributors using the standard CLI can override per-invocation: `make release GH=gh`.

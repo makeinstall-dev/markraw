@@ -87,7 +87,6 @@ Markraw/
 ├── Models/
 │   ├── TabState.swift             # Per-tab state (content, history, TOC)
 │   ├── FavoritesStore.swift       # Favorite file persistence
-│   ├── SessionStore.swift         # Tab save/restore helper (not currently wired up)
 │   ├── FileTreeNode.swift         # Tree data model for sidebar
 │   ├── SidebarPanel.swift         # Activity bar panel enum
 │   ├── SortOrder.swift            # File sort options
@@ -137,7 +136,7 @@ scripts/
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 102 unit tests
+- **XCTest** — 100 unit tests
 
 ## License
 
