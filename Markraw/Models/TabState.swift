@@ -19,10 +19,12 @@ class TabState: ObservableObject, Identifiable, Hashable {
     var canGoForward: Bool { !forwardStack.isEmpty }
 
     private var isNavigatingHistory = false
+    private let fs: FileSystemClient
 
-    init(id: UUID = UUID(), fileURL: URL) {
+    init(id: UUID = UUID(), fileURL: URL, fs: FileSystemClient = LiveFileSystem()) {
         self.id = id
         self.fileURL = fileURL
+        self.fs = fs
         loadFileContent(fileURL)
     }
 
@@ -83,7 +85,7 @@ class TabState: ObservableObject, Identifiable, Hashable {
 
     private func loadFileContent(_ url: URL) {
         do {
-            content = try String(contentsOf: url, encoding: .utf8)
+            content = try fs.read(url)
         } catch {
             content = "> **Error:** Could not read file.\n>\n> `\(error.localizedDescription)`"
         }

@@ -26,6 +26,7 @@
 		473641FDECBFA257B06AB2F4 /* ViewMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3ADA2834DCB74A89FB378DD /* ViewMode.swift */; };
 		4812B32E0B909196D780DC5B /* FuzzyMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */; };
 		4D5CDD86038ACE59C0DBE5FA /* SlugTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0DADFEA1C2FD68CEC397EA /* SlugTests.swift */; };
+		515CDBA5E1D017A427A360F9 /* FileSystemClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60498CC10DC4456C35FFC58C /* FileSystemClientTests.swift */; };
 		558CE4AF875D55FDAEAAA6DA /* FavoritesStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5482644D80147591B082D30C /* FavoritesStoreTests.swift */; };
 		5AF8173D9FBE2968F5DCCDB7 /* SearchInFileField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED3B6A943678D882A874E4E /* SearchInFileField.swift */; };
 		5B82DAF80E736063146108D5 /* github-highlight.css in Resources */ = {isa = PBXBuildFile; fileRef = 212F32768E4EDE0405D85AF7 /* github-highlight.css */; };
@@ -58,6 +59,7 @@
 		E4B3232AB570ED56D6CA4514 /* TabStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22EBC445555B4E73B215F6D /* TabStateTests.swift */; };
 		EC2F82A03C7B2CD776589D9F /* FavoritesPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD2A96B3E53591D32FD5974 /* FavoritesPanelView.swift */; };
 		F106FDEFB4CD2D794CD4712C /* ActivityBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84BB8AB715E2E0C7E39AC7A1 /* ActivityBarView.swift */; };
+		F5144974D332AD5AE2DC148C /* FileSystemClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */; };
 		F99A505DD1468E1A56D87588 /* FileSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E560E315515596403303FB9 /* FileSearchService.swift */; };
 		F9A6F8EA04AB6586A8FDD55E /* FileScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA0EC9FE22987D487B16058 /* FileScanner.swift */; };
 		FFCAE21A7DA885E6CDDE3C47 /* github-markdown.css in Resources */ = {isa = PBXBuildFile; fileRef = C3B3E9C5161BA05484A4DC4D /* github-markdown.css */; };
@@ -109,6 +111,7 @@
 		3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScannerTests.swift; sourceTree = "<group>"; };
 		3C74D9CD30CEEA35F15574A1 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		3FE898B3E5A7689B233A0F1F /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
+		427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemClient.swift; sourceTree = "<group>"; };
 		4B22CA2ECE3BB8449ECE2951 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		4B3B818C89F9348E49FDFE47 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4DEF70186F4A4779E4FCC523 /* SearchResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResult.swift; sourceTree = "<group>"; };
@@ -116,6 +119,7 @@
 		556F497D197FBC4916032027 /* MarkdownEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditorView.swift; sourceTree = "<group>"; };
 		5E560E315515596403303FB9 /* FileSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearchService.swift; sourceTree = "<group>"; };
 		5FB293684AE1E953265F6439 /* DropHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropHandler.swift; sourceTree = "<group>"; };
+		60498CC10DC4456C35FFC58C /* FileSystemClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemClientTests.swift; sourceTree = "<group>"; };
 		63D9D28D18BCB1A8D56564E4 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		695BE24C0BAD3D65EBC0D4A9 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		6F9B85D5C5449F8C5159B2D6 /* MarkrawApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkrawApp.swift; sourceTree = "<group>"; };
@@ -191,6 +195,7 @@
 			isa = PBXGroup;
 			children = (
 				5FB293684AE1E953265F6439 /* DropHandler.swift */,
+				427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */,
 				9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */,
 			);
 			path = Helpers;
@@ -233,6 +238,7 @@
 				5482644D80147591B082D30C /* FavoritesStoreTests.swift */,
 				3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */,
 				BFBFD3DF5BB365E4F8B99AEA /* FileSearchServiceTests.swift */,
+				60498CC10DC4456C35FFC58C /* FileSystemClientTests.swift */,
 				DF316CB36556C9799CF2229A /* FileTreeNodeTests.swift */,
 				F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */,
 				E0146B81050945964AF5B373 /* LinkRoutingTests.swift */,
@@ -433,6 +439,7 @@
 				558CE4AF875D55FDAEAAA6DA /* FavoritesStoreTests.swift in Sources */,
 				83D453D5900F128FA8779FA1 /* FileScannerTests.swift in Sources */,
 				D257B73270374CACFD66894C /* FileSearchServiceTests.swift in Sources */,
+				515CDBA5E1D017A427A360F9 /* FileSystemClientTests.swift in Sources */,
 				353002E5121FD8627D7C7D89 /* FileTreeNodeTests.swift in Sources */,
 				A3C8329743FFEB48825F37F3 /* FuzzyMatchTests.swift in Sources */,
 				CAAA9BC4DF5B9E52FD182E71 /* LinkRoutingTests.swift in Sources */,
@@ -462,6 +469,7 @@
 				7BB4D10DAE79B9931A4AA411 /* FavoritesStore.swift in Sources */,
 				F9A6F8EA04AB6586A8FDD55E /* FileScanner.swift in Sources */,
 				F99A505DD1468E1A56D87588 /* FileSearchService.swift in Sources */,
+				F5144974D332AD5AE2DC148C /* FileSystemClient.swift in Sources */,
 				1981761E7B9E3EE6E24BE23E /* FileTreeNode.swift in Sources */,
 				E34FCF1A18E14C5C09494519 /* FolderTreeView.swift in Sources */,
 				4812B32E0B909196D780DC5B /* FuzzyMatch.swift in Sources */,

@@ -84,6 +84,13 @@ struct TOCItem: Identifiable {
 // MARK: - App State
 
 class AppState: ObservableObject {
+    /// Injected file-access seam so file IO can be faked in tests.
+    private let fs: FileSystemClient
+
+    init(fileSystem: FileSystemClient = LiveFileSystem()) {
+        self.fs = fileSystem
+    }
+
     @Published var standaloneFiles: [MarkdownFileItem] = []
     @Published var openFolders: [OpenFolder] = []
     @Published var focusFileSearch = false
@@ -253,7 +260,7 @@ class AppState: ObservableObject {
             return
         }
 
-        let tab = TabState(fileURL: url)
+        let tab = TabState(fileURL: url, fs: fs)
         tabs.append(tab)
         activeTabID = tab.id
         observeTab(tab)
@@ -441,7 +448,7 @@ class AppState: ObservableObject {
     func saveCurrentFile() {
         guard let url = selectedFileURL else { return }
         do {
-            try selectedContent.write(to: url, atomically: true, encoding: .utf8)
+            try fs.write(selectedContent, to: url)
             activeTab?.contentOnDisk = selectedContent
         } catch {
             let alert = NSAlert()
@@ -704,7 +711,7 @@ class AppState: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         do {
-            try selectedContent.write(to: url, atomically: true, encoding: .utf8)
+            try fs.write(selectedContent, to: url)
         } catch {
             let alert = NSAlert()
             alert.messageText = "Save Failed"
