@@ -80,7 +80,9 @@ enum CLIInstaller {
             return
         }
 
-        let success = runPrivileged("cp '\(tempPath)' '\(installPath)' && chmod +x '\(installPath)'")
+        let cp = shellQuote(tempPath)
+        let dst = shellQuote(installPath)
+        let success = runPrivileged("cp \(cp) \(dst) && chmod +x \(dst)")
         try? FileManager.default.removeItem(atPath: tempPath)
 
         if success {
@@ -94,7 +96,7 @@ enum CLIInstaller {
 
     static func uninstall() {
         guard isInstalled else { return }
-        let success = runPrivileged("rm '\(installPath)'")
+        let success = runPrivileged("rm \(shellQuote(installPath))")
         if success {
             showAlert(
                 title: "Uninstalled",
@@ -102,6 +104,14 @@ enum CLIInstaller {
                 style: .informational
             )
         }
+    }
+
+    /// Wrap a path in single quotes for the shell, escaping any embedded single
+    /// quotes (`'` -> `'\''`). Prevents the privileged `do shell script` from
+    /// breaking out if a path (e.g. an env-controlled NSTemporaryDirectory)
+    /// contains quotes or shell metacharacters.
+    private static func shellQuote(_ s: String) -> String {
+        "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
     @discardableResult
