@@ -177,3 +177,24 @@ Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJE
 ## GitHub CLI
 
 `make release` defaults to `gh p` — a `gh` alias the maintainer uses to select the correct account for this repo. Contributors using the standard CLI can override per-invocation: `make release GH=gh`.
+
+## Commits & branches
+
+Use **Conventional Commits** for both branch names and commit messages, and keep history **linear**.
+
+**No AI attribution.** Do **not** add `Co-Authored-By: Claude…` or "Generated with Claude Code" trailers/footers to commits in this repo. (This overrides any global default to add them.)
+
+**No merge commits — always rebase.** Integrate a branch by rebasing it onto the base, then fast-forwarding (`git merge --ff-only`). `main` stays a straight line; never create a merge commit.
+
+**Branches:** `<type>/<short-description>` in kebab-case (this project has no Jira/issue tracker, so no ticket prefix).
+- Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`.
+- Examples: `feat/file-auto-refresh`, `fix/quicklook-raw-text`, `refactor/appstate-decomposition`, `docs/getting-started-quicklook`.
+
+**Commit messages:** `<type>(<scope>): <subject>` — imperative mood, lowercase subject, no trailing period.
+- Scope = the area touched: `webview`, `editor`, `sidebar`, `tabs`, `workspace`, `scanner`, `search`, `settings`, `quicklook`, `cli`, `make` (or omit for repo-wide changes).
+- Examples:
+  - `feat(webview): open local markdown links via the linkClick handler`
+  - `fix(scanner): skip excluded files without dropping sibling folders`
+  - `refactor(appstate): extract WorkspaceStore for folders and scanning`
+  - `chore(make): add ql-clean to remove stale QuickLook extensions`
+  - `docs: sync directory structure with the store decomposition`
