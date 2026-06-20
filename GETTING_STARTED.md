@@ -139,7 +139,7 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 
 ### Sidebar Features
 
-- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Shift + F` to focus it.
+- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Option + F` to focus it.
 - **Sort options** — click the sort icon next to the filter field to change the sort order: Name (A-Z), Name (Z-A), Date (Newest), Date (Oldest)
 - **Favorites section** — files you have starred appear at the top of the sidebar
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
@@ -157,7 +157,7 @@ The left edge of the window has a vertical icon strip (activity bar) with three 
 
 | Icon | Panel | Description |
 |---|---|---|
-| Folder | **Explorer** | File tree with filter, sort, favorites, recents, and folder trees |
+| Folder | **Explorer** | File tree with filter, sort, favorites, and folder trees |
 | Magnifying glass | **Search** | Search file contents across all open folders |
 | Star | **Favorites** | Quick access to your starred files |
 
@@ -265,7 +265,8 @@ The **Auto** option for both themes follows your macOS system appearance.
 | `Cmd + S` | Save file |
 | `Cmd + R` | Refresh current file |
 | `Cmd + F` | Focus "Search in file" field |
-| `Cmd + Shift + F` | Focus "Filter files" field in the sidebar |
+| `Cmd + Shift + F` | Search across all files (global search) |
+| `Cmd + Option + F` | Focus "Filter files" field in the sidebar |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + ,` | Open Settings |
@@ -353,7 +354,7 @@ The Settings window now auto-updates the Command Line Tool section immediately a
 
 ### Search shortcuts not working
 
-`Cmd + F` (Search in file) and `Cmd + Shift + F` (Filter files in sidebar) require the app window to be focused.
+The search shortcuts — `Cmd + F` (Search in file), `Cmd + Shift + F` (Search in all files), and `Cmd + Option + F` (Filter files in sidebar) — require the app window to be focused.
 
 **Fix:** Click on the Markraw window to bring it to the foreground, then try the shortcut again.
 

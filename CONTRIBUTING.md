@@ -114,8 +114,8 @@ The codebase is organized into four directories under `Markraw/`:
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 156 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) + AppState behavior/dialog/guard coverage via fakes |
-| `scripts/` | Icon generator script |
+| `MarkrawTests/` | 158 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) + AppState behavior/dialog/guard coverage via fakes |
+| `scripts/` | Icon generator (`generate-icon.swift`) and changelog generator (`changelog.sh`) |
 
 ## How It Works
 
@@ -137,7 +137,7 @@ The codebase is organized into four directories under `Markraw/`:
 make test
 ```
 
-This runs the full XCTest suite (156 tests) covering:
+This runs the full XCTest suite (158 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution

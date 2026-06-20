@@ -113,7 +113,7 @@ Markraw/
 ├── Assets.xcassets/           # App icon
 └── Resources/                 # github-markdown.css, github-highlight[-dark].css, highlight.min.js, marked.min.js
 
-MarkrawTests/                  # 156 unit tests (pure logic + stores/seams + AppState behavior)
+MarkrawTests/                  # 158 unit tests (pure logic + stores/seams + AppState behavior)
 
 QuickLookExtension/
 ├── PreviewViewController.swift  # QuickLook preview rendering
@@ -121,7 +121,8 @@ QuickLookExtension/
 └── QuickLookExtension.entitlements
 
 scripts/
-└── generate-icon.swift        # Icon generator script
+├── generate-icon.swift        # Icon generator script
+└── changelog.sh               # Groups commits by conventional type for the changelog
 ```
 
 ## Tech Stack
@@ -132,7 +133,7 @@ scripts/
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 156 unit tests
+- **XCTest** — 158 unit tests
 
 ## License
 
