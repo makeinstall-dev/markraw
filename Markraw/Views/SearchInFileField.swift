@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - Search in File (toolbar field)
 
 struct SearchInFileField: View {
+    @EnvironmentObject var appState: AppState
     @Binding var query: String
     @FocusState private var isFocused: Bool
 
@@ -10,10 +11,16 @@ struct SearchInFileField: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search in file", text: $query)
+            TextField("Search in file (⌘F)", text: $query)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
                 .onExitCommand { query = ""; isFocused = false }
+                .onChange(of: appState.focusInFileSearch) { focused in
+                    if focused {
+                        isFocused = true
+                        appState.focusInFileSearch = false
+                    }
+                }
             if !query.isEmpty {
                 Button {
                     query = ""
