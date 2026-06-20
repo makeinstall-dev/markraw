@@ -114,7 +114,7 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 156 tests
+MarkrawTests/                        # 158 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
 ├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
@@ -144,7 +144,7 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 156 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) and AppState behavior/dialog/guard coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 158 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) and AppState behavior/dialog/guard coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
@@ -173,6 +173,8 @@ make release        # Tag, push, create GitHub Release (uses `gh p`; override wi
 ```
 
 Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (both targets must match). The `make bump-*` commands update both targets automatically.
+
+`make prepare`/`make release-notes` build the changelog via `scripts/changelog.sh`, which groups commits by Conventional Commit type into **Features / Bug Fixes / Performance**, with everything else (chore/docs/test/refactor/…) under **Internal improvements**.
 
 ## GitHub CLI
 
