@@ -125,36 +125,23 @@ dist: build-release ## Build release and create distributable zip
 	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME).zip" "$(APP_NAME).app" && \
 	echo "Created $(APP_NAME).zip"
 
-release-notes: ## Generate release notes from commits since last tag
-	@LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
-	if [ -z "$$LAST_TAG" ]; then \
-		echo "## What's New in v$(CUR_VERSION)"; \
-		echo ""; \
-		git log --pretty=format:"- %s" --no-merges; \
-	else \
-		echo "## What's New in v$(CUR_VERSION)"; \
-		echo ""; \
-		echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; \
-		echo ""; \
-		git log $$LAST_TAG..HEAD --pretty=format:"- %s" --no-merges; \
-	fi
+release-notes: ## Generate grouped release notes from commits since last tag
+	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
+	LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
+	if [ -n "$$LAST_TAG" ]; then echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; echo ""; fi; \
+	bash scripts/changelog.sh
 
 prepare: ## Update changelog, commit, and build release zip
-	@LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo "") && \
-	if [ -z "$$LAST_TAG" ]; then \
-		COMMITS=$$(git log --pretty=format:"- %s" --no-merges); \
-	else \
-		COMMITS=$$(git log $$LAST_TAG..HEAD --pretty=format:"- %s" --no-merges); \
-	fi && \
-	DATE=$$(date +%Y-%m-%d) && \
+	@DATE=$$(date +%Y-%m-%d) && \
+	BODY="$$(bash scripts/changelog.sh)" && \
 	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
-	  echo "## [$(CUR_VERSION)] - $$DATE"; echo ""; echo "$$COMMITS"; echo ""; \
+	  echo "## [$(CUR_VERSION)] - $$DATE"; echo ""; printf '%s\n' "$$BODY"; echo ""; \
 	  tail -n +4 CHANGELOG.md; } > CHANGELOG.tmp && \
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
 	$(MAKE) dist
 	git add project.yml CHANGELOG.md Markraw.xcodeproj
-	git commit -m "Release v$(CUR_VERSION)"
+	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
 
 release: ## Tag, push, and create GitHub release
