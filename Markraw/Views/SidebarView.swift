@@ -31,7 +31,7 @@ struct SidebarView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .font(.caption)
-                TextField("Filter files...", text: $searchText)
+                TextField("Filter files (⌘⌥F)", text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.body)
                     .focused($isFileSearchFocused)

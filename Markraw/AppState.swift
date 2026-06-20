@@ -40,7 +40,9 @@ class AppState: ObservableObject {
     var standaloneFiles: [MarkdownFileItem] { workspace.standaloneFiles }
     var openFolders: [OpenFolder] { workspace.openFolders }
 
-    @Published var focusFileSearch = false
+    @Published var focusFileSearch = false      // sidebar filter field (⌘⌥F)
+    @Published var focusInFileSearch = false     // toolbar "search in file" field (⌘F)
+    @Published var focusGlobalSearch = false     // global search panel field (⌘⇧F)
     @Published var showCommandPalette = false
     @Published var activeSidebarPanel: SidebarPanel = .explorer
     @Published var isSidebarVisible = true

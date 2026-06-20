@@ -6,6 +6,7 @@ struct GlobalSearchView: View {
     @StateObject private var searchService = FileSearchService()
     @State private var query = ""
     @State private var debounceTask: Task<Void, Never>?
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,9 +15,16 @@ struct GlobalSearchView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .font(.caption)
-                TextField("Search in all files...", text: $query)
+                TextField("Search in all files (⌘⇧F)", text: $query)
                     .textFieldStyle(.plain)
                     .font(.body)
+                    .focused($isFocused)
+                    .onChange(of: appState.focusGlobalSearch) { focused in
+                        if focused {
+                            isFocused = true
+                            appState.focusGlobalSearch = false
+                        }
+                    }
                 if searchService.isSearching {
                     ProgressView()
                         .controlSize(.small)

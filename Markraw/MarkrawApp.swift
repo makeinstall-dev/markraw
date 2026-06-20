@@ -65,10 +65,25 @@ struct MarkrawApp: App {
                 }
                 .keyboardShortcut("p")
 
-                Button("Find File...") {
-                    appState.focusFileSearch = true
+                Button("Find in File...") {
+                    appState.focusInFileSearch = true
+                }
+                .keyboardShortcut("f")
+                .disabled(appState.selectedFileURL == nil)
+
+                Button("Find in All Files...") {
+                    appState.isSidebarVisible = true
+                    appState.activeSidebarPanel = .search
+                    appState.focusGlobalSearch = true
                 }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
+
+                Button("Filter Files in Sidebar...") {
+                    appState.isSidebarVisible = true
+                    appState.activeSidebarPanel = .explorer
+                    appState.focusFileSearch = true
+                }
+                .keyboardShortcut("f", modifiers: [.command, .option])
 
                 Divider()
 
