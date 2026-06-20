@@ -67,7 +67,11 @@ emit() {
     [ -n "$2" ] && printf '### %s\n\n%s\n' "$1" "$2"
 }
 
-emit "Features" "$feat"
-emit "Bug Fixes" "$fix"
-emit "Performance" "$perf"
-emit "Internal improvements" "$internal"
+if [ -z "${feat}${fix}${perf}${internal}" ]; then
+    echo "- No notable changes."
+else
+    emit "Features" "$feat"
+    emit "Bug Fixes" "$fix"
+    emit "Performance" "$perf"
+    emit "Internal improvements" "$internal"
+fi
