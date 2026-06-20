@@ -1,0 +1,73 @@
+#!/bin/bash
+#
+# Generate a grouped changelog body from Conventional Commits.
+#
+# Groups commit subjects by type:
+#   feat            -> ### Features
+#   fix             -> ### Bug Fixes
+#   perf            -> ### Performance
+#   everything else -> ### Internal improvements
+#     (refactor, chore, docs, test, style, build, ci, revert, and any
+#      non-conventional subjects)
+#
+# The `type:`/`type(scope):` prefix is stripped; a scope, when present, is
+# surfaced as a bold lead-in.
+#
+# Usage:
+#   scripts/changelog.sh [<git-range>]
+#
+# With no range, uses commits since the most recent tag, or the full history
+# when there are no tags.
+
+set -euo pipefail
+
+range="${1:-}"
+if [ -z "$range" ]; then
+    last_tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+    [ -n "$last_tag" ] && range="${last_tag}..HEAD"
+fi
+
+if [ -n "$range" ]; then
+    subjects="$(git log "$range" --no-merges --pretty=format:'%s')"
+else
+    subjects="$(git log --no-merges --pretty=format:'%s')"
+fi
+
+feat=""
+fix=""
+perf=""
+internal=""
+
+while IFS= read -r line; do
+    [ -z "$line" ] && continue
+
+    if [[ "$line" =~ ^([a-z]+)(\(([^\)]*)\))?!?:[[:space:]]+(.*)$ ]]; then
+        type="${BASH_REMATCH[1]}"
+        scope="${BASH_REMATCH[3]}"
+        desc="${BASH_REMATCH[4]}"
+
+        prefix=""
+        [ -n "$scope" ] && prefix="**${scope}:** "
+        entry="- ${prefix}${desc}"
+
+        case "$type" in
+            feat) feat+="${entry}"$'\n' ;;
+            fix)  fix+="${entry}"$'\n' ;;
+            perf) perf+="${entry}"$'\n' ;;
+            *)    internal+="${entry}"$'\n' ;;
+        esac
+    else
+        # Non-conventional subject — treat as an internal note.
+        internal+="- ${line}"$'\n'
+    fi
+done <<< "$subjects"
+
+emit() {
+    # $1 = heading, $2 = body (may be empty)
+    [ -n "$2" ] && printf '### %s\n\n%s\n' "$1" "$2"
+}
+
+emit "Features" "$feat"
+emit "Bug Fixes" "$fix"
+emit "Performance" "$perf"
+emit "Internal improvements" "$internal"
