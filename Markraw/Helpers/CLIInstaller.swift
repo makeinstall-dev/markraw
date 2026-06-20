@@ -116,7 +116,11 @@ enum CLIInstaller {
 
     @discardableResult
     private static func runPrivileged(_ command: String) -> Bool {
-        let script = "do shell script \"\(command.replacingOccurrences(of: "\"", with: "\\\""))\" with administrator privileges"
+        // Escape for the AppleScript string literal: backslash first, then quote.
+        let escaped = command
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+        let script = "do shell script \"\(escaped)\" with administrator privileges"
         guard let appleScript = NSAppleScript(source: script) else { return false }
         var error: NSDictionary?
         appleScript.executeAndReturnError(&error)
