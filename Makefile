@@ -93,12 +93,12 @@ open: ## Open project in Xcode
 
 run: build ## Build and launch the app (logs visible in terminal)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/$(APP_NAME).app 2>/dev/null | head -1) && \
 	"$$APP/Contents/MacOS/$(APP_NAME)"
 
 run-bg: build ## Build and launch the app (non-blocking)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/$(APP_NAME).app 2>/dev/null | head -1) && \
 	open "$$APP"
 
 # --- Icon ---
@@ -120,7 +120,7 @@ icon-cache-clear: ## Clear macOS icon cache
 # --- Distribution ---
 
 dist: build-release ## Build release and create distributable zip
-	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
 	rm -f $(APP_NAME).zip && \
 	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME).zip" "$(APP_NAME).app" && \
 	echo "Created $(APP_NAME).zip"
@@ -159,7 +159,7 @@ release: ## Tag, push, and create GitHub release
 	echo "Published v$(CUR_VERSION) to GitHub Releases"
 
 install: build-release ## Build release and copy to /Applications
-	@APP=$$(find $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release -name "$(APP_NAME).app" -maxdepth 1 2>/dev/null | head -1) && \
+	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
 	rm -rf "/Applications/$(APP_NAME).app" && \
 	cp -R "$$APP" "/Applications/$(APP_NAME).app" && \
 	echo "Installed to /Applications/$(APP_NAME).app"
