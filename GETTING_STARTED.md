@@ -46,10 +46,10 @@ Everything you need to install, use, and build Markraw.
 
 ## Download and Install
 
-1. Download the latest `Markraw.zip` from [GitHub Releases](https://github.com/carlosrberto/markraw-app/releases)
+1. Download the latest `Markraw-<version>.zip` from [GitHub Releases](https://github.com/carlosrberto/markraw-app/releases/latest)
 2. Unzip the file
 3. Drag **Markraw.app** to your `/Applications` folder
-4. **Right-click** the app and select **Open** (see [Troubleshooting](#macos-blocks-the-app) if needed)
+4. On first launch macOS blocks the unsigned app — see [Troubleshooting](#macos-blocks-the-app) to open it
 
 > **Requirements:** macOS 13.0 (Ventura) or later.
 
@@ -285,14 +285,21 @@ The **Auto** option for both themes follows your macOS system appearance.
 
 ### macOS blocks the app
 
-Since the app is not signed with an Apple Developer certificate, macOS Gatekeeper will block it on first launch.
+Markraw isn't signed with an Apple Developer ID or notarized, so on first launch macOS Gatekeeper blocks the downloaded copy with a message like *"Apple could not verify 'Markraw' is free of malware…"*. This is expected for an unsigned app and only affects copies downloaded through a browser (which macOS tags with a quarantine flag). Pick either fix below — you only need to do it once.
 
-**Fix:**
-1. **Right-click** (or Control-click) the app in Finder
-2. Select **Open**
-3. Click **Open** in the confirmation dialog
+**Option A — System Settings (no Terminal):**
+1. In the warning dialog, click **Done**.
+2. Open **System Settings → Privacy & Security** and scroll to the **Security** section.
+3. Click **Open Anyway** next to the "Markraw was blocked" message, then authenticate.
+4. Launch Markraw again and confirm.
 
-You only need to do this once. After that, the app opens normally.
+**Option B — Terminal (one command):** remove the quarantine flag, then open the app normally:
+```bash
+xattr -dr com.apple.quarantine "/Applications/Markraw.app"
+```
+Adjust the path if the app is elsewhere (e.g. `~/Downloads/Markraw.app`).
+
+> On older macOS you could **right-click → Open**, but macOS 15 (Sequoia) removed that shortcut — use Option A or B.
 
 ### App is damaged
 

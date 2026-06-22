@@ -44,6 +44,8 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 **[⬇ Download the latest release](https://github.com/carlosrberto/markraw-app/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw-app/releases).
 
+> **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (*"Apple could not verify…"*). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](GETTING_STARTED.md#macos-blocks-the-app).
+
 See the [Getting Started Guide](GETTING_STARTED.md) for installation instructions and troubleshooting.
 
 ## Keyboard Shortcuts
