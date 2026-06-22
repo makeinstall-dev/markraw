@@ -25,19 +25,16 @@ struct MainView: View {
     }
 
     var body: some View {
-        Group {
-            if appState.hasSidebarContent {
-                BrowserView(themeColors: resolvedMarkdownTheme.colors)
-            } else {
-                WelcomeView()
+        // Always show the full workspace chrome (activity bar + sidebar +
+        // toolbar). When no file is open, BrowserView's detail area shows the
+        // welcome content — so the cold-start state matches the no-file state.
+        BrowserView(themeColors: resolvedMarkdownTheme.colors)
+            .preferredColorScheme(appTheme.colorScheme)
+            .id("theme-\(appThemeRaw)-\(systemColorScheme == .dark ? "dark" : "light")")
+            .frame(minWidth: 600, minHeight: 450)
+            .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+                handleFileDrop(providers, appState: appState)
+                return true
             }
-        }
-        .preferredColorScheme(appTheme.colorScheme)
-        .id("theme-\(appThemeRaw)-\(systemColorScheme == .dark ? "dark" : "light")")
-        .frame(minWidth: 600, minHeight: 450)
-        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-            handleFileDrop(providers, appState: appState)
-            return true
-        }
     }
 }

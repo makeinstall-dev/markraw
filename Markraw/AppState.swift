@@ -119,8 +119,6 @@ class AppState: ObservableObject {
         set { settings.sortOrder = newValue }
     }
 
-    var hasSidebarContent: Bool { workspace.hasSidebarContent }
-
     // MARK: - Lifecycle
 
     private let fileWatcher = FileWatcherService()
