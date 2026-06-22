@@ -35,7 +35,7 @@ struct WelcomeView: View {
                     icon: "doc.text",
                     title: "Open File",
                     subtitle: "Preview a Markdown file",
-                    shortcut: "Cmd + O"
+                    shortcut: "⌘ O"
                 ) {
                     appState.openFilePanel()
                 }
@@ -44,7 +44,7 @@ struct WelcomeView: View {
                     icon: "folder",
                     title: "Open Folder",
                     subtitle: "Browse all .md files",
-                    shortcut: "Cmd + Shift + O"
+                    shortcut: "⌘ ⇧ O"
                 ) {
                     appState.openFolderPanel()
                 }
@@ -67,7 +67,7 @@ struct WelcomeView: View {
 
             // Keyboard hints
             HStack(spacing: 24) {
-                WelcomeHint(key: "Cmd + ,", label: "Settings")
+                WelcomeHint(key: "⌘ ,", label: "Settings")
                 WelcomeHint(key: "Space", label: "QuickLook in Finder")
             }
             .padding(.bottom, 24)
@@ -107,12 +107,12 @@ struct WelcomeCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(shortcut)
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
+                    .font(.system(.callout, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
                     .background(Color.primary.opacity(0.05))
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 20)
@@ -135,13 +135,13 @@ struct WelcomeHint: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(key)
-                .font(.system(.caption2, design: .monospaced))
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
+                .font(.system(.callout, design: .monospaced))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
                 .background(Color.primary.opacity(0.06))
-                .clipShape(RoundedRectangle(cornerRadius: 3))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
             Text(label)
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(.tertiary)
         }
     }

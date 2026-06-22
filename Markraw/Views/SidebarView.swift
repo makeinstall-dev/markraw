@@ -31,7 +31,7 @@ struct SidebarView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .font(.caption)
-                TextField("Filter files (⌘⌥F)", text: $searchText)
+                TextField("Filter files (⌘ ⌥ F)", text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.body)
                     .focused($isFileSearchFocused)
@@ -135,11 +135,23 @@ struct SidebarView: View {
             handleFileDrop(providers, appState: appState)
             return true
         }
+        // Switching to the Explorer panel mounts this view fresh with
+        // focusFileSearch already true, so .onChange never fires — handle that
+        // case in .onAppear. Both defer the focus so the field is ready first.
+        .onAppear {
+            if appState.focusFileSearch { requestFilterFocus() }
+        }
         .onChange(of: appState.focusFileSearch) { focused in
-            if focused {
-                isFileSearchFocused = true
-                appState.focusFileSearch = false
-            }
+            if focused { requestFilterFocus() }
+        }
+    }
+
+    /// Focus the filter field on the next runloop tick and clear the request
+    /// flag. Deferring lets a just-mounted field become focusable first.
+    private func requestFilterFocus() {
+        DispatchQueue.main.async {
+            isFileSearchFocused = true
+            appState.focusFileSearch = false
         }
     }
 

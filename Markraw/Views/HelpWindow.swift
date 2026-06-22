@@ -22,38 +22,44 @@ enum HelpWindow {
 
 struct ShortcutsView: View {
     private let shortcuts: [(String, String)] = [
-        ("Cmd + N", "New file"),
-        ("Cmd + O", "Open file"),
-        ("Cmd + Shift + O", "Open folder"),
-        ("Cmd + S", "Save file"),
-        ("Cmd + Shift + S", "Save as"),
-        ("Cmd + W", "Close tab"),
-        ("Ctrl + Tab", "Next tab"),
-        ("Ctrl + Shift + Tab", "Previous tab"),
-        ("Cmd + R", "Refresh current file"),
-        ("Cmd + Z", "Undo (edit mode)"),
-        ("Cmd + Shift + Z", "Redo (edit mode)"),
-        ("Cmd + E", "Toggle edit mode"),
-        ("Cmd + P", "Go to file"),
-        ("Cmd + F", "Find in file"),
-        ("Cmd + Shift + F", "Find in all files"),
-        ("Cmd + Option + F", "Filter files in sidebar"),
-        ("Cmd + [", "Navigate back"),
-        ("Cmd + ]", "Navigate forward"),
-        ("Cmd + B", "Toggle sidebar"),
-        ("Cmd + Shift + T", "Toggle Table of Contents"),
-        ("Cmd + ,", "Settings"),
-        ("Cmd + Shift + Return", "Toggle full screen"),
+        ("⌘N", "New file"),
+        ("⌘O", "Open file"),
+        ("⌘⇧O", "Open folder"),
+        ("⌘S", "Save file"),
+        ("⌘⇧S", "Save as"),
+        ("⌘D", "Toggle favorite (active file)"),
+        ("⌘W", "Close tab"),
+        ("⌃⇥", "Next tab"),
+        ("⌃⇧⇥", "Previous tab"),
+        ("⌘R", "Refresh current file"),
+        ("⌘Z", "Undo (edit mode)"),
+        ("⌘⇧Z", "Redo (edit mode)"),
+        ("⌘E", "Toggle edit mode"),
+        ("⌘P", "Go to file"),
+        ("⌘F", "Find in file"),
+        ("⌘⇧F", "Find in all files"),
+        ("⌘⌥F", "Filter files in sidebar"),
+        ("⌘[", "Navigate back"),
+        ("⌘]", "Navigate forward"),
+        ("⌘B", "Toggle sidebar"),
+        ("⌘⇧T", "Toggle Table of Contents"),
+        ("⌘,", "Settings"),
+        ("⌘⇧↩", "Toggle full screen"),
     ]
+
+    /// Space out a symbol cluster ("⌘⇧O" -> "⌘ ⇧ O") so the glyphs don't crowd.
+    private func spaced(_ keys: String) -> String {
+        keys.map(String.init).joined(separator: " ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(shortcuts.enumerated()), id: \.offset) { index, shortcut in
                 HStack {
-                    Text(shortcut.0)
+                    Text(spaced(shortcut.0))
                         .font(.system(.body, design: .monospaced))
                         .fontWeight(.medium)
-                        .frame(width: 180, alignment: .trailing)
+                        .frame(width: 90, alignment: .trailing)
                     Text(shortcut.1)
                         .font(.body)
                         .foregroundStyle(.secondary)
