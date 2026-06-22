@@ -1,3 +1,95 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+
+## [1.0.0] - 2026-06-22
+
+### Features
+
+- **about:** show copyright and GPLv3 license in the About window
+- **ui:** always show workspace chrome instead of a separate welcome screen
+- **favorites:** panel-only favorites with tab menu, ⌘D, full-row hit target
+- **shortcuts:** show key symbols and fix find/filter focus
+- **search:** add working focus shortcuts + placeholder hints for all three search fields
+- **make:** group changelog by conventional commit type
+- add show-all-files toggle and VS Code-style Quick Open
+- add real-time file watching; fix sort, unsaved state, sidebar animation
+- add tooltips to interactive controls
+- remove recents, improve TOC/sidebar/welcome UX
+- add 8 themes; fix TOC navigation; improve sidebar
+- improve save UI with unsaved dot and tab indicator
+- add tabs, editor, search, favorites, activity bar, tests
+- redesign welcome screen, organize settings into tabs
+- prefer README when opening a folder
+- add TOC sidebar, help menu, fullscreen shortcut
+- add about screen, subfolder counts, search shortcuts; fix CLI
+- add navigation, search, link handling, CLI tool, sidebar improvements
+- add settings, themes, tree sidebar, drag-and-drop
+- initial macOS Markdown viewer app
+
+### Bug Fixes
+
+- **webview:** reload on file switch so images render after changing tabs
+- point GitHub repo and issue links at the markraw-app repository
+- **make:** launch the freshly-built app, not a stale DerivedData build
+- address branch-review follow-ups
+- **security:** add CSP to rendered HTML and shell-escape CLI installer paths
+- make Markraw the owner handler for .md so QuickLook works by default
+- don't claim public.plain-text in the QuickLook extension
+- open local non-markdown links and consolidate link routing
+- don't drop a folder's files when a sibling has an excluded file
+- open local markdown links when clicked
+- command palette filtering, duplicates, toolbar layout
+- anchor link scrolling and JS click interceptor
+- editor typing attributes inheriting heading/bold styles
+- command palette filtering, duplicates, make run
+- command palette filtering, duplicates, make run
+- tab bar click handling and Cmd+W closing tabs first
+- command palette background, tab switching/closing, undo menu
+- tabs, favorites, menus, search, editor, UI consistency
+- local image rendering and folder refresh
+- anchor links via heading IDs and smooth scroll
+
+### Performance
+
+- optimize tab switching with JS content update
+
+### Internal improvements
+
+- add an always-latest download link to the README
+- **make:** improve the release flow
+- **make:** make `make release` use the personal gh account non-interactively
+- update README screenshot to current Markraw UI
+- add SPDX GPL-3.0-or-later headers to source files
+- license under GPLv3
+- sync with favorites, shortcuts, cold-start, and hook changes
+- run tests on pre-push via a tracked git hook
+- sync with current app state
+- document commit and branch conventions
+- sync documentation with the AppState decomposition
+- cover closeTab standalone-cleanup branch
+- slim AppState to a coordinator + split MarkrawApp
+- extract FileWatcherService for FSEvents
+- extract TabStore for tab lifecycle
+- extract WorkspaceStore for folders/standalone files + scanning
+- extract SettingsStore for typed, injectable settings
+- move AppKit modals behind a DialogService seam
+- introduce FileSystemClient seam for file IO
+- add AppState characterization tests (refactor safety net)
+- remove unused SessionStore
+- default 'make release' to 'gh p'
+- fix stale per-line match expectation in FileSearchService
+- sync documentation with current code
+- make Makefile portable for all contributors
+- add make ql-clean to remove stale QuickLook extensions
+- rename app to Markraw with new icon
+- add make run-bg for non-blocking launch
+- fix content size
+- move clean-install testing to its own section
+- move clean-install testing guide to CONTRIBUTING
+- add CLAUDE.md
+- add clean-install testing guide to GETTING_STARTED
+- add screenshot, fix placeholder URLs, update license and build config
+- add Makefile, icon, changelog, release workflow
+- add new documentation
+
