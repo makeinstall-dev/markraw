@@ -44,6 +44,14 @@ struct MarkrawApp: App {
                 }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(appState.selectedFileURL == nil)
+
+                Divider()
+
+                Button(activeFileIsFavorite ? "Remove from Favorites" : "Add to Favorites") {
+                    if let url = appState.selectedFileURL { favoritesStore.toggle(url) }
+                }
+                .keyboardShortcut("d")
+                .disabled(appState.selectedFileURL == nil)
             }
             CommandGroup(after: .toolbar) {
                 Button("Refresh") { appState.refreshCurrentFile() }
@@ -153,6 +161,13 @@ struct MarkrawApp: App {
         Settings {
             SettingsView()
         }
+    }
+
+    /// Whether the active tab's file is currently favorited — drives the
+    /// File-menu toggle title (Add/Remove from Favorites).
+    private var activeFileIsFavorite: Bool {
+        guard let url = appState.selectedFileURL else { return false }
+        return favoritesStore.isFavorite(url)
     }
 
     private func handleLaunchArguments() {

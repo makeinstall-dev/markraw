@@ -7,7 +7,10 @@ struct FavoritesPanelView: View {
     @EnvironmentObject var favoritesStore: FavoritesStore
 
     private var favoriteItems: [MarkdownFileItem] {
-        favoritesStore.favorites.compactMap { url in
+        favoritesStore.favorites.map { url in
+            // Prefer the item from an open folder/standalone (it carries
+            // metadata), but fall back to the bare path so a favorite shows
+            // even when its folder isn't open — it's a persistent bookmark.
             if let item = appState.standaloneFiles.first(where: { $0.url == url }) {
                 return item
             }
@@ -16,7 +19,7 @@ struct FavoritesPanelView: View {
                     return item
                 }
             }
-            return nil
+            return MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
         }
     }
 
@@ -84,8 +87,12 @@ struct FavoritesPanelView: View {
                     }
                 }
                 .listStyle(.sidebar)
+                .scrollContentBackground(.hidden)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Match the Explorer pane background instead of the window's vibrancy.
+        .background(Color(.windowBackgroundColor).overlay(Color.primary.opacity(0.04)))
     }
 }
 

@@ -25,6 +25,7 @@ struct TabBarView: View {
 
 struct TabItemView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var favoritesStore: FavoritesStore
     @ObservedObject var tab: TabState
     let isActive: Bool
     @State private var isHovered = false
@@ -93,6 +94,12 @@ struct TabItemView: View {
         )
         .onHover { isHovered = $0 }
         .contextMenu {
+            if favoritesStore.isFavorite(tab.fileURL) {
+                Button("Remove from Favorites") { favoritesStore.removeFavorite(tab.fileURL) }
+            } else {
+                Button("Add to Favorites") { favoritesStore.toggle(tab.fileURL) }
+            }
+            Divider()
             Button("Close") { appState.closeTabWithCheck(tab) }
             Button("Close Others") { appState.closeOtherTabs(tab) }
                 .disabled(appState.tabs.count <= 1)
