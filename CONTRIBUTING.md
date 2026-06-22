@@ -42,7 +42,7 @@ The codebase is organized into four directories under `Markraw/`:
 | `project.yml` | Xcode project definition (used by xcodegen) |
 | `MarkrawApp.swift` | App entry point + `AppDelegate` (file/folder open events), menu commands and keyboard shortcuts |
 | `AppState.swift` | **Coordinator** `ObservableObject`: owns the stores/services (Settings/Workspace/Tab + FileSystem/Dialog/FileWatcher seams), re-publishes their changes, and holds cross-cutting UI state + the unsaved-changes guard. Most methods are thin delegations. |
-| `MainView.swift` | Top-level router: shows `WelcomeView` or `BrowserView` depending on whether content is open. Hosts the Quick Open overlay. |
+| `MainView.swift` | Always renders `BrowserView` (activity bar + sidebar + toolbar are always present); the welcome content shows in the detail area when no file is open. Hosts the Quick Open overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
 | `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with `ThemeColors` struct |
 | `SettingsView.swift` | Settings dialog with three tabs: Appearance (themes), Content (width sliders), General (ignored folders, CLI tool) |
@@ -52,14 +52,14 @@ The codebase is organized into four directories under `Markraw/`:
 | File | Purpose |
 |---|---|
 | `BrowserView.swift` | Main workspace layout: activity bar + sidebar + tab bar + detail area, toolbar (nav buttons, view mode picker, search, TOC toggle) |
-| `SidebarView.swift` | File filter, sort menu, Favorites/Files sections, folder trees with drag-and-drop support |
+| `SidebarView.swift` | File filter (`Cmd + Option + F`), sort menu, standalone Files section, folder trees with drag-and-drop support (no Favorites section — favorites live in the Favorites panel) |
 | `HelpWindow.swift` | `HelpWindow` (window controller) + `ShortcutsView` (keyboard shortcuts reference) |
 | `AboutWindow.swift` | `AboutWindow` (window controller) + `AboutView` (About Markraw) |
 | `TabBarView.swift` | Horizontal tab bar with file tabs, close buttons, hover states, context menu (Close/Close Others/Close All) |
 | `ActivityBarView.swift` | Vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel |
 | `QuickOpenView.swift` | Cmd+P "Quick Open" overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
 | `GlobalSearchView.swift` | Cross-file text search panel: search field, debounced async search, results grouped by file with line-number previews |
-| `FavoritesPanelView.swift` | Favorites sidebar panel: shows starred files with parent folder context |
+| `FavoritesPanelView.swift` | Favorites sidebar panel (the only place favorites are listed): shows starred files with parent folder context, including favorites whose folder isn't currently open |
 | `MarkdownEditorView.swift` | `NSViewRepresentable` wrapping `NSTextView` for editing, with debounced syntax highlighting and undo support |
 | `MarkdownPreviewView.swift` | Wrapper around `MarkdownWebView` with TOC scroll anchor binding |
 | `FolderTreeView.swift` | `DisclosureGroup`-based folder/subfolder trees with recursive file counts and context menus |
@@ -167,13 +167,15 @@ This runs the full XCTest suite (158 tests) covering:
 ### Modifying the sidebar
 
 The sidebar views are in `Views/SidebarView.swift`:
-- `SidebarView` — contains the file filter search field and sort menu at the top, followed by the file list with Favorites and Files sections and folder trees; supports drag and drop via `.onDrop`
+- `SidebarView` — contains the file filter search field (focused by `Cmd + Option + F` via `appState.focusFileSearch`) and sort menu at the top, followed by the standalone **Files** section and folder trees; supports drag and drop via `.onDrop`. There is **no** Favorites section here — favorites live solely in `FavoritesPanelView`.
 - `SectionHeader` — reusable header with icon, title, and count badge
-- `FavoriteFileRow` / `FileRow` — row views for files in the sidebar
+- `FileRow` — row view for files in the sidebar
+
+Favorites are surfaced separately in `Views/FavoritesPanelView.swift` (`FavoritesPanelView` + `FavoritePanelRow`), the Favorites activity-bar panel. Add a favorite by right-clicking a file row (folder tree / Files list), right-clicking a tab, or pressing `Cmd + D`; persistence is in `Models/FavoritesStore.swift`.
 
 Folder tree views are in `Views/FolderTreeView.swift`:
 - `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
-- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click context menu for Add/Remove from Favorites
+- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click a file for Add/Remove from Favorites and Reveal in Finder
 - `FileTreeNode` (in `Models/FileTreeNode.swift`) — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
 ### Modifying the toolbar
@@ -227,9 +229,14 @@ The file filter search field is at the top of `SidebarView` (in `Views/SidebarVi
 ### Modifying link handling
 
 Link interception lives in `MarkdownWebView.Coordinator`:
-- `decidePolicyFor navigationAction` — routes external URLs to `NSWorkspace.shared.open()` and local `.md` links to `AppState.navigateToLocalMdFile()`
-- Supported external schemes: `http`, `https`, `mailto`
+- A JavaScript click handler intercepts every link: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`, which calls `routeLinkClick(_:)`
+- `routeLinkClick(_:)` routes a URL: local `.md` files open in the app via `AppState.navigateToLocalMdFile()`; other local files plus `http`/`https`/`mailto`/`tel` open in the default app via `NSWorkspace`
+- `decidePolicyFor navigationAction` reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch
 - Local link resolution: the relative path is resolved against the directory of the currently viewed file
+
+### Rendered-HTML security (CSP)
+
+Both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a `<meta http-equiv="Content-Security-Policy">` tag into the HTML they generate (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
 
 ### Modifying the About screen
 
@@ -399,11 +406,11 @@ For a truly clean environment:
 - [ ] App icon shows correctly in Dock and Finder
 - [ ] Opening a `.md` file works (drag and drop or File > Open)
 - [ ] Opening a folder shows the sidebar tree
-- [ ] Tabs work (open multiple files, close tabs, session restores on relaunch)
+- [ ] Tabs work (open multiple files, close tabs) — note: session persistence is currently disabled, so the app starts with no tabs each launch
+- [ ] Favorites work (right-click a file or tab / `Cmd + D` to star, check the Favorites panel)
 - [ ] Edit mode works (Cmd+E to toggle, Cmd+S to save)
 - [ ] Command palette works (Cmd+P to open, fuzzy search)
 - [ ] Global search works (search panel in activity bar)
-- [ ] Favorites work (right-click to star, check Favorites panel)
 - [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
 - [ ] Dark mode and theme switching work
 - [ ] CLI tool installs from Settings and `markraw` command works

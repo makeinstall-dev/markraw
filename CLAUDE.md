@@ -8,7 +8,8 @@ Run `make help` to list every target. The full set:
 
 ```bash
 # Setup & build
-make setup          # First time: install xcodegen (Homebrew) + generate .xcodeproj
+make setup          # First time: install xcodegen (Homebrew) + git hooks + generate .xcodeproj
+make hooks          # Install git hooks only (pre-push runs the test suite; sets core.hooksPath)
 make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
 make build          # Build debug
 make build-release  # Build universal (arm64 + x86_64) release
@@ -62,7 +63,7 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 Markraw/
 ├── MarkrawApp.swift                 # App entry + AppDelegate (open -a / file-open events), menu commands/shortcuts
 ├── AppState.swift                   # Coordinator: owns the stores/services below, re-publishes their changes, holds cross-cutting UI state + the unsaved-changes guard
-├── MainView.swift                   # Top-level router: WelcomeView vs BrowserView, Quick Open overlay
+├── MainView.swift                   # Always renders BrowserView (welcome content shows in the detail area when no file is open); hosts Quick Open overlay
 ├── MarkdownWebView.swift            # NSViewRepresentable wrapping WKWebView, link interception, in-file search
 ├── Preferences.swift                # AppTheme, MarkdownTheme enums, ThemeColors struct
 ├── SettingsView.swift               # Settings tabs (Appearance, Content, General), excluded folders chip editor
@@ -92,7 +93,7 @@ Markraw/
 │   └── SearchResult.swift           # SearchResult and SearchMatch structs for global search
 ├── Views/
 │   ├── BrowserView.swift            # Activity bar + sidebar + tab bar + detail area, toolbar, view mode picker
-│   ├── SidebarView.swift            # File filter, sort menu, Favorites/Files sections, folder trees
+│   ├── SidebarView.swift            # File filter (⌘⌥F), sort menu, standalone Files section, folder trees (no Favorites section — favorites live in the Favorites panel)
 │   ├── TabBarView.swift             # Horizontal tab bar with close buttons, context menu (Close/Close Others/Close All)
 │   ├── ActivityBarView.swift        # Vertical icon strip: Explorer, Search, Favorites (switches sidebar panel)
 │   ├── QuickOpenView.swift          # Cmd+P overlay: fuzzy file search, keyboard navigation (up/down/enter/esc)
@@ -135,7 +136,7 @@ QuickLookExtension/
 - `MarkrawApp.swift` — App entry point + `AppDelegate` (handles `open -a` and file open events); menu commands/shortcuts (tab commands, edit mode, etc.). The About/Help windows (`AboutWindow`/`HelpWindow`) and the `CLIInstaller` live in their own files now (`Views/`, `Helpers/`).
 - `AppState.swift` — The **coordinator**, shared via `@EnvironmentObject`. Owns the injected stores/services (`SettingsStore`, `WorkspaceStore`, `TabStore`, `FileSystemClient`, `DialogService`, `FileWatcherService`), re-publishes their `objectWillChange` so views observing AppState update, and holds cross-cutting UI state (view mode, alert flags, active sidebar panel) plus the unsaved-changes guard routing. Most of its methods are thin delegations to the stores. `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
 - **Stores/services** — `WorkspaceStore` (folders/standalone files + scanning), `TabStore` (tab lifecycle), `SettingsStore` (typed UserDefaults settings), `FileSystemClient` (file IO seam), `DialogService` (AppKit panels/alerts seam), `FileWatcherService` (FSEvents). All injectable, so AppState's logic is unit-testable with in-memory/scripted fakes.
-- `MainView.swift` — Minimal router: shows `WelcomeView` or `BrowserView` based on `hasSidebarContent`. Hosts the Quick Open (Cmd+P) overlay.
+- `MainView.swift` — Always renders `BrowserView`, so the activity bar + sidebar + toolbar are always present. The welcome content (Open File / Open Folder cards, in `WelcomeView`) shows in `BrowserView`'s detail area when no file is open — so the cold-start state matches the no-file state. (There is no `hasSidebarContent` switch anymore; that accessor was removed.) Hosts the Quick Open (Cmd+P) overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
 - `MarkdownWebView.swift` — `NSViewRepresentable` wrapping `WKWebView`. Writes a temp HTML file next to the markdown file so `loadFileURL` can resolve relative images. A JS click handler intercepts every link, scrolls in-page anchors itself, and posts other links to a `linkClick` `WKScriptMessageHandler`; the Coordinator's `routeLinkClick` then routes them (local `.md` → app navigation, other local files & web/mail/tel → default app via `NSWorkspace`). The `decidePolicyFor` navigation delegate reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch. Search runs via `evaluateJavaScript` without reload.
 - `TabState.swift` — Per-tab `ObservableObject`: owns `fileURL`, `content`, `contentOnDisk`, `backStack`/`forwardStack`, `tableOfContents`, and a weak `WKWebView` reference. Each tab has independent navigation history.
@@ -153,9 +154,14 @@ QuickLookExtension/
 - **Sidebar selection uses a custom `Binding`** (in `SidebarView`) instead of `onChange` — this allows navigation history to capture the previous file before `selectedFileURL` changes. The binding also checks for unsaved changes before navigating.
 - **Activity bar + sidebar panels** — `SidebarPanel` enum (explorer/search/favorites) controls which view appears in the sidebar. Clicking the same panel icon toggles sidebar visibility. Layout: `ActivityBarView` (44px) | sidebar (resizable 200-400px via `DraggableDivider`) | detail.
 - **File tree** is built from flat `[MarkdownFileItem]` into `[FileTreeNode]` via `FileTreeNode.buildTree()`. Uses recursive `DisclosureGroup` (not `OutlineGroup`) so folder labels are clickable to expand/collapse at every level.
-- **Favorites** stored via `FavoritesStore` (`@AppStorage("favoritePaths")` as comma-separated paths). Toggle via right-click context menu on files. Shown in sidebar's Favorites section and in the dedicated Favorites panel.
+- **Favorites** stored via `FavoritesStore` (`@AppStorage("favoritePaths")` as comma-separated absolute paths). Toggle via right-click on a file row (folder tree or standalone Files list), right-click on a tab (`TabBarView`), or `⌘D` (File menu, label flips Add/Remove for the active file). Shown **only** in the dedicated Favorites panel (`FavoritesPanelView`, star icon in the activity bar) — there is no Favorites section in the Explorer sidebar. The panel lists a favorite even when its folder isn't open (falls back to a bare path), since it's a persistent bookmark.
 - **Quick Open** (`Cmd+P`, `QuickOpenView`) overlays the main view for fuzzy file search ("Go to file"). Uses `fuzzyMatch()` from `Helpers/FuzzyMatch.swift` — splits query into tokens, all must match (case-insensitive), scores: exact > prefix > contains.
 - **Global search** (`GlobalSearchView` in search panel) reads file contents, finds matches with line numbers, groups by file. Uses `FileSearchService` (cancellable async `Task`) with 300ms debounce.
+- **Three distinct search shortcuts** (all defined as `CommandGroup` buttons in `MarkrawApp.swift`; each search field's placeholder shows its shortcut):
+  - `⌘F` — **Find in file**: focuses the in-file search field (`SearchInFileField`, placeholder `Search in file (⌘ F)`). Disabled unless a file is open **and** `viewMode == .preview` — in edit/split the `NSTextView` keeps its native `⌘F` find bar. Drives `appState.focusInFileSearch`.
+  - `⌘⇧F` — **Find in all files**: shows the sidebar, switches `activeSidebarPanel = .search`, and sets `focusGlobalSearch` to focus `GlobalSearchView`'s field (placeholder `Search in all files (⌘ ⇧ F)`).
+  - `⌘⌥F` — **Filter files in sidebar**: shows the sidebar, switches `activeSidebarPanel = .explorer`, and sets `focusFileSearch` to focus the sidebar filter field (placeholder `Filter files (⌘ ⌥ F)`). `SidebarView` honors the flag in both `.onAppear` (panel just mounted) and `.onChange`, deferring focus a runloop tick.
+- **Security (rendered HTML)** — both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a CSP `<meta http-equiv="Content-Security-Policy">` tag into the generated HTML (`connect-src 'none'`, `base-uri 'none'`, no remote scripts). `CLIInstaller` shell-quotes every path passed into the privileged `do shell script` via `shellQuote()` (single-quote wrap, `'` → `'\''`).
 - **Edit mode** cycles preview → edit → split via `ViewMode.next`. `MarkdownEditorView` wraps `NSTextView` and applies regex-based syntax highlighting inline (no separate highlighter class). Text changes are debounced (300ms for binding, 200ms for highlighting). Unsaved state tracked by comparing `content` vs `contentOnDisk`.
 - **TOC** is cached in `TabState.tableOfContents` (rebuilt on file load, not computed on every render). In split mode, TOC updates live as you type. Scrolling uses `tabState.scrollToWebView(anchor:)` which calls `evaluateJavaScript` directly on the stored `WKWebView` reference.
 - **Settings** are centralized in `SettingsStore` (typed wrapper over `UserDefaults`, injectable for tests): `excludedFolders` (comma-separated string; the single source of truth for which folders to skip — no `.skipsHiddenFiles`), `sortOrder` (name asc/desc, date newest/oldest; applied in `SidebarView.sortedFiles()`), and `showAllFiles`. Settings-bound views still use `@AppStorage` on the same keys, so they stay in sync.

@@ -17,7 +17,7 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 - **Command palette** — Cmd+P opens a fuzzy file search across all open folders
 - **Global text search** — search file contents across all folders, results grouped by file with line previews
 - **Activity bar** — vertical icon strip (Explorer, Search, Favorites) that switches the sidebar panel, like VS Code
-- **Favorites** — star files via right-click context menu, access them from the Favorites sidebar panel
+- **Favorites** — star files via right-click (in the folder tree, the Files list, or on a tab) or `Cmd + D`; access them from the dedicated Favorites panel in the activity bar
 - **Folder browsing** — open a folder and browse all `.md` files in a tree-structured sidebar
 - **Multi-folder support** — open multiple folders at once, each shown as a collapsible tree
 - **Sort options** — sort files by name (A-Z / Z-A) or by modification date (newest / oldest)
@@ -48,7 +48,7 @@ See the [Getting Started Guide](GETTING_STARTED.md) for installation instruction
 
 ## Keyboard Shortcuts
 
-Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, and more). See the full table in [Keyboard Shortcuts](GETTING_STARTED.md#keyboard-shortcuts).
+Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, `Cmd + D` toggle favorite, plus `Cmd + F` / `Cmd + Shift + F` / `Cmd + Option + F` for the three search fields, and more). See the full table in [Keyboard Shortcuts](GETTING_STARTED.md#keyboard-shortcuts).
 
 ## Command Line Tool
 
@@ -65,7 +65,7 @@ Markraw includes an optional `markraw` command line tool (`markraw README.md`, `
 Markraw/
 ├── MarkrawApp.swift           # App entry point + AppDelegate, menu commands/keyboard shortcuts
 ├── AppState.swift             # Coordinator: owns the stores/services, holds cross-cutting UI state
-├── MainView.swift             # Top-level router (WelcomeView vs BrowserView), Quick Open overlay
+├── MainView.swift             # Always renders BrowserView (welcome shows in detail area when no file is open), Quick Open overlay
 ├── MarkdownWebView.swift      # WKWebView wrapper, in-file search, link handling
 ├── Preferences.swift          # Theme enums and color definitions
 ├── SettingsView.swift         # Settings tabs: Appearance, Content, General (ignored folders, CLI tool)
@@ -95,7 +95,7 @@ Markraw/
 │   └── SearchResult.swift         # Global search result structs
 ├── Views/
 │   ├── BrowserView.swift          # Activity bar + sidebar + tab bar + detail area layout
-│   ├── SidebarView.swift          # File filter, sort menu, Favorites/Files sections
+│   ├── SidebarView.swift          # File filter, sort menu, Files section + folder trees
 │   ├── TabBarView.swift           # Tab bar with close buttons and context menu
 │   ├── ActivityBarView.swift      # Vertical icon strip (Explorer, Search, Favorites)
 │   ├── QuickOpenView.swift        # Cmd+P fuzzy file search overlay (Quick Open)
