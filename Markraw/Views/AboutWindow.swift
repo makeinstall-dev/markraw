@@ -11,7 +11,7 @@ enum AboutWindow {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 300, height: 260),
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 320),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -60,11 +60,28 @@ struct AboutView: View {
             }
 
             // GitHub link
-            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markdown-viewer")!)
+            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            // Copyright + license
+            VStack(spacing: 2) {
+                Text(copyright)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+                Link("View License", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/LICENSE")!)
+                    .font(.caption2)
+            }
         }
         .padding(24)
-        .frame(width: 300, height: 260)
+        .frame(width: 300, height: 320)
+    }
+
+    /// Copyright shown in the About window — sourced from the bundle's
+    /// NSHumanReadableCopyright (Info.plist) so there's a single source of truth.
+    private var copyright: String {
+        Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String
+            ?? "© 2026 Carlos Roberto Gomes Junior. Licensed under the GNU GPL v3."
     }
 }
