@@ -42,7 +42,7 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 ## Download
 
-Download the latest release from [GitHub Releases](https://github.com/carlosrberto/markraw-app/releases).
+**[⬇ Download the latest release](https://github.com/carlosrberto/markraw-app/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw-app/releases).
 
 See the [Getting Started Guide](GETTING_STARTED.md) for installation instructions and troubleshooting.
 
