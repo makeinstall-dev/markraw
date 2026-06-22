@@ -9,6 +9,7 @@ options:
 fileGroups:
   - Makefile
   - project.yml
+  - LICENSE
   - README.md
   - CONTRIBUTING.md
   - GETTING_STARTED.md

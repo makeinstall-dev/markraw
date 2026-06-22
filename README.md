@@ -137,4 +137,10 @@ scripts/
 
 ## License
 
-All rights reserved. This source code is available for viewing but may not be copied, modified, or distributed without permission.
+Markraw is free software licensed under the [GNU General Public License v3.0](LICENSE).
+
+Copyright (C) 2026 Carlos Roberto Gomes Junior
+
+You may use, study, share, and modify it under the terms of the GPLv3. If you distribute a modified version, you must also release it under the GPLv3 with the corresponding source code. Markraw comes with no warranty, to the extent permitted by law. See [LICENSE](LICENSE) for the full text.
+
+Bundled third-party components — [marked](https://github.com/markedjs/marked) and [highlight.js](https://github.com/highlightjs/highlight.js) — are MIT licensed and remain under their own terms.
