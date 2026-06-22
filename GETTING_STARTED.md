@@ -112,15 +112,17 @@ If you edit a Markdown file externally and want to see the latest version, click
 
 ### Searching Within a File
 
-The toolbar includes a **Search in file** field on the right side. Press `Cmd + F` to focus it, then type a query to highlight all matches in the rendered Markdown:
+The toolbar includes a **Search in file** field on the right side (placeholder: `Search in file (⌘ F)`). Press `Cmd + F` to focus it, then type a query to highlight all matches in the rendered Markdown:
 
 - Matches are highlighted in **yellow**
 - The active (first) match is highlighted in **orange** and scrolled into view
 - Clear the field (click the X button) or press Escape to remove highlights
 
+`Cmd + F` works in **preview** mode. In edit and split modes the editor keeps the native macOS find bar instead, since in-file search highlights the rendered preview.
+
 ### Searching Across Files
 
-Click the **Search** icon in the activity bar (or switch to the Search panel) to search file contents across all open folders:
+Click the **Search** icon in the activity bar (or press `Cmd + Shift + F`, which opens the Search panel and focuses its field) to search file contents across all open folders:
 
 - Type your query to search across all Markdown files
 - Results are grouped by file, with matching lines shown as previews
@@ -139,9 +141,8 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 
 ### Sidebar Features
 
-- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Option + F` to focus it.
+- **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Option + F` to focus it (its placeholder also shows the shortcut).
 - **Sort options** — click the sort icon next to the filter field to change the sort order: Name (A-Z), Name (Z-A), Date (Newest), Date (Oldest)
-- **Favorites section** — files you have starred appear at the top of the sidebar
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
 - **Live updates** — when you switch back to Markraw from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
@@ -157,7 +158,7 @@ The left edge of the window has a vertical icon strip (activity bar) with three 
 
 | Icon | Panel | Description |
 |---|---|---|
-| Folder | **Explorer** | File tree with filter, sort, favorites, and folder trees |
+| Folder | **Explorer** | File tree with filter, sort, and folder trees |
 | Magnifying glass | **Search** | Search file contents across all open folders |
 | Star | **Favorites** | Quick access to your starred files |
 
@@ -167,9 +168,9 @@ Click a panel icon to switch to it. Click the active panel icon again to toggle 
 
 Star your most-used files for quick access:
 
-- **Add a favorite:** Right-click any file in the sidebar or folder tree and select **Add to Favorites**
-- **Remove a favorite:** Right-click and select **Remove from Favorites**
-- **Access favorites:** Favorites appear at the top of the Explorer sidebar and in the dedicated Favorites panel (star icon in the activity bar)
+- **Add a favorite:** Right-click a file in the folder tree or the Files list and select **Add to Favorites**, right-click a tab and select **Add to Favorites**, or press `Cmd + D` to toggle the favorite state of the active file (the **File** menu item flips between Add and Remove to Favorites)
+- **Remove a favorite:** Right-click and select **Remove from Favorites**, or press `Cmd + D` again
+- **Access favorites:** Favorites appear **only** in the dedicated Favorites panel — click the star icon in the activity bar. A favorite stays listed even when its containing folder isn't open, since it's a persistent bookmark.
 
 ### QuickLook Preview (Finder)
 
@@ -255,20 +256,25 @@ The **Auto** option for both themes follows your macOS system appearance.
 
 | Shortcut | Action |
 |---|---|
+| `Cmd + N` | New file |
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
+| `Cmd + S` | Save file |
+| `Cmd + Shift + S` | Save as |
+| `Cmd + D` | Toggle favorite (active file) |
 | `Cmd + W` | Close tab |
 | `Ctrl + Tab` | Next tab |
 | `Ctrl + Shift + Tab` | Previous tab |
-| `Cmd + P` | Go to file (command palette) |
-| `Cmd + E` | Toggle edit mode (preview → edit → split) |
-| `Cmd + S` | Save file |
 | `Cmd + R` | Refresh current file |
-| `Cmd + F` | Focus "Search in file" field |
-| `Cmd + Shift + F` | Search across all files (global search) |
-| `Cmd + Option + F` | Focus "Filter files" field in the sidebar |
+| `Cmd + E` | Toggle edit mode (preview → edit → split) |
+| `Cmd + P` | Go to file (command palette) |
+| `Cmd + F` | Find in file (focuses "Search in file"; preview mode only) |
+| `Cmd + Shift + F` | Find in all files (opens the Search panel and focuses it) |
+| `Cmd + Option + F` | Filter files in the sidebar (opens Explorer and focuses the filter) |
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
+| `Cmd + B` | Toggle sidebar |
+| `Cmd + Shift + T` | Toggle Table of Contents |
 | `Cmd + ,` | Open Settings |
 | `Cmd + Shift + Return` | Toggle full screen |
 | `Space` (in Finder) | QuickLook preview |
