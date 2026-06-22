@@ -146,8 +146,8 @@ struct MarkrawApp: App {
                 Button("Keyboard Shortcuts") {
                     HelpWindow.showShortcuts()
                 }
-                Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markdown-viewer")!)
-                Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markdown-viewer/issues")!)
+                Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
+                Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markraw-app/issues")!)
             }
             CommandGroup(replacing: .appInfo) {
                 Button("About Markraw") {

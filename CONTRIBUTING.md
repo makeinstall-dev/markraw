@@ -15,7 +15,7 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/carlosrberto/markdown-viewer.git
+   git clone https://github.com/carlosrberto/markraw-app.git
    cd markdown-viewer
    ```
 
@@ -417,7 +417,7 @@ For a truly clean environment:
 
 ## Reporting Issues
 
-Open an issue at [GitHub Issues](https://github.com/carlosrberto/markdown-viewer/issues) with:
+Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw-app/issues) with:
 - What you expected to happen
 - What actually happened
 - Your macOS version
