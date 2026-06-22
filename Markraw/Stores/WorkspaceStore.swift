@@ -14,10 +14,6 @@ final class WorkspaceStore: ObservableObject {
         self.settings = settings
     }
 
-    var hasSidebarContent: Bool {
-        !standaloneFiles.isEmpty || !openFolders.isEmpty
-    }
-
     // MARK: - Scanning
 
     func scan(_ url: URL) -> [MarkdownFileItem] {
