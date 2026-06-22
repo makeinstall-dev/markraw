@@ -200,10 +200,14 @@ version: ## Show current version
 
 # --- Utilities ---
 
-setup: ## Install dependencies (xcodegen) and generate project
+setup: hooks ## Install dependencies (xcodegen), git hooks, and generate project
 	brew install xcodegen
 	xcodegen generate
 	@echo "Ready. Run 'make open' to open in Xcode."
+
+hooks: ## Install git hooks (pre-push runs the test suite)
+	@git config core.hooksPath .githooks
+	@echo "Git hooks installed (core.hooksPath = .githooks). Pre-push runs 'make test'."
 
 ql-reset: ## Reset QuickLook daemon
 	qlmanage -r
