@@ -13,6 +13,9 @@ build/
 *.dSYM.zip
 *.dSYM
 
+# Distributable release zips (make dist / make release)
+Markraw*.zip
+
 # macOS
 .DS_Store
 *.swp

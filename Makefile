@@ -38,8 +38,10 @@
 #   make prepare        1. Update CHANGELOG, commit, build release zip
 #   make release        2. Tag, push, and create GitHub Release
 #
+#   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
+#
 # DISTRIBUTING (without GitHub Release):
-#   make dist           Build release + create Markraw.zip for sharing
+#   make dist           Build release + create Markraw-<version>.zip for sharing
 #   make install        Build release + copy to /Applications
 #
 # ICON:
@@ -121,11 +123,11 @@ icon-cache-clear: ## Clear macOS icon cache
 
 # --- Distribution ---
 
-dist: build-release ## Build release and create distributable zip
+dist: build-release ## Build release and create a version-stamped distributable zip
 	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
-	rm -f $(APP_NAME).zip && \
-	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME).zip" "$(APP_NAME).app" && \
-	echo "Created $(APP_NAME).zip"
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
+	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
+	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
 
 release-notes: ## Generate grouped release notes from commits since last tag
 	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
@@ -146,19 +148,32 @@ prepare: ## Update changelog, commit, and build release zip
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
 
-release: ## Tag, push, and create GitHub release
-	@LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
-	if [ -z "$$LAST_TAG" ]; then \
-		NOTES=$$(git log --pretty=format:"- %s" --no-merges); \
-	else \
-		NOTES=$$(git log $$LAST_TAG..HEAD --pretty=format:"- %s" --no-merges); \
+release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push so tests run once)
+	@NOTES=$$(awk '/^## \[$(CUR_VERSION)\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md); \
+	if [ -z "$$NOTES" ]; then \
+		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
-	git push && git push origin "v$(CUR_VERSION)" && \
-	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME).zip \
+	git push --follow-tags && \
+	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
-	echo "Published v$(CUR_VERSION) to GitHub Releases"
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
+	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip removed)"
+
+undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, and the release commit
+	@echo "Undoing release v$(CUR_VERSION)…"
+	-@$(GH) release delete "v$(CUR_VERSION)" --yes --cleanup-tag
+	-@git tag -d "v$(CUR_VERSION)" 2>/dev/null
+	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip
+	@if [ "$$(git log -1 --format=%s)" = "chore(release): v$(CUR_VERSION)" ]; then \
+		echo "Dropping the 'chore(release): v$(CUR_VERSION)' commit and rewinding origin…"; \
+		git reset --hard HEAD~1 && \
+		git push --no-verify --force-with-lease origin "$$(git rev-parse --abbrev-ref HEAD)"; \
+	else \
+		echo "HEAD is not 'chore(release): v$(CUR_VERSION)' — left git history untouched."; \
+	fi
+	@echo "Undone v$(CUR_VERSION)."
 
 install: build-release ## Build release and copy to /Applications
 	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
@@ -235,5 +250,5 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help
