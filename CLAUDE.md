@@ -29,11 +29,12 @@ make icon-cache-clear  # Force macOS to refresh the cached icon (needs sudo)
 # Version & release (see "Version & Release" below)
 make version        # Show current version + build number
 make bump-patch     # Bump version (also bump-minor / bump-major); regenerates the project
-make dist           # Build release + create Markraw.zip
+make dist           # Build release + create Markraw-<version>.zip
 make install        # Build release + copy to /Applications
 make release-notes  # Print release notes from commits since the last tag
 make prepare        # Update CHANGELOG, commit, build release zip
-make release        # Tag, push, create GitHub Release
+make release        # Tag, push, create GitHub Release (notes from CHANGELOG)
+make undo-release   # Undo the last release (GitHub release, tag, zip, commit)
 
 # Troubleshooting
 make ql-reset       # Reset the QuickLook daemon (spacebar preview not refreshing)
@@ -176,11 +177,16 @@ make version        # Show current version
 make bump-minor     # 1.0.0 → 1.1.0 (updates project.yml, regenerates .xcodeproj)
 make prepare        # Update CHANGELOG.md from commits, build universal zip, commit
 make release        # Tag, push, create GitHub Release (uses the personal-account gh token; override with GH=gh)
+make undo-release   # Undo the last release (delete GitHub release + tag + zip, drop the release commit)
 ```
 
 Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (both targets must match). The `make bump-*` commands update both targets automatically.
 
 `make prepare`/`make release-notes` build the changelog via `scripts/changelog.sh`, which groups commits by Conventional Commit type into **Features / Bug Fixes / Performance**, with everything else (chore/docs/test/refactor/…) under **Internal improvements**.
+
+`make dist`/`make prepare` produce a version-stamped zip (`Markraw-<version>.zip`, gitignored). `make release` publishes that zip, takes its GitHub Release notes from the matching `## [<version>]` section of `CHANGELOG.md` (so the release text mirrors the changelog), pushes commits + tag in a single `git push --follow-tags` (so the pre-push hook runs the tests once, not twice), and deletes the local zip when done.
+
+`make undo-release` reverses the last release: it deletes the GitHub release and tag (`gh release delete --cleanup-tag`), the local tag, and the zip; if `HEAD` is the `chore(release): v<version>` commit it also drops that commit and force-pushes the rewind (otherwise it leaves history untouched).
 
 ## GitHub CLI
 
