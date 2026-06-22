@@ -35,15 +35,17 @@ struct FolderTreeView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { isExpanded.toggle() }
+            // Scope to the label only — attaching to the DisclosureGroup makes
+            // this menu cover the child file rows and shadow their own menus.
+            .contextMenu {
+                Button("New File...") { appState.createFileInFolder(directory: folder.url) }
+                Button("New Folder...") { appState.createSubfolder(in: folder.url) }
+                Divider()
+                Button("Refresh") { appState.rescanFolder(folder) }
+                Divider()
+                Button("Remove Folder") { appState.removeFolder(folder) }
+            }
             .if_available_selectionDisabled()
-        }
-        .contextMenu {
-            Button("New File...") { appState.createFileInFolder(directory: folder.url) }
-            Button("New Folder...") { appState.createSubfolder(in: folder.url) }
-            Divider()
-            Button("Refresh") { appState.rescanFolder(folder) }
-            Divider()
-            Button("Remove Folder") { appState.removeFolder(folder) }
         }
     }
 }
@@ -125,11 +127,13 @@ struct SubfolderTreeView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { isExpanded.toggle() }
+            // Scope to the label only (see FolderTreeView) so this menu doesn't
+            // shadow the favorites menu on child file rows.
+            .contextMenu {
+                Button("New File...") { appState.createFileInFolder(directory: directoryURL) }
+                Button("New Folder...") { appState.createSubfolder(in: directoryURL) }
+            }
             .if_available_selectionDisabled()
-        }
-        .contextMenu {
-            Button("New File...") { appState.createFileInFolder(directory: directoryURL) }
-            Button("New Folder...") { appState.createSubfolder(in: directoryURL) }
         }
     }
 }

@@ -88,27 +88,6 @@ struct SidebarView: View {
             Divider()
 
             List(selection: selectionBinding) {
-                // Favorites section
-                if !favoriteFileItems.isEmpty && searchText.isEmpty {
-                    Section {
-                        ForEach(favoriteFileItems) { file in
-                            FavoriteFileRow(file: file)
-                                .tag(file.url)
-                                .contextMenu {
-                                    Button("Remove from Favorites") {
-                                        favoritesStore.removeFavorite(file.url)
-                                    }
-                                    Button("Reveal in Finder") {
-                                        NSWorkspace.shared.activateFileViewerSelecting([file.url])
-                                    }
-                                }
-                        }
-                    } header: {
-                        SectionHeader(title: "Favorites", count: favoriteFileItems.count)
-                    }
-                }
-
-
                 if !filteredStandaloneFiles.isEmpty {
                     Section {
                         ForEach(sortedFiles(filteredStandaloneFiles)) { file in
@@ -200,22 +179,6 @@ struct SidebarView: View {
 
     // MARK: - Favorites helpers
 
-    private var favoriteFileItems: [MarkdownFileItem] {
-        favoritesStore.favorites.compactMap { url in
-            // Check standalone files
-            if let item = appState.standaloneFiles.first(where: { $0.url == url }) {
-                return item
-            }
-            // Check folder files
-            for folder in appState.openFolders {
-                if let item = folder.files.first(where: { $0.url == url }) {
-                    return item
-                }
-            }
-            return nil
-        }
-    }
-
     @ViewBuilder
     private func favoriteContextMenuItem(for url: URL) -> some View {
         if favoritesStore.isFavorite(url) {
@@ -266,41 +229,6 @@ struct SectionHeader: View {
     }
 }
 
-// MARK: - Favorite File Row
-
-struct FavoriteFileRow: View {
-    let file: MarkdownFileItem
-
-    private var parentFolderName: String {
-        file.url.deletingLastPathComponent().lastPathComponent
-    }
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ZStack {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.blue)
-                    .frame(width: 20)
-                Image(systemName: "star.fill")
-                    .font(.system(size: 7))
-                    .foregroundStyle(.yellow)
-                    .offset(x: 7, y: -6)
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(file.url.deletingPathExtension().lastPathComponent)
-                    .font(.body)
-                    .lineLimit(1)
-                Text(parentFolderName)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .padding(.vertical, 1)
-    }
-}
-
 // MARK: - File Row
 
 struct FileRow: View {
@@ -321,9 +249,14 @@ struct FileRow: View {
             Text(".\(ext)")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
+            Spacer(minLength: 0)
         }
         .opacity(isMarkdown ? 1.0 : 0.5)
         .padding(.vertical, 1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Make the whole row width the hit target so right-click (context menu)
+        // and selection work anywhere on the row, not just on the filename text.
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
