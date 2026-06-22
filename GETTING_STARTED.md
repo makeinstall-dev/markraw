@@ -46,7 +46,7 @@ Everything you need to install, use, and build Markraw.
 
 ## Download and Install
 
-1. Download the latest `Markraw.zip` from [GitHub Releases](https://github.com/carlosrberto/markdown-viewer/releases)
+1. Download the latest `Markraw.zip` from [GitHub Releases](https://github.com/carlosrberto/markraw-app/releases)
 2. Unzip the file
 3. Drag **Markraw.app** to your `/Applications` folder
 4. **Right-click** the app and select **Open** (see [Troubleshooting](#macos-blocks-the-app) if needed)
@@ -386,7 +386,7 @@ The search shortcuts — `Cmd + F` (Search in file), `Cmd + Shift + F` (Search i
 
 ```bash
 # Clone the repository
-git clone https://github.com/carlosrberto/markdown-viewer.git
+git clone https://github.com/carlosrberto/markraw-app.git
 cd markdown-viewer
 
 # Generate the Xcode project
