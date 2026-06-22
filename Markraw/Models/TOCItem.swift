@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import Foundation
 
 /// A table-of-contents entry parsed from markdown headings. The Swift parser
