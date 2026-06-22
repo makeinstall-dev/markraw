@@ -11,14 +11,19 @@ struct SearchInFileField: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search in file (⌘F)", text: $query)
+            TextField("Search in file (⌘ F)", text: $query)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
                 .onExitCommand { query = ""; isFocused = false }
                 .onChange(of: appState.focusInFileSearch) { focused in
                     if focused {
-                        isFocused = true
-                        appState.focusInFileSearch = false
+                        // Defer to the next runloop tick (consistent with the
+                        // other search fields) so focus isn't set during the
+                        // publish cycle that flipped the flag.
+                        DispatchQueue.main.async {
+                            isFocused = true
+                            appState.focusInFileSearch = false
+                        }
                     }
                 }
             if !query.isEmpty {

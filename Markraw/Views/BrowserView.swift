@@ -46,19 +46,19 @@ struct BrowserView: View {
                     Image(systemName: "chevron.left")
                 }
                 .disabled(!appState.canGoBack)
-                .help("Back (Cmd+[)")
+                .help("Back (⌘ [)")
 
                 Button { appState.goForward() } label: {
                     Image(systemName: "chevron.right")
                 }
                 .disabled(!appState.canGoForward)
-                .help("Forward (Cmd+])")
+                .help("Forward (⌘ ])")
 
                 Button { appState.refreshCurrentFile() } label: {
                     Image(systemName: "arrow.clockwise")
                 }
                 .disabled(appState.activeTab == nil)
-                .help("Refresh (Cmd+R)")
+                .help("Refresh (⌘ R)")
             }
 
             ToolbarItemGroup(placement: .automatic) {
@@ -70,7 +70,7 @@ struct BrowserView: View {
                 }
                 .pickerStyle(.segmented)
                 .disabled(appState.activeTab == nil)
-                .help("Switch view mode (Cmd+E)")
+                .help("Switch view mode (⌘ E)")
                 .padding(.horizontal, 4)
             }
 
@@ -90,13 +90,13 @@ struct BrowserView: View {
                         }
                     }
                     .disabled(!appState.hasUnsavedChanges)
-                    .help("Save (Cmd+S)")
+                    .help("Save (⌘ S)")
 
                     Button { showTOC.toggle() } label: {
                         Image(systemName: "list.bullet.indent")
                     }
                     .disabled(appState.activeTab == nil)
-                    .help("Toggle Table of Contents (Cmd+Shift+T)")
+                    .help("Toggle Table of Contents (⌘ ⇧ T)")
 
 
                     SearchInFileField(query: $searchInFileQuery)

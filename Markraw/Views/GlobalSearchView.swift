@@ -15,15 +15,19 @@ struct GlobalSearchView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .font(.caption)
-                TextField("Search in all files (⌘⇧F)", text: $query)
+                TextField("Search in all files (⌘ ⇧ F)", text: $query)
                     .textFieldStyle(.plain)
                     .font(.body)
                     .focused($isFocused)
+                    // Switching to the Search panel mounts this view fresh with
+                    // focusGlobalSearch already true, so .onChange never fires —
+                    // handle that case in .onAppear. Both defer the focus so the
+                    // newly-appeared field is ready to accept it.
+                    .onAppear {
+                        if appState.focusGlobalSearch { requestFocus() }
+                    }
                     .onChange(of: appState.focusGlobalSearch) { focused in
-                        if focused {
-                            isFocused = true
-                            appState.focusGlobalSearch = false
-                        }
+                        if focused { requestFocus() }
                     }
                 if searchService.isSearching {
                     ProgressView()
@@ -95,6 +99,15 @@ struct GlobalSearchView: View {
                     excludedFolders: appState.excludedFolders
                 )
             }
+        }
+    }
+
+    /// Focus the search field on the next runloop tick and clear the request
+    /// flag. Deferring lets a just-mounted field become focusable first.
+    private func requestFocus() {
+        DispatchQueue.main.async {
+            isFocused = true
+            appState.focusGlobalSearch = false
         }
     }
 
