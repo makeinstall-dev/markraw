@@ -65,6 +65,7 @@ struct MarkdownWebView: NSViewRepresentable {
         let coordinator = context.coordinator
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
         let fileDirPath = currentFileURL?.deletingLastPathComponent().path ?? ""
+        let filePath = currentFileURL?.path ?? ""
         coordinator.parent = self
 
         // Keep the webView reference up to date (important when switching tabs)
@@ -72,13 +73,20 @@ struct MarkdownWebView: NSViewRepresentable {
 
         let themeChanged = themeKey != coordinator.currentTheme
         let dirChanged = fileDirPath != coordinator.currentFileDir
+        // Switching to a different file (e.g. another tab) must do a full reload,
+        // not the JS fast path — the fast path is only for live edits to the same
+        // file. Re-rendering a different file in place leaves images broken because
+        // the page's file read-access context isn't re-established. (dir can match
+        // when two files share a folder, so track the file path too.)
+        let fileChanged = filePath != coordinator.currentFilePath
         let contentChanged = markdown != coordinator.currentMarkdown
 
-        if themeChanged || dirChanged || !coordinator.templateLoaded {
-            // Full reload needed: theme or file directory changed
+        if themeChanged || dirChanged || fileChanged || !coordinator.templateLoaded {
+            // Full reload needed: theme changed, or a different file/dir was opened
             coordinator.currentMarkdown = markdown
             coordinator.currentTheme = themeKey
             coordinator.currentFileDir = fileDirPath
+            coordinator.currentFilePath = filePath
             coordinator.templateLoaded = true
             let html = buildHTML()
 
@@ -114,6 +122,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentMarkdown = ""
         var currentTheme = ""
         var currentFileDir = ""
+        var currentFilePath = ""
         var currentSearch = ""
         var pendingSearch = ""
         var templateLoaded = false
