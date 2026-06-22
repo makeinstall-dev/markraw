@@ -30,6 +30,7 @@ make icon-cache-clear  # Force macOS to refresh the cached icon (needs sudo)
 make version        # Show current version + build number
 make bump-patch     # Bump version (also bump-minor / bump-major); regenerates the project
 make dist           # Build release + create Markraw-<version>.zip
+make dmg            # Build release + create a drag-to-Applications Markraw-<version>.dmg
 make install        # Build release + copy to /Applications
 make release-notes  # Print release notes from commits since the last tag
 make prepare        # Update CHANGELOG, commit, build release zip
@@ -184,7 +185,7 @@ Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJE
 
 `make prepare`/`make release-notes` build the changelog via `scripts/changelog.sh`, which groups commits by Conventional Commit type into **Features / Bug Fixes / Performance**, with everything else (chore/docs/test/refactor/…) under **Internal improvements**.
 
-`make dist`/`make prepare` produce a version-stamped zip (`Markraw-<version>.zip`, gitignored). `make release` publishes that zip, takes its GitHub Release notes from the matching `## [<version>]` section of `CHANGELOG.md` (so the release text mirrors the changelog), pushes commits + tag in a single `git push --follow-tags` (so the pre-push hook runs the tests once, not twice), and deletes the local zip when done.
+`make prepare` produces both a version-stamped zip (`Markraw-<version>.zip`) and a styled drag-to-Applications DMG (`Markraw-<version>.dmg`); both are gitignored. The DMG is built by `make dmg` via [`create-dmg`](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) using the background image at `scripts/dmg-background.png` (regenerate it with `make dmg-background` / `scripts/generate-dmg-background.swift`). `make release` publishes **both** artifacts, takes its GitHub Release notes from the matching `## [<version>]` section of `CHANGELOG.md` (so the release text mirrors the changelog), pushes commits + tag in a single `git push --follow-tags` (so the pre-push hook runs the tests once, not twice), and deletes the local zip + dmg when done.
 
 `make undo-release` reverses the last release: it deletes the GitHub release and tag (`gh release delete --cleanup-tag`), the local tag, and the zip; if `HEAD` is the `chore(release): v<version>` commit it also drops that commit and force-pushes the rewind (otherwise it leaves history untouched).
 
