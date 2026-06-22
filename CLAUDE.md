@@ -43,7 +43,7 @@ make help           # List all targets
 
 Or open in Xcode (`make open`) and use Cmd+R. Select the **Markraw** scheme (not QuickLookExtension).
 
-`make` commands use only `$(HOME)`-relative and standard macOS paths, so they work for any contributor. `make release` defaults to `gh p` (the maintainer's `gh` alias for account selection); contributors using the standard CLI can override with `make release GH=gh`.
+`make` commands use only `$(HOME)`-relative and standard macOS paths, so they work for any contributor. `make release` defaults to invoking gh with the maintainer's personal-account token (`GH_TOKEN=$(gh auth token --user carlosrberto) gh`) so it works in make's non-interactive shell; contributors using the standard CLI can override with `make release GH=gh`.
 
 ## Project Generation
 
@@ -175,7 +175,7 @@ QuickLookExtension/
 make version        # Show current version
 make bump-minor     # 1.0.0 → 1.1.0 (updates project.yml, regenerates .xcodeproj)
 make prepare        # Update CHANGELOG.md from commits, build universal zip, commit
-make release        # Tag, push, create GitHub Release (uses `gh p`; override with GH=gh)
+make release        # Tag, push, create GitHub Release (uses the personal-account gh token; override with GH=gh)
 ```
 
 Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (both targets must match). The `make bump-*` commands update both targets automatically.
@@ -184,7 +184,7 @@ Version is defined in `project.yml` under `MARKETING_VERSION` and `CURRENT_PROJE
 
 ## GitHub CLI
 
-`make release` defaults to `gh p` — a `gh` alias the maintainer uses to select the correct account for this repo. Contributors using the standard CLI can override per-invocation: `make release GH=gh`.
+`make release` defaults to `GH_TOKEN=$(gh auth token --user carlosrberto) gh` — it runs the real `gh` binary with the maintainer's personal-account token, so it authenticates as the right account even in make's non-interactive shell (the maintainer's `gh p` shell function isn't available there). Contributors using the standard CLI can override per-invocation: `make release GH=gh`.
 
 ## Commits & branches
 

@@ -61,10 +61,12 @@ APP_NAME = Markraw
 DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*
 ICON_DEST = Markraw/Assets.xcassets/AppIcon.appiconset
 
-# GitHub CLI invocation used by `make release`. Defaults to `gh p` (a `gh`
-# alias the maintainer uses to select the right account). Contributors without
-# that alias can override with the standard CLI: `make release GH=gh`.
-GH ?= gh p
+# GitHub CLI invocation used by `make release`. Defaults to running gh with the
+# personal account's token (mirrors the maintainer's `gh p` shell function),
+# resolved via the real gh binary so it works under make's non-interactive
+# shell — where shell functions/aliases aren't loaded. Contributors override
+# with the standard CLI: `make release GH=gh`.
+GH ?= GH_TOKEN=$$(gh auth token --user carlosrberto) gh
 
 # --- Build ---
 
