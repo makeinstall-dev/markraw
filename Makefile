@@ -42,6 +42,7 @@
 #
 # DISTRIBUTING (without GitHub Release):
 #   make dist           Build release + create Markraw-<version>.zip for sharing
+#   make dmg            Build release + create a drag-to-Applications Markraw-<version>.dmg
 #   make install        Build release + copy to /Applications
 #
 # ICON:
@@ -129,13 +130,35 @@ dist: build-release ## Build release and create a version-stamped distributable 
 	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
 	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
 
+dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
+	swift scripts/generate-dmg-background.swift
+
+dmg: build-release ## Build release and create a styled drag-to-Applications DMG
+	@command -v create-dmg >/dev/null || { echo "create-dmg not found — run: brew install create-dmg" >&2; exit 1; }
+	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
+	rm -f $(APP_NAME)-$(CUR_VERSION).dmg && \
+	STAGE=$$(mktemp -d) && cp -R "$$APP" "$$STAGE/" && \
+	create-dmg \
+		--volname "$(APP_NAME) $(CUR_VERSION)" \
+		--background scripts/dmg-background.png \
+		--window-pos 200 120 \
+		--window-size 660 420 \
+		--icon-size 120 \
+		--icon "$(APP_NAME).app" 165 210 \
+		--hide-extension "$(APP_NAME).app" \
+		--app-drop-link 495 210 \
+		--no-internet-enable \
+		"$(APP_NAME)-$(CUR_VERSION).dmg" "$$STAGE"; \
+	status=$$?; rm -rf "$$STAGE"; \
+	[ $$status -eq 0 ] && echo "Created $(APP_NAME)-$(CUR_VERSION).dmg" || exit $$status
+
 release-notes: ## Generate grouped release notes from commits since last tag
 	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
 	LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
 	if [ -n "$$LAST_TAG" ]; then echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; echo ""; fi; \
 	bash scripts/changelog.sh
 
-prepare: ## Update changelog, commit, and build release zip
+prepare: ## Update changelog, commit, and build the release zip + dmg
 	@DATE=$$(date +%Y-%m-%d) && \
 	BODY="$$(bash scripts/changelog.sh)" && \
 	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
@@ -144,6 +167,7 @@ prepare: ## Update changelog, commit, and build release zip
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
 	$(MAKE) dist
+	$(MAKE) dmg
 	git add project.yml CHANGELOG.md Markraw.xcodeproj
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
@@ -155,17 +179,17 @@ release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push
 	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
 	git push --follow-tags && \
-	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip \
+	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
-	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
-	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip removed)"
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg && \
+	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip + dmg removed)"
 
 undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, and the release commit
 	@echo "Undoing release v$(CUR_VERSION)…"
 	-@$(GH) release delete "v$(CUR_VERSION)" --yes --cleanup-tag
 	-@git tag -d "v$(CUR_VERSION)" 2>/dev/null
-	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip
+	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg
 	@if [ "$$(git log -1 --format=%s)" = "chore(release): v$(CUR_VERSION)" ]; then \
 		echo "Dropping the 'chore(release): v$(CUR_VERSION)' commit and rewinding origin…"; \
 		git reset --hard HEAD~1 && \
@@ -217,8 +241,8 @@ version: ## Show current version
 
 # --- Utilities ---
 
-setup: hooks ## Install dependencies (xcodegen), git hooks, and generate project
-	brew install xcodegen
+setup: hooks ## Install dependencies (xcodegen, create-dmg), git hooks, and generate project
+	brew install xcodegen create-dmg
 	xcodegen generate
 	@echo "Ready. Run 'make open' to open in Xcode."
 
@@ -250,5 +274,5 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

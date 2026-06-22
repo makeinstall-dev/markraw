@@ -13,8 +13,9 @@ build/
 *.dSYM.zip
 *.dSYM
 
-# Distributable release zips (make dist / make release)
+# Distributable release artifacts (make dist / make dmg / make release)
 Markraw*.zip
+Markraw*.dmg
 
 # macOS
 .DS_Store
