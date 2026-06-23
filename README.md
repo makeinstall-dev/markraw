@@ -4,6 +4,8 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 ![Markraw Screenshot](docs/screenshots/toc_sidebar.png)
 
+_See [more screenshots](docs/screenshots.md) — edit, split, dark mode, settings, and more._
+
 ## Features
 
 - **GitHub-flavored Markdown** — renders tables, task lists, strikethrough, autolinks, and more
@@ -44,21 +46,21 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 **[⬇ Download the latest release](https://github.com/carlosrberto/markraw-app/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw-app/releases).
 
-> **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (_"Apple could not verify…"_). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](GETTING_STARTED.md#macos-blocks-the-app).
+> **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (_"Apple could not verify…"_). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](docs/USER_GUIDE.md#macos-blocks-the-app).
 
-See the [Getting Started Guide](GETTING_STARTED.md) for installation instructions and troubleshooting.
+See the [User Guide](docs/USER_GUIDE.md) for installation instructions and troubleshooting.
 
 ## Keyboard Shortcuts
 
-Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, `Cmd + D` toggle favorite, plus `Cmd + F` / `Cmd + Shift + F` / `Cmd + Option + F` for the three search fields, and more). See the full table in [Keyboard Shortcuts](GETTING_STARTED.md#keyboard-shortcuts).
+Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, `Cmd + D` toggle favorite, plus `Cmd + F` / `Cmd + Shift + F` / `Cmd + Option + F` for the three search fields, and more). See the full table in [Keyboard Shortcuts](docs/USER_GUIDE.md#keyboard-shortcuts).
 
 ## Command Line Tool
 
-Markraw includes an optional `markraw` command line tool (`markraw README.md`, `markraw docs/`) — install it from **Markraw > Install Command Line Tool...**. See [Command Line Tool](GETTING_STARTED.md#command-line-tool-markraw) for installation, usage, and uninstall.
+Markraw includes an optional `markraw` command line tool (`markraw README.md`, `markraw docs/`) — install it from **Markraw > Install Command Line Tool...**. See [Command Line Tool](docs/USER_GUIDE.md#command-line-tool-markraw) for installation, usage, and uninstall.
 
 ## Documentation
 
-- **[Getting Started](GETTING_STARTED.md)** — installation, usage, troubleshooting, and building from source
+- **[User Guide](docs/USER_GUIDE.md)** — installation, usage, troubleshooting, and building from source
 - **[Contributing](CONTRIBUTING.md)** — how to contribute to the project
 
 ## Project Structure

@@ -12,7 +12,7 @@ fileGroups:
   - LICENSE
   - README.md
   - CONTRIBUTING.md
-  - GETTING_STARTED.md
+  - docs/USER_GUIDE.md
   - CHANGELOG.md
   - scripts
 
