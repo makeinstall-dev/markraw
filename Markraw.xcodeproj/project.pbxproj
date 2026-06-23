@@ -126,6 +126,7 @@
 		29A624B9168C611BF4EAD83A /* MarkrawTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkrawTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2CFC5FEEE66F363EAAEFD496 /* WorkspaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceStore.swift; sourceTree = "<group>"; };
 		2D5488F4B20E4246CE883A18 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-dmg-background.swift"; sourceTree = "<group>"; };
 		35A496264262F687600C5060 /* generate-icon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-icon.swift"; sourceTree = "<group>"; };
 		3822B1826A1B0F2B0DE08A4F /* Markraw.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Markraw.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScannerTests.swift; sourceTree = "<group>"; };
@@ -161,6 +162,7 @@
 		A1F07E7D2F3C5BCD44070D10 /* QuickOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenView.swift; sourceTree = "<group>"; };
 		A3AFEBF0452C8100017217AF /* TOCItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOCItem.swift; sourceTree = "<group>"; };
 		A67396B315F05A69C228F189 /* GETTING_STARTED.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = GETTING_STARTED.md; sourceTree = "<group>"; };
+		A775B1F25BC56511B6E672DF /* dmg-background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dmg-background.png"; sourceTree = "<group>"; };
 		A805060E3717BB0C18F4E97F /* TabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarView.swift; sourceTree = "<group>"; };
 		A8E96AABA4664DB937E7C6B1 /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
 		AB5D0DAC28AE7062FED8B787 /* AppStateBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateBehaviorTests.swift; sourceTree = "<group>"; };
@@ -343,6 +345,8 @@
 			isa = PBXGroup;
 			children = (
 				DD8A4B42275C5ADFA8E81D18 /* changelog.sh */,
+				A775B1F25BC56511B6E672DF /* dmg-background.png */,
+				2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */,
 				35A496264262F687600C5060 /* generate-icon.swift */,
 			);
 			path = scripts;
@@ -646,7 +650,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markraw/Markraw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markraw/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -654,7 +658,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
@@ -667,7 +671,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = QuickLookExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -676,7 +680,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -728,7 +732,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = QuickLookExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -737,7 +741,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -752,7 +756,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markraw/Markraw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markraw/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -760,7 +764,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;

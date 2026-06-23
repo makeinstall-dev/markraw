@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-06-23
+
+### Features
+
+- **webview:** reconcile open tabs when files change on disk
+- **make:** add a styled drag-to-Applications DMG to the release flow
+
+### Bug Fixes
+
+- **make:** stop changelog.sh exiting 1 and dropping sections
+
+### Internal improvements
+
+- add more app screenshots and docs/screenshots.md
+- update screenshot
+- update .gitignore
+- explain the Gatekeeper first-launch block (Privacy & Security / xattr)
+
+
 ## [1.0.0] - 2026-06-22
 
 ### Features
