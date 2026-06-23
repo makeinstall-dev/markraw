@@ -15,7 +15,14 @@ final class SettingsStore: ObservableObject {
         static let excludedFolders = "excludedFolders"
         static let sortOrder = "sortOrder"
         static let showAllFiles = "showAllFiles"
+        static let editorFontSize = "editorFontSize"
+        static let previewFontSize = "previewFontSize"
     }
+
+    /// Defaults must match the `@AppStorage` defaults declared in the views so
+    /// the store and the bound controls agree when the key is absent.
+    static let defaultEditorFontSize = 13.0
+    static let defaultPreviewFontSize = 16.0
 
     private let defaults: UserDefaults
 
@@ -50,5 +57,19 @@ final class SettingsStore: ObservableObject {
     var showAllFiles: Bool {
         get { defaults.bool(forKey: Key.showAllFiles) } // absent → false, matching @AppStorage default
         set { objectWillChange.send(); defaults.set(newValue, forKey: Key.showAllFiles) }
+    }
+
+    // MARK: - Font sizes
+
+    /// Editor (edit-mode) base font size in points. Absent → the default.
+    var editorFontSize: Double {
+        get { defaults.object(forKey: Key.editorFontSize) as? Double ?? Self.defaultEditorFontSize }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Key.editorFontSize) }
+    }
+
+    /// Preview (rendered HTML) base font size in points. Absent → the default.
+    var previewFontSize: Double {
+        get { defaults.object(forKey: Key.previewFontSize) as? Double ?? Self.defaultPreviewFontSize }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Key.previewFontSize) }
     }
 }

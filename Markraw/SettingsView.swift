@@ -113,9 +113,52 @@ struct AppearanceTab: View {
 struct ContentTab: View {
     @AppStorage("contentMaxWidth") private var contentMaxWidth: Double = 980
     @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
+    @AppStorage("editorFontSize") private var editorFontSize: Double = SettingsStore.defaultEditorFontSize
+    @AppStorage("previewFontSize") private var previewFontSize: Double = SettingsStore.defaultPreviewFontSize
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Font Size", systemImage: "textformat.size")
+                    .font(.headline)
+
+                HStack {
+                    Text("Editor")
+                    Spacer()
+                    Text("\(Int(editorFontSize))pt")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $editorFontSize,
+                       in: AppState.editorFontRange.lowerBound...AppState.editorFontRange.upperBound,
+                       step: 1) {}
+                    .controlSize(.small)
+
+                HStack {
+                    Text("Preview")
+                    Spacer()
+                    Text("\(Int(previewFontSize))pt")
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $previewFontSize,
+                       in: AppState.previewFontRange.lowerBound...AppState.previewFontRange.upperBound,
+                       step: 1) {}
+                    .controlSize(.small)
+
+                HStack {
+                    Text("⌘ + / ⌘ − / ⌘ 0").font(.caption2).foregroundStyle(.tertiary)
+                    Spacer()
+                    Button("Reset") {
+                        editorFontSize = SettingsStore.defaultEditorFontSize
+                        previewFontSize = SettingsStore.defaultPreviewFontSize
+                    }.font(.caption).buttonStyle(.link)
+                }
+            }
+
+            Divider()
+
             VStack(alignment: .leading, spacing: 10) {
                 Label("Content Width", systemImage: "arrow.left.and.right")
                     .font(.headline)
@@ -166,6 +209,7 @@ struct ContentTab: View {
             }
         }
         .padding(24)
+        }
     }
 }
 

@@ -41,6 +41,16 @@ struct BrowserView: View {
                 QuickOpenView()
             }
         }
+        // Invisible ⌘= alias for "Increase Font Size" so both ⌘+ and ⌘= zoom
+        // in (browser/Preview convention). A menu item allows only one key
+        // equivalent, so the alias lives here as a hidden shortcut.
+        .background {
+            Button("") { appState.increaseActiveFontSize() }
+                .keyboardShortcut("=", modifiers: [.command])
+                .disabled(appState.activeTab == nil)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
         .animation(.easeInOut(duration: 0.2), value: appState.isSidebarVisible)
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {

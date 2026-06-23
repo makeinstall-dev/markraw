@@ -72,18 +72,6 @@ struct SidebarView: View {
                 .menuStyle(.borderlessButton)
                 .frame(width: 20)
                 .help("Sort files")
-
-                Button {
-                    appState.showAllFiles.toggle()
-                    appState.rescanAllFolders()
-                } label: {
-                    Image(systemName: appState.showAllFiles ? "eye.fill" : "eye")
-                        .foregroundStyle(appState.showAllFiles ? .primary : .secondary)
-                        .font(.caption)
-                }
-                .buttonStyle(.plain)
-                .frame(width: 20)
-                .help(appState.showAllFiles ? "Show markdown files only" : "Show all files")
             }
             .padding(8)
 
@@ -110,6 +98,10 @@ struct SidebarView: View {
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
+
+            Divider()
+
+            showAllFilesToggle
         }
         .background(Color(.windowBackgroundColor).overlay(Color.primary.opacity(0.04)))
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -125,6 +117,33 @@ struct SidebarView: View {
         .onChange(of: appState.focusFileSearch) { focused in
             if focused { requestFilterFocus() }
         }
+    }
+
+    // MARK: - Show-all-files footer
+
+    /// A labeled toggle at the bottom of the explorer that states what's shown
+    /// and lets the user flip it — far more discoverable than a bare icon. Also
+    /// surfaces the ⇧⌘. shortcut (the same one in the View menu).
+    private var showAllFilesToggle: some View {
+        Button {
+            appState.toggleShowAllFiles()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: appState.showAllFiles ? "eye.fill" : "eye")
+                Text(appState.showAllFiles ? "Showing all files" : "Markdown files only")
+                Spacer(minLength: 4)
+                Text("⇧⌘.")
+                    .foregroundStyle(.tertiary)
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(appState.showAllFiles ? "Show Markdown files only (⇧⌘.)" : "Show all files (⇧⌘.)")
     }
 
     /// Focus the filter field on the next runloop tick and clear the request

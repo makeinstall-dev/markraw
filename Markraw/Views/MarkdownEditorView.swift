@@ -9,9 +9,12 @@ import Combine
 struct MarkdownEditorView: NSViewRepresentable {
     @Binding var text: String
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("editorFontSize") private var editorFontSize: Double = 13
     var searchQuery: String = ""
 
     private var isDark: Bool { colorScheme == .dark }
+    /// Base editor font size in points (driven by the editorFontSize setting).
+    var fontSize: CGFloat { CGFloat(editorFontSize) }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -35,7 +38,7 @@ struct MarkdownEditorView: NSViewRepresentable {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.usesFindBar = true
 
-        let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
         textView.font = font
         textView.typingAttributes = [.font: font, .foregroundColor: NSColor.textColor]
 
@@ -75,6 +78,15 @@ struct MarkdownEditorView: NSViewRepresentable {
             coordinator.applySyntaxHighlighting()
         }
 
+        // Re-apply the base font (and re-highlight) when the font size changes.
+        if fontSize != coordinator.lastFontSize {
+            coordinator.lastFontSize = fontSize
+            let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
+            textView.font = font
+            textView.typingAttributes[.font] = font
+            coordinator.applySyntaxHighlighting()
+        }
+
         // Only update text if it changed externally (not from user typing)
         if !coordinator.isUpdatingFromTextView && textView.string != text {
             applyText(to: textView, context: context)
@@ -93,7 +105,7 @@ struct MarkdownEditorView: NSViewRepresentable {
         textView.insertionPointColor = isDark ? .white : .black
         textView.enclosingScrollView?.backgroundColor = bg
 
-        let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
         textView.typingAttributes = [.font: font, .foregroundColor: fg]
     }
 
@@ -120,12 +132,14 @@ struct MarkdownEditorView: NSViewRepresentable {
         var isUpdatingFromTextView = false
         var isApplyingExternalUpdate = false
         var lastAppearance: String = ""
+        var lastFontSize: CGFloat
 
         private var debounceTimer: Timer?
         private var highlightDebounceTimer: Timer?
 
         init(parent: MarkdownEditorView) {
             self.parent = parent
+            self.lastFontSize = parent.fontSize
         }
 
         func textDidChange(_ notification: Notification) {
@@ -133,7 +147,7 @@ struct MarkdownEditorView: NSViewRepresentable {
             guard let textView = notification.object as? NSTextView else { return }
 
             // Reset typing attributes to base font
-            let baseFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+            let baseFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .regular)
             let baseFg: NSColor = parent.isDark
                 ? NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1)
                 : NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
@@ -202,7 +216,7 @@ struct MarkdownEditorView: NSViewRepresentable {
             layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
             layoutManager.removeTemporaryAttribute(.font, forCharacterRange: fullRange)
 
-            let baseFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+            let baseFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .regular)
             let nsText = text as NSString
 
             // Simple, fixed color palette for light/dark
@@ -226,7 +240,9 @@ struct MarkdownEditorView: NSViewRepresentable {
                 for match in regex.matches(in: text, range: fullRange) {
                     guard !isInCodeBlock(match.range) else { continue }
                     let level = nsText.substring(with: match.range(at: 1)).count
-                    let size: CGFloat = max(13, 20 - CGFloat(level) * 1.5)
+                    // Scale headings off the base size; preserves the original
+                    // 18.5→13 ramp when the base is the default 13pt.
+                    let size: CGFloat = max(parent.fontSize, parent.fontSize + 7 - CGFloat(level) * 1.5)
                     let headingFont = NSFont.monospacedSystemFont(ofSize: size, weight: .bold)
                     layoutManager.addTemporaryAttribute(.font, value: headingFont, forCharacterRange: match.range)
                     layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.heading, forCharacterRange: match.range)
@@ -237,7 +253,7 @@ struct MarkdownEditorView: NSViewRepresentable {
             if let regex = try? NSRegularExpression(pattern: "(\\*\\*|__)(.*?)\\1", options: []) {
                 for match in regex.matches(in: text, range: fullRange) {
                     guard !isInCodeBlock(match.range) else { continue }
-                    let boldFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .bold)
+                    let boldFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .bold)
                     layoutManager.addTemporaryAttribute(.font, value: boldFont, forCharacterRange: match.range)
                 }
             }

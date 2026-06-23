@@ -127,6 +127,12 @@ struct MarkrawApp: App {
                 }
                 .keyboardShortcut("b", modifiers: [.command])
 
+                Toggle("Show All Files", isOn: Binding(
+                    get: { appState.showAllFiles },
+                    set: { appState.setShowAllFiles($0) }
+                ))
+                .keyboardShortcut(".", modifiers: [.command, .shift])
+
                 Button("Toggle Table of Contents") {
                     UserDefaults.standard.set(
                         !UserDefaults.standard.bool(forKey: "showTOC"),
@@ -137,17 +143,34 @@ struct MarkrawApp: App {
 
                 Divider()
 
+                // Font size — acts on the active surface (preview in preview
+                // mode, otherwise the editor).
+                Button("Increase Font Size") { appState.increaseActiveFontSize() }
+                    .keyboardShortcut("+", modifiers: [.command])
+                    .disabled(appState.activeTab == nil)
+                Button("Decrease Font Size") { appState.decreaseActiveFontSize() }
+                    .keyboardShortcut("-", modifiers: [.command])
+                    .disabled(appState.activeTab == nil)
+                Button("Reset Zoom") { appState.resetActiveFontSize() }
+                    .keyboardShortcut("0", modifiers: [.command])
+                    .disabled(appState.activeTab == nil)
+
+                Divider()
+
                 Button("Toggle Full Screen") {
                     NSApp.keyWindow?.toggleFullScreen(nil)
                 }
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
             }
             CommandGroup(replacing: .help) {
+                Link("User Guide", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/docs/USER_GUIDE.md")!)
                 Button("Keyboard Shortcuts") {
                     HelpWindow.showShortcuts()
                 }
-                Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
+                Divider()
+                Link("Changelog", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/CHANGELOG.md")!)
                 Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markraw-app/issues")!)
+                Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
             }
             CommandGroup(replacing: .appInfo) {
                 Button("About Markraw") {

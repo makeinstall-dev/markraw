@@ -35,6 +35,7 @@ struct MarkdownWebView: NSViewRepresentable {
     let currentFileURL: URL?
     var contentMaxWidth: Double = 980
     var imageMaxWidth: Double = 100
+    var fontSize: Double = 16
     var onLocalMdLink: ((String) -> Void)?
     var onWebViewReady: ((WKWebView) -> Void)?
 
@@ -96,6 +97,7 @@ struct MarkdownWebView: NSViewRepresentable {
             try? html.write(to: tempFile, atomically: true, encoding: .utf8)
             webView.loadFileURL(tempFile, allowingReadAccessTo: fileDir)
             coordinator.tempFileToClean = tempFile
+            coordinator.currentFontSize = fontSize
             coordinator.pendingSearch = searchQuery
         } else if contentChanged {
             // Fast path: just update the markdown content via JavaScript
@@ -107,6 +109,10 @@ struct MarkdownWebView: NSViewRepresentable {
                 .replacingOccurrences(of: "</script>", with: "<\\/script>")
             webView.evaluateJavaScript("renderMarkdown(`\(escaped)`, `\(fileDirPath)`)") { _, _ in }
             coordinator.pendingSearch = searchQuery
+        } else if fontSize != coordinator.currentFontSize {
+            // Live-update the base font size without reloading (preserves scroll).
+            coordinator.currentFontSize = fontSize
+            webView.evaluateJavaScript("setBaseFontSize(\(Int(fontSize)))") { _, _ in }
         } else if searchQuery != coordinator.currentSearch {
             coordinator.runSearch(searchQuery, in: webView)
         }
@@ -125,6 +131,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentFilePath = ""
         var currentSearch = ""
         var pendingSearch = ""
+        var currentFontSize: Double = 16
         var templateLoaded = false
         var tempFileToClean: URL?
 
@@ -264,6 +271,7 @@ struct MarkdownWebView: NSViewRepresentable {
                     \(contentMaxWidth > 0 ? "max-width: \(Int(contentMaxWidth))px;" : "")
                     margin: 0 auto;
                     padding: 32px;
+                    font-size: \(Int(fontSize))px;
                     background-color: \(c.background);
                     color: \(c.foreground);
                     color-scheme: \(c.colorMode);
@@ -368,6 +376,10 @@ struct MarkdownWebView: NSViewRepresentable {
                         });
                     } catch (err) {}
                 });
+
+                function setBaseFontSize(px) {
+                    document.getElementById('content').style.fontSize = px + 'px';
+                }
 
                 function renderMarkdown(md, fileDir) {
                     document.getElementById('content').innerHTML = marked.parse(md);
