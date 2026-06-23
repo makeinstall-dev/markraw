@@ -64,7 +64,10 @@ done <<< "$subjects"
 
 emit() {
     # $1 = heading, $2 = body (may be empty)
+    # Always return 0: a falsy `[ -n "$2" ]` test must not abort the script
+    # under `set -e`, nor skip the sections emitted after an empty one.
     [ -n "$2" ] && printf '### %s\n\n%s\n' "$1" "$2"
+    return 0
 }
 
 if [ -z "${feat}${fix}${perf}${internal}" ]; then
