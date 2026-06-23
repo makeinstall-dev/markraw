@@ -50,4 +50,55 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(settings.sortOrder, .dateOldest)
         app.stopFileWatchers()
     }
+
+    // MARK: - Font sizes
+
+    func testFontSizeDefaults() {
+        let store = SettingsStore(defaults: defaults)
+        XCTAssertEqual(store.editorFontSize, SettingsStore.defaultEditorFontSize)
+        XCTAssertEqual(store.previewFontSize, SettingsStore.defaultPreviewFontSize)
+    }
+
+    func testFontSizesPersist() {
+        let store = SettingsStore(defaults: defaults)
+        store.editorFontSize = 18
+        store.previewFontSize = 22
+        let reread = SettingsStore(defaults: defaults)
+        XCTAssertEqual(reread.editorFontSize, 18)
+        XCTAssertEqual(reread.previewFontSize, 22)
+    }
+
+    func testAppStateClampsFontSizes() {
+        let app = AppState(settings: SettingsStore(defaults: defaults))
+        app.editorFontSize = 1000
+        XCTAssertEqual(app.editorFontSize, AppState.editorFontRange.upperBound)
+        app.editorFontSize = 0
+        XCTAssertEqual(app.editorFontSize, AppState.editorFontRange.lowerBound)
+        app.previewFontSize = 1000
+        XCTAssertEqual(app.previewFontSize, AppState.previewFontRange.upperBound)
+        app.stopFileWatchers()
+    }
+
+    func testActiveFontCommandsTargetSurfaceByViewMode() {
+        let app = AppState(settings: SettingsStore(defaults: defaults))
+
+        // Preview mode → preview font; editor untouched.
+        app.viewMode = .preview
+        let editorBefore = app.editorFontSize
+        app.increaseActiveFontSize()
+        XCTAssertEqual(app.previewFontSize, SettingsStore.defaultPreviewFontSize + 1)
+        XCTAssertEqual(app.editorFontSize, editorBefore)
+
+        // Edit mode → editor font; preview untouched.
+        app.viewMode = .edit
+        let previewBefore = app.previewFontSize
+        app.decreaseActiveFontSize()
+        XCTAssertEqual(app.editorFontSize, SettingsStore.defaultEditorFontSize - 1)
+        XCTAssertEqual(app.previewFontSize, previewBefore)
+
+        // Reset restores the editor default in edit mode.
+        app.resetActiveFontSize()
+        XCTAssertEqual(app.editorFontSize, SettingsStore.defaultEditorFontSize)
+        app.stopFileWatchers()
+    }
 }

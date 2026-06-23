@@ -52,6 +52,54 @@ class AppState: ObservableObject {
         get { settings.showAllFiles }
         set { settings.showAllFiles = newValue }
     }
+
+    /// Set the "show all files" preference and rescan so the sidebar reflects
+    /// it immediately. Single entry point shared by the sidebar control and the
+    /// View-menu command, so both stay in sync.
+    func setShowAllFiles(_ value: Bool) {
+        settings.showAllFiles = value
+        rescanAllFolders()
+    }
+
+    func toggleShowAllFiles() {
+        setShowAllFiles(!showAllFiles)
+    }
+
+    // MARK: - Font sizes
+
+    // Both surfaces share the same maximum so they can reach the same size.
+    static let editorFontRange: ClosedRange<Double> = 9...32
+    static let previewFontRange: ClosedRange<Double> = 11...32
+
+    var editorFontSize: Double {
+        get { settings.editorFontSize }
+        set { settings.editorFontSize = min(max(newValue, Self.editorFontRange.lowerBound), Self.editorFontRange.upperBound) }
+    }
+
+    var previewFontSize: Double {
+        get { settings.previewFontSize }
+        set { settings.previewFontSize = min(max(newValue, Self.previewFontRange.lowerBound), Self.previewFontRange.upperBound) }
+    }
+
+    /// Font-size commands act on the surface you're working in: the preview in
+    /// preview mode, otherwise the editor (edit and split both edit text).
+    private var fontTargetIsEditor: Bool { viewMode != .preview }
+
+    func increaseActiveFontSize() {
+        if fontTargetIsEditor { editorFontSize += 1 } else { previewFontSize += 1 }
+    }
+
+    func decreaseActiveFontSize() {
+        if fontTargetIsEditor { editorFontSize -= 1 } else { previewFontSize -= 1 }
+    }
+
+    func resetActiveFontSize() {
+        if fontTargetIsEditor {
+            editorFontSize = SettingsStore.defaultEditorFontSize
+        } else {
+            previewFontSize = SettingsStore.defaultPreviewFontSize
+        }
+    }
     @Published var viewMode: ViewMode = .preview
     @Published var showUnsavedAlert = false
     @Published var showCloseTabAlert = false

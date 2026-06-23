@@ -10,6 +10,7 @@ struct MarkdownPreviewView: View {
     let searchQuery: String
     @AppStorage("contentMaxWidth") private var contentMaxWidth: Double = 980
     @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
+    @AppStorage("previewFontSize") private var previewFontSize: Double = 16
 
     var body: some View {
         MarkdownWebView(
@@ -19,6 +20,7 @@ struct MarkdownPreviewView: View {
             currentFileURL: appState.selectedFileURL,
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
+            fontSize: previewFontSize,
             onLocalMdLink: { relativePath in
                 appState.navigateToLocalMdFile(relativePath: relativePath)
             },

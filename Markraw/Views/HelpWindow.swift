@@ -44,7 +44,11 @@ struct ShortcutsView: View {
         ("⌘[", "Navigate back"),
         ("⌘]", "Navigate forward"),
         ("⌘B", "Toggle sidebar"),
+        ("⌘⇧.", "Show all files in sidebar"),
         ("⌘⇧T", "Toggle Table of Contents"),
+        ("⌘+", "Increase font size (editor/preview)"),
+        ("⌘-", "Decrease font size (editor/preview)"),
+        ("⌘0", "Reset font size"),
         ("⌘,", "Settings"),
         ("⌘⇧↩", "Toggle full screen"),
     ]
