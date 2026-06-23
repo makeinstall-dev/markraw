@@ -1,4 +1,4 @@
-# Getting Started
+# User Guide
 
 Everything you need to install, use, and build Markraw.
 
@@ -143,6 +143,7 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 
 - **File filter** — the search field at the top of the sidebar lets you filter files across all open folders by name. Press `Cmd + Option + F` to focus it (its placeholder also shows the shortcut).
 - **Sort options** — click the sort icon next to the filter field to change the sort order: Name (A-Z), Name (Z-A), Date (Newest), Date (Oldest)
+- **Show all files** — by default the sidebar lists only Markdown files. Use the toggle at the bottom of the Explorer ("Markdown files only" / "Showing all files"), the **View > Show All Files** menu item, or `Cmd + Shift + .` to show every file
 - **Subfolder file counts** — subfolders display a badge showing the number of Markdown files they contain (counted recursively)
 - **Live updates** — when you switch back to Markraw from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
@@ -242,8 +243,12 @@ The **Auto** option for both themes follows your macOS system appearance.
 
 | Setting | Options | Description |
 |---|---|---|
+| **Editor Font Size** | Slider (9–32 pt) | Base font size for edit mode (default: 13pt) |
+| **Preview Font Size** | Slider (11–32 pt) | Base font size for the rendered preview (default: 16pt) |
 | **Content Width** | Slider (full width to 1400px) | Maximum width of the rendered Markdown content (default: 980px) |
 | **Image Max Width** | Slider (10% to 100%) | Maximum width of images relative to the content area (default: 100%) |
+
+Font sizes can also be changed on the fly with `Cmd + +` / `Cmd + =` (increase), `Cmd + -` (decrease), and `Cmd + 0` (reset). These adjust the **editor** in edit/split modes and the **preview** in preview mode, and are also in the **View** menu.
 
 #### General
 
@@ -274,7 +279,11 @@ The **Auto** option for both themes follows your macOS system appearance.
 | `Cmd + [` | Navigate back |
 | `Cmd + ]` | Navigate forward |
 | `Cmd + B` | Toggle sidebar |
+| `Cmd + Shift + .` | Show all files in the sidebar |
 | `Cmd + Shift + T` | Toggle Table of Contents |
+| `Cmd + +` / `Cmd + =` | Increase font size (editor in edit/split, preview in preview) |
+| `Cmd + -` | Decrease font size |
+| `Cmd + 0` | Reset zoom |
 | `Cmd + ,` | Open Settings |
 | `Cmd + Shift + Return` | Toggle full screen |
 | `Space` (in Finder) | QuickLook preview |
