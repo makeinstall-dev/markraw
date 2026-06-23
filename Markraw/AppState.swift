@@ -126,19 +126,33 @@ class AppState: ObservableObject {
     private let fileWatcher = FileWatcherService()
 
     func startWatching() {
-        fileWatcher.onChange = { [weak self] in self?.rescanAllFolders() }
-        // Fallback: rescan on app focus
+        fileWatcher.onChange = { [weak self] in self?.handleExternalFileChange() }
+        // Fallback: rescan + reconcile open tabs on app focus
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.rescanAllFolders()
+            self?.handleExternalFileChange()
+        }
+    }
+
+    /// FSEvents fired (or the app regained focus): refresh the sidebar and
+    /// reconcile every open tab against disk — clean tabs reload silently,
+    /// tabs with unsaved edits raise a conflict the user resolves.
+    func handleExternalFileChange() {
+        rescanAllFolders()
+        for tab in tabs {
+            tab.checkForExternalChanges()
         }
     }
 
     func updateFileWatchers() {
-        fileWatcher.watch(paths: openFolders.map { $0.url.path })
+        // Watch every open folder plus the parent directory of each standalone
+        // file, so files opened on their own (not via a folder) are covered.
+        let folderPaths = openFolders.map { $0.url.path }
+        let standaloneDirs = workspace.standaloneFiles.map { $0.url.deletingLastPathComponent().path }
+        fileWatcher.watch(paths: Array(Set(folderPaths + standaloneDirs)))
     }
 
     func stopFileWatchers() {
@@ -234,6 +248,7 @@ class AppState: ObservableObject {
 
     func openFile(_ url: URL) {
         workspace.addStandaloneFile(url)
+        updateFileWatchers()
         selectFile(url)
     }
 
@@ -351,6 +366,7 @@ class AppState: ObservableObject {
         // Add to standalone if not already tracked (in a folder or standalone).
         if !workspace.isTracked(resolved) {
             workspace.addStandaloneFile(resolved)
+            updateFileWatchers()
         }
         selectFile(resolved)
     }

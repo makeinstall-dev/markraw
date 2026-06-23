@@ -324,4 +324,101 @@ final class TabStateTests: XCTestCase {
         XCTAssertTrue(tab.content.contains("Could not read file"))
     }
 
+    // MARK: - External change detection
+
+    func testExternalChangeWithNoLocalEditsReloadsSilently() {
+        let url = URL(fileURLWithPath: "/virtual/ext-clean.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        // Another process rewrites the file.
+        try? fs.write("# Updated externally", to: url)
+        tab.checkForExternalChanges()
+
+        XCTAssertEqual(tab.content, "# Updated externally")
+        XCTAssertEqual(tab.contentOnDisk, "# Updated externally")
+        XCTAssertEqual(tab.tableOfContents.first?.text, "Updated externally")
+        XCTAssertFalse(tab.hasExternalChange)
+    }
+
+    func testExternalChangeWithLocalEditsRaisesConflict() {
+        let url = URL(fileURLWithPath: "/virtual/ext-conflict.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        // Unsaved local edit, then an external write.
+        tab.content = "# My local edit"
+        try? fs.write("# Changed on disk", to: url)
+        tab.checkForExternalChanges()
+
+        XCTAssertTrue(tab.hasExternalChange)
+        // Local edit is preserved while the conflict is unresolved.
+        XCTAssertEqual(tab.content, "# My local edit")
+    }
+
+    func testNoExternalChangeWhenDiskMatchesBaseline() {
+        let url = URL(fileURLWithPath: "/virtual/ext-none.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        tab.content = "# Local edit only"
+        tab.checkForExternalChanges() // disk unchanged
+
+        XCTAssertFalse(tab.hasExternalChange)
+        XCTAssertEqual(tab.content, "# Local edit only")
+    }
+
+    func testReloadFromDiskDiscardsLocalEdits() {
+        let url = URL(fileURLWithPath: "/virtual/ext-reload.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        tab.content = "# My local edit"
+        try? fs.write("# Disk wins", to: url)
+        tab.checkForExternalChanges()
+        XCTAssertTrue(tab.hasExternalChange)
+
+        tab.reloadFromDisk()
+
+        XCTAssertEqual(tab.content, "# Disk wins")
+        XCTAssertEqual(tab.contentOnDisk, "# Disk wins")
+        XCTAssertFalse(tab.hasExternalChange)
+    }
+
+    func testKeepLocalVersionAdoptsDiskAsBaseline() {
+        let url = URL(fileURLWithPath: "/virtual/ext-keep.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        tab.content = "# My local edit"
+        try? fs.write("# Changed on disk", to: url)
+        tab.checkForExternalChanges()
+        XCTAssertTrue(tab.hasExternalChange)
+
+        tab.keepLocalVersion()
+
+        XCTAssertFalse(tab.hasExternalChange)
+        // Edit kept; baseline now matches disk so the edit reads as unsaved.
+        XCTAssertEqual(tab.content, "# My local edit")
+        XCTAssertEqual(tab.contentOnDisk, "# Changed on disk")
+        XCTAssertNotEqual(tab.content, tab.contentOnDisk)
+    }
+
+    func testResolvedExternalRevertClearsStaleConflict() {
+        let url = URL(fileURLWithPath: "/virtual/ext-revert.md")
+        let fs = InMemoryFileSystem(files: [url: "# Original"])
+        let tab = TabState(fileURL: url, fs: fs)
+
+        tab.content = "# My local edit"
+        try? fs.write("# Changed on disk", to: url)
+        tab.checkForExternalChanges()
+        XCTAssertTrue(tab.hasExternalChange)
+
+        // The other editor reverts back to our baseline.
+        try? fs.write("# Original", to: url)
+        tab.checkForExternalChanges()
+
+        XCTAssertFalse(tab.hasExternalChange)
+    }
+
 }
