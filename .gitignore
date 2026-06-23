@@ -33,3 +33,6 @@ Package.resolved
 *.bak
 *.tmp
 /tmp/
+
+# Claude
+.claude
