@@ -258,13 +258,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let fileNames = unsavedTabs.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
 
         let alert = NSAlert()
-        alert.messageText = "Unsaved Changes"
-        alert.informativeText = count == 1
-            ? "\"\(fileNames)\" has unsaved changes. Do you want to save before quitting?"
-            : "\(count) files have unsaved changes: \(fileNames)"
-        alert.addButton(withTitle: "Save All and Quit")
-        alert.addButton(withTitle: "Discard and Quit")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Unsaved Changes", comment: "Title of the alert shown when quitting with unsaved files")
+        // Plural-varied in the String Catalog on the file count (%lld); %@ is the
+        // comma-separated list of file names (user data — never translated).
+        alert.informativeText = String(
+            localized: "\(count) files have unsaved changes: \(fileNames)",
+            comment: "Alert body when quitting with unsaved files. Vary by plural on the count."
+        )
+        alert.addButton(withTitle: String(localized: "Save All and Quit", comment: "Alert button: save every unsaved file, then quit"))
+        alert.addButton(withTitle: String(localized: "Discard and Quit", comment: "Alert button: quit without saving changes"))
+        alert.addButton(withTitle: String(localized: "Cancel", comment: "Alert button: cancel quitting"))
         alert.alertStyle = .warning
 
         let response = alert.runModal()

@@ -19,9 +19,9 @@ enum SidebarPanel: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .explorer: return "Explorer"
-        case .search: return "Search"
-        case .favorites: return "Favorites"
+        case .explorer: return String(localized: "Explorer", comment: "Activity bar panel: file tree")
+        case .search: return String(localized: "Search", comment: "Activity bar panel: search across files")
+        case .favorites: return String(localized: "Favorites", comment: "Activity bar panel: favorited files")
         }
     }
 }

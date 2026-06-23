@@ -229,7 +229,7 @@ struct SidebarView: View {
 // MARK: - Section Header
 
 struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     var count: Int = 0
 
     var body: some View {

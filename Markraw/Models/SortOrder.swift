@@ -12,10 +12,10 @@ enum SortOrder: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .nameAscending: return "Name (A → Z)"
-        case .nameDescending: return "Name (Z → A)"
-        case .dateNewest: return "Date (Newest)"
-        case .dateOldest: return "Date (Oldest)"
+        case .nameAscending: return String(localized: "Name (A → Z)", comment: "Sort order: by name, ascending")
+        case .nameDescending: return String(localized: "Name (Z → A)", comment: "Sort order: by name, descending")
+        case .dateNewest: return String(localized: "Date (Newest)", comment: "Sort order: by modification date, newest first")
+        case .dateOldest: return String(localized: "Date (Oldest)", comment: "Sort order: by modification date, oldest first")
         }
     }
 

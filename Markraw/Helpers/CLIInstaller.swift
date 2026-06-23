@@ -53,16 +53,16 @@ enum CLIInstaller {
             let current = (try? String(contentsOfFile: installPath, encoding: .utf8)) ?? ""
             if current.contains("Markraw") {
                 showAlert(
-                    title: "Already Installed",
-                    message: "The `\(commandName)` command is already installed at \(installPath).\n\nUsage:\n  markraw README.md\n  markraw docs/",
+                    title: String(localized: "Already Installed", comment: "CLI installer alert title: command already present"),
+                    message: String(localized: "The `\(commandName)` command is already installed at \(installPath).\n\nUsage:\n  markraw README.md\n  markraw docs/", comment: "CLI installer message; keep the `markraw` command examples untranslated"),
                     style: .informational
                 )
                 return
             }
             // Different tool at same path
             let overwrite = showConfirm(
-                title: "File Exists",
-                message: "A different file already exists at \(installPath). Do you want to replace it with the Markraw CLI tool?"
+                title: String(localized: "File Exists", comment: "CLI installer alert title: a different file occupies the install path"),
+                message: String(localized: "A different file already exists at \(installPath). Do you want to replace it with the Markraw CLI tool?", comment: "CLI installer confirm message")
             )
             if !overwrite { return }
         }
@@ -78,7 +78,7 @@ enum CLIInstaller {
         do {
             try scriptContent.write(toFile: tempPath, atomically: true, encoding: .utf8)
         } catch {
-            showAlert(title: "Error", message: "Failed to create temporary file: \(error.localizedDescription)", style: .critical)
+            showAlert(title: String(localized: "Error", comment: "Generic error alert title"), message: String(localized: "Failed to create temporary file: \(error.localizedDescription)", comment: "CLI installer error message"), style: .critical)
             return
         }
 
@@ -89,8 +89,8 @@ enum CLIInstaller {
 
         if success {
             showAlert(
-                title: "Installed",
-                message: "The `\(commandName)` command has been installed.\n\nUsage:\n  markraw README.md\n  markraw path/to/folder/\n  markraw file1.md file2.md",
+                title: String(localized: "Installed", comment: "CLI installer alert title: install succeeded"),
+                message: String(localized: "The `\(commandName)` command has been installed.\n\nUsage:\n  markraw README.md\n  markraw path/to/folder/\n  markraw file1.md file2.md", comment: "CLI installer success message; keep the `markraw` command examples untranslated"),
                 style: .informational
             )
         }
@@ -101,8 +101,8 @@ enum CLIInstaller {
         let success = runPrivileged("rm \(shellQuote(installPath))")
         if success {
             showAlert(
-                title: "Uninstalled",
-                message: "The `\(commandName)` command has been removed.",
+                title: String(localized: "Uninstalled", comment: "CLI installer alert title: uninstall succeeded"),
+                message: String(localized: "The `\(commandName)` command has been removed.", comment: "CLI installer uninstall success message"),
                 style: .informational
             )
         }
@@ -129,7 +129,7 @@ enum CLIInstaller {
         if let error {
             let message = error[NSAppleScript.errorMessage] as? String ?? "Unknown error"
             if !message.contains("User canceled") {
-                showAlert(title: "Error", message: message, style: .critical)
+                showAlert(title: String(localized: "Error", comment: "Generic error alert title"), message: message, style: .critical)
             }
             return false
         }
@@ -141,7 +141,7 @@ enum CLIInstaller {
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = style
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK", comment: "Alert dismiss button"))
         alert.runModal()
     }
 
@@ -150,8 +150,8 @@ enum CLIInstaller {
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Replace")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Replace", comment: "Confirm button: replace the existing file"))
+        alert.addButton(withTitle: String(localized: "Cancel", comment: "Cancel button"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 }

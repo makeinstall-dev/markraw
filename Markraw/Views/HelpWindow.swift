@@ -13,7 +13,7 @@ enum HelpWindow {
             backing: .buffered,
             defer: false
         )
-        window.title = "Keyboard Shortcuts"
+        window.title = String(localized: "Keyboard Shortcuts", comment: "Title of the keyboard shortcuts window")
         window.center()
         window.isReleasedWhenClosed = false
         let appTheme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "auto") ?? .auto
@@ -29,48 +29,50 @@ struct ShortcutsView: View {
         var id: String { title }
     }
 
+    // Shortcut descriptions are localized via String(localized:); the key
+    // symbols (⌘N, ⌘⇧O, …) are universal and stay untranslated.
     private let leftColumn: [Group] = [
-        Group(title: "Files", items: [
-            ("⌘N", "New file"),
-            ("⌘O", "Open file"),
-            ("⌘⇧O", "Open folder"),
-            ("⌘S", "Save file"),
-            ("⌘⇧S", "Save as"),
-            ("⌘D", "Toggle favorite"),
-            ("⌘W", "Close tab"),
+        Group(title: String(localized: "Files", comment: "Keyboard-shortcut section header: file commands"), items: [
+            ("⌘N", String(localized: "New file", comment: "Shortcut description")),
+            ("⌘O", String(localized: "Open file", comment: "Shortcut description")),
+            ("⌘⇧O", String(localized: "Open folder", comment: "Shortcut description")),
+            ("⌘S", String(localized: "Save file", comment: "Shortcut description")),
+            ("⌘⇧S", String(localized: "Save as", comment: "Shortcut description")),
+            ("⌘D", String(localized: "Toggle favorite", comment: "Shortcut description")),
+            ("⌘W", String(localized: "Close tab", comment: "Shortcut description")),
         ]),
-        Group(title: "Editing", items: [
-            ("⌘E", "Toggle edit mode"),
-            ("⌘Z", "Undo"),
-            ("⌘⇧Z", "Redo"),
-            ("⌘R", "Refresh file"),
+        Group(title: String(localized: "Editing", comment: "Keyboard-shortcut section header: editing commands"), items: [
+            ("⌘E", String(localized: "Toggle edit mode", comment: "Shortcut description")),
+            ("⌘Z", String(localized: "Undo", comment: "Shortcut description")),
+            ("⌘⇧Z", String(localized: "Redo", comment: "Shortcut description")),
+            ("⌘R", String(localized: "Refresh file", comment: "Shortcut description")),
         ]),
-        Group(title: "Navigation", items: [
-            ("⌘P", "Go to file"),
-            ("⌘[", "Navigate back"),
-            ("⌘]", "Navigate forward"),
-            ("⌃⇥", "Next tab"),
-            ("⌃⇧⇥", "Previous tab"),
+        Group(title: String(localized: "Navigation", comment: "Keyboard-shortcut section header: navigation commands"), items: [
+            ("⌘P", String(localized: "Go to file", comment: "Shortcut description")),
+            ("⌘[", String(localized: "Navigate back", comment: "Shortcut description")),
+            ("⌘]", String(localized: "Navigate forward", comment: "Shortcut description")),
+            ("⌃⇥", String(localized: "Next tab", comment: "Shortcut description")),
+            ("⌃⇧⇥", String(localized: "Previous tab", comment: "Shortcut description")),
         ]),
     ]
 
     private let rightColumn: [Group] = [
-        Group(title: "View", items: [
-            ("⌘B", "Toggle sidebar"),
-            ("⌘⇧.", "Show all files"),
-            ("⌘⇧T", "Toggle Table of Contents"),
-            ("⌘+/=", "Increase font size"),
-            ("⌘-", "Decrease font size"),
-            ("⌘0", "Reset zoom"),
-            ("⌘⇧↩", "Toggle full screen"),
+        Group(title: String(localized: "View", comment: "Keyboard-shortcut section header: view commands"), items: [
+            ("⌘B", String(localized: "Toggle sidebar", comment: "Shortcut description")),
+            ("⌘⇧.", String(localized: "Show all files", comment: "Shortcut description")),
+            ("⌘⇧T", String(localized: "Toggle Table of Contents", comment: "Shortcut description")),
+            ("⌘+/=", String(localized: "Increase font size", comment: "Shortcut description")),
+            ("⌘-", String(localized: "Decrease font size", comment: "Shortcut description")),
+            ("⌘0", String(localized: "Reset zoom", comment: "Shortcut description")),
+            ("⌘⇧↩", String(localized: "Toggle full screen", comment: "Shortcut description")),
         ]),
-        Group(title: "Search", items: [
-            ("⌘F", "Find in file"),
-            ("⌘⇧F", "Find in all files"),
-            ("⌘⌥F", "Filter files in sidebar"),
+        Group(title: String(localized: "Search", comment: "Keyboard-shortcut section header: search commands"), items: [
+            ("⌘F", String(localized: "Find in file", comment: "Shortcut description")),
+            ("⌘⇧F", String(localized: "Find in all files", comment: "Shortcut description")),
+            ("⌘⌥F", String(localized: "Filter files in sidebar", comment: "Shortcut description")),
         ]),
-        Group(title: "General", items: [
-            ("⌘,", "Settings"),
+        Group(title: String(localized: "General", comment: "Keyboard-shortcut section header: general commands"), items: [
+            ("⌘,", String(localized: "Settings", comment: "Shortcut description")),
         ]),
     ]
 

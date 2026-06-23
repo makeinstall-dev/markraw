@@ -11,9 +11,9 @@ enum ViewMode: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .preview: return "Preview"
-        case .edit: return "Edit"
-        case .split: return "Split"
+        case .preview: return String(localized: "Preview", comment: "View-mode picker: read-only rendered markdown")
+        case .edit: return String(localized: "Edit", comment: "View-mode picker: raw markdown editor")
+        case .split: return String(localized: "Split", comment: "View-mode picker: editor and preview side by side")
         }
     }
 

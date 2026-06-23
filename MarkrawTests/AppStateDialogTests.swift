@@ -132,7 +132,9 @@ final class AppStateDialogTests: XCTestCase {
 
         app.saveCurrentFile()
 
-        XCTAssertEqual(dialogs.presentedErrors.first?.title, "Save Failed")
+        // The title is localized; compare against the same lookup so the test
+        // is locale-independent while still asserting the "Save Failed" string.
+        XCTAssertEqual(dialogs.presentedErrors.first?.title, String(localized: "Save Failed"))
         XCTAssertTrue(app.hasUnsavedChanges, "Failed save must not clear the unsaved flag")
     }
 }

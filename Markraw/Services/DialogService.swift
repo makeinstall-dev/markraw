@@ -52,8 +52,8 @@ struct LiveDialogService: DialogService {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
-        alert.addButton(withTitle: "Create")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Create", comment: "Button to confirm creating a new file/folder"))
+        alert.addButton(withTitle: String(localized: "Cancel", comment: "Cancel button"))
 
         let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         input.stringValue = defaultName
@@ -70,7 +70,7 @@ struct LiveDialogService: DialogService {
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .critical
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK", comment: "Alert dismiss button"))
         alert.runModal()
     }
 }

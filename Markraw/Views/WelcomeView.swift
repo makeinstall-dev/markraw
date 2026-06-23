@@ -90,8 +90,8 @@ struct WelcomeView: View {
 
 struct WelcomeCard: View {
     let icon: String
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let shortcut: String
     let action: () -> Void
     @State private var isHovered = false
@@ -132,7 +132,7 @@ struct WelcomeCard: View {
 
 struct WelcomeHint: View {
     let key: String
-    let label: String
+    let label: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 6) {
