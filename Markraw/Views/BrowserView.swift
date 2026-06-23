@@ -128,6 +128,10 @@ struct BrowserView: View {
             VStack(spacing: 0) {
                 // Unsaved changes — no banner, handled in toolbar
 
+                if let tab = appState.activeTab, tab.hasExternalChange {
+                    ExternalChangeBanner(tab: tab)
+                }
+
                 HStack(spacing: 0) {
                     switch appState.viewMode {
                     case .preview:
@@ -199,6 +203,41 @@ struct BrowserView: View {
             ),
             searchQuery: searchInFileQuery
         )
+    }
+}
+
+// MARK: - External Change Banner
+
+/// Shown when the active tab's file changed on disk while it had unsaved edits.
+/// Lets the user reload the disk version (discarding edits) or keep their edits.
+struct ExternalChangeBanner: View {
+    @ObservedObject var tab: TabState
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+
+            Text("This file changed on disk while you had unsaved edits.")
+                .font(.callout)
+
+            Spacer()
+
+            Button("Reload") {
+                tab.reloadFromDisk()
+            }
+            .help("Discard your edits and load the version on disk")
+
+            Button("Keep My Version") {
+                tab.keepLocalVersion()
+            }
+            .help("Keep your edits; saving will overwrite the version on disk")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.12))
+        .overlay(alignment: .bottom) { Divider() }
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
 
