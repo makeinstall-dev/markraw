@@ -117,7 +117,10 @@ struct GlobalSearchView: View {
         HStack {
             let totalMatches = searchService.results.reduce(0) { $0 + $1.matches.count }
             let fileCount = searchService.results.count
-            Text("\(totalMatches) match\(totalMatches == 1 ? "" : "es") in \(fileCount) file\(fileCount == 1 ? "" : "s")")
+            // Plural-varied in the String Catalog on BOTH counts (match count
+            // and file count) so every language inflects correctly.
+            Text(String(localized: "\(totalMatches) matches in \(fileCount) files",
+                        comment: "Search results summary bar. Vary by plural on both the match count and the file count."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()

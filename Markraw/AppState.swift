@@ -357,7 +357,7 @@ class AppState: ObservableObject {
             try fs.write(selectedContent, to: url)
             activeTab?.contentOnDisk = selectedContent
         } catch {
-            dialogs.presentError(title: "Save Failed", message: error.localizedDescription)
+            dialogs.presentError(title: String(localized: "Save Failed", comment: "Error alert title when writing a file to disk fails"), message: error.localizedDescription)
         }
     }
 
@@ -433,8 +433,8 @@ class AppState: ObservableObject {
     /// Create a new .md file inside a directory, open it in edit mode
     func createFileInFolder(directory: URL) {
         guard var name = dialogs.promptForName(
-            title: "New Markdown File",
-            message: "Enter a name for the new file:",
+            title: String(localized: "New Markdown File", comment: "Title of the prompt for naming a new markdown file"),
+            message: String(localized: "Enter a name for the new file:", comment: "Prompt message for naming a new file"),
             defaultName: "untitled.md"
         ) else { return }
 
@@ -446,8 +446,8 @@ class AppState: ObservableObject {
         let fileURL = directory.appendingPathComponent(name)
 
         guard !fs.fileExists(fileURL) else {
-            dialogs.presentError(title: "File already exists",
-                                 message: "\(name) already exists in this folder.")
+            dialogs.presentError(title: String(localized: "File already exists", comment: "Error alert title when a file of that name is already present"),
+                                 message: String(localized: "\(name) already exists in this folder.", comment: "Error message; %@ is the file name (user data)"))
             return
         }
 
@@ -457,16 +457,16 @@ class AppState: ObservableObject {
             selectFile(fileURL)
             viewMode = .edit
         } catch {
-            dialogs.presentError(title: "Error", message: error.localizedDescription)
+            dialogs.presentError(title: String(localized: "Error", comment: "Generic error alert title"), message: error.localizedDescription)
         }
     }
 
     /// Create a new subfolder inside a directory
     func createSubfolder(in directory: URL) {
         guard let name = dialogs.promptForName(
-            title: "New Folder",
-            message: "Enter a name for the new folder:",
-            defaultName: "New Folder"
+            title: String(localized: "New Folder", comment: "Title of the prompt for naming a new folder"),
+            message: String(localized: "Enter a name for the new folder:", comment: "Prompt message for naming a new folder"),
+            defaultName: String(localized: "New Folder", comment: "Default name suggested for a newly created folder")
         ) else { return }
 
         let folderURL = directory.appendingPathComponent(name)
@@ -475,7 +475,7 @@ class AppState: ObservableObject {
             try fs.createDirectory(folderURL)
             rescanAllFolders()
         } catch {
-            dialogs.presentError(title: "Error", message: error.localizedDescription)
+            dialogs.presentError(title: String(localized: "Error", comment: "Generic error alert title"), message: error.localizedDescription)
         }
     }
 
@@ -513,14 +513,14 @@ class AppState: ObservableObject {
     // MARK: - New File
 
     func newFile() {
-        guard let url = dialogs.chooseSaveURL(title: "New Markdown File",
+        guard let url = dialogs.chooseSaveURL(title: String(localized: "New Markdown File", comment: "Save panel title when creating a new file"),
                                               suggestedName: "Untitled.md") else { return }
 
         // Create empty file
         do {
             try fs.write("", to: url)
         } catch {
-            dialogs.presentError(title: "Could Not Create File", message: error.localizedDescription)
+            dialogs.presentError(title: String(localized: "Could Not Create File", comment: "Error alert title when a new file can't be created"), message: error.localizedDescription)
             return
         }
 
@@ -533,13 +533,13 @@ class AppState: ObservableObject {
 
     func saveAsFile() {
         guard let currentURL = selectedFileURL else { return }
-        guard let url = dialogs.chooseSaveURL(title: "Save As",
+        guard let url = dialogs.chooseSaveURL(title: String(localized: "Save As", comment: "Save panel title for Save As"),
                                               suggestedName: currentURL.lastPathComponent) else { return }
 
         do {
             try fs.write(selectedContent, to: url)
         } catch {
-            dialogs.presentError(title: "Save Failed", message: error.localizedDescription)
+            dialogs.presentError(title: String(localized: "Save Failed", comment: "Error alert title when writing a file to disk fails"), message: error.localizedDescription)
             return
         }
 

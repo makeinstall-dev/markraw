@@ -13,9 +13,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .auto: return "Auto"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .auto: return String(localized: "Auto", comment: "App theme option: follow the system appearance")
+        case .light: return String(localized: "Light", comment: "App theme option: light appearance")
+        case .dark: return String(localized: "Dark", comment: "App theme option: dark appearance")
         }
     }
 
@@ -50,7 +50,7 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .auto: return "Auto (match app)"
+        case .auto: return String(localized: "Auto (match app)", comment: "Markdown theme option: follow the app theme. Other theme names below are brand names and are not translated.")
         case .githubLight: return "GitHub Light"
         case .githubDark: return "GitHub Dark"
         case .githubDimmed: return "GitHub Dimmed"

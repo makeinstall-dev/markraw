@@ -16,7 +16,7 @@ enum AboutWindow {
             backing: .buffered,
             defer: false
         )
-        window.title = "About Markraw"
+        window.title = String(localized: "About Markraw", comment: "Title of the About window")
         window.center()
         window.isReleasedWhenClosed = false
 

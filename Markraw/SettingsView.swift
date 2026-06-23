@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import SwiftUI
+import AppKit
 
 struct SettingsView: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
@@ -217,11 +218,46 @@ struct ContentTab: View {
 
 struct GeneralTab: View {
     @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
+    @AppStorage("appLanguageOverride") private var languageRaw: String = AppLanguage.system.rawValue
     @State private var cliToggle = false
+    @State private var showRestartAlert = false
+
+    private var languageBinding: Binding<AppLanguage> {
+        Binding(
+            get: { AppLanguage(rawValue: languageRaw) ?? .system },
+            set: { newValue in
+                guard newValue.rawValue != languageRaw else { return }
+                languageRaw = newValue.rawValue
+                newValue.apply()
+                showRestartAlert = true
+            }
+        )
+    }
 
     var body: some View {
         ScrollView {
         VStack(alignment: .leading, spacing: 20) {
+            // Language
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Language", systemImage: "globe")
+                    .font(.headline)
+
+                Picker("Language", selection: languageBinding) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(maxWidth: 260, alignment: .leading)
+
+                Text("Markraw follows your system language by default. Changing this takes effect after you restart the app.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Divider()
+
             // Ignored Folders
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -322,6 +358,21 @@ struct GeneralTab: View {
             }
         }
         .padding(24)
+        }
+        .alert("Restart Required", isPresented: $showRestartAlert) {
+            Button("Restart Now") { Self.relaunch() }
+            Button("Later", role: .cancel) {}
+        } message: {
+            Text("Markraw needs to restart to finish changing the language.")
+        }
+    }
+
+    /// Relaunch the app so the new `AppleLanguages` value is picked up at launch.
+    private static func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
         }
     }
 }

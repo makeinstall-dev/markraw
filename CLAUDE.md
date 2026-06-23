@@ -92,6 +92,7 @@ Markraw/
 │   ├── SidebarPanel.swift           # Enum: explorer, search, favorites (activity bar panels)
 │   ├── SortOrder.swift              # Enum: nameAscending, nameDescending, dateNewest, dateOldest
 │   ├── ViewMode.swift               # Enum: preview, edit, split (cycles via .next)
+│   ├── AppLanguage.swift            # Enum: in-app language override (system + 14 langs) via AppleLanguages in UserDefaults
 │   └── SearchResult.swift           # SearchResult and SearchMatch structs for global search
 ├── Views/
 │   ├── BrowserView.swift            # Activity bar + sidebar + tab bar + detail area, toolbar, view mode picker
@@ -110,6 +111,8 @@ Markraw/
 │   ├── HelpWindow.swift             # HelpWindow + ShortcutsView (keyboard shortcuts reference)
 │   └── AboutWindow.swift            # AboutWindow + AboutView (About Markraw)
 ├── Info.plist
+├── Localizable.xcstrings            # String Catalog: all UI strings, en source + 13 translations (see Localization)
+├── InfoPlist.xcstrings              # String Catalog for Info.plist keys (localized NSHumanReadableCopyright)
 ├── Assets.xcassets/
 └── Resources/                       # CSS/JS bundled into HTML (shared with QuickLookExtension)
     ├── github-markdown.css
@@ -117,12 +120,13 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 158 tests
+MarkrawTests/                        # 173 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
 ├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
 ├── SettingsStoreTests.swift / WorkspaceStoreTests.swift / TabStoreTests.swift   # Per-store tests
 ├── FileSystemClientTests.swift      # In-memory FileSystem fake
+├── AppLanguageTests.swift           # In-app language override (current/apply via isolated UserDefaults)
 ├── TabStateTests.swift / AppStateTests.swift / FileScannerTests.swift / FileSearchServiceTests.swift
 ├── LinkRoutingTests.swift / TOCItemTests.swift / SlugTests.swift
 └── FileTreeNodeTests.swift / FuzzyMatchTests.swift / FavoritesStoreTests.swift
@@ -147,7 +151,7 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 158 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) and AppState behavior/dialog/guard coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 173 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) and AppState behavior/dialog/guard coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
@@ -169,6 +173,13 @@ QuickLookExtension/
 - **Settings** are centralized in `SettingsStore` (typed wrapper over `UserDefaults`, injectable for tests): `excludedFolders` (comma-separated string; the single source of truth for which folders to skip — no `.skipsHiddenFiles`), `sortOrder` (name asc/desc, date newest/oldest; applied in `SidebarView.sortedFiles()`), `showAllFiles`, and `editorFontSize`/`previewFontSize`. Settings-bound views still use `@AppStorage` on the same keys, so they stay in sync.
 - **Show all files** — `showAllFiles` is toggled from a labeled footer row in the Explorer sidebar (`SidebarView.showAllFilesToggle`) and a **View > Show All Files** command (`⌘⇧.`); both route through `AppState.toggleShowAllFiles()` (sets the pref + rescans). When off, `FileScanner` returns only Markdown files.
 - **Font size** — independent `editorFontSize` (default 13, range 9–32) and `previewFontSize` (default 16, range 11–32), settable via Settings → Content sliders or the View-menu zoom commands. `AppState.increase/decrease/resetActiveFontSize()` (clamped) act on the active surface — preview in `.preview`, otherwise the editor — bound to `⌘+`, `⌘-`, `⌘0` in the View menu, with `⌘=` an increase alias (a hidden `BrowserView` shortcut, since a menu item allows only one key equivalent). `MarkdownEditorView` re-applies its base/heading/bold fonts off the size; `MarkdownWebView` injects `font-size` into `.markdown-body` and live-updates via a `setBaseFontSize` JS call (no reload, so scroll is preserved).
+- **Localization** — UI strings live in a single String Catalog `Markraw/Localizable.xcstrings` (source language `en` + 13 translations: `pt-BR`, `pt-PT`, `es`, `fr`, `it`, `de`, `sv`, `nb`, `pl`, `ru`, `uk`, `zh-Hans`, `zh-Hant`). Build setting `SWIFT_EMIT_LOC_STRINGS = YES` (in `project.yml`) makes Xcode auto-extract strings into `.stringsdata` at build; the IDE merges those into the catalog. Two rules when adding UI text:
+  - **SwiftUI string *literals*** (`Text("…")`, `Button("…")`, `Label`, `.help("…")`) localize automatically — no code change. If a literal is stored in a `String` property before reaching `Text`, it will **not** localize; type such properties `LocalizedStringKey` (see `WelcomeCard`, `SectionHeader`).
+  - **AppKit strings and enum `label` properties** bypass `LocalizedStringKey` — wrap them in `String(localized:comment:)` (see `NSAlert` in `MarkrawApp`/`CLIInstaller`/`DialogService`, window titles in `HelpWindow`/`AboutWindow`, and the `label` getters in `Preferences`/`ViewMode`/`SidebarPanel`/`SortOrder`).
+  - **Don't translate** brand names (theme names like `Dracula`/`Nord`, the `markraw` command, `Markraw`) or key-symbol strings (`⌘N`, `⇧⌘.`) — these are marked `"shouldTranslate": false` in the catalog. Add a `comment:` describing the UI context so translations stay context-correct.
+  - **Plurals/counts** use the catalog's plural variations (e.g. the search-results bar and the unsaved-changes alert vary by count, with full `one/few/many/other` categories for Polish). Validate the catalog with `xcrun xcstringstool compile`.
+  - **Language selection** — the app follows the system language by default; `AppLanguage` (Settings → General picker) overrides it by writing the standard `AppleLanguages` key in `UserDefaults` (and clears it for "System Default"). Read at launch, so a change prompts a relaunch. Adding a language = add an `AppLanguage` case (rawValue is the lproj/BCP-47 code) with its endonym, add the translations to the catalog, then a **clean** build (`make clean-build`) so Xcode emits the new `.lproj`.
+  - **Translate for the *context*, not word-by-word.** The same English word can need different translations depending on where it appears (a menu command vs. a button vs. a dialog verb vs. a tooltip vs. a section header). Always read the per-string `comment` (every key has one describing its UI role) and choose the rendering a native speaker expects in that exact spot; match Apple's platform glossary per language so the app feels native. Use each language's correct plural categories (e.g. `one/few/many/other` for `pl`/`ru`/`uk`; `other`-only for `zh-Hans`/`zh-Hant`) and preserve every format specifier (`%lld`, `%@`, `%#@argN@`). After editing translations, validate with `xcrun xcstringstool compile` before building.
 - **Themes** are independent: app theme (`preferredColorScheme`) and markdown theme (CSS colors injected into HTML) can differ.
 - **Heading IDs** are generated by a custom `marked.js` renderer in the HTML template (GitHub-style slugs). The TOC parser in Swift (`TOCItem.extract`) uses matching slug logic and skips fenced code blocks.
 - **File scanning** — `WorkspaceStore` owns the open folders/standalone files and calls `FileScanner.scanFiles(in:excludedFolders:includeAllFiles:)`, which returns `MarkdownFileItem`s with `modificationDate` for sort-by-date support. The scanner only calls `enumerator.skipDescendants()` for excluded *directories*, not excluded files like `.DS_Store` (doing so would drop sibling folders). Scanning is currently synchronous (async/off-main is a noted future improvement). The `FileWatcherService` (FSEvents) triggers a debounced rescan; `AppState` also rescans on app re-activation. The watcher covers every open folder **plus the parent directory of each standalone file**, so files opened on their own are watched too.

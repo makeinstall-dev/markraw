@@ -5,6 +5,7 @@ options:
     macOS: "13.0"
   xcodeVersion: "15.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 
 fileGroups:
   - Makefile
@@ -42,6 +43,7 @@ targets:
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: YES
 
   QuickLookExtension:
     type: app-extension

@@ -254,8 +254,11 @@ Font sizes can also be changed on the fly with `Cmd + +` / `Cmd + =` (increase),
 
 | Setting | Options | Description |
 |---|---|---|
+| **Language** | System Default + 14 languages | The app interface language. Defaults to your macOS system language; pick a specific language to override it. Changing it prompts a restart to take effect. |
 | **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
 | **Command Line Tool** | Install / Uninstall | Shows whether `markraw` is installed and lets you install or remove it |
+
+Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, and Traditional Chinese. By default it follows your macOS system language; the **Language** setting lets you choose a specific one.
 
 ### Keyboard Shortcuts
 

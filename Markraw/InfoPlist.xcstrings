@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright shown in the About window; keep the name, translate the license clause",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lizenziert unter der GNU GPL v3." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Con licencia GNU GPL v3." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Sous licence GNU GPL v3." } },
+        "nb" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lisensiert under GNU GPL v3." } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Na licencji GNU GPL v3." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licenciado sob a GNU GPL v3." } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licensierad under GNU GPL v3." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
