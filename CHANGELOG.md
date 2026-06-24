@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-06-23
+
+### Features
+
+- localize the UI and ship 14 languages
+- font-size controls, zoom shortcuts, and Help/sidebar discoverability
+
+### Internal improvements
+
+- document font-size and show-all features, rename guide title
+- **help:** group keyboard shortcuts into a two-column layout
+- move user guide to docs/USER_GUIDE.md and link screenshots
+
+
 ## [1.1.0] - 2026-06-23
 
 ### Features
