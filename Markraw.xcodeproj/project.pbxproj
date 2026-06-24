@@ -45,6 +45,7 @@
 		70AECB90833D8886025C6E90 /* QuickOpenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F07E7D2F3C5BCD44070D10 /* QuickOpenView.swift */; };
 		71D60D4F1F2F360E7C92BD8D /* HelpWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC316BC3468CA95CF1762FAD /* HelpWindow.swift */; };
 		72C260845F6F86175D681ED4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4B3B818C89F9348E49FDFE47 /* Assets.xcassets */; };
+		74AAA48DBCFF0063A5D098B2 /* HTMLRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */; };
 		7BB4D10DAE79B9931A4AA411 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 695BE24C0BAD3D65EBC0D4A9 /* FavoritesStore.swift */; };
 		8141FBBB40F681D92EDE80DC /* marked.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D447C5B855328315F3B01F3B /* marked.min.js */; };
 		822C01581C9BA7E07990704E /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C688A9D518309ED5A2F555C6 /* BrowserView.swift */; };
@@ -196,6 +197,7 @@
 		E22EBC445555B4E73B215F6D /* TabStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabStateTests.swift; sourceTree = "<group>"; };
 		E52284EA133D45247DB7D68E /* TabStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabStore.swift; sourceTree = "<group>"; };
 		E6B88CF6A21FA6256CC3BCD9 /* GlobalSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchView.swift; sourceTree = "<group>"; };
+		E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRenderer.swift; sourceTree = "<group>"; };
 		ECC093A08CAAC755CFB0B9C3 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
 		F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatchTests.swift; sourceTree = "<group>"; };
 		F7F268E14A0C842E57693180 /* CLIInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CLIInstaller.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 				5FB293684AE1E953265F6439 /* DropHandler.swift */,
 				427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */,
 				9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */,
+				E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -581,6 +584,7 @@
 				E34FCF1A18E14C5C09494519 /* FolderTreeView.swift in Sources */,
 				4812B32E0B909196D780DC5B /* FuzzyMatch.swift in Sources */,
 				B980362CEB476A623AC63948 /* GlobalSearchView.swift in Sources */,
+				74AAA48DBCFF0063A5D098B2 /* HTMLRenderer.swift in Sources */,
 				71D60D4F1F2F360E7C92BD8D /* HelpWindow.swift in Sources */,
 				2DE76FD034F437B1CF330593 /* MainView.swift in Sources */,
 				AD1EE103005DF3BE21EBF9C4 /* MarkdownEditorView.swift in Sources */,
