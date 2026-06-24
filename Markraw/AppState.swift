@@ -565,10 +565,11 @@ class AppState: ObservableObject {
         }
     }
 
-    /// Theme colors used when rendering the PDF. Resolved independently of the
-    /// on-screen preview so the export reflects the configured export theme.
+    /// Theme colors used when rendering the PDF. Resolved from the dedicated PDF
+    /// export theme setting (independent of the on-screen preview) — either the
+    /// currently selected markdown theme or a fixed one.
     func resolvedPDFExportColors() -> ThemeColors {
-        settings.markdownTheme.resolved(appIsDark: appIsDark).colors
+        settings.pdfExportTheme.resolvedColors(markdownTheme: settings.markdownTheme, appIsDark: appIsDark)
     }
 
     /// Export the active document to a PDF the user picks. Renders the markdown
