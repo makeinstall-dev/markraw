@@ -49,6 +49,14 @@ struct MarkrawApp: App {
 
                 Divider()
 
+                Button("Export as PDF...") {
+                    appState.exportToPDF()
+                }
+                .keyboardShortcut("p", modifiers: [.command, .option])
+                .disabled(appState.selectedFileURL == nil)
+
+                Divider()
+
                 Button(activeFileIsFavorite ? "Remove from Favorites" : "Add to Favorites") {
                     if let url = appState.selectedFileURL { favoritesStore.toggle(url) }
                 }

@@ -17,12 +17,18 @@ final class SettingsStore: ObservableObject {
         static let showAllFiles = "showAllFiles"
         static let editorFontSize = "editorFontSize"
         static let previewFontSize = "previewFontSize"
+        static let appTheme = "appTheme"
+        static let markdownTheme = "markdownTheme"
+        static let contentMaxWidth = "contentMaxWidth"
+        static let imageMaxWidth = "imageMaxWidth"
     }
 
     /// Defaults must match the `@AppStorage` defaults declared in the views so
     /// the store and the bound controls agree when the key is absent.
     static let defaultEditorFontSize = 13.0
     static let defaultPreviewFontSize = 16.0
+    static let defaultContentMaxWidth = 980.0
+    static let defaultImageMaxWidth = 100.0
 
     private let defaults: UserDefaults
 
@@ -71,5 +77,28 @@ final class SettingsStore: ObservableObject {
     var previewFontSize: Double {
         get { defaults.object(forKey: Key.previewFontSize) as? Double ?? Self.defaultPreviewFontSize }
         set { objectWillChange.send(); defaults.set(newValue, forKey: Key.previewFontSize) }
+    }
+
+    // MARK: - Themes & layout (read-only here; set via @AppStorage in the views)
+
+    /// App appearance theme. Read for resolving the PDF export theme.
+    var appTheme: AppTheme {
+        AppTheme(rawValue: defaults.string(forKey: Key.appTheme) ?? AppTheme.auto.rawValue) ?? .auto
+    }
+
+    /// On-screen markdown theme. Read for resolving the PDF export theme.
+    var markdownTheme: MarkdownTheme {
+        MarkdownTheme(rawValue: defaults.string(forKey: Key.markdownTheme) ?? MarkdownTheme.auto.rawValue) ?? .auto
+    }
+
+    /// Rendered content max width in points (0 == full width). Used as the PDF
+    /// page content width.
+    var contentMaxWidth: Double {
+        defaults.object(forKey: Key.contentMaxWidth) as? Double ?? Self.defaultContentMaxWidth
+    }
+
+    /// Image max width percentage applied in the rendered HTML.
+    var imageMaxWidth: Double {
+        defaults.object(forKey: Key.imageMaxWidth) as? Double ?? Self.defaultImageMaxWidth
     }
 }
