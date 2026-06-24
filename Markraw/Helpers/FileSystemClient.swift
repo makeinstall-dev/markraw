@@ -8,6 +8,7 @@ import Foundation
 protocol FileSystemClient {
     func read(_ url: URL) throws -> String
     func write(_ string: String, to url: URL) throws
+    func writeData(_ data: Data, to url: URL) throws
     func fileExists(_ url: URL) -> Bool
     func createDirectory(_ url: URL) throws
 }
@@ -22,6 +23,10 @@ struct LiveFileSystem: FileSystemClient {
         try string.write(to: url, atomically: true, encoding: .utf8)
     }
 
+    func writeData(_ data: Data, to url: URL) throws {
+        try data.write(to: url, options: .atomic)
+    }
+
     func fileExists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path)
     }
@@ -34,6 +39,7 @@ struct LiveFileSystem: FileSystemClient {
 /// In-memory fake for tests. Paths are keyed by `url.path`.
 final class InMemoryFileSystem: FileSystemClient {
     private var files: [String: String]
+    private var dataFiles: [String: Data] = [:]
     private var directories: Set<String>
 
     init(files: [URL: String] = [:], directories: [URL] = []) {
@@ -50,6 +56,15 @@ final class InMemoryFileSystem: FileSystemClient {
 
     func write(_ string: String, to url: URL) throws {
         files[url.path] = string
+    }
+
+    func writeData(_ data: Data, to url: URL) throws {
+        dataFiles[url.path] = data
+    }
+
+    /// Test accessor for bytes written via `writeData`.
+    func data(at url: URL) -> Data? {
+        dataFiles[url.path]
     }
 
     func fileExists(_ url: URL) -> Bool {

@@ -14,6 +14,7 @@ class AppState: ObservableObject {
     /// can be faked in tests.
     private let fs: FileSystemClient
     private let dialogs: DialogService
+    private let pdfRenderer: PDFRenderer
     let settings: SettingsStore
     let workspace: WorkspaceStore
     let tabStore: TabStore
@@ -21,10 +22,12 @@ class AppState: ObservableObject {
 
     init(fileSystem: FileSystemClient = LiveFileSystem(),
          dialogs: DialogService = LiveDialogService(),
+         pdfRenderer: PDFRenderer = LiveWebViewPDFRenderer(),
          settings: SettingsStore = SettingsStore(),
          workspace: WorkspaceStore? = nil) {
         self.fs = fileSystem
         self.dialogs = dialogs
+        self.pdfRenderer = pdfRenderer
         self.settings = settings
         self.workspace = workspace ?? WorkspaceStore(settings: settings)
         self.tabStore = TabStore(fs: fileSystem)
@@ -545,5 +548,68 @@ class AppState: ObservableObject {
 
         // Open the saved-as file (adds to sidebar and selects it)
         openFile(url)
+    }
+
+    // MARK: - PDF Export
+
+    /// Whether the app is currently in dark appearance — drives `.auto` theme
+    /// resolution for the PDF export. Uses the effective AppKit appearance when
+    /// the app theme follows the system.
+    private var appIsDark: Bool {
+        switch settings.appTheme {
+        case .light: return false
+        case .dark: return true
+        case .auto:
+            let appearance = NSApp?.effectiveAppearance ?? NSAppearance.currentDrawing()
+            return appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        }
+    }
+
+    /// Theme colors used when rendering the PDF. Resolved independently of the
+    /// on-screen preview so the export reflects the configured export theme.
+    func resolvedPDFExportColors() -> ThemeColors {
+        settings.markdownTheme.resolved(appIsDark: appIsDark).colors
+    }
+
+    /// Export the active document to a PDF the user picks. Renders the markdown
+    /// off-screen with the resolved export theme, then writes the resulting PDF
+    /// bytes to the chosen location.
+    func exportToPDF() {
+        guard let tab = activeTab else { return }
+        let fileURL = tab.fileURL
+        let suggestedName = fileURL.deletingPathExtension().lastPathComponent + ".pdf"
+
+        guard let destination = dialogs.choosePDFSaveURL(suggestedName: suggestedName) else { return }
+
+        let colors = resolvedPDFExportColors()
+        let width = settings.contentMaxWidth > 0 ? settings.contentMaxWidth : SettingsStore.defaultContentMaxWidth
+        let html = HTMLRenderer.page(
+            markdown: tab.content,
+            themeColors: colors,
+            fontSize: settings.previewFontSize,
+            contentMaxWidth: settings.contentMaxWidth,
+            imageMaxWidth: settings.imageMaxWidth,
+            fileDir: fileURL.deletingLastPathComponent().path
+        )
+
+        pdfRenderer.renderPDF(html: html,
+                              baseDirectory: fileURL.deletingLastPathComponent(),
+                              width: width) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let data):
+                do {
+                    try self.fs.writeData(data, to: destination)
+                } catch {
+                    self.dialogs.presentError(
+                        title: String(localized: "Export Failed", comment: "Error alert title when exporting a PDF fails"),
+                        message: error.localizedDescription)
+                }
+            case .failure(let error):
+                self.dialogs.presentError(
+                    title: String(localized: "Export Failed", comment: "Error alert title when exporting a PDF fails"),
+                    message: error.localizedDescription)
+            }
+        }
     }
 }
