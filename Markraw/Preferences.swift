@@ -219,6 +219,60 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - PDF Export Theme
+
+/// Theme used when exporting a document to PDF. Independent from the on-screen
+/// markdown theme: `.matchSelected` follows whatever markdown theme is active,
+/// while `.fixed` always exports with a specific theme regardless of the
+/// preview. (Auto is intentionally excluded from the fixed options because
+/// `.matchSelected` already covers the "follow the app" case.)
+enum PDFExportTheme: RawRepresentable, Identifiable, Hashable, CaseIterable {
+    case matchSelected
+    case fixed(MarkdownTheme)
+
+    static let matchSelectedRawValue = "match-selected"
+
+    init?(rawValue: String) {
+        if rawValue == Self.matchSelectedRawValue { self = .matchSelected; return }
+        guard let theme = MarkdownTheme(rawValue: rawValue), theme != .auto else { return nil }
+        self = .fixed(theme)
+    }
+
+    var rawValue: String {
+        switch self {
+        case .matchSelected: return Self.matchSelectedRawValue
+        case .fixed(let theme): return theme.rawValue
+        }
+    }
+
+    var id: String { rawValue }
+
+    /// "Match selected theme" first, then every concrete markdown theme.
+    static var allCases: [PDFExportTheme] {
+        [.matchSelected] + MarkdownTheme.allCases.filter { $0 != .auto }.map { .fixed($0) }
+    }
+
+    var label: String {
+        switch self {
+        case .matchSelected:
+            return String(localized: "Match selected theme", comment: "PDF export theme option: use whatever Markdown theme is currently active")
+        case .fixed(let theme):
+            return theme.label
+        }
+    }
+
+    /// Resolve to concrete colors. `appIsDark` only matters for `.matchSelected`
+    /// when the active markdown theme is itself Auto.
+    func resolvedColors(markdownTheme: MarkdownTheme, appIsDark: Bool) -> ThemeColors {
+        switch self {
+        case .matchSelected:
+            return markdownTheme.resolved(appIsDark: appIsDark).colors
+        case .fixed(let theme):
+            return theme.resolved(appIsDark: appIsDark).colors
+        }
+    }
+}
+
 // MARK: - Syntax Colors
 
 struct SyntaxColors {

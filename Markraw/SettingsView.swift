@@ -36,6 +36,7 @@ struct SettingsView: View {
 struct AppearanceTab: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
     @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
+    @AppStorage("pdfExportTheme") private var pdfExportThemeRaw: String = PDFExportTheme.matchSelected.rawValue
 
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
 
@@ -50,6 +51,13 @@ struct AppearanceTab: View {
         Binding(
             get: { MarkdownTheme(rawValue: markdownThemeRaw) ?? .auto },
             set: { markdownThemeRaw = $0.rawValue }
+        )
+    }
+
+    private var selectedPDFExportTheme: Binding<PDFExportTheme> {
+        Binding(
+            get: { PDFExportTheme(rawValue: pdfExportThemeRaw) ?? .matchSelected },
+            set: { pdfExportThemeRaw = $0.rawValue }
         )
     }
 
@@ -70,6 +78,26 @@ struct AppearanceTab: View {
                         }
                     }
                 }
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Label("PDF Export Theme", systemImage: "arrow.up.doc")
+                    .font(.headline)
+
+                Picker("PDF Export Theme", selection: selectedPDFExportTheme) {
+                    ForEach(PDFExportTheme.allCases) { theme in
+                        Text(theme.label).tag(theme)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(maxWidth: 260, alignment: .leading)
+
+                Text("Theme used when exporting to PDF. “Match selected theme” follows your current Markdown theme.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Divider()
