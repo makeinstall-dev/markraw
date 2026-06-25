@@ -55,6 +55,8 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 
 **Coordinator + stores:** `AppState` is a thin coordinator. It injects and owns focused stores/services — `SettingsStore`, `WorkspaceStore` (folders/scan), `TabStore` (tabs), plus the `FileSystemClient`, `DialogService`, and `FileWatcherService` seams — and re-publishes their `objectWillChange` so SwiftUI views (which observe `AppState` via `@EnvironmentObject`) refresh. Side effects (file IO, AppKit dialogs, FSEvents) live behind protocols so the logic is unit-testable with fakes.
 
+**Multi-window:** each window owns its **own** `AppState` (an independent workspace — own folders, tabs, selection, view mode), created as a `@StateObject` in `WindowRootView` inside the `WindowGroup`. Only the `FavoritesStore` is shared app-wide (injected into every window's `AppState`); `SettingsStore`/`@AppStorage` are UserDefaults-backed so they sync automatically. An app-level `WindowManager` registry tracks all windows' states and the active (key) one — so the menu commands (`MarkrawCommands`, via `@FocusedObject`) act on the focused window, and the `AppDelegate` can route file-opens (to the front window), ⌘W (close active tab in the key window), and the unsaved-quit guard (aggregated across all windows). New Window is ⇧⌘N. Caveat: opening a file *externally* (Finder/`open -a`/CLI) spawns a new window — that's stock SwiftUI `WindowGroup` document-open behavior (the app declares it handles `.md`), pre-existing and independent of the per-window change.
+
 **Rendering pipeline:** User opens `.md` file → `AppState` opens a `TabState` (via `TabStore`) → `TabState` reads file content (through `FileSystemClient`) → `MarkdownWebView` builds an HTML page using `marked.js` (GFM parser) + `highlight.js` (syntax highlighting) + GitHub CSS → loaded into `WKWebView` via `loadFileURL`. All rendering happens in JavaScript inside the WebView.
 
 **Edit pipeline:** User toggles edit mode (Cmd+E) → `MarkdownEditorView` (`NSViewRepresentable` wrapping `NSTextView`) displays raw markdown → applies regex-based syntax highlighting inline (no separate highlighter class) → edits update `AppState.selectedContent` (debounced 300ms) → preview updates live in split mode. Cmd+S saves to disk.
@@ -63,8 +65,9 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 
 ```
 Markraw/
-├── MarkrawApp.swift                 # App entry + AppDelegate (open -a / file-open events), menu commands/shortcuts
-├── AppState.swift                   # Coordinator: owns the stores/services below, re-publishes their changes, holds cross-cutting UI state + the unsaved-changes guard
+├── MarkrawApp.swift                 # App entry: per-window WindowRootView (own AppState), MarkrawCommands (@FocusedObject menu), window-aware AppDelegate (open/⌘W/quit)
+├── WindowManager.swift              # App-level registry: windows ↔ per-window AppState, active (key) window tracking, queued file-opens; WindowActivationObserver
+├── AppState.swift                   # Per-window coordinator: owns the stores/services below, re-publishes their changes, holds cross-cutting UI state + the unsaved-changes guard
 ├── MainView.swift                   # Always renders BrowserView (welcome content shows in the detail area when no file is open); hosts Quick Open overlay
 ├── MarkdownWebView.swift            # NSViewRepresentable wrapping WKWebView, link interception, in-file search (HTML built by HTMLRenderer)
 ├── Preferences.swift                # AppTheme, MarkdownTheme, ExportTheme enums, ThemeColors struct
@@ -123,7 +126,7 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 206 tests
+MarkrawTests/                        # 213 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
 ├── AppStatePDFExportTests.swift     # PDF + HTML export orchestration via fake PDFRenderer + DialogService
@@ -136,6 +139,7 @@ MarkrawTests/                        # 206 tests
 ├── AppLanguageTests.swift           # In-app language override (current/apply via isolated UserDefaults)
 ├── TabStateTests.swift / AppStateTests.swift / FileScannerTests.swift / FileSearchServiceTests.swift
 ├── LinkRoutingTests.swift / TOCItemTests.swift / SlugTests.swift
+├── WindowManagerTests.swift         # Multi-window registry: register/unregister, active tracking, file-open routing + queueing
 └── FileTreeNodeTests.swift / FuzzyMatchTests.swift / FavoritesStoreTests.swift
 
 QuickLookExtension/
@@ -147,7 +151,7 @@ QuickLookExtension/
 ### Key Files
 
 - `MarkrawApp.swift` — App entry point + `AppDelegate` (handles `open -a` and file open events); menu commands/shortcuts (tab commands, edit mode, etc.). The About/Help windows (`AboutWindow`/`HelpWindow`) and the `CLIInstaller` live in their own files now (`Views/`, `Helpers/`).
-- `AppState.swift` — The **coordinator**, shared via `@EnvironmentObject`. Owns the injected stores/services (`SettingsStore`, `WorkspaceStore`, `TabStore`, `FileSystemClient`, `DialogService`, `FileWatcherService`), re-publishes their `objectWillChange` so views observing AppState update, and holds cross-cutting UI state (view mode, alert flags, active sidebar panel) plus the unsaved-changes guard routing. Most of its methods are thin delegations to the stores. `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
+- `AppState.swift` — The per-window **coordinator**, one instance per window (a window's `WindowRootView` creates it as a `@StateObject` and shares it via `@EnvironmentObject`). Owns the injected stores/services (`SettingsStore`, `WorkspaceStore`, `TabStore`, `FileSystemClient`, `DialogService`, `FileWatcherService`, plus the shared `FavoritesStore` and `activeFileIsFavorite`/`toggleActiveFavorite`), re-publishes their `objectWillChange` so views observing AppState update, and holds cross-cutting UI state (view mode, alert flags, active sidebar panel) plus the unsaved-changes guard routing. Most of its methods are thin delegations to the stores. `restoreSession`/`saveSession` exist as no-op hooks — session persistence is currently disabled (the app starts fresh each launch).
 - **Stores/services** — `WorkspaceStore` (folders/standalone files + scanning), `TabStore` (tab lifecycle), `SettingsStore` (typed UserDefaults settings), `FileSystemClient` (file IO seam), `DialogService` (AppKit panels/alerts seam), `FileWatcherService` (FSEvents). All injectable, so AppState's logic is unit-testable with in-memory/scripted fakes.
 - `MainView.swift` — Always renders `BrowserView`, so the activity bar + sidebar + toolbar are always present. The welcome content (Open File / Open Folder cards, in `WelcomeView`) shows in `BrowserView`'s detail area when no file is open — so the cold-start state matches the no-file state. (There is no `hasSidebarContent` switch anymore; that accessor was removed.) Hosts the Quick Open (Cmd+P) overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
@@ -158,10 +162,11 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 206 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 213 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
+- **Multi-window** — Each window has its own `AppState` (`@StateObject` in `WindowRootView`), so windows are independent workspaces. `WindowManager.shared` (app-level) registers each window's state, tracks the active/key window (via `WindowActivationObserver` watching `NSWindow.didBecomeKeyNotification`), and queues file-opens that arrive before any window exists. Menu commands live in `MarkrawCommands` and target the focused window through `@FocusedObject` (published per window with `.focusedSceneObject`); they're disabled when no window is focused. `FavoritesStore` is the only shared state (injected into every `AppState`); favorite toggling for the active file is folded into `AppState.toggleActiveFavorite()`/`activeFileIsFavorite`. The `AppDelegate` is window-agnostic: it routes `open`/`open -a`/CLI files through `WindowManager.open` (front window, new tab), runs the ⌘W monitor against the key window's state, and aggregates the unsaved-quit guard across all windows. New Window = ⇧⌘N (Cmd+N stays New File). Note: externally opening a file still spawns a `WindowGroup` window (stock SwiftUI behavior for an app that declares it handles `.md`).
 - **Tab-based architecture** — Each open file gets a `TabState` (ObservableObject). `TabStore` owns the tab array and `activeTabID` (open/close/cycle, per-tab observation); `AppState` delegates to it. Properties like `selectedFileURL`, `selectedContent`, `canGoBack`, `tableOfContents` are shims on `AppState` that delegate to the active tab. The close-with-unsaved guard and standalone-file cleanup on close stay in `AppState`. Session persistence is currently disabled — `restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
 - **Decomposed stores + injectable seams** — `AppState(fileSystem:dialogs:settings:workspace:)` defaults to live implementations but accepts fakes. Tests construct `AppState`/stores with `InMemoryFileSystem`, a scripted `FakeDialogService`, and an isolated `UserDefaults` suite — no disk, no modal dialogs. Each store/service has its own test file.
 - **Sidebar selection uses a custom `Binding`** (in `SidebarView`) instead of `onChange` — this allows navigation history to capture the previous file before `selectedFileURL` changes. The binding also checks for unsaved changes before navigating.
