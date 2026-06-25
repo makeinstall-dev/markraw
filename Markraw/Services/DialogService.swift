@@ -12,6 +12,7 @@ protocol DialogService {
     func chooseOpenFolders() -> [URL]
     func chooseSaveURL(title: String, suggestedName: String) -> URL?
     func choosePDFSaveURL(suggestedName: String) -> URL?
+    func chooseHTMLSaveURL(suggestedName: String) -> URL?
     func promptForName(title: String, message: String, defaultName: String) -> String?
     func presentError(title: String, message: String)
 }
@@ -54,6 +55,15 @@ struct LiveDialogService: DialogService {
         panel.title = String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.pdf]
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        return url
+    }
+
+    func chooseHTMLSaveURL(suggestedName: String) -> URL? {
+        let panel = NSSavePanel()
+        panel.title = String(localized: "Export as HTML", comment: "Save panel title when exporting the current document to HTML")
+        panel.nameFieldStringValue = suggestedName
+        panel.allowedContentTypes = [.html]
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         return url
     }

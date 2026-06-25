@@ -614,4 +614,38 @@ class AppState: ObservableObject {
             }
         }
     }
+
+    /// Export the active document to a self-contained HTML file the user picks.
+    /// Local images are inlined as data URIs so the file is portable, and the
+    /// page is rendered in standalone (browser-friendly, theme-locked) mode so
+    /// it can be opened anywhere — and printed from the browser, which paginates
+    /// far better than we can.
+    func exportToHTML() {
+        guard let tab = activeTab else { return }
+        let fileURL = tab.fileURL
+        let suggestedName = fileURL.deletingPathExtension().lastPathComponent + ".html"
+
+        guard let destination = dialogs.chooseHTMLSaveURL(suggestedName: suggestedName) else { return }
+
+        let colors = resolvedExportColors()
+        let baseDir = fileURL.deletingLastPathComponent()
+        let inlined = ImageInliner.inlineImages(in: tab.content, baseDirectory: baseDir, fileSystem: fs)
+        let html = HTMLRenderer.page(
+            markdown: inlined,
+            themeColors: colors,
+            fontSize: settings.previewFontSize,
+            contentMaxWidth: settings.contentMaxWidth,
+            imageMaxWidth: settings.imageMaxWidth,
+            fileDir: baseDir.path,
+            standalone: true
+        )
+
+        do {
+            try fs.write(html, to: destination)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Export Failed", comment: "Error alert title when exporting a PDF fails"),
+                message: error.localizedDescription)
+        }
+    }
 }

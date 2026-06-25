@@ -6,8 +6,10 @@ import XCTest
 /// Scripted DialogService that hands back a canned PDF destination.
 private final class FakePDFDialogService: DialogService {
     var pdfSaveURLResult: URL?
+    var htmlSaveURLResult: URL?
     private(set) var presentedErrors: [(title: String, message: String)] = []
     private(set) var pdfSuggestedNames: [String] = []
+    private(set) var htmlSuggestedNames: [String] = []
 
     func chooseOpenFiles() -> [URL] { [] }
     func chooseOpenFolders() -> [URL] { [] }
@@ -15,6 +17,10 @@ private final class FakePDFDialogService: DialogService {
     func choosePDFSaveURL(suggestedName: String) -> URL? {
         pdfSuggestedNames.append(suggestedName)
         return pdfSaveURLResult
+    }
+    func chooseHTMLSaveURL(suggestedName: String) -> URL? {
+        htmlSuggestedNames.append(suggestedName)
+        return htmlSaveURLResult
     }
     func promptForName(title: String, message: String, defaultName: String) -> String? { nil }
     func presentError(title: String, message: String) { presentedErrors.append((title, message)) }
@@ -162,5 +168,62 @@ final class AppStatePDFExportTests: XCTestCase {
 
         XCTAssertEqual(dialogs.presentedErrors.first?.title, String(localized: "Export Failed"))
         XCTAssertNil(fs.data(at: dst))
+    }
+
+    // MARK: - HTML export
+
+    func testExportHTMLWritesStandalonePageToChosenDestination() throws {
+        let src = URL(fileURLWithPath: "/v/notes.md")
+        let dst = URL(fileURLWithPath: "/v/out.html")
+        let fs = InMemoryFileSystem(files: [src: "# Heading"])
+        let dialogs = FakePDFDialogService(); dialogs.htmlSaveURLResult = dst
+        let app = makeApp(fs: fs, dialogs: dialogs, renderer: FakePDFRenderer())
+        app.openFile(src)
+
+        app.exportToHTML()
+
+        let html = try fs.read(dst)
+        XCTAssertTrue(html.contains("<!DOCTYPE html>"))
+        XCTAssertTrue(html.contains("markdown-body"))
+        // Standalone mode must NOT include the WKWebView link-interception bridge,
+        // so links work natively in a browser.
+        XCTAssertFalse(html.contains("messageHandlers.linkClick"))
+        // Theme is pinned for browser viewing.
+        XCTAssertTrue(html.contains("color-scheme"))
+        XCTAssertTrue(dialogs.presentedErrors.isEmpty)
+    }
+
+    func testExportHTMLSuggestsSourceNameWithHTMLExtension() {
+        let src = URL(fileURLWithPath: "/v/My Doc.md")
+        let fs = InMemoryFileSystem(files: [src: "# Hi"])
+        let dialogs = FakePDFDialogService(); dialogs.htmlSaveURLResult = nil // cancel
+        let app = makeApp(fs: fs, dialogs: dialogs, renderer: FakePDFRenderer())
+        app.openFile(src)
+
+        app.exportToHTML()
+
+        XCTAssertEqual(dialogs.htmlSuggestedNames, ["My Doc.html"])
+    }
+
+    func testExportHTMLCancelledWritesNothing() throws {
+        let src = URL(fileURLWithPath: "/v/notes.md")
+        let dst = URL(fileURLWithPath: "/v/out.html")
+        let fs = InMemoryFileSystem(files: [src: "# Hi"])
+        let dialogs = FakePDFDialogService(); dialogs.htmlSaveURLResult = nil
+        let app = makeApp(fs: fs, dialogs: dialogs, renderer: FakePDFRenderer())
+        app.openFile(src)
+
+        app.exportToHTML()
+
+        XCTAssertThrowsError(try fs.read(dst))
+    }
+
+    func testExportHTMLWithNoOpenFileDoesNothing() {
+        let dialogs = FakePDFDialogService(); dialogs.htmlSaveURLResult = URL(fileURLWithPath: "/v/out.html")
+        let app = makeApp(fs: InMemoryFileSystem(), dialogs: dialogs, renderer: FakePDFRenderer())
+
+        app.exportToHTML()
+
+        XCTAssertTrue(dialogs.htmlSuggestedNames.isEmpty)
     }
 }

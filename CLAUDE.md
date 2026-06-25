@@ -73,14 +73,15 @@ Markraw/
 │   ├── WorkspaceStore.swift         # Open folders + standalone files + folder scanning (ObservableObject)
 │   └── TabStore.swift               # Tabs array, active selection, open/close/cycle, per-tab observation
 ├── Services/
-│   ├── DialogService.swift          # Protocol + LiveDialogService (NSOpenPanel/NSSavePanel/NSAlert, incl. choosePDFSaveURL) — keeps modals out of AppState
+│   ├── DialogService.swift          # Protocol + LiveDialogService (NSOpenPanel/NSSavePanel/NSAlert, incl. choosePDFSaveURL/chooseHTMLSaveURL) — keeps modals out of AppState
 │   ├── FileWatcherService.swift     # FSEvents wrapper with debounced onChange (deinit-safe), extracted from AppState
 │   ├── FileSearchService.swift      # Async file content search across all open folders (cancellable Task)
 │   ├── PDFRenderer.swift            # PDF export seam: protocol + LiveWebViewPDFRenderer (off-screen WKWebView.createPDF)
 │   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
 ├── Helpers/
-│   ├── HTMLRenderer.swift           # Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by MarkdownWebView and the PDF export renderer
-│   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake); read/write text + writeData (PDF bytes)
+│   ├── HTMLRenderer.swift           # Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by MarkdownWebView, PDF export, and HTML export (standalone mode)
+│   ├── ImageInliner.swift           # Rewrites local markdown/HTML images to base64 data: URIs so exported HTML is self-contained
+│   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake); read/readData/write/writeData
 │   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)
 │   ├── DropHandler.swift            # handleFileDrop() + View extension for selectionDisabled availability
 │   └── FuzzyMatch.swift             # Token-based fuzzy matching for Quick Open (exact > prefix > contains)
@@ -122,10 +123,11 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 189 tests
+MarkrawTests/                        # 201 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
-├── AppStatePDFExportTests.swift     # PDF export orchestration via fake PDFRenderer + DialogService
+├── AppStatePDFExportTests.swift     # PDF + HTML export orchestration via fake PDFRenderer + DialogService
+├── ImageInlinerTests.swift          # Local images → base64 data: URIs (remote/data/missing left as-is)
 ├── ExportThemeTests.swift        # ExportTheme resolution + SettingsStore persistence
 ├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
 ├── SettingsStoreTests.swift / WorkspaceStoreTests.swift / TabStoreTests.swift   # Per-store tests
@@ -155,7 +157,7 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 189 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF-export coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 201 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
@@ -177,7 +179,8 @@ QuickLookExtension/
 - **Settings** are centralized in `SettingsStore` (typed wrapper over `UserDefaults`, injectable for tests): `excludedFolders` (comma-separated string; the single source of truth for which folders to skip — no `.skipsHiddenFiles`), `sortOrder` (name asc/desc, date newest/oldest; applied in `SidebarView.sortedFiles()`), `showAllFiles`, and `editorFontSize`/`previewFontSize`. Settings-bound views still use `@AppStorage` on the same keys, so they stay in sync.
 - **Show all files** — `showAllFiles` is toggled from a labeled footer row in the Explorer sidebar (`SidebarView.showAllFilesToggle`) and a **View > Show All Files** command (`⌘⇧.`); both route through `AppState.toggleShowAllFiles()` (sets the pref + rescans). When off, `FileScanner` returns only Markdown files.
 - **Font size** — independent `editorFontSize` (default 13, range 9–32) and `previewFontSize` (default 16, range 11–32), settable via Settings → Content sliders or the View-menu zoom commands. `AppState.increase/decrease/resetActiveFontSize()` (clamped) act on the active surface — preview in `.preview`, otherwise the editor — bound to `⌘+`, `⌘-`, `⌘0` in the View menu, with `⌘=` an increase alias (a hidden `BrowserView` shortcut, since a menu item allows only one key equivalent). `MarkdownEditorView` re-applies its base/heading/bold fonts off the size; `MarkdownWebView` injects `font-size` into `.markdown-body` and live-updates via a `setBaseFontSize` JS call (no reload, so scroll is preserved).
-- **PDF export** — **File → Export as PDF…** (`⌥⌘P`, disabled with no file open) calls `AppState.exportToPDF()`. It builds the page with the shared `HTMLRenderer` and renders it **off-screen** through the `PDFRenderer` seam (`LiveWebViewPDFRenderer`: loads the HTML into a throwaway `WKWebView` and calls `WKWebView.createPDF`) — *not* by snapshotting the live preview — so the PDF is independent of scroll position, in-file search highlights, and the on-screen theme. Bytes are written via `FileSystemClient.writeData`; errors surface through `DialogService.presentError`. The export theme comes from its own setting, `ExportTheme` (Settings → Appearance → *Export Theme*), persisted as `SettingsStore.exportTheme`: `.matchSelected` follows the active markdown theme, `.fixed(theme)` always uses a specific one (`.auto` is excluded from the fixed options). `AppState.resolvedExportColors()` resolves it via `exportTheme.resolvedColors(markdownTheme:appIsDark:)`. The whole flow is unit-tested with a fake `PDFRenderer`/`DialogService`, since the real `WKWebView` render can't run headless in tests.
+- **PDF export** — **File → Export as PDF…** (`⌥⌘P`, disabled with no file open) calls `AppState.exportToPDF()`. It builds the page with the shared `HTMLRenderer` and renders it **off-screen** through the `PDFRenderer` seam (`LiveWebViewPDFRenderer`: loads the HTML into a throwaway `WKWebView` and calls `WKWebView.createPDF`) — *not* by snapshotting the live preview — so the PDF is independent of scroll position, in-file search highlights, and the on-screen theme. Bytes are written via `FileSystemClient.writeData`; errors surface through `DialogService.presentError`. The export theme comes from a shared setting, `ExportTheme` (Settings → Appearance → *Export Theme*, governing both PDF and HTML), persisted as `SettingsStore.exportTheme`: `.matchSelected` follows the active markdown theme, `.fixed(theme)` always uses a specific one (`.auto` is excluded from the fixed options). `AppState.resolvedExportColors()` resolves it via `exportTheme.resolvedColors(markdownTheme:appIsDark:)`. The whole flow is unit-tested with a fake `PDFRenderer`/`DialogService`, since the real `WKWebView` render can't run headless in tests.
+- **HTML export** — **File → Export as HTML…** (disabled with no file open) calls `AppState.exportToHTML()`. It inlines local images as base64 `data:` URIs via `ImageInliner` (so the file is self-contained/portable), then renders the page with `HTMLRenderer.page(..., standalone: true)` and writes the string via `FileSystemClient.write`. Standalone mode differs from the `WKWebView` render in two ways: it omits the link-click message-handler bridge (so links work natively in a browser) and it **pins the theme** — the bundled `github-markdown.css` resolves its colors from `prefers-color-scheme`, which we can't control in a third-party browser, so standalone mode overrides the github CSS color variables (`--bgColor-*`, `--fgColor-*`, `--borderColor-*`) and sets `<meta name="color-scheme">` to the export theme. Rationale: HTML export is the path to **well-paginated printing** — users open it in a browser and print/Save-as-PDF there, letting the browser's print engine handle page breaks (which a single `createPDF` can't, and which we deliberately don't reimplement).
 - **Localization** — UI strings live in a single String Catalog `Markraw/Localizable.xcstrings` (source language `en` + 13 translations: `pt-BR`, `pt-PT`, `es`, `fr`, `it`, `de`, `sv`, `nb`, `pl`, `ru`, `uk`, `zh-Hans`, `zh-Hant`). Build setting `SWIFT_EMIT_LOC_STRINGS = YES` (in `project.yml`) makes Xcode auto-extract strings into `.stringsdata` at build; the IDE merges those into the catalog. Two rules when adding UI text:
   - **SwiftUI string *literals*** (`Text("…")`, `Button("…")`, `Label`, `.help("…")`) localize automatically — no code change. If a literal is stored in a `String` property before reaching `Text`, it will **not** localize; type such properties `LocalizedStringKey` (see `WelcomeCard`, `SectionHeader`).
   - **AppKit strings and enum `label` properties** bypass `LocalizedStringKey` — wrap them in `String(localized:comment:)` (see `NSAlert` in `MarkrawApp`/`CLIInstaller`/`DialogService`, window titles in `HelpWindow`/`AboutWindow`, and the `label` getters in `Preferences`/`ViewMode`/`SidebarPanel`/`SortOrder`).
