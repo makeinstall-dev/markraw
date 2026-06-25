@@ -2,6 +2,7 @@
 
 import Foundation
 import WebKit
+import AppKit
 
 /// Abstraction over "turn an HTML page into PDF data". Behind a protocol so the
 /// export orchestration in `AppState` can be unit-tested with a fake that
@@ -9,10 +10,12 @@ import WebKit
 protocol PDFRenderer {
     /// Render `html` to PDF data. `baseDirectory` is the directory the page is
     /// loaded from so relative image paths resolve; `width` is the page content
-    /// width in points. The completion is always called on the main thread.
+    /// width in points; `isDark` is the export theme's darkness, used to pin the
+    /// web view's appearance. The completion is always called on the main thread.
     func renderPDF(html: String,
                    baseDirectory: URL?,
                    width: Double,
+                   isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void)
 }
 
@@ -32,6 +35,7 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
     func renderPDF(html: String,
                    baseDirectory: URL?,
                    width: Double,
+                   isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void) {
         self.completion = completion
         self.selfRef = self
@@ -39,6 +43,11 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
         let frame = NSRect(x: 0, y: 0, width: max(width, 320), height: 600)
         let config = WKWebViewConfiguration()
         let wv = WKWebView(frame: frame, configuration: config)
+        // Pin the appearance to the export theme so the bundled CSS, which keys
+        // its color variables off `prefers-color-scheme` (not our data-color-mode
+        // attribute), resolves to the right palette — otherwise a light export
+        // under a dark system appearance paints tables/borders dark.
+        wv.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         wv.navigationDelegate = self
         self.webView = wv
 

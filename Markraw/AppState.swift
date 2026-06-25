@@ -595,7 +595,8 @@ class AppState: ObservableObject {
 
         pdfRenderer.renderPDF(html: html,
                               baseDirectory: fileURL.deletingLastPathComponent(),
-                              width: width) { [weak self] result in
+                              width: width,
+                              isDark: colors.isDark) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let data):

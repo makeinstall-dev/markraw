@@ -26,6 +26,7 @@ private final class FakePDFRenderer: PDFRenderer {
     var result: Result<Data, Error>
     private(set) var renderCount = 0
     private(set) var lastHTML: String?
+    private(set) var lastIsDark: Bool?
 
     init(result: Result<Data, Error> = .success(Data("%PDF-FAKE".utf8))) {
         self.result = result
@@ -34,9 +35,11 @@ private final class FakePDFRenderer: PDFRenderer {
     func renderPDF(html: String,
                    baseDirectory: URL?,
                    width: Double,
+                   isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void) {
         renderCount += 1
         lastHTML = html
+        lastIsDark = isDark
         completion(result)
     }
 }
@@ -117,6 +120,33 @@ final class AppStatePDFExportTests: XCTestCase {
 
         XCTAssertEqual(renderer.renderCount, 0)
         XCTAssertTrue(dialogs.pdfSuggestedNames.isEmpty)
+    }
+
+    func testExportPassesThemeDarknessToRenderer() {
+        let src = URL(fileURLWithPath: "/v/notes.md")
+        let dst = URL(fileURLWithPath: "/v/out.pdf")
+
+        // A fixed dark theme exports as dark...
+        let darkStore = SettingsStore(defaults: defaults)
+        darkStore.pdfExportTheme = .fixed(.dracula)
+        let darkFS = InMemoryFileSystem(files: [src: "# Hi"])
+        let darkDialogs = FakePDFDialogService(); darkDialogs.pdfSaveURLResult = dst
+        let darkRenderer = FakePDFRenderer()
+        let darkApp = makeApp(fs: darkFS, dialogs: darkDialogs, renderer: darkRenderer)
+        darkApp.openFile(src)
+        darkApp.exportToPDF()
+        XCTAssertEqual(darkRenderer.lastIsDark, true)
+
+        // ...and a fixed light theme exports as light, regardless of system appearance.
+        let lightStore = SettingsStore(defaults: defaults)
+        lightStore.pdfExportTheme = .fixed(.githubLight)
+        let lightFS = InMemoryFileSystem(files: [src: "# Hi"])
+        let lightDialogs = FakePDFDialogService(); lightDialogs.pdfSaveURLResult = dst
+        let lightRenderer = FakePDFRenderer()
+        let lightApp = makeApp(fs: lightFS, dialogs: lightDialogs, renderer: lightRenderer)
+        lightApp.openFile(src)
+        lightApp.exportToPDF()
+        XCTAssertEqual(lightRenderer.lastIsDark, false)
     }
 
     func testRendererFailureSurfacesError() {
