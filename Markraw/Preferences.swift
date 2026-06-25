@@ -219,14 +219,14 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - PDF Export Theme
+// MARK: - Export Theme
 
-/// Theme used when exporting a document to PDF. Independent from the on-screen
-/// markdown theme: `.matchSelected` follows whatever markdown theme is active,
-/// while `.fixed` always exports with a specific theme regardless of the
+/// Theme used when exporting a document (to PDF or HTML). Independent from the
+/// on-screen markdown theme: `.matchSelected` follows whatever markdown theme is
+/// active, while `.fixed` always exports with a specific theme regardless of the
 /// preview. (Auto is intentionally excluded from the fixed options because
 /// `.matchSelected` already covers the "follow the app" case.)
-enum PDFExportTheme: RawRepresentable, Identifiable, Hashable, CaseIterable {
+enum ExportTheme: RawRepresentable, Identifiable, Hashable, CaseIterable {
     case matchSelected
     case fixed(MarkdownTheme)
 
@@ -248,7 +248,7 @@ enum PDFExportTheme: RawRepresentable, Identifiable, Hashable, CaseIterable {
     var id: String { rawValue }
 
     /// "Match selected theme" first, then every concrete markdown theme.
-    static var allCases: [PDFExportTheme] {
+    static var allCases: [ExportTheme] {
         [.matchSelected] + MarkdownTheme.allCases.filter { $0 != .auto }.map { .fixed($0) }
     }
 

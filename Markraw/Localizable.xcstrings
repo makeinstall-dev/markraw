@@ -4640,6 +4640,89 @@
         }
       }
     },
+    "Export Theme": {
+      "comment": "Settings section header for the export theme picker (PDF and HTML)",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema de exportação"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema de exportación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème d’exportation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export-Design"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporttema"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksporttema"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motyw eksportu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出主题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸出主題"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema di esportazione"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема экспорта"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема експорту"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema de exportação"
+          }
+        }
+      }
+    },
     "Export as PDF": {
       "comment": "Save panel title when exporting the current document to PDF",
       "localizations": {
@@ -8104,7 +8187,7 @@
       }
     },
     "Match selected theme": {
-      "comment": "PDF export theme option: use whatever Markdown theme is currently active",
+      "comment": "Export theme option: use whatever Markdown theme is currently active",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
@@ -10244,89 +10327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir pasta"
-          }
-        }
-      }
-    },
-    "PDF Export Theme": {
-      "comment": "Settings section header for the PDF export theme picker",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema de exportação de PDF"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema de exportación de PDF"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thème d’exportation PDF"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDF-Export-Design"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema för PDF-export"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema for PDF-eksport"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Motyw eksportu PDF"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDF 导出主题"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDF 輸出主題"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema di esportazione PDF"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема экспорта PDF"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема експорту PDF"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema de exportação de PDF"
           }
         }
       }
@@ -14450,85 +14450,85 @@
         }
       }
     },
-    "Theme used when exporting to PDF. “Match selected theme” follows your current Markdown theme.": {
-      "comment": "Settings caption explaining the PDF export theme option",
+    "Theme used when exporting to PDF or HTML. “Match selected theme” follows your current Markdown theme.": {
+      "comment": "Settings caption explaining the export theme option",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema usado ao exportar para PDF. “Igual ao tema selecionado” acompanha o tema atual do Markdown."
+            "value": "Tema usado ao exportar para PDF ou HTML. “Igual ao tema selecionado” acompanha o tema atual do Markdown."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema usado al exportar a PDF. «Igual que el tema seleccionado» sigue el tema de Markdown actual."
+            "value": "Tema usado al exportar a PDF o HTML. «Igual que el tema seleccionado» sigue el tema de Markdown actual."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thème utilisé lors de l’exportation au format PDF. « Comme le thème sélectionné » suit le thème Markdown actuel."
+            "value": "Thème utilisé lors de l’exportation au format PDF ou HTML. « Comme le thème sélectionné » suit le thème Markdown actuel."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Design, das beim PDF-Export verwendet wird. „Wie gewähltes Design“ folgt dem aktuellen Markdown-Design."
+            "value": "Design, das beim Export als PDF oder HTML verwendet wird. „Wie gewähltes Design“ folgt dem aktuellen Markdown-Design."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema som används vid PDF-export. ”Följ valt tema” följer det aktuella Markdown-temat."
+            "value": "Tema som används vid export till PDF eller HTML. ”Följ valt tema” följer det aktuella Markdown-temat."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema som brukes ved PDF-eksport. «Følg valgt tema» følger det gjeldende Markdown-temaet."
+            "value": "Tema som brukes ved eksport til PDF eller HTML. «Følg valgt tema» følger det gjeldende Markdown-temaet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Motyw używany podczas eksportu do PDF. „Jak wybrany motyw” korzysta z bieżącego motywu Markdown."
+            "value": "Motyw używany podczas eksportu do PDF lub HTML. „Jak wybrany motyw” korzysta z bieżącego motywu Markdown."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出 PDF 时使用的主题。“跟随所选主题”会使用当前的 Markdown 主题。"
+            "value": "导出 PDF 或 HTML 时使用的主题。“跟随所选主题”会使用当前的 Markdown 主题。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "輸出 PDF 時使用的主題。「跟隨所選主題」會使用目前的 Markdown 主題。"
+            "value": "輸出 PDF 或 HTML 時使用的主題。「跟隨所選主題」會使用目前的 Markdown 主題。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema usato durante l’esportazione in PDF. “Come il tema selezionato” segue il tema Markdown attuale."
+            "value": "Tema usato durante l’esportazione in PDF o HTML. “Come il tema selezionato” segue il tema Markdown attuale."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тема, используемая при экспорте в PDF. «Как выбранная тема» соответствует текущей теме Markdown."
+            "value": "Тема, используемая при экспорте в PDF или HTML. «Как выбранная тема» соответствует текущей теме Markdown."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тема, що використовується під час експорту в PDF. «Як вибрана тема» відповідає поточній темі Markdown."
+            "value": "Тема, що використовується під час експорту в PDF або HTML. «Як вибрана тема» відповідає поточній темі Markdown."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tema usado ao exportar para PDF. “Igual ao tema selecionado” segue o tema atual do Markdown."
+            "value": "Tema usado ao exportar para PDF ou HTML. “Igual ao tema selecionado” segue o tema atual do Markdown."
           }
         }
       }

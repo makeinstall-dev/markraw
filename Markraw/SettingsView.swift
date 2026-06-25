@@ -36,7 +36,7 @@ struct SettingsView: View {
 struct AppearanceTab: View {
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
     @AppStorage("markdownTheme") private var markdownThemeRaw: String = MarkdownTheme.auto.rawValue
-    @AppStorage("pdfExportTheme") private var pdfExportThemeRaw: String = PDFExportTheme.matchSelected.rawValue
+    @AppStorage("exportTheme") private var exportThemeRaw: String = ExportTheme.matchSelected.rawValue
 
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
 
@@ -54,10 +54,10 @@ struct AppearanceTab: View {
         )
     }
 
-    private var selectedPDFExportTheme: Binding<PDFExportTheme> {
+    private var selectedExportTheme: Binding<ExportTheme> {
         Binding(
-            get: { PDFExportTheme(rawValue: pdfExportThemeRaw) ?? .matchSelected },
-            set: { pdfExportThemeRaw = $0.rawValue }
+            get: { ExportTheme(rawValue: exportThemeRaw) ?? .matchSelected },
+            set: { exportThemeRaw = $0.rawValue }
         )
     }
 
@@ -83,11 +83,11 @@ struct AppearanceTab: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 10) {
-                Label("PDF Export Theme", systemImage: "arrow.up.doc")
+                Label("Export Theme", systemImage: "arrow.up.doc")
                     .font(.headline)
 
-                Picker("PDF Export Theme", selection: selectedPDFExportTheme) {
-                    ForEach(PDFExportTheme.allCases) { theme in
+                Picker("Export Theme", selection: selectedExportTheme) {
+                    ForEach(ExportTheme.allCases) { theme in
                         Text(theme.label).tag(theme)
                     }
                 }
@@ -95,7 +95,7 @@ struct AppearanceTab: View {
                 .pickerStyle(.menu)
                 .frame(maxWidth: 260, alignment: .leading)
 
-                Text("Theme used when exporting to PDF. “Match selected theme” follows your current Markdown theme.")
+                Text("Theme used when exporting to PDF or HTML. “Match selected theme” follows your current Markdown theme.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

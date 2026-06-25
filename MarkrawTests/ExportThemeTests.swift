@@ -3,33 +3,33 @@
 import XCTest
 @testable import Markraw
 
-final class PDFExportThemeTests: XCTestCase {
+final class ExportThemeTests: XCTestCase {
 
     // MARK: - Raw value round-tripping
 
     func testMatchSelectedRawValueRoundTrips() {
-        XCTAssertEqual(PDFExportTheme.matchSelected.rawValue, "match-selected")
-        XCTAssertEqual(PDFExportTheme(rawValue: "match-selected"), .matchSelected)
+        XCTAssertEqual(ExportTheme.matchSelected.rawValue, "match-selected")
+        XCTAssertEqual(ExportTheme(rawValue: "match-selected"), .matchSelected)
     }
 
     func testFixedRawValueRoundTrips() {
-        XCTAssertEqual(PDFExportTheme.fixed(.dracula).rawValue, "dracula")
-        XCTAssertEqual(PDFExportTheme(rawValue: "dracula"), .fixed(.dracula))
+        XCTAssertEqual(ExportTheme.fixed(.dracula).rawValue, "dracula")
+        XCTAssertEqual(ExportTheme(rawValue: "dracula"), .fixed(.dracula))
     }
 
     func testAutoIsNotAValidFixedTheme() {
         // Auto is excluded — matchSelected already covers the dynamic case.
-        XCTAssertNil(PDFExportTheme(rawValue: "auto"))
+        XCTAssertNil(ExportTheme(rawValue: "auto"))
     }
 
     func testUnknownRawValueIsNil() {
-        XCTAssertNil(PDFExportTheme(rawValue: "not-a-theme"))
+        XCTAssertNil(ExportTheme(rawValue: "not-a-theme"))
     }
 
     // MARK: - allCases
 
     func testAllCasesStartsWithMatchSelectedAndExcludesAuto() {
-        let all = PDFExportTheme.allCases
+        let all = ExportTheme.allCases
         XCTAssertEqual(all.first, .matchSelected)
         XCTAssertTrue(all.contains(.fixed(.dracula)))
         XCTAssertFalse(all.contains(.fixed(.auto)))
@@ -40,36 +40,36 @@ final class PDFExportThemeTests: XCTestCase {
     // MARK: - Color resolution
 
     func testMatchSelectedUsesTheGivenMarkdownTheme() {
-        let colors = PDFExportTheme.matchSelected.resolvedColors(markdownTheme: .githubDark, appIsDark: false)
+        let colors = ExportTheme.matchSelected.resolvedColors(markdownTheme: .githubDark, appIsDark: false)
         XCTAssertEqual(colors.background, MarkdownTheme.githubDark.colors.background)
     }
 
     func testMatchSelectedWithAutoFollowsAppIsDark() {
-        let dark = PDFExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: true)
-        let light = PDFExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: false)
+        let dark = ExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: true)
+        let light = ExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: false)
         XCTAssertEqual(dark.background, MarkdownTheme.githubDark.colors.background)
         XCTAssertEqual(light.background, MarkdownTheme.githubLight.colors.background)
     }
 
     func testFixedIgnoresTheSelectedMarkdownTheme() {
-        let colors = PDFExportTheme.fixed(.nord).resolvedColors(markdownTheme: .githubLight, appIsDark: false)
+        let colors = ExportTheme.fixed(.nord).resolvedColors(markdownTheme: .githubLight, appIsDark: false)
         XCTAssertEqual(colors.background, MarkdownTheme.nord.colors.background)
     }
 
     // MARK: - SettingsStore persistence
 
     func testSettingsStoreDefaultsToMatchSelected() {
-        let suite = "PDFExportThemeTests-\(UUID().uuidString)"
+        let suite = "ExportThemeTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        XCTAssertEqual(SettingsStore(defaults: defaults).pdfExportTheme, .matchSelected)
+        XCTAssertEqual(SettingsStore(defaults: defaults).exportTheme, .matchSelected)
     }
 
     func testSettingsStorePersistsFixedTheme() {
-        let suite = "PDFExportThemeTests-\(UUID().uuidString)"
+        let suite = "ExportThemeTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        SettingsStore(defaults: defaults).pdfExportTheme = .fixed(.dracula)
-        XCTAssertEqual(SettingsStore(defaults: defaults).pdfExportTheme, .fixed(.dracula))
+        SettingsStore(defaults: defaults).exportTheme = .fixed(.dracula)
+        XCTAssertEqual(SettingsStore(defaults: defaults).exportTheme, .fixed(.dracula))
     }
 }

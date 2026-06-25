@@ -128,7 +128,7 @@ final class AppStatePDFExportTests: XCTestCase {
 
         // A fixed dark theme exports as dark...
         let darkStore = SettingsStore(defaults: defaults)
-        darkStore.pdfExportTheme = .fixed(.dracula)
+        darkStore.exportTheme = .fixed(.dracula)
         let darkFS = InMemoryFileSystem(files: [src: "# Hi"])
         let darkDialogs = FakePDFDialogService(); darkDialogs.pdfSaveURLResult = dst
         let darkRenderer = FakePDFRenderer()
@@ -139,7 +139,7 @@ final class AppStatePDFExportTests: XCTestCase {
 
         // ...and a fixed light theme exports as light, regardless of system appearance.
         let lightStore = SettingsStore(defaults: defaults)
-        lightStore.pdfExportTheme = .fixed(.githubLight)
+        lightStore.exportTheme = .fixed(.githubLight)
         let lightFS = InMemoryFileSystem(files: [src: "# Hi"])
         let lightDialogs = FakePDFDialogService(); lightDialogs.pdfSaveURLResult = dst
         let lightRenderer = FakePDFRenderer()
