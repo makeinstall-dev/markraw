@@ -16,6 +16,7 @@ private final class FakeDialogService: DialogService {
     func chooseOpenFolders() -> [URL] { openFoldersResult }
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { saveURLResult }
     func choosePDFSaveURL(suggestedName: String) -> URL? { pdfSaveURLResult }
+    func chooseHTMLSaveURL(suggestedName: String) -> URL? { nil }
     func promptForName(title: String, message: String, defaultName: String) -> String? { promptNameResult }
     func presentError(title: String, message: String) { presentedErrors.append((title, message)) }
 }
@@ -30,6 +31,7 @@ private final class FailingWriteFileSystem: FileSystemClient {
         guard let c = seed[url.path] else { throw CocoaError(.fileReadNoSuchFile) }
         return c
     }
+    func readData(_ url: URL) throws -> Data { throw CocoaError(.fileReadNoSuchFile) }
     func write(_ string: String, to url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
     func writeData(_ data: Data, to url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
     func fileExists(_ url: URL) -> Bool { seed[url.path] != nil }

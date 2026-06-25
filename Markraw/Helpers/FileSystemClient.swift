@@ -7,6 +7,7 @@ import Foundation
 /// instead of touching the real disk.
 protocol FileSystemClient {
     func read(_ url: URL) throws -> String
+    func readData(_ url: URL) throws -> Data
     func write(_ string: String, to url: URL) throws
     func writeData(_ data: Data, to url: URL) throws
     func fileExists(_ url: URL) -> Bool
@@ -17,6 +18,10 @@ protocol FileSystemClient {
 struct LiveFileSystem: FileSystemClient {
     func read(_ url: URL) throws -> String {
         try String(contentsOf: url, encoding: .utf8)
+    }
+
+    func readData(_ url: URL) throws -> Data {
+        try Data(contentsOf: url)
     }
 
     func write(_ string: String, to url: URL) throws {
@@ -42,9 +47,10 @@ final class InMemoryFileSystem: FileSystemClient {
     private var dataFiles: [String: Data] = [:]
     private var directories: Set<String>
 
-    init(files: [URL: String] = [:], directories: [URL] = []) {
+    init(files: [URL: String] = [:], directories: [URL] = [], dataFiles: [URL: Data] = [:]) {
         self.files = Dictionary(uniqueKeysWithValues: files.map { ($0.key.path, $0.value) })
         self.directories = Set(directories.map { $0.path })
+        self.dataFiles = Dictionary(uniqueKeysWithValues: dataFiles.map { ($0.key.path, $0.value) })
     }
 
     func read(_ url: URL) throws -> String {
@@ -52,6 +58,13 @@ final class InMemoryFileSystem: FileSystemClient {
             throw CocoaError(.fileReadNoSuchFile)
         }
         return contents
+    }
+
+    func readData(_ url: URL) throws -> Data {
+        guard let data = dataFiles[url.path] else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        return data
     }
 
     func write(_ string: String, to url: URL) throws {

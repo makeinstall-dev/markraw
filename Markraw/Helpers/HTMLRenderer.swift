@@ -34,13 +34,19 @@ let bundledHighlight: String = {
 /// highlight.js + GitHub CSS. Pure (no UIKit/WebKit) so it can be reused by the
 /// live `WKWebView` preview and the off-screen PDF export path alike.
 enum HTMLRenderer {
+    /// - Parameter standalone: when true, produce HTML meant to be opened
+    ///   directly in a web browser (the "Export as HTML" output): pin the theme
+    ///   so it does not flip with the viewer's OS appearance, and let links work
+    ///   natively (no `WKWebView` message-handler interception). When false
+    ///   (the live preview / PDF export inside a `WKWebView`), behave as before.
     static func page(
         markdown: String,
         themeColors: ThemeColors,
         fontSize: Double,
         contentMaxWidth: Double,
         imageMaxWidth: Double,
-        fileDir: String
+        fileDir: String,
+        standalone: Bool = false
     ) -> String {
         let escaped = markdown
             .replacingOccurrences(of: "\\", with: "\\\\")
@@ -52,6 +58,55 @@ enum HTMLRenderer {
         let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
         let activeHighlight = c.isDark ? "rgba(255, 152, 0, 0.5)" : "rgba(255, 152, 0, 0.7)"
 
+        // In a browser we can't pin the appearance (as the WKWebView paths do),
+        // and the bundled github-markdown.css resolves its color variables from
+        // `prefers-color-scheme`. Lock those variables to the chosen theme so an
+        // exported file keeps its theme regardless of the viewer's OS setting.
+        let themeLock = standalone ? """
+            <meta name="color-scheme" content="\(c.colorMode)">
+            <style>
+                .markdown-body {
+                    --bgColor-default: \(c.background);
+                    --bgColor-muted: \(c.codeBg);
+                    --fgColor-default: \(c.foreground);
+                    --fgColor-muted: color-mix(in srgb, \(c.foreground) 72%, \(c.background));
+                    --borderColor-default: color-mix(in srgb, \(c.foreground) 18%, transparent);
+                    --borderColor-muted: color-mix(in srgb, \(c.foreground) 14%, transparent);
+                    --borderColor-neutral-muted: color-mix(in srgb, \(c.foreground) 14%, transparent);
+                }
+            </style>
+        """ : ""
+
+        // The WKWebView paths intercept link clicks and route them through a
+        // message handler; in a standalone browser file we want links to behave
+        // natively, so that script is omitted there.
+        let linkHandlerJS = standalone ? "" : """
+                // Intercept all link clicks. In-page anchors scroll here; every
+                // other link is handed to Swift via the linkClick message
+                // handler. We do this instead of relying on the navigation
+                // delegate because programmatic/file-URL clicks don't always
+                // reach decidePolicyFor, which left local .md links dead.
+                document.addEventListener('click', function(e) {
+                    var target = e.target.closest('a');
+                    if (!target) return;
+                    var href = target.getAttribute('href');
+                    if (!href) return;
+                    if (href.startsWith('#')) {
+                        e.preventDefault();
+                        var el = document.getElementById(href.substring(1));
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        return;
+                    }
+                    e.preventDefault();
+                    try {
+                        window.webkit.messageHandlers.linkClick.postMessage({
+                            href: href,
+                            resolved: target.href
+                        });
+                    } catch (err) {}
+                });
+        """
+
         return """
         <!DOCTYPE html>
         <html data-color-mode="\(c.colorMode)" data-\(c.colorMode)-theme="\(c.colorMode)">
@@ -59,6 +114,7 @@ enum HTMLRenderer {
             <meta charset="utf-8">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data: https: http:; font-src file: data: https:; connect-src 'none'; base-uri 'none'">
             <style>\(bundledCSS)</style>
+        \(themeLock)
             <style>
                 html, body {
                     margin: 0;
@@ -153,30 +209,7 @@ enum HTMLRenderer {
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
 
-                // Intercept all link clicks. In-page anchors scroll here; every
-                // other link is handed to Swift via the linkClick message
-                // handler. We do this instead of relying on the navigation
-                // delegate because programmatic/file-URL clicks don't always
-                // reach decidePolicyFor, which left local .md links dead.
-                document.addEventListener('click', function(e) {
-                    var target = e.target.closest('a');
-                    if (!target) return;
-                    var href = target.getAttribute('href');
-                    if (!href) return;
-                    if (href.startsWith('#')) {
-                        e.preventDefault();
-                        var el = document.getElementById(href.substring(1));
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        return;
-                    }
-                    e.preventDefault();
-                    try {
-                        window.webkit.messageHandlers.linkClick.postMessage({
-                            href: href,
-                            resolved: target.href
-                        });
-                    } catch (err) {}
-                });
+        \(linkHandlerJS)
 
                 function setBaseFontSize(px) {
                     document.getElementById('content').style.fontSize = px + 'px';

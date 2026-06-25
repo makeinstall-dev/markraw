@@ -55,6 +55,11 @@ struct MarkrawApp: App {
                 .keyboardShortcut("p", modifiers: [.command, .option])
                 .disabled(appState.selectedFileURL == nil)
 
+                Button("Export as HTML...") {
+                    appState.exportToHTML()
+                }
+                .disabled(appState.selectedFileURL == nil)
+
                 Divider()
 
                 Button(activeFileIsFavorite ? "Remove from Favorites" : "Add to Favorites") {
