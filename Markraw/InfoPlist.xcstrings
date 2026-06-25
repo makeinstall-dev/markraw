@@ -7,6 +7,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lizenziert unter der GNU GPL v3." } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Con licencia GNU GPL v3." } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Sous licence GNU GPL v3." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. GNU GPL v3のもとでライセンスされています。" } },
         "nb" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lisensiert under GNU GPL v3." } },
         "pl" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Na licencji GNU GPL v3." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licenciado sob a GNU GPL v3." } },
