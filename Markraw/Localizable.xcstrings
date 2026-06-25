@@ -84,6 +84,12 @@
             "state": "translated",
             "value": "%@ já existe nesta pasta."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はこのフォルダ内にすでに存在します。"
+          }
         }
       }
     },
@@ -507,6 +513,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%#@arg1@: %@"
+          }
+        },
+        "ja": {
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg個のファイルに未保存の変更があります"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@arg1@：%@"
           }
         }
       }
@@ -1233,6 +1261,42 @@
             "state": "translated",
             "value": "%#@arg1@ em %#@arg2@"
           }
+        },
+        "ja": {
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg件の一致"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%argファイル"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@arg1@（%#@arg2@）"
+          }
         }
       }
     },
@@ -1337,6 +1401,12 @@
             "state": "translated",
             "value": "Já existe um ficheiro diferente em %@. Pretende substituí-lo pela ferramenta CLI do Markraw?"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@には別のファイルがすでに存在します。Markraw CLIツールで置き換えますか？"
+          }
         }
       }
     },
@@ -1420,6 +1490,12 @@
             "state": "translated",
             "value": "Acerca do Markraw"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markrawについて"
+          }
         }
       }
     },
@@ -1502,6 +1578,12 @@
             "state": "translated",
             "value": "Adicionar nome da pasta…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダ名を追加…"
+          }
         }
       }
     },
@@ -1583,6 +1665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar aos favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りに追加"
           }
         }
       }
@@ -1667,6 +1755,12 @@
             "state": "translated",
             "value": "Já instalado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール済み"
+          }
         }
       }
     },
@@ -1749,6 +1843,12 @@
             "state": "translated",
             "value": "Tema da app"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリのテーマ"
+          }
         }
       }
     },
@@ -1830,6 +1930,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aparência"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外観"
           }
         }
       }
@@ -1914,6 +2020,12 @@
             "state": "translated",
             "value": "Automático"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
         }
       }
     },
@@ -1997,6 +2109,12 @@
             "state": "translated",
             "value": "Automático (igual à app)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動（アプリに合わせる）"
+          }
         }
       }
     },
@@ -2078,6 +2196,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recuar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
           }
         }
       }
@@ -2161,6 +2285,12 @@
             "state": "translated",
             "value": "Recuar (⌘ [)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る（⌘ [）"
+          }
         }
       }
     },
@@ -2242,6 +2372,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Navegar por todos os ficheiros .md"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての.mdファイルを表示"
           }
         }
       }
@@ -2326,6 +2462,12 @@
             "state": "translated",
             "value": "Cancelar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
         }
       }
     },
@@ -2407,6 +2549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registo de alterações"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更履歴"
           }
         }
       }
@@ -2490,6 +2638,12 @@
             "state": "translated",
             "value": "Limpar filtro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィルタを消去"
+          }
         }
       }
     },
@@ -2571,6 +2725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limpar pesquisa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索を消去"
           }
         }
       }
@@ -2654,6 +2814,12 @@
             "state": "translated",
             "value": "Fechar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
         }
       }
     },
@@ -2736,6 +2902,12 @@
             "state": "translated",
             "value": "Fechar tudo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて閉じる"
+          }
         }
       }
     },
@@ -2817,6 +2989,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fechar as outras"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかを閉じる"
           }
         }
       }
@@ -2901,6 +3079,12 @@
             "state": "translated",
             "value": "Fechar separador"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タブを閉じる"
+          }
         }
       }
     },
@@ -2982,6 +3166,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ferramenta de linha de comandos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンドラインツール"
           }
         }
       }
@@ -3065,6 +3255,12 @@
             "state": "translated",
             "value": "Conteúdo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンテンツ"
+          }
         }
       }
     },
@@ -3146,6 +3342,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largura do conteúdo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンテンツの幅"
           }
         }
       }
@@ -3230,6 +3432,12 @@
             "state": "translated",
             "value": "Não foi possível criar o ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを作成できませんでした"
+          }
         }
       }
     },
@@ -3312,6 +3520,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Criar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成"
           }
         }
       }
@@ -3396,6 +3610,12 @@
             "state": "translated",
             "value": "Escuro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
         }
       }
     },
@@ -3478,6 +3698,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data (mais recente)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日付（新しい順）"
           }
         }
       }
@@ -3562,6 +3788,12 @@
             "state": "translated",
             "value": "Data (mais antiga)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日付（古い順）"
+          }
         }
       }
     },
@@ -3643,6 +3875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diminuir tamanho do texto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォントサイズを小さく"
           }
         }
       }
@@ -3727,6 +3965,12 @@
             "state": "translated",
             "value": "Diminuir tamanho do texto"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォントサイズを小さくする"
+          }
         }
       }
     },
@@ -3808,6 +4052,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não guardar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄"
           }
         }
       }
@@ -3892,6 +4142,12 @@
             "state": "translated",
             "value": "Não guardar e sair"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄して終了"
+          }
         }
       }
     },
@@ -3973,6 +4229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ignorar as suas edições e carregar a versão no disco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集内容を破棄してディスク上のバージョンを読み込みます"
           }
         }
       }
@@ -4057,6 +4319,12 @@
             "state": "translated",
             "value": "Editar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
         }
       }
     },
@@ -4140,6 +4408,12 @@
             "state": "translated",
             "value": "Edição"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
         }
       }
     },
@@ -4221,6 +4495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エディタ"
           }
         }
       }
@@ -4305,6 +4585,12 @@
             "state": "translated",
             "value": "Introduza um nome para o novo ficheiro:"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいファイルの名前を入力してください："
+          }
         }
       }
     },
@@ -4387,6 +4673,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introduza um nome para a nova pasta:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいフォルダの名前を入力してください："
           }
         }
       }
@@ -4471,6 +4763,12 @@
             "state": "translated",
             "value": "Erro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エラー"
+          }
         }
       }
     },
@@ -4553,6 +4851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Explorador"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エクスプローラー"
           }
         }
       }
@@ -4637,6 +4941,12 @@
             "state": "translated",
             "value": "Falha na exportação"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き出しに失敗しました"
+          }
         }
       }
     },
@@ -4719,6 +5029,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tema de exportação"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き出しテーマ"
           }
         }
       }
@@ -4803,6 +5119,12 @@
             "state": "translated",
             "value": "Exportar como HTML"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTMLとして書き出す"
+          }
         }
       }
     },
@@ -4885,6 +5207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exportar como HTML…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTMLとして書き出す…"
           }
         }
       }
@@ -4969,6 +5297,12 @@
             "state": "translated",
             "value": "Exportar como PDF"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDFとして書き出す"
+          }
         }
       }
     },
@@ -5051,6 +5385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exportar como PDF…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDFとして書き出す…"
           }
         }
       }
@@ -5135,6 +5475,12 @@
             "state": "translated",
             "value": "Não foi possível criar o ficheiro temporário: %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時ファイルの作成に失敗しました：%@"
+          }
         }
       }
     },
@@ -5217,6 +5563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入り"
           }
         }
       }
@@ -5301,6 +5653,12 @@
             "state": "translated",
             "value": "O ficheiro existe"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが存在します"
+          }
         }
       }
     },
@@ -5383,6 +5741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O ficheiro já existe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルがすでに存在します"
           }
         }
       }
@@ -5467,6 +5831,12 @@
             "state": "translated",
             "value": "Ficheiros"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル"
+          }
         }
       }
     },
@@ -5549,6 +5919,12 @@
             "state": "translated",
             "value": "Filtrar ficheiros na barra lateral…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーでファイルを絞り込む…"
+          }
         }
       }
     },
@@ -5630,6 +6006,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtrar ficheiros (⌘ ⌥ F)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを絞り込む（⌘ ⌥ F）"
           }
         }
       }
@@ -5714,6 +6096,12 @@
             "state": "translated",
             "value": "Filtrar ficheiros na barra lateral"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーでファイルを絞り込む"
+          }
         }
       }
     },
@@ -5796,6 +6184,12 @@
             "state": "translated",
             "value": "Localizar em todos os ficheiros…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルから検索…"
+          }
         }
       }
     },
@@ -5877,6 +6271,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Localizar no ficheiro…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル内を検索…"
           }
         }
       }
@@ -5961,6 +6361,12 @@
             "state": "translated",
             "value": "Localizar em todos os ficheiros"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルから検索"
+          }
         }
       }
     },
@@ -6044,6 +6450,12 @@
             "state": "translated",
             "value": "Localizar no ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル内を検索"
+          }
         }
       }
     },
@@ -6125,6 +6537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "As pastas com estes nomes são ignoradas durante a análise."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらの名前のフォルダはスキャン時にスキップされます。"
           }
         }
       }
@@ -6208,6 +6626,12 @@
             "state": "translated",
             "value": "Tamanho do texto"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォントサイズ"
+          }
         }
       }
     },
@@ -6289,6 +6713,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avançar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進む"
           }
         }
       }
@@ -6372,6 +6802,12 @@
             "state": "translated",
             "value": "Avançar (⌘ ])"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進む（⌘ ]）"
+          }
         }
       }
     },
@@ -6454,6 +6890,12 @@
             "state": "translated",
             "value": "Total"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全幅"
+          }
         }
       }
     },
@@ -6535,6 +6977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largura total"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全幅"
           }
         }
       }
@@ -6619,6 +7067,12 @@
             "state": "translated",
             "value": "Geral"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般"
+          }
         }
       }
     },
@@ -6701,6 +7155,12 @@
             "state": "translated",
             "value": "Repositório no GitHub"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubリポジトリ"
+          }
         }
       }
     },
@@ -6782,6 +7242,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ir para ficheiro…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルへ移動…"
           }
         }
       }
@@ -6866,6 +7332,12 @@
             "state": "translated",
             "value": "Ir para ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルへ移動"
+          }
         }
       }
     },
@@ -6947,6 +7419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ir para ficheiro…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルへ移動…"
           }
         }
       }
@@ -7030,6 +7508,12 @@
             "state": "translated",
             "value": "Pastas ignoradas"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無視するフォルダ"
+          }
         }
       }
     },
@@ -7112,6 +7596,12 @@
             "state": "translated",
             "value": "Largura máx. da imagem"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の最大幅"
+          }
         }
       }
     },
@@ -7193,6 +7683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aumentar tamanho do texto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォントサイズを大きく"
           }
         }
       }
@@ -7277,6 +7773,12 @@
             "state": "translated",
             "value": "Aumentar tamanho do texto"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォントサイズを大きくする"
+          }
         }
       }
     },
@@ -7359,6 +7861,12 @@
             "state": "translated",
             "value": "Instalar ferramenta de linha de comandos…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンドラインツールをインストール…"
+          }
         }
       }
     },
@@ -7440,6 +7948,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instalar comando `markraw`"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`markraw`コマンドをインストール"
           }
         }
       }
@@ -7524,6 +8038,12 @@
             "state": "translated",
             "value": "Instalado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール完了"
+          }
         }
       }
     },
@@ -7606,6 +8126,12 @@
             "state": "translated",
             "value": "Manter a minha versão"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のバージョンを保持"
+          }
         }
       }
     },
@@ -7687,6 +8213,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter as suas edições; ao guardar, a versão no disco será substituída"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集内容を保持します。保存するとディスク上のバージョンが上書きされます"
           }
         }
       }
@@ -7771,6 +8303,12 @@
             "state": "translated",
             "value": "Atalhos de teclado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードショートカット"
+          }
         }
       }
     },
@@ -7853,6 +8391,12 @@
             "state": "translated",
             "value": "Idioma"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
         }
       }
     },
@@ -7934,6 +8478,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mais tarde"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あとで"
           }
         }
       }
@@ -8018,6 +8568,12 @@
             "state": "translated",
             "value": "Claro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
         }
       }
     },
@@ -8100,6 +8656,12 @@
             "state": "translated",
             "value": "Tema do Markdown"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdownテーマ"
+          }
         }
       }
     },
@@ -8181,6 +8743,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apenas ficheiros Markdown"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdownファイルのみ"
           }
         }
       }
@@ -8267,6 +8835,12 @@
             "state": "translated",
             "value": "Por predefinição, o Markraw segue o idioma do sistema. A alteração tem efeito após reiniciar a app."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markrawはデフォルトでシステムの言語に従います。変更はアプリを再起動すると反映されます。"
+          }
         }
       }
     },
@@ -8348,6 +8922,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Markraw precisa de reiniciar para concluir a mudança de idioma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語の変更を完了するには、Markrawを再起動する必要があります。"
           }
         }
       }
@@ -8432,6 +9012,12 @@
             "state": "translated",
             "value": "Igual ao tema selecionado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択中のテーマに合わせる"
+          }
         }
       }
     },
@@ -8513,6 +9099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largura máx."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大幅"
           }
         }
       }
@@ -8597,6 +9189,12 @@
             "state": "translated",
             "value": "Nome (A → Z)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前（A → Z）"
+          }
         }
       }
     },
@@ -8679,6 +9277,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nome (Z → A)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前（Z → A）"
           }
         }
       }
@@ -8763,6 +9367,12 @@
             "state": "translated",
             "value": "Recuar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
         }
       }
     },
@@ -8845,6 +9455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avançar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進む"
           }
         }
       }
@@ -8929,6 +9545,12 @@
             "state": "translated",
             "value": "Navegação"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ナビゲーション"
+          }
         }
       }
     },
@@ -9010,6 +9632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo ficheiro…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規ファイル…"
           }
         }
       }
@@ -9094,6 +9722,12 @@
             "state": "translated",
             "value": "Nova pasta"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規フォルダ"
+          }
         }
       }
     },
@@ -9175,6 +9809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nova pasta…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規フォルダ…"
           }
         }
       }
@@ -9259,6 +9899,12 @@
             "state": "translated",
             "value": "Novo ficheiro Markdown"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規Markdownファイル"
+          }
         }
       }
     },
@@ -9342,6 +9988,12 @@
             "state": "translated",
             "value": "Novo ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規ファイル"
+          }
         }
       }
     },
@@ -9423,6 +10075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Separador seguinte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のタブ"
           }
         }
       }
@@ -9507,6 +10165,12 @@
             "state": "translated",
             "value": "Separador seguinte"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のタブ"
+          }
         }
       }
     },
@@ -9588,6 +10252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda sem favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りはまだありません"
           }
         }
       }
@@ -9671,6 +10341,12 @@
             "state": "translated",
             "value": "Nenhum ficheiro encontrado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが見つかりません"
+          }
         }
       }
     },
@@ -9753,6 +10429,12 @@
             "state": "translated",
             "value": "Nenhum resultado encontrado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果が見つかりません"
+          }
         }
       }
     },
@@ -9832,6 +10514,12 @@
           }
         },
         "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -9918,6 +10606,12 @@
             "state": "translated",
             "value": "Nesta página"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目次"
+          }
         }
       }
     },
@@ -9999,6 +10693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir ficheiro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを開く"
           }
         }
       }
@@ -10082,6 +10782,12 @@
             "state": "translated",
             "value": "Abrir ficheiro…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを開く…"
+          }
         }
       }
     },
@@ -10164,6 +10870,12 @@
             "state": "translated",
             "value": "Abrir pasta"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを開く"
+          }
         }
       }
     },
@@ -10245,6 +10957,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir pasta…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを開く…"
           }
         }
       }
@@ -10329,6 +11047,12 @@
             "state": "translated",
             "value": "Abrir ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを開く"
+          }
         }
       }
     },
@@ -10410,6 +11134,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir ficheiros a partir do terminal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルからファイルを開く"
           }
         }
       }
@@ -10494,6 +11224,12 @@
             "state": "translated",
             "value": "Abrir pasta"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを開く"
+          }
         }
       }
     },
@@ -10577,6 +11313,12 @@
             "state": "translated",
             "value": "Pré-visualização"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレビュー"
+          }
         }
       }
     },
@@ -10659,6 +11401,12 @@
             "state": "translated",
             "value": "Pré-visualizar um ficheiro Markdown"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdownファイルをプレビュー"
+          }
         }
       }
     },
@@ -10740,6 +11488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Separador anterior"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前のタブ"
           }
         }
       }
@@ -10824,6 +11578,12 @@
             "state": "translated",
             "value": "Separador anterior"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前のタブ"
+          }
         }
       }
     },
@@ -10905,6 +11665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "QuickLook no Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderでクイックルック"
           }
         }
       }
@@ -10989,6 +11755,12 @@
             "state": "translated",
             "value": "Refazer"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やり直す"
+          }
         }
       }
     },
@@ -11071,6 +11843,12 @@
             "state": "translated",
             "value": "Atualizar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再読み込み"
+          }
         }
       }
     },
@@ -11152,6 +11930,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizar (⌘ R)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再読み込み（⌘ R）"
           }
         }
       }
@@ -11236,6 +12020,12 @@
             "state": "translated",
             "value": "Atualizar ficheiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを再読み込み"
+          }
         }
       }
     },
@@ -11317,6 +12107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recarregar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再読み込み"
           }
         }
       }
@@ -11400,6 +12196,12 @@
             "state": "translated",
             "value": "Remover"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
         }
       }
     },
@@ -11482,6 +12284,12 @@
             "state": "translated",
             "value": "Remover pasta"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを削除"
+          }
         }
       }
     },
@@ -11563,6 +12371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remover dos favoritos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りから削除"
           }
         }
       }
@@ -11647,6 +12461,12 @@
             "state": "translated",
             "value": "Substituir"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換える"
+          }
         }
       }
     },
@@ -11728,6 +12548,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comunicar um problema"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題を報告"
           }
         }
       }
@@ -11811,6 +12637,12 @@
             "state": "translated",
             "value": "Repor"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット"
+          }
         }
       }
     },
@@ -11892,6 +12724,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repor zoom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ズームをリセット"
           }
         }
       }
@@ -11976,6 +12814,12 @@
             "state": "translated",
             "value": "Repor zoom"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ズームをリセット"
+          }
         }
       }
     },
@@ -12057,6 +12901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reiniciar agora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ再起動"
           }
         }
       }
@@ -12140,6 +12990,12 @@
             "state": "translated",
             "value": "Reinício necessário"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動が必要です"
+          }
         }
       }
     },
@@ -12221,6 +13077,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar no Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderに表示"
           }
         }
       }
@@ -12304,6 +13166,12 @@
             "state": "translated",
             "value": "Clique com o botão direito num ficheiro para o adicionar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを右クリックして追加します"
+          }
         }
       }
     },
@@ -12386,6 +13254,12 @@
             "state": "translated",
             "value": "Guardar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
         }
       }
     },
@@ -12467,6 +13341,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar (⌘ S)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存（⌘ S）"
           }
         }
       }
@@ -12551,6 +13431,12 @@
             "state": "translated",
             "value": "Guardar tudo e sair"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて保存して終了"
+          }
         }
       }
     },
@@ -12634,6 +13520,12 @@
             "state": "translated",
             "value": "Guardar como"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別名で保存"
+          }
         }
       }
     },
@@ -12715,6 +13607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar como…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別名で保存…"
           }
         }
       }
@@ -12799,6 +13697,12 @@
             "state": "translated",
             "value": "Falha ao guardar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存に失敗しました"
+          }
         }
       }
     },
@@ -12880,6 +13784,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar e fechar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存して閉じる"
           }
         }
       }
@@ -12964,6 +13874,12 @@
             "state": "translated",
             "value": "Guardar como"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別名で保存"
+          }
         }
       }
     },
@@ -13046,6 +13962,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar ficheiro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを保存"
           }
         }
       }
@@ -13130,6 +14052,12 @@
             "state": "translated",
             "value": "Pesquisar"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索"
+          }
         }
       }
     },
@@ -13211,6 +14139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pesquisar em todos os ficheiros abertos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いているすべてのファイルを検索"
           }
         }
       }
@@ -13294,6 +14228,12 @@
             "state": "translated",
             "value": "Pesquisar em todos os ficheiros (⌘ ⇧ F)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルから検索（⌘ ⇧ F）"
+          }
         }
       }
     },
@@ -13375,6 +14315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pesquisar no ficheiro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル内を検索"
           }
         }
       }
@@ -13458,6 +14404,12 @@
             "state": "translated",
             "value": "Pesquisar no ficheiro (⌘ F)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル内を検索（⌘ F）"
+          }
         }
       }
     },
@@ -13539,6 +14491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "A pesquisar…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索中…"
           }
         }
       }
@@ -13623,6 +14581,12 @@
             "state": "translated",
             "value": "Definições"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
         }
       }
     },
@@ -13705,6 +14669,12 @@
             "state": "translated",
             "value": "Mostrar todos os ficheiros"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルを表示"
+          }
         }
       }
     },
@@ -13786,6 +14756,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar apenas ficheiros Markdown (⇧⌘.)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdownファイルのみ表示（⇧⌘.）"
           }
         }
       }
@@ -13870,6 +14846,12 @@
             "state": "translated",
             "value": "Mostrar todos os ficheiros"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルを表示"
+          }
         }
       }
     },
@@ -13951,6 +14933,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar todos os ficheiros (⇧⌘.)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルを表示（⇧⌘.）"
           }
         }
       }
@@ -14034,6 +15022,12 @@
             "state": "translated",
             "value": "A mostrar todos os ficheiros"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのファイルを表示中"
+          }
         }
       }
     },
@@ -14115,6 +15109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ordenar ficheiros"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを並べ替え"
           }
         }
       }
@@ -14199,6 +15199,12 @@
             "state": "translated",
             "value": "Dividido"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割"
+          }
         }
       }
     },
@@ -14280,6 +15286,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mudar modo de visualização (⌘ E)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示モードを切り替え（⌘ E）"
           }
         }
       }
@@ -14364,6 +15376,12 @@
             "state": "translated",
             "value": "Predefinição do sistema"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムのデフォルト"
+          }
         }
       }
     },
@@ -14446,6 +15464,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O comando `%@` foi instalado.\n\nUtilização:\n  markraw README.md\n  markraw caminho/para/pasta/\n  markraw ficheiro1.md ficheiro2.md"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`%@`コマンドをインストールしました。\n\n使い方：\n  markraw README.md\n  markraw path/to/folder/\n  markraw file1.md file2.md"
           }
         }
       }
@@ -14530,6 +15554,12 @@
             "state": "translated",
             "value": "O comando `%@` foi removido."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`%@`コマンドを削除しました。"
+          }
         }
       }
     },
@@ -14612,6 +15642,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O comando `%@` já está instalado em %@.\n\nUtilização:\n  markraw README.md\n  markraw docs/"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`%@`コマンドはすでに%@にインストールされています。\n\n使い方：\n  markraw README.md\n  markraw docs/"
           }
         }
       }
@@ -14696,6 +15732,12 @@
             "state": "translated",
             "value": "Tema usado ao exportar para PDF ou HTML. “Igual ao tema selecionado” segue o tema atual do Markdown."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDFまたはHTMLとして書き出すときに使用するテーマ。「選択中のテーマに合わせる」は現在のMarkdownテーマに従います。"
+          }
         }
       }
     },
@@ -14777,6 +15819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este ficheiro foi alterado no disco enquanto tinha edições não guardadas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未保存の編集がある間に、このファイルがディスク上で変更されました。"
           }
         }
       }
@@ -14860,6 +15908,12 @@
             "state": "translated",
             "value": "Este ficheiro tem alterações não guardadas. Pretende guardá-las antes de fechar?"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルには未保存の変更があります。閉じる前に保存しますか？"
+          }
         }
       }
     },
@@ -14941,6 +15995,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alternar modo de edição"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集モードを切り替え"
           }
         }
       }
@@ -15024,6 +16084,12 @@
             "state": "translated",
             "value": "Alternar ecrã inteiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルスクリーンを切り替え"
+          }
         }
       }
     },
@@ -15105,6 +16171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar/ocultar barra lateral"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーを切り替え"
           }
         }
       }
@@ -15189,6 +16261,12 @@
             "state": "translated",
             "value": "Mostrar/ocultar índice"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目次を切り替え"
+          }
         }
       }
     },
@@ -15270,6 +16348,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar/ocultar índice (⌘ ⇧ T)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目次を切り替え（⌘ ⇧ T）"
           }
         }
       }
@@ -15354,6 +16438,12 @@
             "state": "translated",
             "value": "Alternar modo de edição"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集モードを切り替え"
+          }
         }
       }
     },
@@ -15436,6 +16526,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alternar favorito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りを切り替え"
           }
         }
       }
@@ -15520,6 +16616,12 @@
             "state": "translated",
             "value": "Alternar ecrã inteiro"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルスクリーンを切り替え"
+          }
         }
       }
     },
@@ -15602,6 +16704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar/ocultar barra lateral"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーを切り替え"
           }
         }
       }
@@ -15686,6 +16794,12 @@
             "state": "translated",
             "value": "Anular"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消す"
+          }
         }
       }
     },
@@ -15767,6 +16881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desinstalar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストール"
           }
         }
       }
@@ -15851,6 +16971,12 @@
             "state": "translated",
             "value": "Desinstalado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストール完了"
+          }
         }
       }
     },
@@ -15934,6 +17060,12 @@
             "state": "translated",
             "value": "Alterações não guardadas"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未保存の変更"
+          }
         }
       }
     },
@@ -16016,6 +17148,12 @@
             "state": "translated",
             "value": "Guia do utilizador"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ユーザガイド"
+          }
         }
       }
     },
@@ -16097,6 +17235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versão %@ (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@（%@）"
           }
         }
       }
@@ -16181,6 +17325,12 @@
             "state": "translated",
             "value": "Visualização"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示"
+          }
         }
       }
     },
@@ -16262,6 +17412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver licença"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライセンスを表示"
           }
         }
       }
@@ -16345,6 +17501,12 @@
             "state": "translated",
             "value": "Modo de visualização"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示モード"
+          }
         }
       }
     },
@@ -16426,6 +17588,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver no GitHub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubで表示"
           }
         }
       }
@@ -16509,6 +17677,12 @@
             "state": "translated",
             "value": "`markraw` está instalado"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`markraw`はインストール済みです"
+          }
         }
       }
     },
@@ -16590,6 +17764,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "por"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成者："
           }
         }
       }
@@ -16678,6 +17858,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ou arraste e largue ficheiros aqui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "またはファイルをここにドラッグ＆ドロップ"
           }
         }
       }
