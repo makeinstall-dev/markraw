@@ -5,266 +5,291 @@ import SwiftUI
 @main
 struct MarkrawApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var appState = AppState()
+    // Shared across all windows so favorites stay in sync everywhere.
     @StateObject private var favoritesStore = FavoritesStore()
 
     var body: some Scene {
-        WindowGroup {
-            MainView()
-                .environmentObject(appState)
-                .environmentObject(favoritesStore)
-                .onAppear {
-                    appDelegate.appState = appState
-                    appState.startWatching()
-                    appState.restoreSession()
-                    handleLaunchArguments()
-                }
-                .onDisappear {
-                    appState.saveSession()
-                }
+        WindowGroup(id: "main") {
+            WindowRootView(favoritesStore: favoritesStore)
         }
         .windowStyle(.titleBar)
         .commands {
-            CommandGroup(replacing: .newItem) {
-                Button("New File...") { appState.newFile() }
-                    .keyboardShortcut("n")
-                Button("Open File...") { appState.openFilePanel() }
-                    .keyboardShortcut("o")
-                Button("Open Folder...") { appState.openFolderPanel() }
-                    .keyboardShortcut("o", modifiers: [.command, .shift])
-
-                Divider()
-
-                Button("Save") {
-                    appState.saveCurrentFile()
-                }
-                .keyboardShortcut("s")
-                .disabled(appState.selectedFileURL == nil || !appState.hasUnsavedChanges)
-
-                Button("Save As...") {
-                    appState.saveAsFile()
-                }
-                .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(appState.selectedFileURL == nil)
-
-                Divider()
-
-                Button("Export as PDF...") {
-                    appState.exportToPDF()
-                }
-                .keyboardShortcut("p", modifiers: [.command, .option])
-                .disabled(appState.selectedFileURL == nil)
-
-                Button("Export as HTML...") {
-                    appState.exportToHTML()
-                }
-                .disabled(appState.selectedFileURL == nil)
-
-                Divider()
-
-                Button(activeFileIsFavorite ? "Remove from Favorites" : "Add to Favorites") {
-                    if let url = appState.selectedFileURL { favoritesStore.toggle(url) }
-                }
-                .keyboardShortcut("d")
-                .disabled(appState.selectedFileURL == nil)
-            }
-            CommandGroup(after: .toolbar) {
-                Button("Refresh") { appState.refreshCurrentFile() }
-                    .keyboardShortcut("r")
-                    .disabled(appState.activeTab == nil)
-                Divider()
-                Button("Back") { appState.goBack() }
-                    .keyboardShortcut("[")
-                    .disabled(!appState.canGoBack)
-                Button("Forward") { appState.goForward() }
-                    .keyboardShortcut("]")
-                    .disabled(!appState.canGoForward)
-            }
-            // Undo/Redo: provided automatically by macOS in the Edit menu
-            // via the responder chain (NSTextView handles Cmd+Z / Cmd+Shift+Z)
-            CommandGroup(after: .textEditing) {
-                Button("Go to File...") {
-                    appState.showCommandPalette = true
-                }
-                .keyboardShortcut("p")
-
-                Button("Find in File...") {
-                    appState.focusInFileSearch = true
-                }
-                .keyboardShortcut("f")
-                // Only in preview: in edit/split the NSTextView keeps the native
-                // Cmd+F find bar (in-file search highlights the rendered preview).
-                .disabled(appState.selectedFileURL == nil || appState.viewMode != .preview)
-
-                Button("Find in All Files...") {
-                    appState.isSidebarVisible = true
-                    appState.activeSidebarPanel = .search
-                    appState.focusGlobalSearch = true
-                }
-                .keyboardShortcut("f", modifiers: [.command, .shift])
-
-                Button("Filter Files in Sidebar...") {
-                    appState.isSidebarVisible = true
-                    appState.activeSidebarPanel = .explorer
-                    appState.focusFileSearch = true
-                }
-                .keyboardShortcut("f", modifiers: [.command, .option])
-
-                Divider()
-
-                Button("Toggle Edit Mode") {
-                    appState.viewMode = appState.viewMode.next
-                }
-                .keyboardShortcut("e")
-                .disabled(appState.selectedFileURL == nil)
-            }
-            // Tab commands (Cmd+W handled by AppDelegate key monitor)
-            CommandGroup(before: .windowArrangement) {
-                Button("Next Tab") {
-                    appState.selectNextTab()
-                }
-                .keyboardShortcut(.tab, modifiers: [.control])
-                .disabled(appState.tabs.count <= 1)
-
-                Button("Previous Tab") {
-                    appState.selectPreviousTab()
-                }
-                .keyboardShortcut(.tab, modifiers: [.control, .shift])
-                .disabled(appState.tabs.count <= 1)
-
-                Divider()
-            }
-            CommandGroup(after: .sidebar) {
-                Button("Toggle Sidebar") {
-                    appState.isSidebarVisible.toggle()
-                }
-                .keyboardShortcut("b", modifiers: [.command])
-
-                Toggle("Show All Files", isOn: Binding(
-                    get: { appState.showAllFiles },
-                    set: { appState.setShowAllFiles($0) }
-                ))
-                .keyboardShortcut(".", modifiers: [.command, .shift])
-
-                Button("Toggle Table of Contents") {
-                    UserDefaults.standard.set(
-                        !UserDefaults.standard.bool(forKey: "showTOC"),
-                        forKey: "showTOC"
-                    )
-                }
-                .keyboardShortcut("t", modifiers: [.command, .shift])
-
-                Divider()
-
-                // Font size — acts on the active surface (preview in preview
-                // mode, otherwise the editor).
-                Button("Increase Font Size") { appState.increaseActiveFontSize() }
-                    .keyboardShortcut("+", modifiers: [.command])
-                    .disabled(appState.activeTab == nil)
-                Button("Decrease Font Size") { appState.decreaseActiveFontSize() }
-                    .keyboardShortcut("-", modifiers: [.command])
-                    .disabled(appState.activeTab == nil)
-                Button("Reset Zoom") { appState.resetActiveFontSize() }
-                    .keyboardShortcut("0", modifiers: [.command])
-                    .disabled(appState.activeTab == nil)
-
-                Divider()
-
-                Button("Toggle Full Screen") {
-                    NSApp.keyWindow?.toggleFullScreen(nil)
-                }
-                .keyboardShortcut(.return, modifiers: [.command, .shift])
-            }
-            CommandGroup(replacing: .help) {
-                Link("User Guide", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/docs/USER_GUIDE.md")!)
-                Button("Keyboard Shortcuts") {
-                    HelpWindow.showShortcuts()
-                }
-                Divider()
-                Link("Changelog", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/CHANGELOG.md")!)
-                Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markraw-app/issues")!)
-                Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
-            }
-            CommandGroup(replacing: .appInfo) {
-                Button("About Markraw") {
-                    AboutWindow.show()
-                }
-                Divider()
-                Button("Install Command Line Tool...") {
-                    CLIInstaller.install()
-                }
-            }
+            MarkrawCommands()
         }
 
         Settings {
             SettingsView()
         }
     }
+}
 
-    /// Whether the active tab's file is currently favorited — drives the
-    /// File-menu toggle title (Add/Remove from Favorites).
-    private var activeFileIsFavorite: Bool {
-        guard let url = appState.selectedFileURL else { return false }
-        return favoritesStore.isFavorite(url)
+// MARK: - Per-window root
+
+/// The content of each window. Each window owns its own ``AppState`` (an
+/// independent workspace: folders, tabs, selection, view mode) while sharing the
+/// app-wide ``FavoritesStore``. Registers with the ``WindowManager`` so global
+/// handlers can find the active window, and publishes its state to the menu
+/// commands via `focusedSceneObject`.
+struct WindowRootView: View {
+    @StateObject private var appState: AppState
+    private let favoritesStore: FavoritesStore
+
+    init(favoritesStore: FavoritesStore) {
+        self.favoritesStore = favoritesStore
+        _appState = StateObject(wrappedValue: AppState(favorites: favoritesStore))
     }
 
-    private func handleLaunchArguments() {
-        let args = CommandLine.arguments
-        guard args.count > 1 else { return }
-        let path = args[1]
-        let url = URL(fileURLWithPath: path)
-        appState.handleOpen(url: url)
+    var body: some View {
+        MainView()
+            .environmentObject(appState)
+            .environmentObject(favoritesStore)
+            .focusedSceneObject(appState)
+            .background(WindowActivationObserver { WindowManager.shared.setActive(appState) })
+            .onAppear {
+                WindowManager.shared.register(appState)
+                appState.startWatching()
+            }
+            .onDisappear {
+                WindowManager.shared.unregister(appState)
+                appState.stopFileWatchers()
+            }
     }
 }
 
-// MARK: - AppDelegate handles "open -a" and double-click events
+// MARK: - Menu commands
 
-class AppDelegate: NSObject, NSApplicationDelegate {
-    var appState: AppState? {
-        didSet {
-            if let appState, !pendingURLs.isEmpty {
-                for url in pendingURLs {
-                    appState.handleOpen(url: url)
-                }
-                pendingURLs.removeAll()
+/// All menu commands, targeting the focused window's ``AppState`` via
+/// `@FocusedObject` so they act on (and reflect the state of) the key window.
+/// When no window is focused the commands are disabled.
+struct MarkrawCommands: Commands {
+    @FocusedObject private var appState: AppState?
+    @Environment(\.openWindow) private var openWindow
+
+    private var hasFile: Bool { appState?.selectedFileURL != nil }
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Window") { openWindow(id: "main") }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+
+            Divider()
+
+            Button("New File...") { appState?.newFile() }
+                .keyboardShortcut("n")
+                .disabled(appState == nil)
+            Button("Open File...") { appState?.openFilePanel() }
+                .keyboardShortcut("o")
+                .disabled(appState == nil)
+            Button("Open Folder...") { appState?.openFolderPanel() }
+                .keyboardShortcut("o", modifiers: [.command, .shift])
+                .disabled(appState == nil)
+
+            Divider()
+
+            Button("Save") { appState?.saveCurrentFile() }
+                .keyboardShortcut("s")
+                .disabled(!hasFile || !(appState?.hasUnsavedChanges ?? false))
+
+            Button("Save As...") { appState?.saveAsFile() }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+                .disabled(!hasFile)
+
+            Divider()
+
+            Button("Export as PDF...") { appState?.exportToPDF() }
+                .keyboardShortcut("p", modifiers: [.command, .option])
+                .disabled(!hasFile)
+
+            Button("Export as HTML...") { appState?.exportToHTML() }
+                .disabled(!hasFile)
+
+            Divider()
+
+            Button(appState?.activeFileIsFavorite == true ? "Remove from Favorites" : "Add to Favorites") {
+                appState?.toggleActiveFavorite()
+            }
+            .keyboardShortcut("d")
+            .disabled(!hasFile)
+        }
+
+        CommandGroup(after: .toolbar) {
+            Button("Refresh") { appState?.refreshCurrentFile() }
+                .keyboardShortcut("r")
+                .disabled(appState?.activeTab == nil)
+            Divider()
+            Button("Back") { appState?.goBack() }
+                .keyboardShortcut("[")
+                .disabled(!(appState?.canGoBack ?? false))
+            Button("Forward") { appState?.goForward() }
+                .keyboardShortcut("]")
+                .disabled(!(appState?.canGoForward ?? false))
+        }
+
+        // Undo/Redo: provided automatically by macOS in the Edit menu via the
+        // responder chain (NSTextView handles Cmd+Z / Cmd+Shift+Z).
+        CommandGroup(after: .textEditing) {
+            Button("Go to File...") { appState?.showCommandPalette = true }
+                .keyboardShortcut("p")
+                .disabled(appState == nil)
+
+            Button("Find in File...") { appState?.focusInFileSearch = true }
+                .keyboardShortcut("f")
+                // Only in preview: edit/split keep the native NSTextView find bar.
+                .disabled(!hasFile || appState?.viewMode != .preview)
+
+            Button("Find in All Files...") {
+                appState?.isSidebarVisible = true
+                appState?.activeSidebarPanel = .search
+                appState?.focusGlobalSearch = true
+            }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
+            .disabled(appState == nil)
+
+            Button("Filter Files in Sidebar...") {
+                appState?.isSidebarVisible = true
+                appState?.activeSidebarPanel = .explorer
+                appState?.focusFileSearch = true
+            }
+            .keyboardShortcut("f", modifiers: [.command, .option])
+            .disabled(appState == nil)
+
+            Divider()
+
+            Button("Toggle Edit Mode") {
+                if let appState { appState.viewMode = appState.viewMode.next }
+            }
+            .keyboardShortcut("e")
+            .disabled(!hasFile)
+        }
+
+        CommandGroup(before: .windowArrangement) {
+            Button("Next Tab") { appState?.selectNextTab() }
+                .keyboardShortcut(.tab, modifiers: [.control])
+                .disabled((appState?.tabs.count ?? 0) <= 1)
+
+            Button("Previous Tab") { appState?.selectPreviousTab() }
+                .keyboardShortcut(.tab, modifiers: [.control, .shift])
+                .disabled((appState?.tabs.count ?? 0) <= 1)
+
+            Divider()
+        }
+
+        CommandGroup(after: .sidebar) {
+            Button("Toggle Sidebar") { appState?.isSidebarVisible.toggle() }
+                .keyboardShortcut("b", modifiers: [.command])
+                .disabled(appState == nil)
+
+            Toggle("Show All Files", isOn: Binding(
+                get: { appState?.showAllFiles ?? false },
+                set: { appState?.setShowAllFiles($0) }
+            ))
+            .keyboardShortcut(".", modifiers: [.command, .shift])
+            .disabled(appState == nil)
+
+            Button("Toggle Table of Contents") {
+                UserDefaults.standard.set(
+                    !UserDefaults.standard.bool(forKey: "showTOC"),
+                    forKey: "showTOC"
+                )
+            }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+
+            Divider()
+
+            // Font size — acts on the active surface (preview in preview mode,
+            // otherwise the editor).
+            Button("Increase Font Size") { appState?.increaseActiveFontSize() }
+                .keyboardShortcut("+", modifiers: [.command])
+                .disabled(appState?.activeTab == nil)
+            Button("Decrease Font Size") { appState?.decreaseActiveFontSize() }
+                .keyboardShortcut("-", modifiers: [.command])
+                .disabled(appState?.activeTab == nil)
+            Button("Reset Zoom") { appState?.resetActiveFontSize() }
+                .keyboardShortcut("0", modifiers: [.command])
+                .disabled(appState?.activeTab == nil)
+
+            Divider()
+
+            Button("Toggle Full Screen") {
+                NSApp.keyWindow?.toggleFullScreen(nil)
+            }
+            .keyboardShortcut(.return, modifiers: [.command, .shift])
+        }
+
+        CommandGroup(replacing: .help) {
+            Link("User Guide", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/docs/USER_GUIDE.md")!)
+            Button("Keyboard Shortcuts") {
+                HelpWindow.showShortcuts()
+            }
+            Divider()
+            Link("Changelog", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/CHANGELOG.md")!)
+            Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markraw-app/issues")!)
+            Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
+        }
+
+        CommandGroup(replacing: .appInfo) {
+            Button("About Markraw") {
+                AboutWindow.show()
+            }
+            Divider()
+            Button("Install Command Line Tool...") {
+                CLIInstaller.install()
             }
         }
     }
-    private var pendingURLs: [URL] = []
+}
+
+// MARK: - AppDelegate handles "open -a", double-click, and launch events
+
+class AppDelegate: NSObject, NSApplicationDelegate {
     private var keyMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Intercept Cmd+W: close tab first, close window only when no tabs remain
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        // A file path passed directly on the command line (e.g. launching the
+        // binary with an argument). `open -a` / double-clicks come through
+        // application(_:open:) instead.
+        let args = CommandLine.arguments
+        if args.count > 1 {
+            WindowManager.shared.open(URL(fileURLWithPath: args[1]))
+        }
+
+        // Intercept Cmd+W: close the active tab in the key window first; close
+        // the window only when that window has no tabs left.
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard event.modifierFlags.contains(.command),
                   !event.modifierFlags.contains(.shift),
                   event.charactersIgnoringModifiers == "w" else { return event }
 
-            guard let appState = self?.appState else { return event }
+            guard let appState = WindowManager.shared.activeState else { return event }
 
             if appState.activeTab != nil {
                 appState.closeActiveTab()
-                return nil // consume event — don't close window
+                return nil // consume — don't close the window
             }
 
-            return event // no tabs — let system close the window
+            return event // no tabs — let the system close the window
         }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            if let appState {
-                appState.handleOpen(url: url)
-            } else {
-                pendingURLs.append(url)
-            }
+            WindowManager.shared.open(url)
         }
     }
 
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let appState else { return .terminateNow }
+    /// Only let AppKit spawn a window on reactivation when none are visible
+    /// (e.g. all windows closed, then the Dock icon is clicked or a file is
+    /// opened). When windows already exist, return false so reactivation does
+    /// NOT create an extra window — opened files route into the front window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        !flag
+    }
 
-        let unsavedTabs = appState.tabs.filter { $0.content != $0.contentOnDisk }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // Aggregate unsaved tabs across every open window.
+        let unsavedTabs = WindowManager.shared.states.flatMap { state in
+            state.tabs.filter { $0.content != $0.contentOnDisk }
+        }
         guard !unsavedTabs.isEmpty else { return .terminateNow }
 
         let count = unsavedTabs.count
@@ -295,9 +320,5 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         default:
             return .terminateCancel
         }
-    }
-
-    func applicationWillTerminate(_ notification: Notification) {
-        appState?.saveSession()
     }
 }

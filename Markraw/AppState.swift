@@ -18,26 +18,45 @@ class AppState: ObservableObject {
     let settings: SettingsStore
     let workspace: WorkspaceStore
     let tabStore: TabStore
+    /// Shared across windows so favorites stay in sync; injected by the app.
+    let favorites: FavoritesStore
     private var storeObservers = Set<AnyCancellable>()
 
     init(fileSystem: FileSystemClient = LiveFileSystem(),
          dialogs: DialogService = LiveDialogService(),
          pdfRenderer: PDFRenderer = LiveWebViewPDFRenderer(),
          settings: SettingsStore = SettingsStore(),
+         favorites: FavoritesStore = FavoritesStore(),
          workspace: WorkspaceStore? = nil) {
         self.fs = fileSystem
         self.dialogs = dialogs
         self.pdfRenderer = pdfRenderer
         self.settings = settings
+        self.favorites = favorites
         self.workspace = workspace ?? WorkspaceStore(settings: settings)
         self.tabStore = TabStore(fs: fileSystem)
         // Re-publish store changes so views observing AppState update.
         for publisher in [self.settings.objectWillChange,
                           self.workspace.objectWillChange,
-                          self.tabStore.objectWillChange] {
+                          self.tabStore.objectWillChange,
+                          self.favorites.objectWillChange] {
             publisher.sink { [weak self] _ in self?.objectWillChange.send() }
                 .store(in: &storeObservers)
         }
+    }
+
+    // MARK: - Favorites (active file)
+
+    /// Whether the active tab's file is favorited — drives the File-menu toggle.
+    var activeFileIsFavorite: Bool {
+        guard let url = selectedFileURL else { return false }
+        return favorites.isFavorite(url)
+    }
+
+    /// Toggle the active file's favorite state.
+    func toggleActiveFavorite() {
+        guard let url = selectedFileURL else { return }
+        favorites.toggle(url)
     }
 
     /// Workspace data — delegated to `workspace` (views observe AppState, which
