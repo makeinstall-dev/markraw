@@ -17,8 +17,46 @@ protocol DialogService {
     func presentError(title: String, message: String)
 }
 
+/// Remembers the last-used directory per panel purpose, so open panels reopen
+/// where you last opened and save/export panels reopen where you last saved —
+/// independently (AppKit's built-in memory is a single shared location, which
+/// makes the two interfere). Pure and testable: directory existence is injected.
+struct PanelDirectoryMemory {
+    /// The two memories: `open` for open panels, `save` for every save/export
+    /// panel (Save As, New File, Export PDF/HTML).
+    enum Bucket: String {
+        case open = "lastOpenDirectory"
+        case save = "lastSaveDirectory"
+    }
+
+    let defaults: UserDefaults
+    /// Returns whether a path is an existing directory. Injected for tests.
+    var directoryExists: (String) -> Bool = { path in
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && isDir.boolValue
+    }
+
+    /// The remembered directory for `bucket`, or nil if unset or no longer a
+    /// directory (e.g. it was deleted), in which case the panel uses its default.
+    func directory(for bucket: Bucket) -> URL? {
+        guard let path = defaults.string(forKey: bucket.rawValue), directoryExists(path) else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
+    /// Remember `url`'s containing directory for `bucket`.
+    func remember(_ url: URL, for bucket: Bucket) {
+        defaults.set(url.deletingLastPathComponent().path, forKey: bucket.rawValue)
+    }
+}
+
 /// Production implementation backed by `NSOpenPanel` / `NSSavePanel` / `NSAlert`.
 struct LiveDialogService: DialogService {
+
+    private let memory: PanelDirectoryMemory
+
+    init(defaults: UserDefaults = .standard) {
+        self.memory = PanelDirectoryMemory(defaults: defaults)
+    }
 
     private var markdownType: UTType? { UTType(filenameExtension: "md") }
 
@@ -28,7 +66,9 @@ struct LiveDialogService: DialogService {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
         if let mdType = markdownType { panel.allowedContentTypes = [mdType] }
+        if let dir = memory.directory(for: .open) { panel.directoryURL = dir }
         guard panel.runModal() == .OK else { return [] }
+        if let first = panel.urls.first { memory.remember(first, for: .open) }
         return panel.urls
     }
 
@@ -37,7 +77,9 @@ struct LiveDialogService: DialogService {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
+        if let dir = memory.directory(for: .open) { panel.directoryURL = dir }
         guard panel.runModal() == .OK else { return [] }
+        if let first = panel.urls.first { memory.remember(first, for: .open) }
         return panel.urls
     }
 
@@ -46,7 +88,9 @@ struct LiveDialogService: DialogService {
         panel.title = title
         panel.nameFieldStringValue = suggestedName
         if let mdType = markdownType { panel.allowedContentTypes = [mdType] }
+        if let dir = memory.directory(for: .save) { panel.directoryURL = dir }
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        memory.remember(url, for: .save)
         return url
     }
 
@@ -55,7 +99,9 @@ struct LiveDialogService: DialogService {
         panel.title = String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.pdf]
+        if let dir = memory.directory(for: .save) { panel.directoryURL = dir }
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        memory.remember(url, for: .save)
         return url
     }
 
@@ -64,7 +110,9 @@ struct LiveDialogService: DialogService {
         panel.title = String(localized: "Export as HTML", comment: "Save panel title when exporting the current document to HTML")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.html]
+        if let dir = memory.directory(for: .save) { panel.directoryURL = dir }
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        memory.remember(url, for: .save)
         return url
     }
 

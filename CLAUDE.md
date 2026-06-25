@@ -73,7 +73,7 @@ Markraw/
 │   ├── WorkspaceStore.swift         # Open folders + standalone files + folder scanning (ObservableObject)
 │   └── TabStore.swift               # Tabs array, active selection, open/close/cycle, per-tab observation
 ├── Services/
-│   ├── DialogService.swift          # Protocol + LiveDialogService (NSOpenPanel/NSSavePanel/NSAlert, incl. choosePDFSaveURL/chooseHTMLSaveURL) — keeps modals out of AppState
+│   ├── DialogService.swift          # Protocol + LiveDialogService (NSOpenPanel/NSSavePanel/NSAlert; PanelDirectoryMemory remembers last open vs. save dir separately) — keeps modals out of AppState
 │   ├── FileWatcherService.swift     # FSEvents wrapper with debounced onChange (deinit-safe), extracted from AppState
 │   ├── FileSearchService.swift      # Async file content search across all open folders (cancellable Task)
 │   ├── PDFRenderer.swift            # PDF export seam: protocol + LiveWebViewPDFRenderer (off-screen WKWebView.createPDF)
@@ -123,11 +123,12 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 201 tests
+MarkrawTests/                        # 206 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
 ├── AppStatePDFExportTests.swift     # PDF + HTML export orchestration via fake PDFRenderer + DialogService
 ├── ImageInlinerTests.swift          # Local images → base64 data: URIs (remote/data/missing left as-is)
+├── PanelDirectoryMemoryTests.swift  # Open/save panels remember their last directory independently
 ├── ExportThemeTests.swift        # ExportTheme resolution + SettingsStore persistence
 ├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
 ├── SettingsStoreTests.swift / WorkspaceStoreTests.swift / TabStoreTests.swift   # Per-store tests
@@ -157,7 +158,7 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 201 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 206 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
