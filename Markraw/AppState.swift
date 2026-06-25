@@ -568,8 +568,8 @@ class AppState: ObservableObject {
     /// Theme colors used when rendering the PDF. Resolved from the dedicated PDF
     /// export theme setting (independent of the on-screen preview) — either the
     /// currently selected markdown theme or a fixed one.
-    func resolvedPDFExportColors() -> ThemeColors {
-        settings.pdfExportTheme.resolvedColors(markdownTheme: settings.markdownTheme, appIsDark: appIsDark)
+    func resolvedExportColors() -> ThemeColors {
+        settings.exportTheme.resolvedColors(markdownTheme: settings.markdownTheme, appIsDark: appIsDark)
     }
 
     /// Export the active document to a PDF the user picks. Renders the markdown
@@ -582,7 +582,7 @@ class AppState: ObservableObject {
 
         guard let destination = dialogs.choosePDFSaveURL(suggestedName: suggestedName) else { return }
 
-        let colors = resolvedPDFExportColors()
+        let colors = resolvedExportColors()
         let width = settings.contentMaxWidth > 0 ? settings.contentMaxWidth : SettingsStore.defaultContentMaxWidth
         let html = HTMLRenderer.page(
             markdown: tab.content,

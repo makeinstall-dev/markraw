@@ -21,7 +21,7 @@ final class SettingsStore: ObservableObject {
         static let markdownTheme = "markdownTheme"
         static let contentMaxWidth = "contentMaxWidth"
         static let imageMaxWidth = "imageMaxWidth"
-        static let pdfExportTheme = "pdfExportTheme"
+        static let exportTheme = "exportTheme"
     }
 
     /// Defaults must match the `@AppStorage` defaults declared in the views so
@@ -105,8 +105,8 @@ final class SettingsStore: ObservableObject {
 
     /// Theme used when exporting to PDF. Defaults to following the selected
     /// markdown theme.
-    var pdfExportTheme: PDFExportTheme {
-        get { PDFExportTheme(rawValue: defaults.string(forKey: Key.pdfExportTheme) ?? PDFExportTheme.matchSelected.rawValue) ?? .matchSelected }
-        set { objectWillChange.send(); defaults.set(newValue.rawValue, forKey: Key.pdfExportTheme) }
+    var exportTheme: ExportTheme {
+        get { ExportTheme(rawValue: defaults.string(forKey: Key.exportTheme) ?? ExportTheme.matchSelected.rawValue) ?? .matchSelected }
+        set { objectWillChange.send(); defaults.set(newValue.rawValue, forKey: Key.exportTheme) }
     }
 }
