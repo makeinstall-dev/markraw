@@ -40,11 +40,21 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
     case dracula = "dracula"
     case nord = "nord"
     case oneDark = "one-dark"
+    case oneLight = "one-light"
     case monokai = "monokai"
     case catppuccinLatte = "catppuccin-latte"
+    case catppuccinFrappe = "catppuccin-frappe"
+    case catppuccinMacchiato = "catppuccin-macchiato"
     case catppuccinMocha = "catppuccin-mocha"
     case tokyoNight = "tokyo-night"
     case rosePine = "rose-pine"
+    case gruvboxDark = "gruvbox-dark"
+    case gruvboxLight = "gruvbox-light"
+    case everforestDark = "everforest-dark"
+    case everforestLight = "everforest-light"
+    case kanagawa = "kanagawa"
+    case ayuMirage = "ayu-mirage"
+    case ayuLight = "ayu-light"
 
     var id: String { rawValue }
 
@@ -59,24 +69,39 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
         case .dracula: return "Dracula"
         case .nord: return "Nord"
         case .oneDark: return "One Dark"
+        case .oneLight: return "One Light"
         case .monokai: return "Monokai"
         case .catppuccinLatte: return "Catppuccin Latte"
+        case .catppuccinFrappe: return "Catppuccin Frappé"
+        case .catppuccinMacchiato: return "Catppuccin Macchiato"
         case .catppuccinMocha: return "Catppuccin Mocha"
         case .tokyoNight: return "Tokyo Night"
         case .rosePine: return "Rosé Pine"
+        case .gruvboxDark: return "Gruvbox Dark"
+        case .gruvboxLight: return "Gruvbox Light"
+        case .everforestDark: return "Everforest Dark"
+        case .everforestLight: return "Everforest Light"
+        case .kanagawa: return "Kanagawa"
+        case .ayuMirage: return "Ayu Mirage"
+        case .ayuLight: return "Ayu Light"
         }
     }
 
     var isDark: Bool {
         switch self {
-        case .auto, .githubLight, .solarizedLight, .catppuccinLatte: return false
+        case .auto, .githubLight, .solarizedLight, .catppuccinLatte,
+             .oneLight, .gruvboxLight, .everforestLight, .ayuLight: return false
         default: return true
         }
     }
 
     func resolved(appIsDark: Bool) -> MarkdownTheme {
         if self == .auto {
-            return appIsDark ? .githubDark : .githubLight
+            // Dark mode uses GitHub Dimmed (#22272e) rather than GitHub Dark
+            // (#0d1117): its medium-gray background sits closer to the native
+            // macOS dark window chrome, so the rendered content doesn't read as
+            // a near-black panel against a lighter app window.
+            return appIsDark ? .githubDimmed : .githubLight
         }
         return self
     }
@@ -214,6 +239,106 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
                 syntax: .init(base: "#e0def4", comment: "#6e6a86", keyword: "#c4a7e7",
                               string: "#f6c177", number: "#ebbcba", function: "#9ccfd8",
                               tag: "#eb6f92", link: "#9ccfd8")
+            )
+
+        case .oneLight:
+            return ThemeColors(
+                background: "#fafafa", foreground: "#383a42",
+                codeBg: "#f0f0f0", inlineCodeBg: "#e5e5e6", hljsBg: "#f0f0f0",
+                colorMode: "light",
+                syntax: .init(base: "#383a42", comment: "#a0a1a7", keyword: "#a626a4",
+                              string: "#50a14f", number: "#986801", function: "#4078f2",
+                              tag: "#e45649", link: "#4078f2")
+            )
+
+        case .catppuccinFrappe:
+            return ThemeColors(
+                background: "#303446", foreground: "#c6d0f5",
+                codeBg: "#414559", inlineCodeBg: "#51576d", hljsBg: "#414559",
+                colorMode: "dark",
+                syntax: .init(base: "#c6d0f5", comment: "#737994", keyword: "#ca9ee6",
+                              string: "#a6d189", number: "#ef9f76", function: "#8caaee",
+                              tag: "#e78284", link: "#8caaee")
+            )
+
+        case .catppuccinMacchiato:
+            return ThemeColors(
+                background: "#24273a", foreground: "#cad3f5",
+                codeBg: "#363a4f", inlineCodeBg: "#494d64", hljsBg: "#363a4f",
+                colorMode: "dark",
+                syntax: .init(base: "#cad3f5", comment: "#6e738d", keyword: "#c6a0f6",
+                              string: "#a6da95", number: "#f5a97f", function: "#8aadf4",
+                              tag: "#ed8796", link: "#8aadf4")
+            )
+
+        case .gruvboxDark:
+            return ThemeColors(
+                background: "#282828", foreground: "#ebdbb2",
+                codeBg: "#3c3836", inlineCodeBg: "#504945", hljsBg: "#3c3836",
+                colorMode: "dark",
+                syntax: .init(base: "#ebdbb2", comment: "#928374", keyword: "#fb4934",
+                              string: "#b8bb26", number: "#d3869b", function: "#8ec07c",
+                              tag: "#fabd2f", link: "#83a598")
+            )
+
+        case .gruvboxLight:
+            return ThemeColors(
+                background: "#fbf1c7", foreground: "#3c3836",
+                codeBg: "#ebdbb2", inlineCodeBg: "#d5c4a1", hljsBg: "#ebdbb2",
+                colorMode: "light",
+                syntax: .init(base: "#3c3836", comment: "#7c6f64", keyword: "#9d0006",
+                              string: "#79740e", number: "#8f3f71", function: "#427b58",
+                              tag: "#b57614", link: "#076678")
+            )
+
+        case .everforestDark:
+            return ThemeColors(
+                background: "#2d353b", foreground: "#d3c6aa",
+                codeBg: "#343f44", inlineCodeBg: "#3d484d", hljsBg: "#343f44",
+                colorMode: "dark",
+                syntax: .init(base: "#d3c6aa", comment: "#859289", keyword: "#e67e80",
+                              string: "#a7c080", number: "#d699b6", function: "#83c092",
+                              tag: "#dbbc7f", link: "#7fbbb3")
+            )
+
+        case .everforestLight:
+            return ThemeColors(
+                background: "#fdf6e3", foreground: "#5c6a72",
+                codeBg: "#f4f0d9", inlineCodeBg: "#efebd4", hljsBg: "#f4f0d9",
+                colorMode: "light",
+                syntax: .init(base: "#5c6a72", comment: "#939f91", keyword: "#f85552",
+                              string: "#8da101", number: "#df69ba", function: "#35a77c",
+                              tag: "#dfa000", link: "#3a94c5")
+            )
+
+        case .kanagawa:
+            return ThemeColors(
+                background: "#1f1f28", foreground: "#dcd7ba",
+                codeBg: "#2a2a37", inlineCodeBg: "#363646", hljsBg: "#2a2a37",
+                colorMode: "dark",
+                syntax: .init(base: "#dcd7ba", comment: "#727169", keyword: "#957fb8",
+                              string: "#98bb6c", number: "#d27e99", function: "#7e9cd8",
+                              tag: "#e46876", link: "#7fb4ca")
+            )
+
+        case .ayuMirage:
+            return ThemeColors(
+                background: "#1f2430", foreground: "#cccac2",
+                codeBg: "#232834", inlineCodeBg: "#2d3640", hljsBg: "#232834",
+                colorMode: "dark",
+                syntax: .init(base: "#cccac2", comment: "#5c6773", keyword: "#ffa759",
+                              string: "#d5ff80", number: "#dfbfff", function: "#ffd173",
+                              tag: "#5ccfe6", link: "#73d0ff")
+            )
+
+        case .ayuLight:
+            return ThemeColors(
+                background: "#fafafa", foreground: "#5c6166",
+                codeBg: "#f3f4f5", inlineCodeBg: "#eaedf0", hljsBg: "#f3f4f5",
+                colorMode: "light",
+                syntax: .init(base: "#5c6166", comment: "#787b80", keyword: "#fa8d3e",
+                              string: "#86b300", number: "#a37acc", function: "#f2ae49",
+                              tag: "#55b4d4", link: "#399ee6")
             )
         }
     }
