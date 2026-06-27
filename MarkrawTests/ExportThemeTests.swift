@@ -47,7 +47,7 @@ final class ExportThemeTests: XCTestCase {
     func testMatchSelectedWithAutoFollowsAppIsDark() {
         let dark = ExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: true)
         let light = ExportTheme.matchSelected.resolvedColors(markdownTheme: .auto, appIsDark: false)
-        XCTAssertEqual(dark.background, MarkdownTheme.githubDark.colors.background)
+        XCTAssertEqual(dark.background, MarkdownTheme.githubDimmed.colors.background)
         XCTAssertEqual(light.background, MarkdownTheme.githubLight.colors.background)
     }
 
