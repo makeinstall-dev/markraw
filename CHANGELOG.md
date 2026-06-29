@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-06-29
+
+### Features
+
+- **theme:** match macOS dark mode and add popular themes
+- **window:** support multiple independent windows
+- **i18n:** add Japanese (ja) translation
+- **dialogs:** remember last open and save directories separately
+- **export:** add self-contained Export as HTML
+- **export:** add a separate PDF export theme setting
+- **export:** add Export as PDF for the active document
+
+### Bug Fixes
+
+- **export:** pin export web view appearance to the theme
+
+### Internal improvements
+
+- **export:** rename PDFExportTheme to ExportTheme
+- docs,i18n: localize PDF export strings and sync CLAUDE.md
+- **webview:** extract shared HTMLRenderer from MarkdownWebView
+
+
 ## [1.2.0] - 2026-06-23
 
 ### Features
