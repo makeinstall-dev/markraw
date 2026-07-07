@@ -172,6 +172,11 @@ class AppState: ObservableObject {
         set { activeTab?.scrollToAnchor = newValue }
     }
 
+    var pendingScrollText: String? {
+        get { activeTab?.pendingScrollText }
+        set { activeTab?.pendingScrollText = newValue }
+    }
+
     var webView: WKWebView? {
         get { activeTab?.webView }
         set { activeTab?.webView = newValue }

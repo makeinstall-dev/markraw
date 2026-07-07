@@ -135,27 +135,15 @@ struct GlobalSearchView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(searchService.results) { result in
                     SearchResultFileSection(result: result) { url, lineContent in
+                        // Open the file, then hand the matched line to the preview
+                        // as a scroll target. The preview applies it once the page
+                        // has rendered (via WKWebView didFinish), so it no longer
+                        // races a fixed delay. The rendered preview is where the
+                        // term is shown, so surface it if we're in edit-only mode.
+                        if appState.viewMode == .edit { appState.viewMode = .preview }
                         appState.selectFile(url)
-                        // Scroll to the matching line after a brief delay (file needs to load)
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            let escaped = lineContent
-                                .replacingOccurrences(of: "\\", with: "\\\\")
-                                .replacingOccurrences(of: "'", with: "\\'")
-                                .replacingOccurrences(of: "\n", with: "")
-                                .trimmingCharacters(in: .whitespaces)
-                            let js = """
-                            (function() {
-                                var walker = document.createTreeWalker(document.getElementById('content'), NodeFilter.SHOW_TEXT);
-                                while (walker.nextNode()) {
-                                    if (walker.currentNode.textContent.includes('\(escaped.prefix(60))')) {
-                                        walker.currentNode.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                        break;
-                                    }
-                                }
-                            })();
-                            """
-                            appState.webView?.evaluateJavaScript(js) { _, _ in }
-                        }
+                        let target = lineContent.trimmingCharacters(in: .whitespacesAndNewlines)
+                        appState.pendingScrollText = target.isEmpty ? nil : target
                     }
                 }
             }

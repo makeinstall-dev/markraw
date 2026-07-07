@@ -21,11 +21,15 @@ struct MarkdownPreviewView: View {
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
             fontSize: previewFontSize,
+            scrollToText: appState.pendingScrollText,
             onLocalMdLink: { relativePath in
                 appState.navigateToLocalMdFile(relativePath: relativePath)
             },
             onWebViewReady: { webView in
                 appState.webView = webView
+            },
+            onScrollConsumed: {
+                appState.pendingScrollText = nil
             }
         )
         .onChange(of: appState.scrollToAnchor) { anchor in
