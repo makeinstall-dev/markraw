@@ -14,6 +14,10 @@ class TabState: ObservableObject, Identifiable, Hashable {
     @Published var backStack: [URL] = []
     @Published var forwardStack: [URL] = []
     @Published var scrollToAnchor: String?
+    /// A line of text to scroll to (and briefly flash) in the rendered preview
+    /// once it finishes loading — set when a global-search result is clicked.
+    /// Cleared by the preview after it has been applied.
+    @Published var pendingScrollText: String?
     @Published var tableOfContents: [TOCItem] = []
     /// True when the file changed on disk while this tab has unsaved edits, so
     /// the two versions have diverged and the user must resolve the conflict.

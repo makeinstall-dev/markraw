@@ -164,6 +164,14 @@ enum HTMLRenderer {
                 mark.search-hl.active {
                     background-color: \(activeHighlight);
                 }
+                @keyframes search-flash {
+                    0%   { background-color: \(activeHighlight); }
+                    100% { background-color: transparent; }
+                }
+                .search-flash {
+                    animation: search-flash 1.4s ease-out;
+                    border-radius: 3px;
+                }
                 \(c.colorMode == "dark" ? """
                 .markdown-body a { color: \(c.syntax.link); }
                 .markdown-body h1, .markdown-body h2 {
@@ -294,6 +302,45 @@ enum HTMLRenderer {
                     activeMatchIndex = (activeMatchIndex - 1 + searchMatches.length) % searchMatches.length;
                     searchMatches[activeMatchIndex].classList.add('active');
                     searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                // Strip the markdown syntax that never appears in rendered text
+                // (heading/list/quote markers, emphasis/code markers, link URLs)
+                // and collapse whitespace, so a raw source line can be matched
+                // against the rendered DOM text.
+                function normalizeForMatch(s) {
+                    return s.toLowerCase()
+                        .replace(/!?\\[([^\\]]*)\\]\\([^)]*\\)/g, '$1') // [text](url) / ![alt](url) -> text/alt
+                        .replace(/^\\s*(?:[>#*+\\-]\\s*|\\d+\\.\\s+)+/, '') // leading heading/quote/list markers
+                        .replace(/[*_`~]/g, '')                       // inline emphasis / code markers
+                        .replace(/\\s+/g, ' ')
+                        .trim();
+                }
+
+                // Scroll to the first rendered block whose text contains the
+                // given source line (used when a global-search result is
+                // clicked). We test block elements rather than raw text nodes so
+                // a line broken up by inline formatting (bold/links/code) still
+                // matches via the block's aggregate textContent. Matching is
+                // markdown-normalized and case-insensitive; the block is centered
+                // and briefly flashed to draw the eye.
+                function scrollToText(text) {
+                    const needle = normalizeForMatch(text || '');
+                    if (!needle) return;
+                    const content = document.getElementById('content');
+                    const blocks = content.querySelectorAll(
+                        'p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th, dt, dd');
+                    for (const el of blocks) {
+                        const elText = el.textContent.toLowerCase().replace(/\\s+/g, ' ').trim();
+                        if (elText.includes(needle)) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            el.classList.remove('search-flash');
+                            // Force reflow so re-adding the class restarts the animation.
+                            void el.offsetWidth;
+                            el.classList.add('search-flash');
+                            return;
+                        }
+                    }
                 }
             </script>
         </body>

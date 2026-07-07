@@ -16,8 +16,13 @@ struct MarkdownWebView: NSViewRepresentable {
     var contentMaxWidth: Double = 980
     var imageMaxWidth: Double = 100
     var fontSize: Double = 16
+    /// A line of text to scroll to (and flash) once the page renders — set when
+    /// a global-search result is clicked. Applied on load, then cleared via
+    /// `onScrollConsumed` so a later reload (theme change etc.) won't re-scroll.
+    var scrollToText: String?
     var onLocalMdLink: ((String) -> Void)?
     var onWebViewReady: ((WKWebView) -> Void)?
+    var onScrollConsumed: (() -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -79,6 +84,7 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.tempFileToClean = tempFile
             coordinator.currentFontSize = fontSize
             coordinator.pendingSearch = searchQuery
+            coordinator.pendingScroll = scrollToText ?? ""
         } else if contentChanged {
             // Fast path: just update the markdown content via JavaScript
             coordinator.currentMarkdown = markdown
@@ -95,6 +101,10 @@ struct MarkdownWebView: NSViewRepresentable {
             webView.evaluateJavaScript("setBaseFontSize(\(Int(fontSize)))") { _, _ in }
         } else if searchQuery != coordinator.currentSearch {
             coordinator.runSearch(searchQuery, in: webView)
+        } else if let text = scrollToText, !text.isEmpty {
+            // File already loaded (e.g. clicking a result in the active tab):
+            // scroll now instead of waiting for a page load that won't happen.
+            coordinator.runScroll(text, in: webView)
         }
     }
 
@@ -111,6 +121,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentFilePath = ""
         var currentSearch = ""
         var pendingSearch = ""
+        var pendingScroll = ""
         var currentFontSize: Double = 16
         var templateLoaded = false
         var tempFileToClean: URL?
@@ -198,6 +209,10 @@ struct MarkdownWebView: NSViewRepresentable {
             if !pendingSearch.isEmpty {
                 runSearch(pendingSearch, in: webView)
             }
+            if !pendingScroll.isEmpty {
+                runScroll(pendingScroll, in: webView)
+                pendingScroll = ""
+            }
             if let tempFile = tempFileToClean {
                 try? FileManager.default.removeItem(at: tempFile)
                 tempFileToClean = nil
@@ -213,6 +228,20 @@ struct MarkdownWebView: NSViewRepresentable {
                     .replacingOccurrences(of: "\\", with: "\\\\")
                     .replacingOccurrences(of: "'", with: "\\'")
                 webView.evaluateJavaScript("searchInPage('\(escaped)')") { _, _ in }
+            }
+        }
+
+        /// Scroll the rendered preview to the line of text from a clicked
+        /// global-search result, then tell the owner it's been applied so the
+        /// pending target is cleared (a later reload must not re-scroll).
+        func runScroll(_ text: String, in webView: WKWebView) {
+            guard !text.isEmpty else { return }
+            let escaped = text
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "'", with: "\\'")
+            webView.evaluateJavaScript("scrollToText('\(escaped)')") { _, _ in }
+            DispatchQueue.main.async { [weak self] in
+                self?.parent.onScrollConsumed?()
             }
         }
     }
