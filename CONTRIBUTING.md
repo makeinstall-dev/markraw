@@ -16,36 +16,37 @@ Thanks for your interest in contributing! This guide will help you get set up an
 1. **Clone the repo:**
    ```bash
    git clone https://github.com/carlosrberto/markraw-app.git
-   cd markdown-viewer
+   cd markraw-app
    ```
 
-2. **Generate the Xcode project:**
+2. **Run first-time setup** (installs xcodegen + git hooks, generates the Xcode project):
    ```bash
-   xcodegen generate
+   make setup
    ```
 
 3. **Open in Xcode:**
    ```bash
-   open Markraw.xcodeproj
+   make open
    ```
 
-4. **Build and run:** Press `Cmd + R` in Xcode. Make sure the **Markraw** scheme is selected (not QuickLookExtension).
+4. **Build and run:** Press `Cmd + R` in Xcode. Make sure the **Markraw** scheme is selected (not QuickLookExtension). Or run `make run` to build and launch from the terminal.
 
 ## Project Overview
 
-The codebase is organized into four directories under `Markraw/`:
+The codebase is organized into five directories under `Markraw/` (`Views/`, `Models/`, `Helpers/`, `Services/`, `Stores/`):
 
 ### Root Files
 
 | File | Purpose |
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
-| `MarkrawApp.swift` | App entry point + `AppDelegate` (file/folder open events), menu commands and keyboard shortcuts |
-| `AppState.swift` | **Coordinator** `ObservableObject`: owns the stores/services (Settings/Workspace/Tab + FileSystem/Dialog/FileWatcher seams), re-publishes their changes, and holds cross-cutting UI state + the unsaved-changes guard. Most methods are thin delegations. |
+| `MarkrawApp.swift` | App entry point + `AppDelegate` (file/folder open events), `MarkrawCommands` menu commands and keyboard shortcuts |
+| `WindowManager.swift` | App-level registry mapping windows ↔ per-window `AppState`, active (key) window tracking, and queued file-opens |
+| `AppState.swift` | **Per-window coordinator** `ObservableObject`: owns the stores/services (Settings/Workspace/Tab + FileSystem/Dialog/FileWatcher seams), re-publishes their changes, and holds cross-cutting UI state + the unsaved-changes guard. Most methods are thin delegations. |
 | `MainView.swift` | Always renders `BrowserView` (activity bar + sidebar + toolbar are always present); the welcome content shows in the detail area when no file is open. Hosts the Quick Open overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
-| `Preferences.swift` | `AppTheme` and `MarkdownTheme` enums with `ThemeColors` struct |
-| `SettingsView.swift` | Settings dialog with three tabs: Appearance (themes), Content (width sliders), General (ignored folders, CLI tool) |
+| `Preferences.swift` | `AppTheme`, `MarkdownTheme`, and `ExportTheme` enums with the `ThemeColors` struct |
+| `SettingsView.swift` | Settings dialog with three tabs: Appearance (app/Markdown/export themes), Content (font-size and width sliders), General (language, ignored folders, CLI tool) |
 
 ### Views/ Directory
 
@@ -81,18 +82,21 @@ The codebase is organized into four directories under `Markraw/`:
 | `MarkdownFileItem.swift` | `MarkdownFileItem` and `OpenFolder` value types |
 | `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
-| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles) |
+| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
 | `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
 | `ViewMode.swift` | Enum: `preview`, `edit`, `split` (cycles via `.next`) |
+| `AppLanguage.swift` | Enum: in-app language override (System + 15 languages) via `AppleLanguages` in `UserDefaults` |
 | `SearchResult.swift` | `SearchResult` and `SearchMatch` structs for global search |
 
 ### Helpers/ Directory
 
 | File | Purpose |
 |---|---|
+| `HTMLRenderer.swift` | Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by `MarkdownWebView`, PDF export, and HTML export |
+| `ImageInliner.swift` | Rewrites local markdown/HTML images to base64 `data:` URIs so exported HTML is self-contained |
 | `FileSystemClient.swift` | File IO seam: protocol + `LiveFileSystem` + `InMemoryFileSystem` (test fake) |
 | `CLIInstaller.swift` | Installs/uninstalls the `markraw` CLI (privileged via `NSAppleScript`) |
 | `DropHandler.swift` | `handleFileDrop()` function for drag-and-drop, `View.if_available_selectionDisabled()` extension |
@@ -105,6 +109,7 @@ The codebase is organized into four directories under `Markraw/`:
 | `DialogService.swift` | Protocol + `LiveDialogService` (NSOpenPanel/NSSavePanel/NSAlert) — keeps modals out of AppState |
 | `FileWatcherService.swift` | FSEvents folder watcher with a debounced `onChange` closure (deinit-safe) |
 | `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
+| `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView.createPDF`) |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
 
 (Editor syntax highlighting is implemented inline in `Views/MarkdownEditorView.swift`, not a separate service.)
@@ -114,8 +119,8 @@ The codebase is organized into four directories under `Markraw/`:
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 158 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient) + AppState behavior/dialog/guard coverage via fakes |
-| `scripts/` | Icon generator (`generate-icon.swift`) and changelog generator (`changelog.sh`) |
+| `MarkrawTests/` | 213 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
+| `scripts/` | Icon generator (`generate-icon.swift`), DMG background generator (`generate-dmg-background.swift`), and changelog generator (`changelog.sh`) |
 
 ## How It Works
 
@@ -137,7 +142,7 @@ The codebase is organized into four directories under `Markraw/`:
 make test
 ```
 
-This runs the full XCTest suite (158 tests) covering:
+This runs the full XCTest suite (213 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -154,6 +159,12 @@ This runs the full XCTest suite (158 tests) covering:
 - `TabStoreTests` — tab open/dedup/close-adjacent/close-others/close-all/cycle
 - `AppStateBehaviorTests` — coordinator open/tabs/navigation/save (real temp dirs)
 - `AppStateDialogTests` — dialog-driven methods via a scripted `FakeDialogService`
+- `AppStatePDFExportTests` — PDF + HTML export orchestration via fake `PDFRenderer`/`DialogService`
+- `ImageInlinerTests` — local images → base64 `data:` URIs
+- `ExportThemeTests` — export-theme resolution + persistence
+- `PanelDirectoryMemoryTests` — open/save panels remember their last directory independently
+- `WindowManagerTests` — multi-window registry: register/unregister, active tracking, file-open routing
+- `AppLanguageTests` — in-app language override (current/apply via isolated UserDefaults)
 - `CoordinatorGuardTests` — unsaved-changes guard routing
 
 ## Making Changes
@@ -256,7 +267,7 @@ The CSS and JS libraries are in `Markraw/Resources/`. To update:
 ### Regenerating the app icon
 
 ```bash
-cd /path/to/markdown-viewer
+cd /path/to/markraw-app
 swift scripts/generate-icon.swift
 iconutil -c icns AppIcon.iconset -o Markraw/Resources/AppIcon.icns
 rm -rf AppIcon.iconset
@@ -389,7 +400,7 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
    ```bash
    make dist
    cd /tmp
-   unzip -o ~/projects/markdown-viewer/Markraw.zip
+   unzip -o ~/projects/markraw-app/Markraw-*.zip
    open Markraw.app
    ```
 

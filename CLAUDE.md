@@ -117,6 +117,7 @@ Markraw/
 │   ├── HelpWindow.swift             # HelpWindow + ShortcutsView (keyboard shortcuts reference)
 │   └── AboutWindow.swift            # AboutWindow + AboutView (About Markraw)
 ├── Info.plist
+├── Markraw.entitlements             # App sandbox / capabilities entitlements
 ├── Localizable.xcstrings            # String Catalog: all UI strings, en source + 14 translations (see Localization)
 ├── InfoPlist.xcstrings              # String Catalog for Info.plist keys (localized NSHumanReadableCopyright)
 ├── Assets.xcassets/

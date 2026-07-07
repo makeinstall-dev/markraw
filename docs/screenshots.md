@@ -30,7 +30,7 @@
 
 ## Edit view - dark mode
 
-![Markraw Screenshot](screenshots/edit_view.png)
+![Markraw Screenshot](screenshots/edit_view_dark.png)
 
 ## Preview - dark mode
 

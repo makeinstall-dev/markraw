@@ -9,10 +9,12 @@ Everything you need to install, use, and build Markraw.
   - [Opening Files](#opening-files)
   - [Opening Folders](#opening-folders)
   - [Tabs](#tabs)
+  - [Multiple Windows](#multiple-windows)
   - [Navigating Between Files](#navigating-between-files)
   - [Command Palette](#command-palette)
   - [Editing Files](#editing-files)
   - [Saving Files](#saving-files)
+  - [Exporting to PDF and HTML](#exporting-to-pdf-and-html)
   - [Refreshing a File](#refreshing-a-file)
   - [Searching Within a File](#searching-within-a-file)
   - [Searching Across Files](#searching-across-files)
@@ -77,6 +79,10 @@ Files open in tabs, similar to a code editor or web browser:
 - **Switch tabs:** Click a tab, or use `Ctrl + Tab` (next) / `Ctrl + Shift + Tab` (previous)
 - **Context menu:** Right-click a tab for Close, Close Others, or Close All
 
+### Multiple Windows
+
+Open a new window with `Cmd + Shift + N` or **File > New Window**. Each window is an **independent workspace** — its own open folders, tabs, selection, and view mode — so you can keep separate projects side by side. Menu commands act on whichever window is focused. (Favorites are shared across all windows.)
+
 ### Navigating Between Files
 
 Each tab keeps its own navigation history. Use the **Back** and **Forward** buttons in the toolbar (or `Cmd + [` / `Cmd + ]`) to move through previously viewed files within the current tab, just like a web browser.
@@ -105,6 +111,15 @@ The editor uses a monospaced font with regex-based syntax highlighting for headi
 - Press `Cmd + S` to save the current file
 - An **unsaved changes indicator** (orange dot) appears in the toolbar when the file has been modified
 - When navigating away from an unsaved file, a **confirmation dialog** asks whether to Save, Discard, or Cancel
+
+### Exporting to PDF and HTML
+
+Export the current file from the **File** menu:
+
+- **Export as PDF...** (`Cmd + Option + P`) — renders a clean, paginated PDF, independent of scroll position and in-file search highlights
+- **Export as HTML...** — writes a self-contained HTML file with local images embedded as data URIs, so it opens correctly anywhere and prints well from a browser
+
+Both use the **Export Theme** setting (Settings > Appearance), which either follows your active Markdown theme or pins a specific one.
 
 ### Refreshing a File
 
@@ -235,9 +250,10 @@ Settings are organized into three tabs:
 | Setting | Options | Description |
 |---|---|---|
 | **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
-| **Markdown Theme** | Auto, GitHub Light, GitHub Dark, GitHub Dimmed, Solarized Light, Solarized Dark | Controls the Markdown preview styling |
+| **Markdown Theme** | Auto + 20+ themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin, Tokyo Night, Rosé Pine, Gruvbox, Everforest, Kanagawa, Ayu, and more |
+| **Export Theme** | Match Selected, or a fixed theme | Theme used for PDF and HTML export — either follow the active Markdown theme or pin a specific one |
 
-The **Auto** option for both themes follows your macOS system appearance.
+The **Auto** option for both the app and Markdown theme follows your macOS system appearance.
 
 #### Content
 
@@ -254,21 +270,23 @@ Font sizes can also be changed on the fly with `Cmd + +` / `Cmd + =` (increase),
 
 | Setting | Options | Description |
 |---|---|---|
-| **Language** | System Default + 14 languages | The app interface language. Defaults to your macOS system language; pick a specific language to override it. Changing it prompts a restart to take effect. |
+| **Language** | System Default + 15 languages | The app interface language. Defaults to your macOS system language; pick a specific language to override it. Changing it prompts a restart to take effect. |
 | **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
 | **Command Line Tool** | Install / Uninstall | Shows whether `markraw` is installed and lets you install or remove it |
 
-Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, and Traditional Chinese. By default it follows your macOS system language; the **Language** setting lets you choose a specific one.
+Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, Traditional Chinese, and Japanese. By default it follows your macOS system language; the **Language** setting lets you choose a specific one.
 
 ### Keyboard Shortcuts
 
 | Shortcut | Action |
 |---|---|
 | `Cmd + N` | New file |
+| `Cmd + Shift + N` | New window |
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
 | `Cmd + S` | Save file |
 | `Cmd + Shift + S` | Save as |
+| `Cmd + Option + P` | Export as PDF |
 | `Cmd + D` | Toggle favorite (active file) |
 | `Cmd + W` | Close tab |
 | `Ctrl + Tab` | Next tab |
@@ -403,56 +421,50 @@ The search shortcuts — `Cmd + F` (Search in file), `Cmd + Shift + F` (Search i
 
 ### Clone and Build
 
+The simplest path is the project's `Makefile` (run `make help` to list every target):
+
 ```bash
 # Clone the repository
 git clone https://github.com/carlosrberto/markraw-app.git
-cd markdown-viewer
+cd markraw-app
 
-# Generate the Xcode project
-xcodegen generate
+# First-time setup: installs xcodegen, git hooks, and generates the Xcode project
+make setup
 
-# Open in Xcode
-open Markraw.xcodeproj
+# Build and run from the terminal
+make run
+
+# ...or open in Xcode (then Cmd+R)
+make open
 ```
 
-In Xcode:
-1. Make sure the **Markraw** scheme is selected (top center, next to the play button)
-2. Press `Cmd + R` to build and run
+In Xcode, make sure the **Markraw** scheme is selected (top center, next to the play button), then press `Cmd + R` to build and run.
 
 ### Build via Command Line
 
-If you prefer not to use the Xcode GUI:
+If you prefer not to use the Xcode GUI, the `Makefile` wraps the common tasks:
 
 ```bash
-# Generate the project
-xcodegen generate
-
-# Build (Debug)
-xcodebuild -project Markraw.xcodeproj \
-  -scheme Markraw \
-  -configuration Debug \
-  build
-
-# Build (Release — optimized, smaller binary)
-xcodebuild -project Markraw.xcodeproj \
-  -scheme Markraw \
-  -configuration Release \
-  build
+make build          # Build debug
+make build-release  # Build universal (arm64 + x86_64) release
+make run            # Build + launch from the terminal
+make test           # Run the unit test suite
+make generate       # Regenerate the Xcode project after editing project.yml
 ```
 
-### Running the Built App
+Run `make help` to see all targets (versioning, packaging, icon, QuickLook, etc.).
 
-After building, the app is located in Xcode's DerivedData directory:
+### Installing the Built App
+
+Copy a release build straight into `/Applications`:
 
 ```bash
-# Debug build
-open ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/Markraw.app
-
-# Release build
-open ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/Markraw.app
+make install
 ```
 
-To install it permanently:
+Or build a distributable archive / installer:
+
 ```bash
-cp -R ~/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/Markraw.app "/Applications/Markraw.app"
+make dist   # Markraw-<version>.zip
+make dmg    # drag-to-Applications Markraw-<version>.dmg
 ```
