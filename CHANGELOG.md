@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-07-08
+
+### Features
+
+- **search:** scroll to the matched line when a search result is clicked
+
+### Internal improvements
+
+- sync README, guides, and CLAUDE.md with current code
+
+
 ## [1.3.0] - 2026-06-29
 
 ### Features
