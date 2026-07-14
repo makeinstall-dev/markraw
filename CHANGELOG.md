@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.1] - 2026-07-14
+
+### Bug Fixes
+
+- fix issue with theme switching not propagating correctly
+
+
 ## [1.4.0] - 2026-07-08
 
 ### Features
