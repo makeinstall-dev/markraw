@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - 2026-07-18
+
+### Features
+
+- **sidebar:** reorder root folders via context menu and reorder sheet
+
+### Bug Fixes
+
+- **sidebar:** honor current sort order when picking the initial file
+
+
 ## [1.4.1] - 2026-07-14
 
 ### Bug Fixes
