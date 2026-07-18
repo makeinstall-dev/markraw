@@ -67,6 +67,27 @@ final class AppStateBehaviorTests: XCTestCase {
         XCTAssertEqual(app.selectedFileURL?.lastPathComponent, "README.md")
     }
 
+    func testOpenFolderWithoutReadmeSelectsFirstByCurrentSort() throws {
+        // Newer "zebra.md" sits below older "alpha.md" alphabetically; the
+        // default name-ascending sort should pick alpha.md.
+        try write("zebra.md", "# old")
+        try write("alpha.md", "# old")
+        app.sortOrder = .nameAscending
+        app.openFolder(tempRoot)
+        XCTAssertEqual(app.selectedFileURL?.lastPathComponent, "alpha.md")
+    }
+
+    func testOpenFolderWithoutReadmeHonorsDateNewestSort() throws {
+        // Regression: previously the auto-selected file was always the
+        // alphabetically first one, even when the sidebar was sorted by date.
+        try write("alpha.md", "# old")
+        sleep(1)
+        try write("zebra.md", "# new")
+        app.sortOrder = .dateNewest
+        app.openFolder(tempRoot)
+        XCTAssertEqual(app.selectedFileURL?.lastPathComponent, "zebra.md")
+    }
+
     // MARK: - Tab lifecycle
 
     func testClosingActiveTabSelectsAdjacent() throws {

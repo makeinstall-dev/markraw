@@ -316,7 +316,7 @@ class AppState: ObservableObject {
         let files = workspace.addFolder(url)
         updateFileWatchers()
 
-        if let initial = AppState.preferredInitialFile(from: files) {
+        if let initial = AppState.preferredInitialFile(from: files, sortOrder: settings.sortOrder) {
             selectFile(initial.url)
         }
     }
@@ -343,27 +343,31 @@ class AppState: ObservableObject {
         saveSession()
     }
 
-    /// Pick the best file to show when opening a folder:
+    /// Pick the best file to show when opening a folder, honoring the user's
+    /// sidebar sort order so the auto-opened file matches the first one
+    /// displayed in the sidebar:
     /// 1. README file in the root
-    /// 2. First file (a-z) in the root
-    /// 3. First file overall
-    static func preferredInitialFile(from files: [MarkdownFileItem]) -> MarkdownFileItem? {
-        let rootFiles = files.filter { !$0.relativePath.contains("/") }
+    /// 2. First file in the root (per `sortOrder`)
+    /// 3. First file overall (per `sortOrder`)
+    static func preferredInitialFile(from files: [MarkdownFileItem], sortOrder: SortOrder) -> MarkdownFileItem? {
+        let sortedRootFiles = files
+            .filter { !$0.relativePath.contains("/") }
+            .sorted(by: sortOrder)
 
-        // Prefer README
-        if let readme = rootFiles.first(where: {
+        // Prefer README (always wins regardless of sort)
+        if let readme = sortedRootFiles.first(where: {
             $0.url.deletingPathExtension().lastPathComponent.lowercased() == "readme"
         }) {
             return readme
         }
 
-        // First root-level file alphabetically
-        if let first = rootFiles.first {
+        // First root-level file per the user's sort order
+        if let first = sortedRootFiles.first {
             return first
         }
 
-        // Fallback to first file overall
-        return files.first
+        // Fallback to first file overall per the user's sort order
+        return files.sorted(by: sortOrder).first
     }
 
     func refreshCurrentFile() {

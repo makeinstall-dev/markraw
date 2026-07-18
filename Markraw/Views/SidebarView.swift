@@ -158,16 +158,7 @@ struct SidebarView: View {
     // MARK: - Sorted files helper
 
     private func sortedFiles(_ files: [MarkdownFileItem]) -> [MarkdownFileItem] {
-        switch appState.sortOrder {
-        case .nameAscending:
-            return files.sorted { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending }
-        case .nameDescending:
-            return files.sorted { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedDescending }
-        case .dateNewest:
-            return files.sorted { ($0.modificationDate ?? .distantPast) > ($1.modificationDate ?? .distantPast) }
-        case .dateOldest:
-            return files.sorted { ($0.modificationDate ?? .distantPast) < ($1.modificationDate ?? .distantPast) }
-        }
+        files.sorted(by: appState.sortOrder)
     }
 
     // MARK: - Filtered content
