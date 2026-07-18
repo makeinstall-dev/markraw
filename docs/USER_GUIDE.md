@@ -163,7 +163,11 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 - **Live updates** — when you switch back to Markraw from another app, the sidebar automatically rescans all open folders for new, renamed, or deleted files
 - **Drag and drop** — drop files or folders onto the sidebar to add them
 - **Expand/collapse folders** — click the folder name or icon to toggle a folder open or closed
+- **Reorder folders** — right-click a folder and use **Move Up** / **Move Down** to nudge it, or **Reorder Folders...** to open a dialog where you can drag the folders into any order. Applies to top-level folders only — files and subfolders always mirror the sort order.
 - **Right-click context menu** — right-click a folder in the sidebar for options:
+  - **New File... / New Folder...** — create a Markdown file or a subfolder inside it
+  - **Move Up / Move Down** — swap the folder with its neighbor in the sidebar
+  - **Reorder Folders...** — drag-reorder all top-level folders in a dialog
   - **Refresh** — rescan the folder immediately
   - **Remove Folder** — close the folder from the sidebar
 - **Right-click files** — right-click a file to add or remove it from Favorites
