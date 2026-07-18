@@ -68,6 +68,49 @@ final class WorkspaceStoreTests: XCTestCase {
         XCTAssertTrue(store.openFolders.isEmpty)
     }
 
+    /// Create empty subdirectories and open each as a root folder.
+    private func addFolders(named names: [String]) throws {
+        for name in names {
+            let dir = tempRoot.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            store.addFolder(dir)
+        }
+    }
+
+    func testMoveFolderForward() throws {
+        try addFolders(named: ["a", "b", "c"])
+        store.moveFolder(fromOffsets: IndexSet(integer: 0), toOffset: 3)
+        XCTAssertEqual(store.openFolders.map(\.name), ["b", "c", "a"])
+    }
+
+    func testMoveFolderBackward() throws {
+        try addFolders(named: ["a", "b", "c"])
+        store.moveFolder(fromOffsets: IndexSet(integer: 2), toOffset: 0)
+        XCTAssertEqual(store.openFolders.map(\.name), ["c", "a", "b"])
+    }
+
+    func testMoveFolderUpAndDown() throws {
+        try addFolders(named: ["a", "b", "c"])
+        store.moveFolderUp(store.openFolders[2])      // c up
+        XCTAssertEqual(store.openFolders.map(\.name), ["a", "c", "b"])
+        store.moveFolderDown(store.openFolders[0])    // a down
+        XCTAssertEqual(store.openFolders.map(\.name), ["c", "a", "b"])
+    }
+
+    func testMoveFolderUpAtTopAndDownAtBottomAreNoops() throws {
+        try addFolders(named: ["a", "b"])
+        store.moveFolderUp(store.openFolders[0])
+        store.moveFolderDown(store.openFolders[1])
+        XCTAssertEqual(store.openFolders.map(\.name), ["a", "b"])
+    }
+
+    func testMoveFolderOrderSurvivesRescan() throws {
+        try addFolders(named: ["a", "b"])
+        store.moveFolder(fromOffsets: IndexSet(integer: 1), toOffset: 0)
+        store.rescanAll()
+        XCTAssertEqual(store.openFolders.map(\.name), ["b", "a"])
+    }
+
     func testStandaloneFilesDedup() {
         let url = URL(fileURLWithPath: "/x/a.md")
         store.addStandaloneFile(url)

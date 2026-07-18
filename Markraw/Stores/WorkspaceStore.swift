@@ -43,6 +43,25 @@ final class WorkspaceStore: ObservableObject {
         openFolders.removeAll { $0.id == folder.id }
     }
 
+    /// Reorder root folders (display order = array order). Offsets follow the
+    /// `ForEach.onMove` convention.
+    func moveFolder(fromOffsets source: IndexSet, toOffset destination: Int) {
+        openFolders.move(fromOffsets: source, toOffset: destination)
+    }
+
+    /// Swap a root folder with its previous neighbor. No-op at the top.
+    func moveFolderUp(_ folder: OpenFolder) {
+        guard let i = openFolders.firstIndex(where: { $0.id == folder.id }), i > 0 else { return }
+        openFolders.swapAt(i, i - 1)
+    }
+
+    /// Swap a root folder with its next neighbor. No-op at the bottom.
+    func moveFolderDown(_ folder: OpenFolder) {
+        guard let i = openFolders.firstIndex(where: { $0.id == folder.id }),
+              i < openFolders.count - 1 else { return }
+        openFolders.swapAt(i, i + 1)
+    }
+
     func rescanAll() {
         for i in openFolders.indices {
             openFolders[i].files = scan(openFolders[i].url)

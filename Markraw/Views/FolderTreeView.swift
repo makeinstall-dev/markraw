@@ -43,6 +43,13 @@ struct FolderTreeView: View {
                 Button("New File...") { appState.createFileInFolder(directory: folder.url) }
                 Button("New Folder...") { appState.createSubfolder(in: folder.url) }
                 Divider()
+                Button("Move Up") { appState.moveFolderUp(folder) }
+                    .disabled(appState.folderIndex(of: folder) == 0)
+                Button("Move Down") { appState.moveFolderDown(folder) }
+                    .disabled(appState.folderIndex(of: folder) == appState.openFolders.count - 1)
+                Button("Reorder Folders...") { appState.showFolderReorder = true }
+                    .disabled(appState.openFolders.count < 2)
+                Divider()
                 Button("Refresh") { appState.rescanFolder(folder) }
                 Divider()
                 Button("Remove Folder") { appState.removeFolder(folder) }

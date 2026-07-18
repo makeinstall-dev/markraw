@@ -110,7 +110,8 @@ Markraw/
 │   ├── FavoritesPanelView.swift     # Favorites sidebar panel (star icon in activity bar)
 │   ├── MarkdownEditorView.swift     # NSViewRepresentable wrapping NSTextView, inline syntax highlighting, edit mode
 │   ├── MarkdownPreviewView.swift    # Wrapper around MarkdownWebView with TOC scroll binding
-│   ├── FolderTreeView.swift         # Folder/subfolder DisclosureGroup trees with context menus
+│   ├── FolderTreeView.swift         # Folder/subfolder DisclosureGroup trees with context menus (incl. Move Up/Down, Reorder Folders…)
+│   ├── FolderReorderView.swift      # Sheet with a flat drag-reorderable list of root folders (macOS List can't reorder hierarchical rows in place)
 │   ├── WelcomeView.swift            # Welcome screen with Open File/Folder cards and drag-drop zone
 │   ├── TOCView.swift                # Table of contents panel (right sidebar)
 │   ├── SearchInFileField.swift      # Toolbar search field for in-file text search
@@ -127,7 +128,7 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 213 tests
+MarkrawTests/                        # 228 tests
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDialogTests.swift        # AppState dialog-driven methods via a fake DialogService
 ├── AppStatePDFExportTests.swift     # PDF + HTML export orchestration via fake PDFRenderer + DialogService
@@ -163,7 +164,7 @@ QuickLookExtension/
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 213 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 228 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 

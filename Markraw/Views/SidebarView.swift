@@ -104,6 +104,10 @@ struct SidebarView: View {
             showAllFilesToggle
         }
         .background(Color(.windowBackgroundColor).overlay(Color.primary.opacity(0.04)))
+        .sheet(isPresented: $appState.showFolderReorder) {
+            FolderReorderView()
+                .environmentObject(appState)
+        }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleFileDrop(providers, appState: appState)
             return true

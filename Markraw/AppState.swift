@@ -68,6 +68,7 @@ class AppState: ObservableObject {
     @Published var focusInFileSearch = false     // toolbar "search in file" field (⌘F)
     @Published var focusGlobalSearch = false     // global search panel field (⌘⇧F)
     @Published var showCommandPalette = false
+    @Published var showFolderReorder = false     // "Reorder Folders…" sheet
     @Published var activeSidebarPanel: SidebarPanel = .explorer
     @Published var isSidebarVisible = true
     var showAllFiles: Bool {
@@ -459,6 +460,23 @@ class AppState: ObservableObject {
            folder.files.contains(where: { $0.url == selected }) {
             activeTabID = nil
         }
+    }
+
+    func moveFolder(fromOffsets source: IndexSet, toOffset destination: Int) {
+        workspace.moveFolder(fromOffsets: source, toOffset: destination)
+    }
+
+    func moveFolderUp(_ folder: OpenFolder) {
+        workspace.moveFolderUp(folder)
+    }
+
+    func moveFolderDown(_ folder: OpenFolder) {
+        workspace.moveFolderDown(folder)
+    }
+
+    /// Position of a root folder in the sidebar, for enabling Move Up/Down.
+    func folderIndex(of folder: OpenFolder) -> Int? {
+        workspace.openFolders.firstIndex(where: { $0.id == folder.id })
     }
 
     /// Create a new .md file inside a directory, open it in edit mode
