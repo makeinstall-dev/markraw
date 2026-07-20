@@ -22,7 +22,8 @@ private final class FakePDFDialogService: DialogService {
         htmlSuggestedNames.append(suggestedName)
         return htmlSaveURLResult
     }
-    func promptForName(title: String, message: String, defaultName: String) -> String? { nil }
+    func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? { nil }
+    func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool { true }
     func presentError(title: String, message: String) { presentedErrors.append((title, message)) }
 }
 

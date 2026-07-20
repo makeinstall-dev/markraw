@@ -3,17 +3,16 @@
 import XCTest
 @testable import Markraw
 
-/// Local FakeDialogService for the delete tests — mirrors the
-/// `RenameTestDialogService` shape. We don't need any pre-scripted results
-/// for delete flows (the confirm path is driven directly via
-/// `confirmDeleteFile` / `confirmDeleteFolder`, not through the prompt), so
-/// `promptNameResult` stays nil and `presentError` is just recorded.
+/// Local FakeDialogService for the delete tests. The synchronous confirm
+/// path is driven by `confirmResult` (default true) and `presentError` is
+/// just recorded. Rename/creation prompts aren't exercised here.
 private final class DeleteTestDialogService: DialogService {
     var openFilesResult: [URL] = []
     var openFoldersResult: [URL] = []
     var saveURLResult: URL?
     var pdfSaveURLResult: URL?
     var promptNameResult: String?
+    var confirmResult: Bool = true
     private(set) var presentedErrors: [(title: String, message: String)] = []
 
     func chooseOpenFiles() -> [URL] { openFilesResult }
@@ -21,7 +20,8 @@ private final class DeleteTestDialogService: DialogService {
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { saveURLResult }
     func choosePDFSaveURL(suggestedName: String) -> URL? { pdfSaveURLResult }
     func chooseHTMLSaveURL(suggestedName: String) -> URL? { nil }
-    func promptForName(title: String, message: String, defaultName: String) -> String? { promptNameResult }
+    func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? { promptNameResult }
+    func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool { confirmResult }
     func presentError(title: String, message: String) { presentedErrors.append((title, message)) }
 }
 
@@ -30,25 +30,30 @@ final class AppStateDeleteTests: XCTestCase {
 
     // MARK: - File delete (clean tab)
 
-    func testDeleteFileOpensConfirmAndRemovesFromDisk() throws {
+    func testDeleteFileRemovesFromDiskOnConfirm() throws {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
-        let dialogs = DeleteTestDialogService()
+        let dialogs = DeleteTestDialogService() // confirmResult defaults to true
         let app = AppState(fileSystem: fs, dialogs: dialogs)
         app.openFile(url)
 
         app.deleteFile(at: url)
 
-        // The delete did not happen yet — confirm is up.
-        XCTAssertTrue(app.showDeleteFileAlert)
-        XCTAssertEqual(app.pendingDeleteFileURL, url)
-        XCTAssertTrue(fs.fileExists(url))
-
-        app.confirmDeleteFile()
-
-        XCTAssertFalse(app.showDeleteFileAlert)
-        XCTAssertNil(app.pendingDeleteFileURL)
         XCTAssertFalse(fs.fileExists(url))
+    }
+
+    func testDeleteFileCancelledLeavesFileAlone() throws {
+        let url = URL(fileURLWithPath: "/v/a.md")
+        let fs = InMemoryFileSystem(files: [url: "# Body"])
+        let dialogs = DeleteTestDialogService()
+        dialogs.confirmResult = false
+        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        app.openFile(url)
+
+        app.deleteFile(at: url)
+
+        XCTAssertTrue(fs.fileExists(url))
+        XCTAssertEqual(app.tabs.count, 1)
     }
 
     func testDeleteFileClosesOpenTab() throws {
@@ -60,7 +65,6 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertEqual(app.tabs.count, 1)
 
         app.deleteFile(at: url)
-        app.confirmDeleteFile()
 
         XCTAssertTrue(app.tabs.isEmpty)
     }
@@ -74,7 +78,6 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertEqual(app.standaloneFiles.count, 1)
 
         app.deleteFile(at: url)
-        app.confirmDeleteFile()
 
         XCTAssertTrue(app.standaloneFiles.isEmpty)
     }
@@ -89,25 +92,8 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertTrue(app.favorites.isFavorite(url))
 
         app.deleteFile(at: url)
-        app.confirmDeleteFile()
 
         XCTAssertFalse(app.favorites.isFavorite(url))
-    }
-
-    func testDeleteFileCancelLeavesFileAlone() throws {
-        let url = URL(fileURLWithPath: "/v/a.md")
-        let fs = InMemoryFileSystem(files: [url: "# Body"])
-        let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
-        app.openFile(url)
-
-        app.deleteFile(at: url)
-        app.cancelDeleteFile()
-
-        XCTAssertFalse(app.showDeleteFileAlert)
-        XCTAssertNil(app.pendingDeleteFileURL)
-        XCTAssertTrue(fs.fileExists(url))
-        XCTAssertEqual(app.tabs.count, 1)
     }
 
     // MARK: - File delete (dirty tab)
@@ -122,9 +108,7 @@ final class AppStateDeleteTests: XCTestCase {
 
         app.deleteFile(at: url)
 
-        // Confirm is NOT raised — the delete is blocked with an error.
-        XCTAssertFalse(app.showDeleteFileAlert)
-        XCTAssertNil(app.pendingDeleteFileURL)
+        // No confirm — the delete is blocked with an error.
         XCTAssertEqual(dialogs.presentedErrors.count, 1)
         XCTAssertEqual(dialogs.presentedErrors.first?.title, String(localized: "Cannot Delete"))
         // File and tab are untouched.
@@ -150,14 +134,13 @@ final class AppStateDeleteTests: XCTestCase {
 
         app.deleteFile(at: a)
 
-        XCTAssertFalse(app.showDeleteFileAlert)
         XCTAssertEqual(dialogs.presentedErrors.count, 1)
         XCTAssertTrue(fs.fileExists(a))
     }
 
     // MARK: - Folder delete
 
-    func testDeleteFolderOpensConfirmAndRemovesFromDisk() throws {
+    func testDeleteFolderRemovesFromDiskOnConfirm() throws {
         let folder = URL(fileURLWithPath: "/v/docs")
         let fs = InMemoryFileSystem(
             files: [folder.appendingPathComponent("a.md"): "A"],
@@ -168,16 +151,24 @@ final class AppStateDeleteTests: XCTestCase {
 
         app.deleteFolder(at: folder)
 
-        XCTAssertTrue(app.showDeleteFolderAlert)
-        XCTAssertEqual(app.pendingDeleteFolderURL, folder)
-        XCTAssertTrue(fs.fileExists(folder))
-
-        app.confirmDeleteFolder()
-
-        XCTAssertFalse(app.showDeleteFolderAlert)
-        XCTAssertNil(app.pendingDeleteFolderURL)
         XCTAssertFalse(fs.fileExists(folder))
         XCTAssertFalse(fs.fileExists(folder.appendingPathComponent("a.md")))
+    }
+
+    func testDeleteFolderCancelledLeavesFolderAlone() throws {
+        let folder = URL(fileURLWithPath: "/v/docs")
+        let fs = InMemoryFileSystem(
+            files: [folder.appendingPathComponent("a.md"): "A"],
+            directories: [folder]
+        )
+        let dialogs = DeleteTestDialogService()
+        dialogs.confirmResult = false
+        let app = AppState(fileSystem: fs, dialogs: dialogs)
+
+        app.deleteFolder(at: folder)
+
+        XCTAssertTrue(fs.fileExists(folder))
+        XCTAssertTrue(fs.fileExists(folder.appendingPathComponent("a.md")))
     }
 
     func testDeleteFolderClosesTabsUnderIt() throws {
@@ -193,7 +184,6 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertEqual(app.tabs.count, 1)
 
         app.deleteFolder(at: folder)
-        app.confirmDeleteFolder()
 
         XCTAssertTrue(app.tabs.isEmpty)
     }
@@ -213,7 +203,6 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertTrue(app.favorites.isFavorite(folder))
 
         app.deleteFolder(at: folder)
-        app.confirmDeleteFolder()
 
         XCTAssertFalse(app.favorites.isFavorite(nested))
         XCTAssertFalse(app.favorites.isFavorite(folder))
@@ -232,27 +221,8 @@ final class AppStateDeleteTests: XCTestCase {
         XCTAssertEqual(app.standaloneFiles.count, 1)
 
         app.deleteFolder(at: folder)
-        app.confirmDeleteFolder()
 
         XCTAssertTrue(app.standaloneFiles.isEmpty)
-    }
-
-    func testDeleteFolderCancelLeavesFolderAlone() throws {
-        let folder = URL(fileURLWithPath: "/v/docs")
-        let fs = InMemoryFileSystem(
-            files: [folder.appendingPathComponent("a.md"): "A"],
-            directories: [folder]
-        )
-        let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
-
-        app.deleteFolder(at: folder)
-        app.cancelDeleteFolder()
-
-        XCTAssertFalse(app.showDeleteFolderAlert)
-        XCTAssertNil(app.pendingDeleteFolderURL)
-        XCTAssertTrue(fs.fileExists(folder))
-        XCTAssertTrue(fs.fileExists(folder.appendingPathComponent("a.md")))
     }
 
     // MARK: - Folder delete (dirty tab inside)
@@ -271,9 +241,7 @@ final class AppStateDeleteTests: XCTestCase {
 
         app.deleteFolder(at: folder)
 
-        // Blocked — confirm does not show, error lists the dirty file.
-        XCTAssertFalse(app.showDeleteFolderAlert)
-        XCTAssertNil(app.pendingDeleteFolderURL)
+        // Blocked — error lists the dirty file, no confirm raised.
         XCTAssertEqual(dialogs.presentedErrors.count, 1)
         XCTAssertEqual(dialogs.presentedErrors.first?.title, String(localized: "Cannot Delete"))
         XCTAssertTrue(dialogs.presentedErrors.first?.message.contains("note.md") ?? false)
@@ -301,7 +269,6 @@ final class AppStateDeleteTests: XCTestCase {
 
         app.deleteFolder(at: folder)
 
-        XCTAssertFalse(app.showDeleteFolderAlert)
         XCTAssertEqual(dialogs.presentedErrors.count, 1)
         let msg = dialogs.presentedErrors.first?.message ?? ""
         XCTAssertTrue(msg.contains("a.md"))
@@ -310,22 +277,16 @@ final class AppStateDeleteTests: XCTestCase {
 
     // MARK: - Failure paths
 
-    func testConfirmDeleteFileSurfacesDiskError() {
+    func testDeleteFileSurfacesDiskError() {
         let url = URL(fileURLWithPath: "/v/a.md")
-        // No file in the FS — removeItem will throw.
+        // No file in the FS — removeItem will throw when the dialog
+        // returns true.
         let fs = InMemoryFileSystem()
         let dialogs = DeleteTestDialogService()
         let app = AppState(fileSystem: fs, dialogs: dialogs)
 
-        // Manually set the pending state (bypassing deleteFile's pre-checks)
-        // to exercise the failure path on confirm.
-        app.pendingDeleteFileURL = url
-        app.showDeleteFileAlert = true
+        app.deleteFile(at: url)
 
-        app.confirmDeleteFile()
-
-        XCTAssertFalse(app.showDeleteFileAlert)
-        XCTAssertNil(app.pendingDeleteFileURL)
         XCTAssertEqual(dialogs.presentedErrors.count, 1)
         XCTAssertEqual(dialogs.presentedErrors.first?.title, String(localized: "Delete Failed"))
     }

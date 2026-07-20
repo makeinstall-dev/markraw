@@ -13,7 +13,16 @@ protocol DialogService {
     func chooseSaveURL(title: String, suggestedName: String) -> URL?
     func choosePDFSaveURL(suggestedName: String) -> URL?
     func chooseHTMLSaveURL(suggestedName: String) -> URL?
-    func promptForName(title: String, message: String, defaultName: String) -> String?
+    /// Show an `NSAlert` with a single text field accessory. Returns the
+    /// entered name (trimmed, non-empty) on confirm, or nil on cancel.
+    /// `confirmLabel` is the text on the confirm button (e.g. "Create" or
+    /// "Rename" — historically the same as the dialog title).
+    func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String?
+    /// Show a confirm/dismiss `NSAlert` with a customizable confirm button
+    /// label. Returns true on confirm, false on cancel. Use `isDestructive:
+    /// true` for irreversible actions (delete) so the button can render in
+    /// the destructive accent.
+    func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool
     func presentError(title: String, message: String)
 }
 
@@ -116,11 +125,11 @@ struct LiveDialogService: DialogService {
         return url
     }
 
-    func promptForName(title: String, message: String, defaultName: String) -> String? {
+    func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
-        alert.addButton(withTitle: String(localized: "Create", comment: "Button to confirm creating a new file/folder"))
+        alert.addButton(withTitle: confirmLabel)
         alert.addButton(withTitle: String(localized: "Cancel", comment: "Cancel button"))
 
         let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
@@ -131,6 +140,21 @@ struct LiveDialogService: DialogService {
         guard alert.runModal() == .alertFirstButtonReturn else { return nil }
         let name = input.stringValue.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? nil : name
+    }
+
+    func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: confirmLabel)
+        alert.addButton(withTitle: String(localized: "Cancel", comment: "Cancel button"))
+        // For destructive confirms, make Escape cancel rather than confirm
+        // by assigning Escape as the key equivalent on the Cancel button.
+        // This keeps the Enter key on the (default) destructive button.
+        if isDestructive {
+            (alert.buttons[1] as NSButton).keyEquivalent = "\u{1b}"
+        }
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     func presentError(title: String, message: String) {

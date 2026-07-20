@@ -130,38 +130,10 @@ class AppState: ObservableObject {
     /// has unsaved edits. The alert offers Save / Discard / Cancel; whichever
     /// the user picks drives `completeRenameForActiveFile()`.
     @Published var showRenameAlert = false
-    /// Shown when the user picks "Delete..." on a markdown file in the
-    /// sidebar. The alert confirms the permanent deletion.
-    @Published var showDeleteFileAlert = false
-    /// Shown when the user picks "Delete Folder..." on a folder in the
-    /// sidebar. The alert confirms the permanent deletion of the folder and
-    /// its contents.
-    @Published var showDeleteFolderAlert = false
-    /// The new file URL the user is renaming the active file to. Set when
-    /// `showRenameAlert` becomes true, consumed by the alert buttons.
+
     var pendingRenameURL: URL?
     var pendingFileURL: URL?
     var pendingCloseTab: TabState?
-    /// The URL pending deletion in the file-delete confirm alert. Set when
-    /// `showDeleteFileAlert` becomes true, consumed by the Delete button.
-    var pendingDeleteFileURL: URL?
-    /// The URL pending deletion in the folder-delete confirm alert. Set when
-    /// `showDeleteFolderAlert` becomes true, consumed by the Delete button.
-    var pendingDeleteFolderURL: URL?
-    /// Title for the file-delete confirm alert — reads `pendingDeleteFileURL`
-    /// at render time so SwiftUI picks up the live name when the alert is
-    /// shown. Returns a placeholder if no URL is pending (the alert isn't
-    /// presented in that state).
-    var pendingDeleteFileTitle: String {
-        let name = pendingDeleteFileURL?.lastPathComponent ?? ""
-        return String(localized: "Delete “\(name)”?", comment: "Title of the file-delete confirm alert; %@ is the file name (user data)")
-    }
-    /// Title for the folder-delete confirm alert — same pattern as the file
-    /// variant.
-    var pendingDeleteFolderTitle: String {
-        let name = pendingDeleteFolderURL?.lastPathComponent ?? ""
-        return String(localized: "Delete Folder “\(name)”?", comment: "Title of the folder-delete confirm alert; %@ is the folder name (user data)")
-    }
 
     /// Per-tab unsaved state: compares active tab's content with what's on disk
     var hasUnsavedChanges: Bool {
@@ -518,7 +490,8 @@ class AppState: ObservableObject {
         guard var name = dialogs.promptForName(
             title: String(localized: "New Markdown File", comment: "Title of the prompt for naming a new markdown file"),
             message: String(localized: "Enter a name for the new file:", comment: "Prompt message for naming a new file"),
-            defaultName: "untitled.md"
+            defaultName: "untitled.md",
+            confirmLabel: String(localized: "Create", comment: "Button to confirm creating a new file/folder")
         ) else { return }
 
         // Ensure .md extension
@@ -549,7 +522,8 @@ class AppState: ObservableObject {
         guard let name = dialogs.promptForName(
             title: String(localized: "New Folder", comment: "Title of the prompt for naming a new folder"),
             message: String(localized: "Enter a name for the new folder:", comment: "Prompt message for naming a new folder"),
-            defaultName: String(localized: "New Folder", comment: "Default name suggested for a newly created folder")
+            defaultName: String(localized: "New Folder", comment: "Default name suggested for a newly created folder"),
+            confirmLabel: String(localized: "Create", comment: "Button to confirm creating a new file/folder")
         ) else { return }
 
         let folderURL = directory.appendingPathComponent(name)
@@ -574,7 +548,8 @@ class AppState: ObservableObject {
         guard let newName = dialogs.promptForName(
             title: String(localized: "Rename File", comment: "Title of the prompt for renaming a file from the sidebar"),
             message: String(localized: "Enter a new name for the file:", comment: "Prompt message for renaming a file"),
-            defaultName: url.lastPathComponent
+            defaultName: url.lastPathComponent,
+            confirmLabel: String(localized: "Rename", comment: "Button to confirm renaming a file or folder from the sidebar")
         ) else { return }
 
         let trimmed = newName.trimmingCharacters(in: .whitespaces)
@@ -702,7 +677,8 @@ class AppState: ObservableObject {
         guard let newName = dialogs.promptForName(
             title: String(localized: "Rename Folder", comment: "Title of the prompt for renaming a folder from the sidebar"),
             message: String(localized: "Enter a new name for the folder:", comment: "Prompt message for renaming a folder"),
-            defaultName: url.lastPathComponent
+            defaultName: url.lastPathComponent,
+            confirmLabel: String(localized: "Rename", comment: "Button to confirm renaming a file or folder from the sidebar")
         ) else { return }
 
         let trimmed = newName.trimmingCharacters(in: .whitespaces)
@@ -768,27 +744,21 @@ class AppState: ObservableObject {
     /// user is about to delete is wasted work, so the user must save (or
     /// close) the tab first, then retry.
     func deleteFile(at url: URL) {
-        // Block the delete if the active tab has unsaved edits for this
-        // file. Same rule applies if any other tab holds dirty edits for the
-        // same file — those edits would be lost too, so block regardless of
-        // which tab is active.
-        if let dirtyTab = tabs.first(where: { $0.fileURL == url && $0.content != $0.contentOnDisk }) {
-            _ = dirtyTab
+        // Block the delete if any tab holds dirty edits for the file —
+        // those edits would be lost. Saving into a file the user is about
+        // to delete is wasted work, so the user must save (or close) the
+        // tab first, then retry.
+        if let _ = tabs.first(where: { $0.fileURL == url && $0.content != $0.contentOnDisk }) {
             dialogs.presentError(
                 title: String(localized: "Cannot Delete", comment: "Error alert title when a delete is blocked because the target has unsaved edits"),
                 message: String(localized: "“\(url.lastPathComponent)” has unsaved changes. Please save or close it before deleting.", comment: "Error message when a sidebar delete is blocked by unsaved edits; %@ is the file name (user data)"))
             return
         }
-        pendingDeleteFileURL = url
-        showDeleteFileAlert = true
-    }
-
-    /// Confirm the pending file delete. Called from the file-delete alert's
-    /// Delete button.
-    func confirmDeleteFile() {
-        guard let url = pendingDeleteFileURL else { return }
-        pendingDeleteFileURL = nil
-        showDeleteFileAlert = false
+        let name = url.lastPathComponent
+        let title = String(localized: "Delete “\(name)”?", comment: "Title of the file-delete confirm alert; %@ is the file name (user data)")
+        let message = String(localized: "This file will be permanently deleted and cannot be recovered.", comment: "Message body of the file-delete confirm alert")
+        let confirmLabel = String(localized: "Delete", comment: "Destructive alert button: confirm permanent deletion of a file or folder")
+        guard dialogs.confirm(title: title, message: message, confirmLabel: confirmLabel, isDestructive: true) else { return }
         do {
             try fs.removeItem(url)
         } catch {
@@ -798,13 +768,6 @@ class AppState: ObservableObject {
             return
         }
         applyDeletedFile(at: url)
-    }
-
-    /// Dismiss the file-delete confirm without deleting. Called from the
-    /// alert's Cancel button.
-    func cancelDeleteFile() {
-        pendingDeleteFileURL = nil
-        showDeleteFileAlert = false
     }
 
     /// Bookkeeping after a file has been removed from disk: close any tab
@@ -836,16 +799,11 @@ class AppState: ObservableObject {
                 message: String(localized: "This folder contains files with unsaved changes. Please save or close them before deleting:\n\n\(list)", comment: "Error message when a sidebar folder delete is blocked by unsaved edits in files inside it; the appended list is bullet-pointed file paths (user data)"))
             return
         }
-        pendingDeleteFolderURL = url
-        showDeleteFolderAlert = true
-    }
-
-    /// Confirm the pending folder delete. Called from the folder-delete
-    /// alert's Delete button.
-    func confirmDeleteFolder() {
-        guard let url = pendingDeleteFolderURL else { return }
-        pendingDeleteFolderURL = nil
-        showDeleteFolderAlert = false
+        let name = url.lastPathComponent
+        let title = String(localized: "Delete Folder “\(name)”?", comment: "Title of the folder-delete confirm alert; %@ is the folder name (user data)")
+        let message = String(localized: "This folder and all its contents will be permanently deleted.", comment: "Message body of the folder-delete confirm alert")
+        let confirmLabel = String(localized: "Delete", comment: "Destructive alert button: confirm permanent deletion of a file or folder")
+        guard dialogs.confirm(title: title, message: message, confirmLabel: confirmLabel, isDestructive: true) else { return }
         do {
             try fs.removeItem(url)
         } catch {
@@ -855,13 +813,6 @@ class AppState: ObservableObject {
             return
         }
         applyDeletedFolder(at: url)
-    }
-
-    /// Dismiss the folder-delete confirm without deleting. Called from the
-    /// alert's Cancel button.
-    func cancelDeleteFolder() {
-        pendingDeleteFolderURL = nil
-        showDeleteFolderAlert = false
     }
 
     /// Bookkeeping after a folder has been removed from disk: close every

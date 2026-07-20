@@ -17,7 +17,8 @@ private final class FakeDialogService: DialogService {
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { saveURLResult }
     func choosePDFSaveURL(suggestedName: String) -> URL? { pdfSaveURLResult }
     func chooseHTMLSaveURL(suggestedName: String) -> URL? { nil }
-    func promptForName(title: String, message: String, defaultName: String) -> String? { promptNameResult }
+    func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? { promptNameResult }
+    func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool { true }
     func presentError(title: String, message: String) { presentedErrors.append((title, message)) }
 }
 
