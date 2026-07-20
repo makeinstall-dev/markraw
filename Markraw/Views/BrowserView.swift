@@ -205,6 +205,26 @@ struct BrowserView: View {
             } message: {
                 Text("This file has unsaved changes. What would you like to do before renaming?")
             }
+            .alert(appState.pendingDeleteFileTitle, isPresented: $appState.showDeleteFileAlert) {
+                Button("Delete", role: .destructive) {
+                    appState.confirmDeleteFile()
+                }
+                Button("Cancel", role: .cancel) {
+                    appState.cancelDeleteFile()
+                }
+            } message: {
+                Text("This file will be permanently deleted and cannot be recovered.")
+            }
+            .alert(appState.pendingDeleteFolderTitle, isPresented: $appState.showDeleteFolderAlert) {
+                Button("Delete", role: .destructive) {
+                    appState.confirmDeleteFolder()
+                }
+                Button("Cancel", role: .cancel) {
+                    appState.cancelDeleteFolder()
+                }
+            } message: {
+                Text("This folder and all its contents will be permanently deleted.")
+            }
         } else {
             GeometryReader { geo in
                 WelcomeView()

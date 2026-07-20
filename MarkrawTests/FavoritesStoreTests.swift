@@ -136,4 +136,40 @@ final class FavoritesStoreTests: XCTestCase {
                        to: URL(fileURLWithPath: "/proj/new"))
         XCTAssertEqual(store.rawForTesting, before)
     }
+
+    // MARK: - forget (delete)
+
+    func testForgetURLDropsExactMatch() {
+        let store = makeStore()
+        store.setRawForTesting("/a.md, /b.md")
+        store.forget(url: URL(fileURLWithPath: "/a.md"))
+        XCTAssertFalse(store.isFavorite(URL(fileURLWithPath: "/a.md")))
+        XCTAssertTrue(store.isFavorite(URL(fileURLWithPath: "/b.md")))
+    }
+
+    func testForgetURLNoOpWhenNotFavorited() {
+        let store = makeStore()
+        let before = store.rawForTesting
+        store.forget(url: URL(fileURLWithPath: "/not-in-store.md"))
+        XCTAssertEqual(store.rawForTesting, before)
+    }
+
+    func testForgetPrefixDropsFolderAndDescendantsButNotSiblings() {
+        let store = makeStore()
+        store.setRawForTesting("/proj/docs, /proj/docs/note.md, /proj/docs-old/note.md")
+
+        store.forget(prefix: URL(fileURLWithPath: "/proj/docs"))
+
+        XCTAssertFalse(store.isFavorite(URL(fileURLWithPath: "/proj/docs")))
+        XCTAssertFalse(store.isFavorite(URL(fileURLWithPath: "/proj/docs/note.md")))
+        // Sibling whose name *contains* the old folder name must not be touched.
+        XCTAssertTrue(store.isFavorite(URL(fileURLWithPath: "/proj/docs-old/note.md")))
+    }
+
+    func testForgetPrefixNoOpWhenNoPathsUnderPrefix() {
+        let store = makeStore()
+        let before = store.rawForTesting
+        store.forget(prefix: URL(fileURLWithPath: "/proj/old"))
+        XCTAssertEqual(store.rawForTesting, before)
+    }
 }

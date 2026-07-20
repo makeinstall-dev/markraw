@@ -81,6 +81,7 @@
 		D4D983017C161AEB7BCBF955 /* github-highlight-dark.css in Resources */ = {isa = PBXBuildFile; fileRef = 7FE4B29D829F3247A8AB810D /* github-highlight-dark.css */; };
 		D9D3E648C22DDD9DA5E8DCFC /* ImageInlinerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3AB8F2EB0956259910894D /* ImageInlinerTests.swift */; };
 		DEC9D757350820143FFDF839 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84DF6EB480909C01F5C46EE6 /* SidebarView.swift */; };
+		E1E0FC2CCDB4F8CCAC7D8B93 /* AppStateDeleteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */; };
 		E34FCF1A18E14C5C09494519 /* FolderTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA7C1D355943A5A4A0095126 /* FolderTreeView.swift */; };
 		E4021692CE367AD069058F6D /* AppStateBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5D0DAC28AE7062FED8B787 /* AppStateBehaviorTests.swift */; };
 		E4B3232AB570ED56D6CA4514 /* TabStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22EBC445555B4E73B215F6D /* TabStateTests.swift */; };
@@ -188,6 +189,7 @@
 		A1F07E7D2F3C5BCD44070D10 /* QuickOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenView.swift; sourceTree = "<group>"; };
 		A3AFEBF0452C8100017217AF /* TOCItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOCItem.swift; sourceTree = "<group>"; };
 		A40FB03144CE3B67D7512D00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDeleteTests.swift; sourceTree = "<group>"; };
 		A775B1F25BC56511B6E672DF /* dmg-background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dmg-background.png"; sourceTree = "<group>"; };
 		A805060E3717BB0C18F4E97F /* TabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarView.swift; sourceTree = "<group>"; };
 		A8E96AABA4664DB937E7C6B1 /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 			children = (
 				3F2AA0F83E4118CF2CF4D125 /* AppLanguageTests.swift */,
 				AB5D0DAC28AE7062FED8B787 /* AppStateBehaviorTests.swift */,
+				A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */,
 				971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */,
 				3478FACF89F3F1DF612C358B /* AppStatePDFExportTests.swift */,
 				E4BFF4C323692CF753E5220C /* AppStateRenameTests.swift */,
@@ -566,6 +569,7 @@
 			files = (
 				87B8C02D99CDBD9857A3D548 /* AppLanguageTests.swift in Sources */,
 				E4021692CE367AD069058F6D /* AppStateBehaviorTests.swift in Sources */,
+				E1E0FC2CCDB4F8CCAC7D8B93 /* AppStateDeleteTests.swift in Sources */,
 				8C28532F3E5EF2416A014AFE /* AppStateDialogTests.swift in Sources */,
 				C6EFAE0F7D90C1BB3EFFCF74 /* AppStatePDFExportTests.swift in Sources */,
 				68382CD6BEBF9331E4E7539A /* AppStateRenameTests.swift in Sources */,

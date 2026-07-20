@@ -41,6 +41,28 @@ class FavoritesStore: ObservableObject {
         changeToken += 1
     }
 
+    /// Drop a single favorite by exact path match. No-op if the path isn't
+    /// favorited. Used by the file-delete flow.
+    func forget(url: URL) {
+        forget(prefix: url)
+    }
+
+    /// Drop every favorite at `prefix` or under `prefix/...`. The path
+    /// matching mirrors `reparent(under:to:)` so a folder named `docs` never
+    /// touches a sibling named `docs-old`. Used by the folder-delete flow.
+    func forget(prefix: URL) {
+        let root = standardize(prefix)
+        let rootWithSep = root.hasSuffix("/") ? root : root + "/"
+
+        let updated = favoritePaths.filter { path in
+            path != root && !path.hasPrefix(rootWithSep)
+        }
+
+        guard updated.count != favoritePaths.count else { return }
+        favoritePathsRaw = updated.joined(separator: ", ")
+        changeToken += 1
+    }
+
     /// Re-point every favorite whose path lives under `oldPrefix` to the same
     /// suffix under `newPrefix`. Used after renaming a folder so that favorites
     /// pointing at files inside the folder follow along. Paths are matched by

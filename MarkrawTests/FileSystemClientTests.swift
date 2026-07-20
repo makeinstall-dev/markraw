@@ -74,4 +74,56 @@ final class FileSystemClientTests: XCTestCase {
         XCTAssertEqual(try fs.read(src), "src")
         XCTAssertEqual(try fs.read(dst), "dst")
     }
+
+    // MARK: - removeItem
+
+    func testInMemoryRemoveFile() throws {
+        let fs = InMemoryFileSystem()
+        let url = URL(fileURLWithPath: "/a.md")
+        try fs.write("hello", to: url)
+
+        try fs.removeItem(url)
+
+        XCTAssertFalse(fs.fileExists(url))
+    }
+
+    func testInMemoryRemoveOnMissingThrows() {
+        let fs = InMemoryFileSystem()
+        XCTAssertThrowsError(try fs.removeItem(URL(fileURLWithPath: "/missing.md")))
+    }
+
+    func testInMemoryRemoveDirectoryRemovesDescendants() throws {
+        let fs = InMemoryFileSystem(
+            files: [
+                URL(fileURLWithPath: "/dir/a.md"): "A",
+                URL(fileURLWithPath: "/dir/sub/b.md"): "B",
+            ],
+            directories: [
+                URL(fileURLWithPath: "/dir"),
+                URL(fileURLWithPath: "/dir/sub"),
+            ]
+        )
+
+        try fs.removeItem(URL(fileURLWithPath: "/dir"))
+
+        XCTAssertFalse(fs.fileExists(URL(fileURLWithPath: "/dir")))
+        XCTAssertFalse(fs.fileExists(URL(fileURLWithPath: "/dir/a.md")))
+        XCTAssertFalse(fs.fileExists(URL(fileURLWithPath: "/dir/sub")))
+        XCTAssertFalse(fs.fileExists(URL(fileURLWithPath: "/dir/sub/b.md")))
+    }
+
+    func testInMemoryRemoveDirectoryLeavesUnrelatedFilesAlone() throws {
+        let fs = InMemoryFileSystem(
+            files: [
+                URL(fileURLWithPath: "/dir/a.md"): "A",
+                URL(fileURLWithPath: "/sibling.md"): "S",
+            ],
+            directories: [URL(fileURLWithPath: "/dir")]
+        )
+
+        try fs.removeItem(URL(fileURLWithPath: "/dir"))
+
+        XCTAssertTrue(fs.fileExists(URL(fileURLWithPath: "/sibling.md")))
+        XCTAssertEqual(try fs.read(URL(fileURLWithPath: "/sibling.md")), "S")
+    }
 }

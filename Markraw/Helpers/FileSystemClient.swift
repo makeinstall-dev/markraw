@@ -15,6 +15,9 @@ protocol FileSystemClient {
     /// Rename a file or directory. Throws on missing source or colliding
     /// destination. Used by the sidebar rename flow.
     func move(_ source: URL, to destination: URL) throws
+    /// Permanently delete a file or directory (recursive for folders). Throws
+    /// on missing source. Used by the sidebar delete flow.
+    func removeItem(_ url: URL) throws
 }
 
 /// Production implementation backed by `FileManager` / `String`.
@@ -45,6 +48,10 @@ struct LiveFileSystem: FileSystemClient {
 
     func move(_ source: URL, to destination: URL) throws {
         try FileManager.default.moveItem(at: source, to: destination)
+    }
+
+    func removeItem(_ url: URL) throws {
+        try FileManager.default.removeItem(at: url)
     }
 }
 
@@ -126,6 +133,29 @@ final class InMemoryFileSystem: FileSystemClient {
                 let suffix = path.dropFirst(srcSep.count)
                 directories.remove(path)
                 directories.insert(dstSep + suffix)
+            }
+        }
+    }
+
+    func removeItem(_ url: URL) throws {
+        let path = url.path
+        let isFile = files[path] != nil
+        let isDir = directories.contains(path)
+        guard isFile || isDir else { throw CocoaError(.fileReadNoSuchFile) }
+        if isFile {
+            files.removeValue(forKey: path)
+        }
+        if isDir {
+            directories.remove(path)
+            // Mirror FileManager.removeItem on a directory: every entry
+            // beneath the path is removed too. Otherwise descendants would
+            // be stranded at paths that no longer exist.
+            let sep = path.hasSuffix("/") ? path : path + "/"
+            for key in files.keys where key.hasPrefix(sep) {
+                files.removeValue(forKey: key)
+            }
+            for key in directories where key.hasPrefix(sep) {
+                directories.remove(key)
             }
         }
     }

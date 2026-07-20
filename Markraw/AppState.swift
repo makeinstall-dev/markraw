@@ -130,11 +130,38 @@ class AppState: ObservableObject {
     /// has unsaved edits. The alert offers Save / Discard / Cancel; whichever
     /// the user picks drives `completeRenameForActiveFile()`.
     @Published var showRenameAlert = false
+    /// Shown when the user picks "Delete..." on a markdown file in the
+    /// sidebar. The alert confirms the permanent deletion.
+    @Published var showDeleteFileAlert = false
+    /// Shown when the user picks "Delete Folder..." on a folder in the
+    /// sidebar. The alert confirms the permanent deletion of the folder and
+    /// its contents.
+    @Published var showDeleteFolderAlert = false
     /// The new file URL the user is renaming the active file to. Set when
     /// `showRenameAlert` becomes true, consumed by the alert buttons.
     var pendingRenameURL: URL?
     var pendingFileURL: URL?
     var pendingCloseTab: TabState?
+    /// The URL pending deletion in the file-delete confirm alert. Set when
+    /// `showDeleteFileAlert` becomes true, consumed by the Delete button.
+    var pendingDeleteFileURL: URL?
+    /// The URL pending deletion in the folder-delete confirm alert. Set when
+    /// `showDeleteFolderAlert` becomes true, consumed by the Delete button.
+    var pendingDeleteFolderURL: URL?
+    /// Title for the file-delete confirm alert — reads `pendingDeleteFileURL`
+    /// at render time so SwiftUI picks up the live name when the alert is
+    /// shown. Returns a placeholder if no URL is pending (the alert isn't
+    /// presented in that state).
+    var pendingDeleteFileTitle: String {
+        let name = pendingDeleteFileURL?.lastPathComponent ?? ""
+        return String(localized: "Delete “\(name)”?", comment: "Title of the file-delete confirm alert; %@ is the file name (user data)")
+    }
+    /// Title for the folder-delete confirm alert — same pattern as the file
+    /// variant.
+    var pendingDeleteFolderTitle: String {
+        let name = pendingDeleteFolderURL?.lastPathComponent ?? ""
+        return String(localized: "Delete Folder “\(name)”?", comment: "Title of the folder-delete confirm alert; %@ is the folder name (user data)")
+    }
 
     /// Per-tab unsaved state: compares active tab's content with what's on disk
     var hasUnsavedChanges: Bool {
@@ -729,6 +756,143 @@ class AppState: ObservableObject {
         }
         rescanAllFolders()
         updateFileWatchers()
+    }
+
+    // MARK: - Delete
+
+    /// Permanently delete a markdown file from the sidebar. Raises a confirm
+    /// alert first; on confirm, removes the file from disk and from every
+    /// in-memory cross-reference (open tabs, standalone entry, favorites,
+    /// navigation history). If the active tab is the file with unsaved
+    /// edits, the delete is blocked with an error — saving into a file the
+    /// user is about to delete is wasted work, so the user must save (or
+    /// close) the tab first, then retry.
+    func deleteFile(at url: URL) {
+        // Block the delete if the active tab has unsaved edits for this
+        // file. Same rule applies if any other tab holds dirty edits for the
+        // same file — those edits would be lost too, so block regardless of
+        // which tab is active.
+        if let dirtyTab = tabs.first(where: { $0.fileURL == url && $0.content != $0.contentOnDisk }) {
+            _ = dirtyTab
+            dialogs.presentError(
+                title: String(localized: "Cannot Delete", comment: "Error alert title when a delete is blocked because the target has unsaved edits"),
+                message: String(localized: "“\(url.lastPathComponent)” has unsaved changes. Please save or close it before deleting.", comment: "Error message when a sidebar delete is blocked by unsaved edits; %@ is the file name (user data)"))
+            return
+        }
+        pendingDeleteFileURL = url
+        showDeleteFileAlert = true
+    }
+
+    /// Confirm the pending file delete. Called from the file-delete alert's
+    /// Delete button.
+    func confirmDeleteFile() {
+        guard let url = pendingDeleteFileURL else { return }
+        pendingDeleteFileURL = nil
+        showDeleteFileAlert = false
+        do {
+            try fs.removeItem(url)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Delete Failed", comment: "Error alert title when deleting a file fails"),
+                message: error.localizedDescription)
+            return
+        }
+        applyDeletedFile(at: url)
+    }
+
+    /// Dismiss the file-delete confirm without deleting. Called from the
+    /// alert's Cancel button.
+    func cancelDeleteFile() {
+        pendingDeleteFileURL = nil
+        showDeleteFileAlert = false
+    }
+
+    /// Bookkeeping after a file has been removed from disk: close any tab
+    /// that pointed at it, drop the standalone entry, drop the favorite,
+    /// scrub navigation history, and rescan.
+    private func applyDeletedFile(at url: URL) {
+        // Close every tab whose file is the deleted URL.
+        let tabsAtURL = tabs.filter { $0.fileURL == url }
+        for tab in tabsAtURL {
+            closeTab(tab)
+        }
+        for tab in tabs {
+            tab.forgetHistory(of: url)
+        }
+        favorites.forget(url: url)
+        rescanAllFolders()
+    }
+
+    /// Permanently delete a folder (and its contents) from the sidebar.
+    /// Raises a confirm alert first; on confirm, removes the folder from
+    /// disk and from every in-memory cross-reference. If any tab whose file
+    /// lives under the folder has unsaved edits, the delete is blocked —
+    /// the user must save or close the affected tabs first, then retry.
+    func deleteFolder(at url: URL) {
+        if let dirtyFiles = dirtyTabPaths(under: url), !dirtyFiles.isEmpty {
+            let list = dirtyFiles.map { "• \($0)" }.joined(separator: "\n")
+            dialogs.presentError(
+                title: String(localized: "Cannot Delete", comment: "Error alert title when a delete is blocked because the target has unsaved edits"),
+                message: String(localized: "This folder contains files with unsaved changes. Please save or close them before deleting:\n\n\(list)", comment: "Error message when a sidebar folder delete is blocked by unsaved edits in files inside it; the appended list is bullet-pointed file paths (user data)"))
+            return
+        }
+        pendingDeleteFolderURL = url
+        showDeleteFolderAlert = true
+    }
+
+    /// Confirm the pending folder delete. Called from the folder-delete
+    /// alert's Delete button.
+    func confirmDeleteFolder() {
+        guard let url = pendingDeleteFolderURL else { return }
+        pendingDeleteFolderURL = nil
+        showDeleteFolderAlert = false
+        do {
+            try fs.removeItem(url)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Delete Failed", comment: "Error alert title when deleting a file fails"),
+                message: error.localizedDescription)
+            return
+        }
+        applyDeletedFolder(at: url)
+    }
+
+    /// Dismiss the folder-delete confirm without deleting. Called from the
+    /// alert's Cancel button.
+    func cancelDeleteFolder() {
+        pendingDeleteFolderURL = nil
+        showDeleteFolderAlert = false
+    }
+
+    /// Bookkeeping after a folder has been removed from disk: close every
+    /// tab whose file lived inside, scrub history, drop standalones and
+    /// favorites under the prefix, rescan, refresh the watcher.
+    private func applyDeletedFolder(at url: URL) {
+        let prefix = url.path + "/"
+        let tabsUnder = tabs.filter { $0.fileURL.path.hasPrefix(prefix) }
+        for tab in tabsUnder {
+            closeTab(tab)
+        }
+        for tab in tabs {
+            tab.forgetHistory(of: url)
+        }
+        // Drop every standalone under the deleted folder.
+        workspace.standaloneFiles.removeAll { $0.url.path.hasPrefix(prefix) }
+        favorites.forget(prefix: url)
+        rescanAllFolders()
+        updateFileWatchers()
+    }
+
+    /// Return the relative paths (one per line-able component) of every tab
+    /// under `folder` that has unsaved edits, or nil if none. The path
+    /// shown is the path relative to the folder for readability.
+    private func dirtyTabPaths(under folder: URL) -> [String]? {
+        let prefix = folder.path + "/"
+        let dirty = tabs.filter { tab in
+            tab.fileURL.path.hasPrefix(prefix) && tab.content != tab.contentOnDisk
+        }
+        guard !dirty.isEmpty else { return nil }
+        return dirty.map { $0.fileURL.lastPathComponent }
     }
 
     func removeStandaloneFile(_ file: MarkdownFileItem) {

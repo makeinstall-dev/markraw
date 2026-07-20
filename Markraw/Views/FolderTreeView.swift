@@ -54,7 +54,8 @@ struct FolderTreeView: View {
                 Divider()
                 Button("Refresh") { appState.rescanFolder(folder) }
                 Divider()
-                Button("Remove Folder") { appState.removeFolder(folder) }
+                Button("Close Folder") { appState.removeFolder(folder) }
+                Button("Delete Folder...", role: .destructive) { appState.deleteFolder(at: folder.url) }
             }
             .if_available_selectionDisabled()
         }
@@ -94,6 +95,8 @@ struct RecursiveTreeView: View {
                         Button("Reveal in Finder") {
                             NSWorkspace.shared.activateFileViewerSelecting([url])
                         }
+                        Divider()
+                        Button("Delete...", role: .destructive) { appState.deleteFile(at: url) }
                     }
                 } else {
                     // Non-markdown file: faded, not selectable
@@ -146,6 +149,8 @@ struct SubfolderTreeView: View {
                 Button("New Folder...") { appState.createSubfolder(in: directoryURL) }
                 Divider()
                 Button("Rename Folder...") { appState.renameFolder(at: directoryURL) }
+                Divider()
+                Button("Delete Folder...", role: .destructive) { appState.deleteFolder(at: directoryURL) }
             }
             .if_available_selectionDisabled()
         }

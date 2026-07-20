@@ -217,6 +217,7 @@ struct SidebarView: View {
         }
         if isStandalone {
             Divider()
+            Button("Delete...", role: .destructive) { appState.deleteFile(at: url) }
             Button("Remove") { appState.removeStandaloneFile(MarkdownFileItem(url: url, relativePath: url.lastPathComponent)) }
         }
     }
