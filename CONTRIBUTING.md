@@ -119,7 +119,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 213 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
+| `MarkrawTests/` | 268 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
 | `scripts/` | Icon generator (`generate-icon.swift`), DMG background generator (`generate-dmg-background.swift`), and changelog generator (`changelog.sh`) |
 
 ## How It Works
@@ -142,7 +142,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs the full XCTest suite (213 tests) covering:
+This runs the full XCTest suite (268 tests) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -158,6 +158,8 @@ This runs the full XCTest suite (213 tests) covering:
 - `WorkspaceStoreTests` — folder scan/add/rescan/remove, dedup, exclusions
 - `TabStoreTests` — tab open/dedup/close-adjacent/close-others/close-all/cycle
 - `AppStateBehaviorTests` — coordinator open/tabs/navigation/save (real temp dirs)
+- `AppStateDeleteTests` — AppState sidebar delete flow (file/folder, via fake DialogService)
+- `AppStateRenameTests` — AppState sidebar rename flow (file/folder, unsaved-edit guard, favorites reparent)
 - `AppStateDialogTests` — dialog-driven methods via a scripted `FakeDialogService`
 - `AppStatePDFExportTests` — PDF + HTML export orchestration via fake `PDFRenderer`/`DialogService`
 - `ImageInlinerTests` — local images → base64 `data:` URIs
@@ -292,7 +294,7 @@ The project uses a Makefile for common tasks. Run `make help` to see all command
 ### Daily development
 
 ```bash
-make setup          # First time: install xcodegen and generate project
+make setup          # First time: install xcodegen + create-dmg, set git hooks, generate project
 make open           # Open in Xcode
 make run            # Build and launch from the terminal
 make build          # Build without launching
@@ -318,11 +320,11 @@ Each bump command automatically:
 
 ```bash
 make bump-minor     # 1. Pick patch/minor/major
-make prepare        # 2. Update CHANGELOG, commit, build release zip
-make release        # 3. Tag, push, and create GitHub Release
+make prepare        # 2. Update CHANGELOG, commit, build release zip + DMG
+make release        # 3. Tag, push, and create GitHub Release (zip + DMG)
 ```
 
-`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip, and commits everything. `make release` creates the git tag, pushes to GitHub, and creates a GitHub Release with the zip attached.
+`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG, and commits everything. `make release` creates the git tag, pushes to GitHub, and creates a GitHub Release with both artifacts attached.
 
 For the very first release (already at 1.0.0), skip the bump step.
 
@@ -330,6 +332,7 @@ For the very first release (already at 1.0.0), skip the bump step.
 
 ```bash
 make dist              # Build release + create zip for sharing
+make dmg               # Build release + create a drag-to-Applications DMG
 make install           # Build release + copy to /Applications
 make icon              # Regenerate app icon
 make icon-cache-clear  # Fix macOS showing old icon

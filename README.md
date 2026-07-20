@@ -12,7 +12,7 @@ _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, setting
 - **20+ built-in themes** — GitHub (Light/Dark/Dimmed), Solarized, Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, and more, with a macOS dark-mode match; the app theme is independent from the Markdown theme
 - **Tabs & multiple windows** — open many files in tabs and several independent workspace windows at once, each with its own content, scroll position, and navigation history
 - **Edit modes** — preview, edit, or side-by-side split with live preview and inline syntax highlighting (Cmd+E to cycle)
-- **Folder browsing** — open one or more folders and browse `.md` files in a tree-structured sidebar with per-subfolder counts, sort options, and reorderable folders
+- **Folder browsing** — open one or more folders and browse `.md` files in a tree-structured sidebar with per-subfolder counts, sort options, reorderable folders, and right-click rename/delete on files and folders
 - **Fast navigation** — Quick Open fuzzy file search (Cmd+P), global content search across all folders, in-file search, per-tab back/forward history
 - **Favorites & activity bar** — star files (Cmd+D) and switch between Explorer, Search, and Favorites panels, VS Code-style
 - **Live auto-refresh** — the sidebar and open files update the moment they change on disk, with smart handling when a file changes both on disk and in your unsaved edits
@@ -59,7 +59,7 @@ Markraw includes an optional `markraw` command line tool (`markraw README.md`, `
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 213 unit tests
+- **XCTest** — 268 unit tests
 
 The codebase architecture is documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 

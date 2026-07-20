@@ -166,11 +166,13 @@ Drag any `.md` file or folder directly onto the app window or the sidebar. This 
 - **Reorder folders** — right-click a folder and use **Move Up** / **Move Down** to nudge it, or **Reorder Folders...** to open a dialog where you can drag the folders into any order. Applies to top-level folders only — files and subfolders always mirror the sort order.
 - **Right-click context menu** — right-click a folder in the sidebar for options:
   - **New File... / New Folder...** — create a Markdown file or a subfolder inside it
+  - **Rename Folder...** — rename the folder on disk; open tabs in it are re-pointed and favorites under it auto-follow
+  - **Delete Folder...** — permanently delete the folder and its contents from disk (open tabs in it are closed, favorites are forgotten)
   - **Move Up / Move Down** — swap the folder with its neighbor in the sidebar
   - **Reorder Folders...** — drag-reorder all top-level folders in a dialog
   - **Refresh** — rescan the folder immediately
-  - **Remove Folder** — close the folder from the sidebar
-- **Right-click files** — right-click a file to add or remove it from Favorites
+  - **Close Folder** — close the folder from the sidebar without touching the files
+- **Right-click files** — right-click a file to add or remove it from Favorites, **Rename** it on disk (the active tab is re-pointed), or **Delete** it from disk (the tab is closed)
 
 ### Activity Bar
 
@@ -254,8 +256,8 @@ Settings are organized into three tabs:
 | Setting | Options | Description |
 |---|---|---|
 | **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
-| **Markdown Theme** | Auto + 20+ themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin, Tokyo Night, Rosé Pine, Gruvbox, Everforest, Kanagawa, Ayu, and more |
 | **Export Theme** | Match Selected, or a fixed theme | Theme used for PDF and HTML export — either follow the active Markdown theme or pin a specific one |
+| **Markdown Theme** | Auto + 22 themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin (Latte/Frappé/Macchiato/Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light/Dark), Everforest (Light/Dark), Kanagawa, Ayu (Mirage/Light) |
 
 The **Auto** option for both the app and Markdown theme follows your macOS system appearance.
 
