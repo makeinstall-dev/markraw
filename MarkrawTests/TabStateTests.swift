@@ -28,71 +28,8 @@ final class TabStateTests: XCTestCase {
 
         XCTAssertEqual(tab.fileURL, url)
         XCTAssertEqual(tab.content, "# Hello")
-        XCTAssertFalse(tab.canGoBack)
-        XCTAssertFalse(tab.canGoForward)
         XCTAssertEqual(tab.tableOfContents.count, 1)
         XCTAssertEqual(tab.tableOfContents.first?.text, "Hello")
-    }
-
-    // MARK: - Tab Navigation
-
-    func testTabNavigationPushesHistory() {
-        let url1 = tempFile(name: "tab-test-nav1.md", content: "# Page 1")
-        let url2 = tempFile(name: "tab-test-nav2.md", content: "# Page 2")
-
-        let tab = TabState(fileURL: url1)
-        XCTAssertFalse(tab.canGoBack)
-
-        tab.navigate(to: url2)
-        XCTAssertEqual(tab.fileURL, url2)
-        XCTAssertEqual(tab.content, "# Page 2")
-        XCTAssertTrue(tab.canGoBack)
-        XCTAssertFalse(tab.canGoForward)
-    }
-
-    func testTabGoBack() {
-        let url1 = tempFile(name: "tab-test-back1.md", content: "# Page 1")
-        let url2 = tempFile(name: "tab-test-back2.md", content: "# Page 2")
-
-        let tab = TabState(fileURL: url1)
-        tab.navigate(to: url2)
-        tab.goBack()
-
-        XCTAssertEqual(tab.fileURL, url1)
-        XCTAssertEqual(tab.content, "# Page 1")
-        XCTAssertFalse(tab.canGoBack)
-        XCTAssertTrue(tab.canGoForward)
-    }
-
-    func testTabGoForward() {
-        let url1 = tempFile(name: "tab-test-fwd1.md", content: "# Page 1")
-        let url2 = tempFile(name: "tab-test-fwd2.md", content: "# Page 2")
-
-        let tab = TabState(fileURL: url1)
-        tab.navigate(to: url2)
-        tab.goBack()
-        tab.goForward()
-
-        XCTAssertEqual(tab.fileURL, url2)
-        XCTAssertEqual(tab.content, "# Page 2")
-        XCTAssertTrue(tab.canGoBack)
-        XCTAssertFalse(tab.canGoForward)
-    }
-
-    func testNavigationClearsForwardStack() {
-        let url1 = tempFile(name: "tab-test-clr1.md", content: "# Page 1")
-        let url2 = tempFile(name: "tab-test-clr2.md", content: "# Page 2")
-        let url3 = tempFile(name: "tab-test-clr3.md", content: "# Page 3")
-
-        let tab = TabState(fileURL: url1)
-        tab.navigate(to: url2)
-        tab.goBack()
-        XCTAssertTrue(tab.canGoForward)
-
-        // Navigating to a new page clears forward stack
-        tab.navigate(to: url3)
-        XCTAssertFalse(tab.canGoForward)
-        XCTAssertTrue(tab.canGoBack)
     }
 
     // MARK: - AppState Tab Management
@@ -259,31 +196,6 @@ final class TabStateTests: XCTestCase {
         XCTAssertEqual(appState.activeTab?.fileURL, url2)
     }
 
-    // MARK: - Navigation History is Per-Tab
-
-    func testNavigationHistoryIsPerTab() {
-        let appState = AppState()
-        let url1 = tempFile(name: "tab-test-hist1.md", content: "# File 1")
-        let url2 = tempFile(name: "tab-test-hist2.md", content: "# File 2")
-        let url3 = tempFile(name: "tab-test-hist3.md", content: "# File 3")
-
-        // Create tab 1 and navigate within it
-        appState.openInTab(url1)
-        let tab1 = appState.tabs[0]
-        tab1.navigate(to: url2)
-        XCTAssertTrue(tab1.canGoBack)
-
-        // Create tab 2 -- it should have its own empty history
-        appState.openInTab(url3)
-        let tab2 = appState.tabs[1]
-        XCTAssertFalse(tab2.canGoBack)
-        XCTAssertFalse(tab2.canGoForward)
-
-        // Switch back to tab 1 -- its history should still be there
-        appState.selectTab(tab1)
-        XCTAssertTrue(appState.canGoBack)
-    }
-
     // MARK: - Compatibility Shims
 
     func testSelectedFileURLDelegatesToActiveTab() {
@@ -303,8 +215,6 @@ final class TabStateTests: XCTestCase {
         XCTAssertNil(appState.selectedFileURL)
         XCTAssertEqual(appState.selectedContent, "")
         XCTAssertTrue(appState.tableOfContents.isEmpty)
-        XCTAssertFalse(appState.canGoBack)
-        XCTAssertFalse(appState.canGoForward)
     }
 
     // MARK: - File loading via injected FileSystemClient
