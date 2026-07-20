@@ -112,19 +112,6 @@ struct MarkrawCommands: Commands {
             .disabled(!hasFile)
         }
 
-        CommandGroup(after: .toolbar) {
-            Button("Refresh") { appState?.refreshCurrentFile() }
-                .keyboardShortcut("r")
-                .disabled(appState?.activeTab == nil)
-            Divider()
-            Button("Back") { appState?.goBack() }
-                .keyboardShortcut("[")
-                .disabled(!(appState?.canGoBack ?? false))
-            Button("Forward") { appState?.goForward() }
-                .keyboardShortcut("]")
-                .disabled(!(appState?.canGoForward ?? false))
-        }
-
         // Undo/Redo: provided automatically by macOS in the Edit menu via the
         // responder chain (NSTextView handles Cmd+Z / Cmd+Shift+Z).
         CommandGroup(after: .textEditing) {

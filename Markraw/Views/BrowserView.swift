@@ -53,26 +53,6 @@ struct BrowserView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: appState.isSidebarVisible)
         .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
-                Button { appState.goBack() } label: {
-                    Image(systemName: "chevron.left")
-                }
-                .disabled(!appState.canGoBack)
-                .help("Back (⌘ [)")
-
-                Button { appState.goForward() } label: {
-                    Image(systemName: "chevron.right")
-                }
-                .disabled(!appState.canGoForward)
-                .help("Forward (⌘ ])")
-
-                Button { appState.refreshCurrentFile() } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .disabled(appState.activeTab == nil)
-                .help("Refresh (⌘ R)")
-            }
-
             ToolbarItemGroup(placement: .automatic) {
                 Picker("View Mode", selection: $appState.viewMode) {
                     ForEach(ViewMode.allCases, id: \.self) { mode in

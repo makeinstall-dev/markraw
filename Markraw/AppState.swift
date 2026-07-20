@@ -171,9 +171,6 @@ class AppState: ObservableObject {
         set { activeTab?.tableOfContents = newValue }
     }
 
-    var canGoBack: Bool { activeTab?.canGoBack ?? false }
-    var canGoForward: Bool { activeTab?.canGoForward ?? false }
-
     var scrollToAnchor: String? {
         get { activeTab?.scrollToAnchor }
         set { activeTab?.scrollToAnchor = newValue }
@@ -340,16 +337,6 @@ class AppState: ObservableObject {
         openInTab(url)
     }
 
-    func goBack() {
-        activeTab?.goBack()
-        saveSession()
-    }
-
-    func goForward() {
-        activeTab?.goForward()
-        saveSession()
-    }
-
     /// Pick the best file to show when opening a folder, honoring the user's
     /// sidebar sort order so the auto-opened file matches the first one
     /// displayed in the sidebar:
@@ -375,10 +362,6 @@ class AppState: ObservableObject {
 
         // Fallback to first file overall per the user's sort order
         return files.sorted(by: sortOrder).first
-    }
-
-    func refreshCurrentFile() {
-        activeTab?.reload()
     }
 
     // MARK: - Edit mode helpers
@@ -655,9 +638,6 @@ class AppState: ObservableObject {
             tab.repoint(to: newURL, from: oldURL)
             tab.reload()
         }
-        for tab in tabs {
-            tab.forgetHistory(of: oldURL)
-        }
         // If the file was a standalone entry, swap it in place so the sidebar
         // row updates without waiting for a rescan. In-folder files are picked
         // up by the rescan below.
@@ -715,8 +695,6 @@ class AppState: ObservableObject {
             if tab.fileURL.path.hasPrefix(oldURL.path + "/") {
                 let suffix = tab.fileURL.path.dropFirst(oldURL.path.count)
                 tab.repoint(to: newURL.appendingPathComponent(String(suffix)), from: tab.fileURL)
-            } else {
-                tab.forgetHistory(of: oldURL)
             }
         }
         // Re-point favorites the same way (covers the folder itself and every
@@ -779,9 +757,6 @@ class AppState: ObservableObject {
         for tab in tabsAtURL {
             closeTab(tab)
         }
-        for tab in tabs {
-            tab.forgetHistory(of: url)
-        }
         favorites.forget(url: url)
         rescanAllFolders()
     }
@@ -823,9 +798,6 @@ class AppState: ObservableObject {
         let tabsUnder = tabs.filter { $0.fileURL.path.hasPrefix(prefix) }
         for tab in tabsUnder {
             closeTab(tab)
-        }
-        for tab in tabs {
-            tab.forgetHistory(of: url)
         }
         // Drop every standalone under the deleted folder.
         workspace.standaloneFiles.removeAll { $0.url.path.hasPrefix(prefix) }

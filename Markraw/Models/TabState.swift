@@ -11,8 +11,6 @@ class TabState: ObservableObject, Identifiable, Hashable {
     @Published var content: String = ""
     /// Content as it was last read from (or saved to) disk
     @Published var contentOnDisk: String = ""
-    @Published var backStack: [URL] = []
-    @Published var forwardStack: [URL] = []
     @Published var scrollToAnchor: String?
     /// A line of text to scroll to (and briefly flash) in the rendered preview
     /// once it finishes loading — set when a global-search result is clicked.
@@ -27,10 +25,6 @@ class TabState: ObservableObject, Identifiable, Hashable {
     private(set) var externalDiskContent: String?
     weak var webView: WKWebView?
 
-    var canGoBack: Bool { !backStack.isEmpty }
-    var canGoForward: Bool { !forwardStack.isEmpty }
-
-    private var isNavigatingHistory = false
     private let fs: FileSystemClient
 
     init(id: UUID = UUID(), fileURL: URL, fs: FileSystemClient = LiveFileSystem()) {
@@ -52,56 +46,17 @@ class TabState: ObservableObject, Identifiable, Hashable {
 
     // MARK: - Navigation
 
-    func navigate(to url: URL) {
-        if !isNavigatingHistory {
-            backStack.append(fileURL)
-            forwardStack.removeAll()
-        }
-        fileURL = url
-        loadFileContent(url)
-        isNavigatingHistory = false
-    }
-
-    func goBack() {
-        guard let prev = backStack.popLast() else { return }
-        forwardStack.append(fileURL)
-        isNavigatingHistory = true
-        fileURL = prev
-        loadFileContent(prev)
-        isNavigatingHistory = false
-    }
-
-    func goForward() {
-        guard let next = forwardStack.popLast() else { return }
-        backStack.append(fileURL)
-        isNavigatingHistory = true
-        fileURL = next
-        loadFileContent(next)
-        isNavigatingHistory = false
-    }
-
     func reload() {
         loadFileContent(fileURL)
     }
 
     /// Repoint this tab to a new file URL (the underlying file was renamed
-    /// underneath us). Updates `fileURL` and patches back/forward history so
-    /// they don't try to reload the old (now-missing) path. Does NOT reload
-    /// content — callers decide whether to discard current edits (use
-    /// `reload()`), adopt the disk version at the new path, or write the
-    /// current edits to the new path via `saveCurrentFile`.
+    /// underneath us). Updates `fileURL` so subsequent reads/writes hit the
+    /// new path. Does NOT reload content — callers decide whether to discard
+    /// current edits (use `reload()`), adopt the disk version at the new path,
+    /// or write the current edits to the new path via `saveCurrentFile`.
     func repoint(to newURL: URL, from oldURL: URL) {
         fileURL = newURL
-        backStack = backStack.map { $0 == oldURL ? newURL : $0 }
-        forwardStack = forwardStack.map { $0 == oldURL ? newURL : $0 }
-    }
-
-    /// Drop any history entries that point at `oldURL` (without adopting the
-    /// rename) so back / forward navigation can't land on a path that no
-    /// longer exists. Use when the file was deleted or moved out from under us.
-    func forgetHistory(of oldURL: URL) {
-        backStack.removeAll { $0 == oldURL }
-        forwardStack.removeAll { $0 == oldURL }
     }
 
     // MARK: - External change detection
