@@ -192,6 +192,19 @@ struct BrowserView: View {
             } message: {
                 Text("This file has unsaved changes. Do you want to save before closing?")
             }
+            .alert("Unsaved Changes", isPresented: $appState.showRenameAlert) {
+                Button("Save and Rename") {
+                    appState.completeRenameForActiveFile(saveFirst: true)
+                }
+                Button("Discard and Rename", role: .destructive) {
+                    appState.completeRenameForActiveFile(saveFirst: false)
+                }
+                Button("Cancel", role: .cancel) {
+                    appState.cancelPendingRename()
+                }
+            } message: {
+                Text("This file has unsaved changes. What would you like to do before renaming?")
+            }
         } else {
             GeometryReader { geo in
                 WelcomeView()

@@ -12,6 +12,9 @@ protocol FileSystemClient {
     func writeData(_ data: Data, to url: URL) throws
     func fileExists(_ url: URL) -> Bool
     func createDirectory(_ url: URL) throws
+    /// Rename a file or directory. Throws on missing source or colliding
+    /// destination. Used by the sidebar rename flow.
+    func move(_ source: URL, to destination: URL) throws
 }
 
 /// Production implementation backed by `FileManager` / `String`.
@@ -38,6 +41,10 @@ struct LiveFileSystem: FileSystemClient {
 
     func createDirectory(_ url: URL) throws {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+    }
+
+    func move(_ source: URL, to destination: URL) throws {
+        try FileManager.default.moveItem(at: source, to: destination)
     }
 }
 
@@ -86,5 +93,40 @@ final class InMemoryFileSystem: FileSystemClient {
 
     func createDirectory(_ url: URL) throws {
         directories.insert(url.path)
+    }
+
+    func move(_ source: URL, to destination: URL) throws {
+        let src = source.path
+        let dst = destination.path
+        let isFile = files[src] != nil
+        let isDir = directories.contains(src)
+        guard isFile || isDir else { throw CocoaError(.fileReadNoSuchFile) }
+        if files[dst] != nil || directories.contains(dst) {
+            throw CocoaError(.fileWriteFileExists)
+        }
+        if isFile, let entry = files[src] {
+            files.removeValue(forKey: src)
+            files[dst] = entry
+        }
+        if isDir {
+            directories.remove(src)
+            directories.insert(dst)
+            // Mirror FileManager.moveItem on a directory: every entry beneath
+            // the source path is moved to the same suffix under the
+            // destination. Without this, renaming a folder would leave its
+            // contents stranded at the old paths.
+            let srcSep = src.hasSuffix("/") ? src : src + "/"
+            let dstSep = dst.hasSuffix("/") ? dst : dst + "/"
+            for (path, content) in files where path.hasPrefix(srcSep) {
+                let suffix = path.dropFirst(srcSep.count)
+                files.removeValue(forKey: path)
+                files[dstSep + suffix] = content
+            }
+            for path in directories where path.hasPrefix(srcSep) {
+                let suffix = path.dropFirst(srcSep.count)
+                directories.remove(path)
+                directories.insert(dstSep + suffix)
+            }
+        }
     }
 }

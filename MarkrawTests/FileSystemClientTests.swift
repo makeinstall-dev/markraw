@@ -40,4 +40,38 @@ final class FileSystemClientTests: XCTestCase {
         try fs.write("second", to: url)
         XCTAssertEqual(try fs.read(url), "second")
     }
+
+    // MARK: - move
+
+    func testInMemoryMoveFile() throws {
+        let fs = InMemoryFileSystem()
+        let src = URL(fileURLWithPath: "/a.md")
+        let dst = URL(fileURLWithPath: "/b.md")
+        try fs.write("hello", to: src)
+
+        try fs.move(src, to: dst)
+
+        XCTAssertFalse(fs.fileExists(src))
+        XCTAssertTrue(fs.fileExists(dst))
+        XCTAssertEqual(try fs.read(dst), "hello")
+    }
+
+    func testInMemoryMoveOnMissingSourceThrows() {
+        let fs = InMemoryFileSystem()
+        XCTAssertThrowsError(try fs.move(URL(fileURLWithPath: "/missing.md"),
+                                         to: URL(fileURLWithPath: "/b.md")))
+    }
+
+    func testInMemoryMoveOnExistingDestinationThrows() throws {
+        let fs = InMemoryFileSystem()
+        let src = URL(fileURLWithPath: "/a.md")
+        let dst = URL(fileURLWithPath: "/b.md")
+        try fs.write("src", to: src)
+        try fs.write("dst", to: dst)
+
+        XCTAssertThrowsError(try fs.move(src, to: dst))
+        // Both files survive untouched
+        XCTAssertEqual(try fs.read(src), "src")
+        XCTAssertEqual(try fs.read(dst), "dst")
+    }
 }

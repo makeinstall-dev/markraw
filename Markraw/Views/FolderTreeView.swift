@@ -43,6 +43,8 @@ struct FolderTreeView: View {
                 Button("New File...") { appState.createFileInFolder(directory: folder.url) }
                 Button("New Folder...") { appState.createSubfolder(in: folder.url) }
                 Divider()
+                Button("Rename Folder...") { appState.renameFolder(at: folder.url) }
+                Divider()
                 Button("Move Up") { appState.moveFolderUp(folder) }
                     .disabled(appState.folderIndex(of: folder) == 0)
                 Button("Move Down") { appState.moveFolderDown(folder) }
@@ -79,6 +81,7 @@ struct RecursiveTreeView: View {
                     )
                     .tag(url)
                     .contextMenu {
+                        Button("Rename...") { appState.renameFile(at: url) }
                         if favoritesStore.isFavorite(url) {
                             Button("Remove from Favorites") {
                                 favoritesStore.removeFavorite(url)
@@ -141,6 +144,8 @@ struct SubfolderTreeView: View {
             .contextMenu {
                 Button("New File...") { appState.createFileInFolder(directory: directoryURL) }
                 Button("New Folder...") { appState.createSubfolder(in: directoryURL) }
+                Divider()
+                Button("Rename Folder...") { appState.renameFolder(at: directoryURL) }
             }
             .if_available_selectionDisabled()
         }

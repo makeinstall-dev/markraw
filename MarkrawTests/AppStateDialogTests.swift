@@ -36,6 +36,7 @@ private final class FailingWriteFileSystem: FileSystemClient {
     func writeData(_ data: Data, to url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
     func fileExists(_ url: URL) -> Bool { seed[url.path] != nil }
     func createDirectory(_ url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
+    func move(_ source: URL, to destination: URL) throws { throw CocoaError(.fileWriteNoPermission) }
 }
 
 @MainActor

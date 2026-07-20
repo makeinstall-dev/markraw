@@ -41,6 +41,31 @@ class FavoritesStore: ObservableObject {
         changeToken += 1
     }
 
+    /// Re-point every favorite whose path lives under `oldPrefix` to the same
+    /// suffix under `newPrefix`. Used after renaming a folder so that favorites
+    /// pointing at files inside the folder follow along. Paths are matched by
+    /// `path == oldPrefix` (the folder itself) or `path.hasPrefix(oldPrefix + "/")`
+    /// (descendants), so a folder named `docs` never matches a sibling named
+    /// `docs-old`.
+    func reparent(under oldPrefix: URL, to newPrefix: URL) {
+        let oldRoot = standardize(oldPrefix)
+        let newRoot = standardize(newPrefix)
+        let oldRootWithSep = oldRoot.hasSuffix("/") ? oldRoot : oldRoot + "/"
+        let newRootWithSep = newRoot.hasSuffix("/") ? newRoot : newRoot + "/"
+
+        let updated = favoritePaths.map { path -> String in
+            if path == oldRoot { return newRoot }
+            if path.hasPrefix(oldRootWithSep) {
+                return newRootWithSep + path.dropFirst(oldRootWithSep.count)
+            }
+            return path
+        }
+
+        guard updated != favoritePaths else { return }
+        favoritePathsRaw = updated.joined(separator: ", ")
+        changeToken += 1
+    }
+
     // MARK: - Private
 
     private func addFavorite(_ url: URL) {
@@ -49,6 +74,12 @@ class FavoritesStore: ObservableObject {
         paths.append(url.path)
         favoritePathsRaw = paths.joined(separator: ", ")
         changeToken += 1
+    }
+
+    /// Normalize a URL's path so prefix matching is consistent regardless of
+    /// trailing slashes or symlink resolution differences.
+    private func standardize(_ url: URL) -> String {
+        url.standardizedFileURL.path
     }
 
     private var favoritePaths: [String] {

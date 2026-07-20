@@ -210,6 +210,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func fileContextMenu(for url: URL, isStandalone: Bool = false) -> some View {
+        Button("Rename...") { appState.renameFile(at: url) }
         favoriteContextMenuItem(for: url)
         Button("Reveal in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([url])

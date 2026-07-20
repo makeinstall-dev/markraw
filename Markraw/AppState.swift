@@ -126,6 +126,13 @@ class AppState: ObservableObject {
     @Published var viewMode: ViewMode = .preview
     @Published var showUnsavedAlert = false
     @Published var showCloseTabAlert = false
+    /// Shown when a sidebar rename targets the active file and the active tab
+    /// has unsaved edits. The alert offers Save / Discard / Cancel; whichever
+    /// the user picks drives `completeRenameForActiveFile()`.
+    @Published var showRenameAlert = false
+    /// The new file URL the user is renaming the active file to. Set when
+    /// `showRenameAlert` becomes true, consumed by the alert buttons.
+    var pendingRenameURL: URL?
     var pendingFileURL: URL?
     var pendingCloseTab: TabState?
 
@@ -526,6 +533,202 @@ class AppState: ObservableObject {
         } catch {
             dialogs.presentError(title: String(localized: "Error", comment: "Generic error alert title"), message: error.localizedDescription)
         }
+    }
+
+    // MARK: - Rename
+
+    /// Rename an existing markdown file via the sidebar Rename menu. Shows a
+    /// prompt pre-filled with the current name, validates the new name, then
+    /// moves the file. Open tabs pointing at the old URL are re-pointed to
+    /// the new URL; the standalone entry (if any) is updated; the folder is
+    /// rescanned. If the active tab has unsaved edits, the rename is gated
+    /// behind `showRenameAlert` so the user can save first.
+    func renameFile(at url: URL) {
+        guard let newName = dialogs.promptForName(
+            title: String(localized: "Rename File", comment: "Title of the prompt for renaming a file from the sidebar"),
+            message: String(localized: "Enter a new name for the file:", comment: "Prompt message for renaming a file"),
+            defaultName: url.lastPathComponent
+        ) else { return }
+
+        let trimmed = newName.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        if trimmed.contains("/") || trimmed.contains(":") {
+            dialogs.presentError(
+                title: String(localized: "Invalid Name", comment: "Error alert title when a renamed file/folder name is not allowed"),
+                message: String(localized: "Names cannot contain “/” or “:”.", comment: "Error message explaining which characters are not allowed in a renamed file/folder"))
+            return
+        }
+
+        let newURL = url.deletingLastPathComponent().appendingPathComponent(trimmed)
+        guard newURL != url else { return }
+        guard !fs.fileExists(newURL) else {
+            dialogs.presentError(
+                title: String(localized: "Name Already Exists", comment: "Error alert title when renaming collides with an existing file/folder"),
+                message: String(localized: "“\(trimmed)” already exists in this folder.", comment: "Error message when the rename target already exists; %@ is the requested name"))
+            return
+        }
+
+        // If the active tab is editing this file with unsaved changes, gate the
+        // rename so the user can save first. Cancel keeps the file in place;
+        // Save / Discard both proceed with the rename (the tab is re-pointed
+        // either way — disk now matches the new path).
+        if let tab = activeTab, tab.fileURL == url, tab.content != tab.contentOnDisk {
+            pendingRenameURL = newURL
+            showRenameAlert = true
+            return
+        }
+
+        performRenameFile(from: url, to: newURL)
+    }
+
+    /// Apply the pending rename after the unsaved-changes alert resolves.
+    /// Called by the alert's Save / Discard buttons; the alert itself is
+    /// dismissed by SwiftUI once the binding flips back to false.
+    func completeRenameForActiveFile(saveFirst: Bool) {
+        guard let newURL = pendingRenameURL,
+              let tab = activeTab else {
+            pendingRenameURL = nil
+            showRenameAlert = false
+            return
+        }
+        let oldURL = tab.fileURL
+        do {
+            try fs.move(oldURL, to: newURL)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Rename Failed", comment: "Error alert title when renaming a file fails"),
+                message: error.localizedDescription)
+            pendingRenameURL = nil
+            showRenameAlert = false
+            return
+        }
+        if saveFirst {
+            // Save lands at the new path (fileURL was just re-pointed below).
+            // Capture the post-save content for the contentOnDisk baseline.
+            tab.repoint(to: newURL, from: oldURL)
+            do {
+                try fs.write(tab.content, to: newURL)
+                tab.contentOnDisk = tab.content
+            } catch {
+                dialogs.presentError(
+                    title: String(localized: "Save Failed", comment: "Error alert title when writing a file to disk fails"),
+                    message: error.localizedDescription)
+            }
+        } else {
+            // Discard: drop local edits, adopt the disk content (the one we
+            // just moved) as the new baseline, then re-point.
+            tab.repoint(to: newURL, from: oldURL)
+            // Re-read from the new path so content / contentOnDisk / TOC all
+            // match the canonical file at its new location.
+            tab.reload()
+        }
+        applyRenamedFile(from: oldURL, to: newURL, excludingTab: tab.id)
+        pendingRenameURL = nil
+        showRenameAlert = false
+    }
+
+    func cancelPendingRename() {
+        pendingRenameURL = nil
+        showRenameAlert = false
+    }
+
+    private func performRenameFile(from oldURL: URL, to newURL: URL) {
+        do {
+            try fs.move(oldURL, to: newURL)
+            applyRenamedFile(from: oldURL, to: newURL)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Rename Failed", comment: "Error alert title when renaming a file fails"),
+                message: error.localizedDescription)
+        }
+    }
+
+    /// Shared post-rename bookkeeping: re-point open tabs, update the
+    /// standalone entry, rescan folders, and remember the new path in
+    /// `PanelDirectoryMemory` so the next save panel still defaults here.
+    /// `excludingTab` is the tab the caller already handled (the one with
+    /// unsaved edits) — it's skipped so its state isn't clobbered.
+    private func applyRenamedFile(from oldURL: URL, to newURL: URL, excludingTab: UUID? = nil) {
+        for tab in tabs where tab.fileURL == oldURL && tab.id != excludingTab {
+            tab.repoint(to: newURL, from: oldURL)
+            tab.reload()
+        }
+        for tab in tabs {
+            tab.forgetHistory(of: oldURL)
+        }
+        // If the file was a standalone entry, swap it in place so the sidebar
+        // row updates without waiting for a rescan. In-folder files are picked
+        // up by the rescan below.
+        if let idx = workspace.standaloneFiles.firstIndex(where: { $0.url == oldURL }) {
+            workspace.standaloneFiles[idx] = MarkdownFileItem(url: newURL, relativePath: newURL.lastPathComponent)
+        }
+        // Standalone entries for *other* files inside the renamed folder's
+        // parent aren't relevant here — that's a folder-rename case below.
+        rescanAllFolders()
+    }
+
+    /// Rename a folder via the sidebar Rename Folder menu. Same prompt pattern
+    /// as the file variant (no extension guard). Tabs and favorites under the
+    /// old folder path are re-pointed to the new path silently — the file
+    /// contents didn't move on disk, so re-pointing is the right semantics.
+    func renameFolder(at url: URL) {
+        guard let newName = dialogs.promptForName(
+            title: String(localized: "Rename Folder", comment: "Title of the prompt for renaming a folder from the sidebar"),
+            message: String(localized: "Enter a new name for the folder:", comment: "Prompt message for renaming a folder"),
+            defaultName: url.lastPathComponent
+        ) else { return }
+
+        let trimmed = newName.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        if trimmed.contains("/") || trimmed.contains(":") {
+            dialogs.presentError(
+                title: String(localized: "Invalid Name", comment: "Error alert title when a renamed file/folder name is not allowed"),
+                message: String(localized: "Names cannot contain “/” or “:”.", comment: "Error message explaining which characters are not allowed in a renamed file/folder"))
+            return
+        }
+
+        let newURL = url.deletingLastPathComponent().appendingPathComponent(trimmed)
+        guard newURL != url else { return }
+        guard !fs.fileExists(newURL) else {
+            dialogs.presentError(
+                title: String(localized: "Name Already Exists", comment: "Error alert title when renaming collides with an existing file/folder"),
+                message: String(localized: "“\(trimmed)” already exists in this folder.", comment: "Error message when the rename target already exists; %@ is the requested name"))
+            return
+        }
+
+        do {
+            try fs.move(url, to: newURL)
+            applyRenamedFolder(from: url, to: newURL)
+        } catch {
+            dialogs.presentError(
+                title: String(localized: "Rename Failed", comment: "Error alert title when renaming a file fails"),
+                message: error.localizedDescription)
+        }
+    }
+
+    private func applyRenamedFolder(from oldURL: URL, to newURL: URL) {
+        // Re-point any open tab whose file lives under the renamed folder.
+        for tab in tabs {
+            if tab.fileURL.path.hasPrefix(oldURL.path + "/") {
+                let suffix = tab.fileURL.path.dropFirst(oldURL.path.count)
+                tab.repoint(to: newURL.appendingPathComponent(String(suffix)), from: tab.fileURL)
+            } else {
+                tab.forgetHistory(of: oldURL)
+            }
+        }
+        // Re-point favorites the same way (covers the folder itself and every
+        // descendant that was favorited).
+        favorites.reparent(under: oldURL, to: newURL)
+        // Re-point standalone files inside the renamed folder.
+        let oldPrefix = oldURL.path + "/"
+        workspace.standaloneFiles = workspace.standaloneFiles.map { item in
+            guard item.url.path.hasPrefix(oldPrefix) else { return item }
+            let suffix = item.url.path.dropFirst(oldPrefix.count)
+            return MarkdownFileItem(url: newURL.appendingPathComponent(String(suffix)),
+                                    relativePath: item.relativePath)
+        }
+        rescanAllFolders()
+        updateFileWatchers()
     }
 
     func removeStandaloneFile(_ file: MarkdownFileItem) {

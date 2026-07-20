@@ -84,6 +84,26 @@ class TabState: ObservableObject, Identifiable, Hashable {
         loadFileContent(fileURL)
     }
 
+    /// Repoint this tab to a new file URL (the underlying file was renamed
+    /// underneath us). Updates `fileURL` and patches back/forward history so
+    /// they don't try to reload the old (now-missing) path. Does NOT reload
+    /// content — callers decide whether to discard current edits (use
+    /// `reload()`), adopt the disk version at the new path, or write the
+    /// current edits to the new path via `saveCurrentFile`.
+    func repoint(to newURL: URL, from oldURL: URL) {
+        fileURL = newURL
+        backStack = backStack.map { $0 == oldURL ? newURL : $0 }
+        forwardStack = forwardStack.map { $0 == oldURL ? newURL : $0 }
+    }
+
+    /// Drop any history entries that point at `oldURL` (without adopting the
+    /// rename) so back / forward navigation can't land on a path that no
+    /// longer exists. Use when the file was deleted or moved out from under us.
+    func forgetHistory(of oldURL: URL) {
+        backStack.removeAll { $0 == oldURL }
+        forwardStack.removeAll { $0 == oldURL }
+    }
+
     // MARK: - External change detection
 
     /// Reconcile this tab against the file on disk after an external write.

@@ -111,4 +111,29 @@ final class FavoritesStoreTests: XCTestCase {
         XCTAssertEqual(urls[0].path, "/test/a.md")
         XCTAssertEqual(urls[1].path, "/test/b.md")
     }
+
+    // MARK: - reparent
+
+    func testReparentMovesDescendantsButNotSiblings() {
+        let store = makeStore()
+        store.setRawForTesting("/proj/docs, /proj/docs/note.md, /proj/docs-old/note.md")
+
+        store.reparent(under: URL(fileURLWithPath: "/proj/docs"),
+                       to: URL(fileURLWithPath: "/proj/manuals"))
+
+        XCTAssertTrue(store.isFavorite(URL(fileURLWithPath: "/proj/manuals")))
+        XCTAssertTrue(store.isFavorite(URL(fileURLWithPath: "/proj/manuals/note.md")))
+        // Sibling whose name *contains* the old folder name must not move.
+        XCTAssertTrue(store.isFavorite(URL(fileURLWithPath: "/proj/docs-old/note.md")))
+        XCTAssertFalse(store.isFavorite(URL(fileURLWithPath: "/proj/docs")))
+        XCTAssertFalse(store.isFavorite(URL(fileURLWithPath: "/proj/docs/note.md")))
+    }
+
+    func testReparentNoOpWhenNoPathsUnderOldPrefix() {
+        let store = makeStore()
+        let before = store.rawForTesting
+        store.reparent(under: URL(fileURLWithPath: "/proj/old"),
+                       to: URL(fileURLWithPath: "/proj/new"))
+        XCTAssertEqual(store.rawForTesting, before)
+    }
 }
