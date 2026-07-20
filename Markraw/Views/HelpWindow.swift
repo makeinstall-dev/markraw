@@ -45,12 +45,9 @@ struct ShortcutsView: View {
             ("⌘E", String(localized: "Toggle edit mode", comment: "Shortcut description")),
             ("⌘Z", String(localized: "Undo", comment: "Shortcut description")),
             ("⌘⇧Z", String(localized: "Redo", comment: "Shortcut description")),
-            ("⌘R", String(localized: "Refresh file", comment: "Shortcut description")),
         ]),
         Group(title: String(localized: "Navigation", comment: "Keyboard-shortcut section header: navigation commands"), items: [
             ("⌘P", String(localized: "Go to file", comment: "Shortcut description")),
-            ("⌘[", String(localized: "Navigate back", comment: "Shortcut description")),
-            ("⌘]", String(localized: "Navigate forward", comment: "Shortcut description")),
             ("⌃⇥", String(localized: "Next tab", comment: "Shortcut description")),
             ("⌃⇧⇥", String(localized: "Previous tab", comment: "Shortcut description")),
         ]),

@@ -10,12 +10,10 @@ Everything you need to install, use, and build Markraw.
   - [Opening Folders](#opening-folders)
   - [Tabs](#tabs)
   - [Multiple Windows](#multiple-windows)
-  - [Navigating Between Files](#navigating-between-files)
   - [Command Palette](#command-palette)
   - [Editing Files](#editing-files)
   - [Saving Files](#saving-files)
   - [Exporting to PDF and HTML](#exporting-to-pdf-and-html)
-  - [Refreshing a File](#refreshing-a-file)
   - [Searching Within a File](#searching-within-a-file)
   - [Searching Across Files](#searching-across-files)
   - [Following Links](#following-links)
@@ -83,10 +81,6 @@ Files open in tabs, similar to a code editor or web browser:
 
 Open a new window with `Cmd + Shift + N` or **File > New Window**. Each window is an **independent workspace** — its own open folders, tabs, selection, and view mode — so you can keep separate projects side by side. Menu commands act on whichever window is focused. (Favorites are shared across all windows.)
 
-### Navigating Between Files
-
-Each tab keeps its own navigation history. Use the **Back** and **Forward** buttons in the toolbar (or `Cmd + [` / `Cmd + ]`) to move through previously viewed files within the current tab, just like a web browser.
-
 ### Command Palette
 
 Press `Cmd + P` to open the command palette — a quick file search overlay that lets you jump to any file across all open folders:
@@ -120,10 +114,6 @@ Export the current file from the **File** menu:
 - **Export as HTML...** — writes a self-contained HTML file with local images embedded as data URIs, so it opens correctly anywhere and prints well from a browser
 
 Both use the **Export Theme** setting (Settings > Appearance), which either follows your active Markdown theme or pins a specific one.
-
-### Refreshing a File
-
-If you edit a Markdown file externally and want to see the latest version, click the **Refresh** button in the toolbar or press `Cmd + R`. This reloads the currently selected file from disk.
 
 ### Searching Within a File
 
@@ -297,14 +287,11 @@ Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spa
 | `Cmd + W` | Close tab |
 | `Ctrl + Tab` | Next tab |
 | `Ctrl + Shift + Tab` | Previous tab |
-| `Cmd + R` | Refresh current file |
 | `Cmd + E` | Toggle edit mode (preview → edit → split) |
 | `Cmd + P` | Go to file (command palette) |
 | `Cmd + F` | Find in file (focuses "Search in file"; preview mode only) |
 | `Cmd + Shift + F` | Find in all files (opens the Search panel and focuses it) |
 | `Cmd + Option + F` | Filter files in the sidebar (opens Explorer and focuses the filter) |
-| `Cmd + [` | Navigate back |
-| `Cmd + ]` | Navigate forward |
 | `Cmd + B` | Toggle sidebar |
 | `Cmd + Shift + .` | Show all files in the sidebar |
 | `Cmd + Shift + T` | Toggle Table of Contents |

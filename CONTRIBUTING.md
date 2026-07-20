@@ -81,7 +81,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 |---|---|
 | `MarkdownFileItem.swift` | `MarkdownFileItem` and `OpenFolder` value types |
 | `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
-| `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, back/forward navigation stacks, TOC, weak WKWebView reference |
+| `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, TOC, weak WKWebView reference |
 | `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |

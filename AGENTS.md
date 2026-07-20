@@ -91,7 +91,7 @@ Markraw/
 ├── Models/
 │   ├── MarkdownFileItem.swift       # MarkdownFileItem + OpenFolder value types
 │   ├── TOCItem.swift                # TOC entry + heading extraction/slugify (matches marked.js slugs)
-│   ├── TabState.swift               # Per-tab ObservableObject: fileURL, content, back/forward stacks, TOC, WKWebView ref
+│   ├── TabState.swift               # Per-tab ObservableObject: fileURL, content, TOC, WKWebView ref
 │   ├── SettingsStore.swift          # Typed, injectable UserDefaults settings (excludedFolders/sortOrder/showAllFiles/editorFontSize/previewFontSize/exportTheme + read-only appTheme/markdownTheme/contentMaxWidth/imageMaxWidth)
 │   ├── FavoritesStore.swift         # ObservableObject persisting favorite file paths via @AppStorage
 │   ├── FileTreeNode.swift           # Tree structure built from flat [MarkdownFileItem], recursive fileCount
@@ -160,7 +160,7 @@ QuickLookExtension/
 - `MainView.swift` — Always renders `BrowserView`, so the activity bar + sidebar + toolbar are always present. The welcome content (Open File / Open Folder cards, in `WelcomeView`) shows in `BrowserView`'s detail area when no file is open — so the cold-start state matches the no-file state. (There is no `hasSidebarContent` switch anymore; that accessor was removed.) Hosts the Quick Open (Cmd+P) overlay.
 - `BrowserView.swift` — Main workspace layout: `ActivityBarView` | sidebar (switches between Explorer/Search/Favorites) | `DraggableDivider` | `TabBarView` + detail area. Detail area shows view mode content (preview/edit/split) with unsaved-changes banner and TOC panel.
 - `MarkdownWebView.swift` — `NSViewRepresentable` wrapping `WKWebView`. Writes a temp HTML file next to the markdown file so `loadFileURL` can resolve relative images. A JS click handler intercepts every link, scrolls in-page anchors itself, and posts other links to a `linkClick` `WKScriptMessageHandler`; the Coordinator's `routeLinkClick` then routes them (local `.md` → app navigation, other local files & web/mail/tel → default app via `NSWorkspace`). The `decidePolicyFor` navigation delegate reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch. Search runs via `evaluateJavaScript` without reload.
-- `TabState.swift` — Per-tab `ObservableObject`: owns `fileURL`, `content`, `contentOnDisk`, `backStack`/`forwardStack`, `tableOfContents`, and a weak `WKWebView` reference. Each tab has independent navigation history.
+- `TabState.swift` — Per-tab `ObservableObject`: owns `fileURL`, `content`, `contentOnDisk`, `tableOfContents`, and a weak `WKWebView` reference.
 
 ### Three Targets in `project.yml`
 
