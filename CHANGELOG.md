@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-07-30
+
+### Features
+
+- **sidebar:** permanently delete files and folders from the file tree
+- **sidebar:** rename files and folders from the file tree context menu
+
+### Bug Fixes
+
+- **webview:** match GitHub slug algorithm so TOC and anchor links resolve
+
+### Internal improvements
+
+- sync guides and shortcuts with the removed back/forward/refresh
+- **i18n:** remove orphaned Back/Forward/Refresh string-catalog keys
+- **tab:** drop the back/forward/navigation test cases
+- remove unused toolbar back/forward/refresh + dead per-tab navigation
+- sync user guide, contributing, and readme with current code
+- rename CLAUDE.md to AGENTS.md and symlink the original path
+- **dialogs:** unify rename/delete on the NSAlert-based seam
+- document root folder reordering in README and user guide
+
+
 ## [1.5.0] - 2026-07-18
 
 ### Features
