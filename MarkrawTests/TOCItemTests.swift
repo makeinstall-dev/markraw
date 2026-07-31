@@ -103,6 +103,8 @@ final class TOCItemTests: XCTestCase {
         let items = TOCItem.extract(from: md)
         XCTAssertEqual(items.count, 1)
         XCTAssertEqual(items[0].text, "Using `let` and `var`")
+        // Slug strips the backticks so it matches the rendered heading's id
+        XCTAssertEqual(items[0].slug, "using-let-and-var")
     }
 
     // MARK: - Edge cases
@@ -123,5 +125,35 @@ final class TOCItemTests: XCTestCase {
         let md = "#! /bin/bash"
         let items = TOCItem.extract(from: md)
         XCTAssertTrue(items.isEmpty)
+    }
+
+    // MARK: - Headings with inline markup (slug must match the rendered id)
+
+    func testHeadingWithLinkSlugStripsUrl() {
+        let md = "## [Link to Google](https://google.com)"
+        let items = TOCItem.extract(from: md)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items[0].slug, "link-to-google")
+    }
+
+    func testHeadingWithImageSlugUsesAltText() {
+        let md = "## ![logo](img.png)"
+        let items = TOCItem.extract(from: md)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items[0].slug, "logo")
+    }
+
+    func testHeadingWithBoldAndItalicSlugStripsMarkers() {
+        let md = "## Heading with **bold** and *italic*"
+        let items = TOCItem.extract(from: md)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items[0].slug, "heading-with-bold-and-italic")
+    }
+
+    func testHeadingWithBoldLinkSlugStripsMarkupAndUrl() {
+        let md = "## [**bold link**](https://example.com)"
+        let items = TOCItem.extract(from: md)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items[0].slug, "bold-link")
     }
 }

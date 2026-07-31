@@ -33,19 +33,36 @@ struct TOCItem: Identifiable {
             let rest = trimmed.dropFirst(level)
             // Must have a space after the hashes
             guard rest.hasPrefix(" ") else { continue }
-            let text = rest.trimmingCharacters(in: .whitespaces)
-            guard !text.isEmpty else { continue }
-            let slug = TOCItem.slugify(text)
-            results.append(TOCItem(level: level, text: text, slug: slug))
+            let headingText = rest.trimmingCharacters(in: .whitespaces)
+            guard !headingText.isEmpty else { continue }
+            let slug = TOCItem.slugify(headingText)
+            results.append(TOCItem(level: level, text: headingText, slug: slug))
         }
         return results
     }
 
+    /// GitHub-style heading slug. Mirrors the marked.js renderer in
+    /// `HTMLRenderer` (and github-slugger): lowercase, strip everything that
+    /// isn't a unicode letter, number, underscore, space, or hyphen, then
+    /// spaces → hyphens. Consecutive dashes are NOT collapsed (so "a — b"
+    /// → "a--b"), and accented letters are KEPT (so "Placa-mãe" → "placa-mãe"),
+    /// matching the anchor links users write by hand. Markdown inline syntax
+    /// (links/images/emphasis/code) is stripped first so the slug is derived
+    /// from the heading's *rendered text*, not its raw source.
     static func slugify(_ text: String) -> String {
-        text.lowercased()
-            .replacingOccurrences(of: "[^\\w\\s-]", with: "", options: .regularExpression)
-            .replacingOccurrences(of: "\\s+", with: "-", options: .regularExpression)
-            .replacingOccurrences(of: "-+", with: "-", options: .regularExpression)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        let stripped = text
+            // [text](url) / ![alt](url) -> text/alt
+            .replacingOccurrences(of: "!?\\[([^\\]]*)\\]\\([^)]*\\)",
+                                 with: "$1", options: .regularExpression)
+            // emphasis (asterisks only) / inline code / strikethrough markers.
+            // Underscores are intentionally NOT stripped: they are word chars
+            // and literal underscores in headings like "my_variable" are more
+            // common than _emphasis_ in headings.
+            .replacingOccurrences(of: "[*`~]", with: "", options: .regularExpression)
+        return stripped
+            .lowercased()
+            .replacingOccurrences(of: "[^\\p{L}\\p{N}_ -]", with: "",
+                                 options: .regularExpression)
+            .replacingOccurrences(of: " ", with: "-")
     }
 }

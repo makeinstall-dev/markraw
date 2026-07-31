@@ -182,9 +182,11 @@ struct MarkdownWebView: NSViewRepresentable {
 
             // Handle anchor links (scroll within page)
             // Check fragment first, regardless of path — anchor links from temp files
-            // have a path but should still scroll
-            if let fragment = url.fragment, !fragment.isEmpty {
+            // have a path but should still scroll. URL.fragment is percent-encoded
+            // (e.g. "caf%C3%A9"), so decode it to match the heading id.
+            if let rawFragment = url.fragment, !rawFragment.isEmpty {
                 decisionHandler(.cancel)
+                let fragment = rawFragment.removingPercentEncoding ?? rawFragment
                 let escaped = fragment.replacingOccurrences(of: "'", with: "\\'")
                 webView.evaluateJavaScript("""
                     (function() {

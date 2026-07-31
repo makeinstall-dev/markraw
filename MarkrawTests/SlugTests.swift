@@ -32,11 +32,13 @@ final class SlugTests: XCTestCase {
     // MARK: - Multiple spaces
 
     func testMultipleSpaces() {
-        XCTAssertEqual(TOCItem.slugify("Hello   World"), "hello-world")
+        // GitHub slugger does not collapse: each space → one hyphen
+        XCTAssertEqual(TOCItem.slugify("Hello   World"), "hello---world")
     }
 
     func testLeadingAndTrailingSpaces() {
-        XCTAssertEqual(TOCItem.slugify("  Hello  "), "hello")
+        // Spaces → hyphens (no trimming — matches github-slugger)
+        XCTAssertEqual(TOCItem.slugify("  Hello  "), "--hello--")
     }
 
     // MARK: - Dashes
@@ -45,21 +47,24 @@ final class SlugTests: XCTestCase {
         XCTAssertEqual(TOCItem.slugify("well-known-text"), "well-known-text")
     }
 
-    func testMultipleDashesCollapsed() {
-        XCTAssertEqual(TOCItem.slugify("a -- b"), "a-b")
+    func testMultipleDashesNotCollapsed() {
+        // GitHub slugger keeps consecutive dashes (so "a — b" → "a--b")
+        XCTAssertEqual(TOCItem.slugify("a -- b"), "a----b")
     }
 
     // MARK: - Unicode
 
     func testUnicodeLetters() {
-        // \w in Swift regex matches Unicode word characters
         let result = TOCItem.slugify("Cafe")
         XCTAssertEqual(result, "cafe")
     }
 
-    func testAccentedCharacters() {
-        let result = TOCItem.slugify("Resume")
-        XCTAssertEqual(result, "resume")
+    func testAccentedCharactersKept() {
+        // GitHub slugger keeps accented letters (does NOT strip to ASCII)
+        XCTAssertEqual(TOCItem.slugify("Placa-mãe"), "placa-mãe")
+        XCTAssertEqual(TOCItem.slugify("Memória"), "memória")
+        XCTAssertEqual(TOCItem.slugify("Índice"), "índice")
+        XCTAssertEqual(TOCItem.slugify("Acessórios"), "acessórios")
     }
 
     // MARK: - Edge cases
@@ -73,7 +78,35 @@ final class SlugTests: XCTestCase {
     }
 
     func testUnderscoresPreserved() {
-        // \w matches word chars including underscore
         XCTAssertEqual(TOCItem.slugify("my_variable"), "my_variable")
+    }
+
+    // MARK: - Em-dashes (GitHub slugger treats them as separators, not collapsed)
+
+    func testEmDashProducesDoubleHyphen() {
+        XCTAssertEqual(TOCItem.slugify("Tabela mestra — por componente"),
+                       "tabela-mestra--por-componente")
+    }
+
+    // MARK: - Markdown inline markup (slug must match the rendered heading id)
+
+    func testSlugStripsInlineCodeBackticks() {
+        XCTAssertEqual(TOCItem.slugify("Using `let` and `var`"), "using-let-and-var")
+    }
+
+    func testSlugStripsLinkUrlKeepsText() {
+        XCTAssertEqual(TOCItem.slugify("[Link to Google](https://google.com)"), "link-to-google")
+    }
+
+    func testSlugStripsImageKeepsAltText() {
+        XCTAssertEqual(TOCItem.slugify("![logo](img.png)"), "logo")
+    }
+
+    func testSlugStripsBoldAndItalicMarkers() {
+        XCTAssertEqual(TOCItem.slugify("Heading with **bold** and *italic*"), "heading-with-bold-and-italic")
+    }
+
+    func testSlugStripsBoldLink() {
+        XCTAssertEqual(TOCItem.slugify("[**bold link**](https://example.com)"), "bold-link")
     }
 }

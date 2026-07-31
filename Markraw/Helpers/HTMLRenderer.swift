@@ -93,7 +93,11 @@ enum HTMLRenderer {
                     if (!href) return;
                     if (href.startsWith('#')) {
                         e.preventDefault();
-                        var el = document.getElementById(href.substring(1));
+                        var id = href.substring(1);
+                        // marked URL-encodes non-ASCII fragments (e.g. #café
+                        // -> #caf%C3%A9), so decode before looking up the id.
+                        try { id = decodeURIComponent(id); } catch (err) {}
+                        var el = document.getElementById(id);
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         return;
                     }
@@ -202,17 +206,31 @@ enum HTMLRenderer {
         <body>
             <article class="markdown-body" id="content"></article>
             <script>
-                // Custom renderer to add GitHub-style id slugs to headings
+                // Custom renderer to add GitHub-style id slugs to headings.
+                // The slug must be derived from the heading's *rendered text*
+                // (e.g. "bold link" for `## [**bold link**](url)`), not its raw
+                // markdown source (which would produce "bold-linkurlexamplecom"),
+                // so in-document anchor links and the TOC sidebar resolve to
+                // the right heading. We recurse into nested tokens so the text
+                // of links/images/strong/em is flattened correctly.
+                //
+                // The slug algorithm matches GitHub's (github-slugger):
+                // lowercase, strip everything that isn't a unicode letter,
+                // number, underscore, space, or hyphen, then spaces → hyphens.
+                // Consecutive dashes are NOT collapsed (so "a — b" → "a--b"),
+                // and accented letters are KEPT (so "Placa-mãe" → "placa-mãe"),
+                // matching the anchor links users write by hand.
                 const renderer = new marked.Renderer();
                 renderer.heading = function({ tokens, depth }) {
                     const text = this.parser.parseInline(tokens);
-                    const raw = tokens.map(t => t.raw || t.text || '').join('');
-                    const slug = raw.toLowerCase()
-                        .replace(/<[^>]*>/g, '')
-                        .replace(/[^\\w\\s-]/g, '')
-                        .replace(/\\s+/g, '-')
-                        .replace(/-+/g, '-')
-                        .trim();
+                    const slugText = (function flatten(tks) {
+                        return tks.map(t => (t.tokens && t.tokens.length)
+                            ? flatten(t.tokens)
+                            : (t.text || '')).join('');
+                    })(tokens);
+                    const slug = slugText.toLowerCase()
+                        .replace(/[^\\p{L}\\p{N}_ -]/gu, '')
+                        .replace(/ /g, '-');
                     return '<h' + depth + ' id="' + slug + '">' + text + '</h' + depth + '>';
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
