@@ -61,12 +61,12 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `QuickOpenView.swift` | Cmd+P "Quick Open" overlay: fuzzy file search with keyboard navigation (up/down/enter/escape) |
 | `GlobalSearchView.swift` | Cross-file text search panel: search field, debounced async search, results grouped by file with line-number previews |
 | `FavoritesPanelView.swift` | Favorites sidebar panel (the only place favorites are listed): shows starred files with parent folder context, including favorites whose folder isn't currently open |
-| `MarkdownEditorView.swift` | `NSViewRepresentable` wrapping `NSTextView` for editing, with debounced syntax highlighting and undo support |
+| `MarkdownEditorView.swift` | `NSViewRepresentable` wrapping `NSTextView` for editing, with debounced syntax highlighting, in-file search highlighting + next/prev, and undo support |
 | `MarkdownPreviewView.swift` | Wrapper around `MarkdownWebView` with TOC scroll anchor binding |
 | `FolderTreeView.swift` | `DisclosureGroup`-based folder/subfolder trees with recursive file counts and context menus |
 | `WelcomeView.swift` | Welcome screen with Open File/Folder cards and drag-drop zone |
 | `TOCView.swift` | Table of contents panel (right sidebar) |
-| `SearchInFileField.swift` | Toolbar search field for in-file text search |
+| `SearchInFileField.swift` | Toolbar search field for in-file text search, with prev/next chevron buttons, Enter/Shift+Enter navigation, and a `x / N` match counter |
 
 ### Stores/ Directory
 
@@ -88,6 +88,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
 | `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
 | `ViewMode.swift` | Enum: `preview`, `edit`, `split` (cycles via `.next`) |
+| `SearchNavigation.swift` | Next/prev in-file search match request (direction + monotonic token) |
 | `AppLanguage.swift` | Enum: in-app language override (System + 15 languages) via `AppleLanguages` in `UserDefaults` |
 | `SearchResult.swift` | `SearchResult` and `SearchMatch` structs for global search |
 

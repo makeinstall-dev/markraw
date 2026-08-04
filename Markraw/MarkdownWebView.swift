@@ -12,6 +12,7 @@ struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
     let themeColors: ThemeColors
     let searchQuery: String
+    var searchNavigation: SearchNavigation = .idle
     let currentFileURL: URL?
     var contentMaxWidth: Double = 980
     var imageMaxWidth: Double = 100
@@ -23,6 +24,7 @@ struct MarkdownWebView: NSViewRepresentable {
     var onLocalMdLink: ((String) -> Void)?
     var onWebViewReady: ((WKWebView) -> Void)?
     var onScrollConsumed: (() -> Void)?
+    var onMatchUpdate: ((Int, Int) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -106,6 +108,16 @@ struct MarkdownWebView: NSViewRepresentable {
             // scroll now instead of waiting for a page load that won't happen.
             coordinator.runScroll(text, in: webView)
         }
+
+        // Navigation requests are independent of the branches above — the user
+        // can press next/prev while the query is unchanged.
+        if searchNavigation.token != coordinator.currentSearchNavToken
+            && searchNavigation.token > 0
+            && coordinator.templateLoaded
+            && !coordinator.currentSearch.isEmpty {
+            coordinator.currentSearchNavToken = searchNavigation.token
+            coordinator.runSearchNavigation(searchNavigation.direction, in: webView)
+        }
     }
 
     // MARK: - Coordinator
@@ -122,6 +134,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentSearch = ""
         var pendingSearch = ""
         var pendingScroll = ""
+        var currentSearchNavToken = 0
         var currentFontSize: Double = 16
         var templateLoaded = false
         var tempFileToClean: URL?
@@ -225,11 +238,35 @@ struct MarkdownWebView: NSViewRepresentable {
             currentSearch = query
             if query.isEmpty {
                 webView.evaluateJavaScript("clearSearch()") { _, _ in }
+                DispatchQueue.main.async { [weak self] in
+                    self?.parent.onMatchUpdate?(0, -1)
+                }
             } else {
                 let escaped = query
                     .replacingOccurrences(of: "\\", with: "\\\\")
                     .replacingOccurrences(of: "'", with: "\\'")
-                webView.evaluateJavaScript("searchInPage('\(escaped)')") { _, _ in }
+                webView.evaluateJavaScript("searchInPage('\(escaped)')") { [weak self] result, _ in
+                    guard let self,
+                          let dict = result as? [String: Any],
+                          let count = dict["count"] as? Int,
+                          let active = dict["active"] as? Int else { return }
+                    DispatchQueue.main.async {
+                        self.parent.onMatchUpdate?(count, active)
+                    }
+                }
+            }
+        }
+
+        func runSearchNavigation(_ direction: SearchNavigation.Direction, in webView: WKWebView) {
+            let js = direction == .next ? "nextMatch()" : "prevMatch()"
+            webView.evaluateJavaScript(js) { [weak self] result, _ in
+                guard let self,
+                      let dict = result as? [String: Any],
+                      let count = dict["count"] as? Int,
+                      let active = dict["active"] as? Int else { return }
+                DispatchQueue.main.async {
+                    self.parent.onMatchUpdate?(count, active)
+                }
             }
         }
 

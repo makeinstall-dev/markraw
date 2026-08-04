@@ -8,6 +8,9 @@ struct BrowserView: View {
     @EnvironmentObject var appState: AppState
     let themeColors: ThemeColors
     @State private var searchInFileQuery = ""
+    @State private var searchNavigation: SearchNavigation = .idle
+    @State private var matchCount: Int = 0
+    @State private var activeMatchIndex: Int = -1
     @AppStorage("showTOC") private var showTOC = true
     @State private var sidebarWidth: CGFloat = 260
 
@@ -91,7 +94,13 @@ struct BrowserView: View {
                     .help("Toggle Table of Contents (⌘ ⇧ T)")
 
 
-                    SearchInFileField(query: $searchInFileQuery)
+                    SearchInFileField(
+                        query: $searchInFileQuery,
+                        matchCount: matchCount,
+                        activeMatchIndex: activeMatchIndex,
+                        onNextMatch: { searchNavigation = SearchNavigation(direction: .next, token: searchNavigation.token + 1) },
+                        onPrevMatch: { searchNavigation = SearchNavigation(direction: .prev, token: searchNavigation.token + 1) }
+                    )
                         .disabled(appState.activeTab == nil)
                         .help("Search in file")
                 }
@@ -125,7 +134,15 @@ struct BrowserView: View {
                 HStack(spacing: 0) {
                     switch appState.viewMode {
                     case .preview:
-                        MarkdownPreviewView(themeColors: themeColors, searchQuery: searchInFileQuery)
+                        MarkdownPreviewView(
+                            themeColors: themeColors,
+                            searchQuery: searchInFileQuery,
+                            searchNavigation: searchNavigation,
+                            onMatchUpdate: { count, active in
+                                matchCount = count
+                                activeMatchIndex = active
+                            }
+                        )
 
                     case .edit:
                         editView
@@ -135,7 +152,15 @@ struct BrowserView: View {
 
                         Divider()
 
-                        MarkdownPreviewView(themeColors: themeColors, searchQuery: searchInFileQuery)
+                        MarkdownPreviewView(
+                            themeColors: themeColors,
+                            searchQuery: searchInFileQuery,
+                            searchNavigation: searchNavigation,
+                            onMatchUpdate: { count, active in
+                                matchCount = count
+                                activeMatchIndex = active
+                            }
+                        )
                     }
 
                     if showTOC && !appState.tableOfContents.isEmpty && appState.viewMode != .edit {
@@ -204,7 +229,12 @@ struct BrowserView: View {
                     appState.tableOfContents = TOCItem.extract(from: newValue)
                 }
             ),
-            searchQuery: searchInFileQuery
+            searchQuery: searchInFileQuery,
+            searchNavigation: searchNavigation,
+            onMatchUpdate: { count, active in
+                matchCount = count
+                activeMatchIndex = active
+            }
         )
     }
 }

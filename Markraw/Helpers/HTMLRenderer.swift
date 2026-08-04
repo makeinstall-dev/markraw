@@ -274,7 +274,7 @@ enum HTMLRenderer {
 
                 function searchInPage(query) {
                     clearSearch();
-                    if (!query) return;
+                    if (!query) return { count: 0, active: -1 };
 
                     const content = document.getElementById('content');
                     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
@@ -304,22 +304,29 @@ enum HTMLRenderer {
                         searchMatches[0].classList.add('active');
                         searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
+                    return { count: searchMatches.length, active: activeMatchIndex };
                 }
 
                 function nextMatch() {
-                    if (searchMatches.length === 0) return;
+                    if (searchMatches.length === 0) return { count: 0, active: -1 };
                     searchMatches[activeMatchIndex]?.classList.remove('active');
                     activeMatchIndex = (activeMatchIndex + 1) % searchMatches.length;
                     searchMatches[activeMatchIndex].classList.add('active');
                     searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return { count: searchMatches.length, active: activeMatchIndex };
                 }
 
                 function prevMatch() {
-                    if (searchMatches.length === 0) return;
+                    if (searchMatches.length === 0) return { count: 0, active: -1 };
                     searchMatches[activeMatchIndex]?.classList.remove('active');
                     activeMatchIndex = (activeMatchIndex - 1 + searchMatches.length) % searchMatches.length;
                     searchMatches[activeMatchIndex].classList.add('active');
                     searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return { count: searchMatches.length, active: activeMatchIndex };
+                }
+
+                function currentMatchInfo() {
+                    return { count: searchMatches.length, active: activeMatchIndex };
                 }
 
                 // Strip the markdown syntax that never appears in rendered text

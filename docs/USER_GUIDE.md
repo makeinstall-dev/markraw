@@ -117,13 +117,15 @@ Both use the **Export Theme** setting (Settings > Appearance), which either foll
 
 ### Searching Within a File
 
-The toolbar includes a **Search in file** field on the right side (placeholder: `Search in file (⌘ F)`). Press `Cmd + F` to focus it, then type a query to highlight all matches in the rendered Markdown:
+The toolbar includes a **Search in file** field on the right side (placeholder: `Search in file (⌘ F)`). Press `Cmd + F` to focus it, then type a query to highlight all matches:
 
 - Matches are highlighted in **yellow**
-- The active (first) match is highlighted in **orange** and scrolled into view
+- The active match is highlighted in **orange** and scrolled into view
+- A `x / N` counter shows the current position and total matches
+- Press **Enter** to jump to the next match, **Shift + Enter** for the previous, or use the chevron-up/down buttons
 - Clear the field (click the X button) or press Escape to remove highlights
 
-`Cmd + F` works in **preview** mode. In edit and split modes the editor keeps the native macOS find bar instead, since in-file search highlights the rendered preview.
+`Cmd + F` works in all view modes (preview, edit, and split). In edit and split the search highlights the raw Markdown in the editor; in preview and the preview half of split it highlights the rendered HTML.
 
 ### Searching Across Files
 

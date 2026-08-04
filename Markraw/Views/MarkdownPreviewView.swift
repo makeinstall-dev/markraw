@@ -8,6 +8,8 @@ struct MarkdownPreviewView: View {
     @EnvironmentObject var appState: AppState
     let themeColors: ThemeColors
     let searchQuery: String
+    var searchNavigation: SearchNavigation = .idle
+    var onMatchUpdate: ((Int, Int) -> Void)? = nil
     @AppStorage("contentMaxWidth") private var contentMaxWidth: Double = 980
     @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
     @AppStorage("previewFontSize") private var previewFontSize: Double = 16
@@ -17,6 +19,7 @@ struct MarkdownPreviewView: View {
             markdown: appState.selectedContent,
             themeColors: themeColors,
             searchQuery: searchQuery,
+            searchNavigation: searchNavigation,
             currentFileURL: appState.selectedFileURL,
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
@@ -30,7 +33,8 @@ struct MarkdownPreviewView: View {
             },
             onScrollConsumed: {
                 appState.pendingScrollText = nil
-            }
+            },
+            onMatchUpdate: onMatchUpdate
         )
         .onChange(of: appState.scrollToAnchor) { anchor in
             guard let anchor, !anchor.isEmpty else { return }

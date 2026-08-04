@@ -2118,7 +2118,6 @@
         }
       }
     },
-
     "Back (⌘ [)" : {
       "localizations" : {
         "de" : {
@@ -7705,7 +7704,6 @@
         }
       }
     },
-
     "Forward (⌘ ])" : {
       "localizations" : {
         "de" : {
@@ -10715,8 +10713,6 @@
         }
       }
     },
-
-
     "Navigation" : {
       "comment" : "Keyboard-shortcut section header: navigation commands",
       "localizations" : {
@@ -11160,9 +11156,7 @@
         }
       }
     },
-    "New Window" : {
-
-    },
+    "New Window" : {},
     "New file" : {
       "comment" : "Shortcut description",
       "localizations" : {
@@ -13195,7 +13189,6 @@
         }
       }
     },
-
     "Reload" : {
       "localizations" : {
         "de" : {
@@ -20376,6 +20369,184 @@
     },
     "⌘ + / ⌘ − / ⌘ 0" : {
       "shouldTranslate" : false
+    },
+    "Next match (⏎)" : {
+      "comment" : "Tooltip for the next-match button in the in-file search field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Übereinstimmung (⏎)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincidencia siguiente (⏎)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occurrence suivante (⏎)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrispondenza successiva (⏎)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の一致 (⏎)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste treff (⏎)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne dopasowanie (⏎)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima ocorrência (⏎)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocorrência seguinte (⏎)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующее совпадение (⏎)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa träff (⏎)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступний збіг (⏎)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个匹配 (⏎)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個符合 (⏎)"
+          }
+        }
+      }
+    },
+    "Previous match (⇧⏎)" : {
+      "comment" : "Tooltip for the previous-match button in the in-file search field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Übereinstimmung (⇧⏎)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincidencia anterior (⇧⏎)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Occurrence précédente (⇧⏎)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrispondenza precedente (⇧⏎)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の一致 (⇧⏎)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrige treff (⇧⏎)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednie dopasowanie (⇧⏎)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocorrência anterior (⇧⏎)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocorrência anterior (⇧⏎)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущее совпадение (⇧⏎)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föregående träff (⇧⏎)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередній збіг (⇧⏎)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一个匹配 (⇧⏎)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一個符合 (⇧⏎)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

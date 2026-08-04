@@ -11,6 +11,8 @@ struct MarkdownEditorView: NSViewRepresentable {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("editorFontSize") private var editorFontSize: Double = 13
     var searchQuery: String = ""
+    var searchNavigation: SearchNavigation = .idle
+    var onMatchUpdate: ((Int, Int) -> Void)? = nil
 
     private var isDark: Bool { colorScheme == .dark }
     /// Base editor font size in points (driven by the editorFontSize setting).
@@ -36,7 +38,7 @@ struct MarkdownEditorView: NSViewRepresentable {
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
         textView.isAutomaticSpellingCorrectionEnabled = false
-        textView.usesFindBar = true
+        textView.usesFindBar = false
 
         let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
         textView.font = font
@@ -87,12 +89,32 @@ struct MarkdownEditorView: NSViewRepresentable {
             coordinator.applySyntaxHighlighting()
         }
 
-        // Only update text if it changed externally (not from user typing)
-        if !coordinator.isUpdatingFromTextView && textView.string != text {
+        // Re-run search highlighting only when the query or text changes —
+        // not on every updateNSView (which fires again when we report the new
+        // active index back to BrowserView). Re-highlighting would reset
+        // activeMatchIndex to 0, snapping back to the first match.
+        let textChanged = !coordinator.isUpdatingFromTextView && textView.string != text
+        if textChanged {
             applyText(to: textView, context: context)
         }
+        let needsRehighlight = searchQuery != coordinator.lastSearchQuery
+            || textChanged
+            || coordinator.searchMatchesStale
+        if needsRehighlight {
+            coordinator.applySearchHighlighting(query: searchQuery)
+        }
 
-        coordinator.applySearchHighlighting(query: searchQuery)
+        // Next/prev match requests from the toolbar field.
+        if searchNavigation.token != coordinator.currentSearchNavToken
+            && searchNavigation.token > 0 {
+            coordinator.currentSearchNavToken = searchNavigation.token
+            switch searchNavigation.direction {
+            case .next:
+                coordinator.nextMatch()
+            case .prev:
+                coordinator.prevMatch()
+            }
+        }
     }
 
     // MARK: - Helpers
@@ -117,6 +139,7 @@ struct MarkdownEditorView: NSViewRepresentable {
         textView.string = text
         coordinator.applySyntaxHighlighting()
         coordinator.isApplyingExternalUpdate = false
+        coordinator.searchMatchesStale = true
 
         let maxLocation = (textView.string as NSString).length
         let clampedLocation = min(selectedRange.location, maxLocation)
@@ -133,6 +156,11 @@ struct MarkdownEditorView: NSViewRepresentable {
         var isApplyingExternalUpdate = false
         var lastAppearance: String = ""
         var lastFontSize: CGFloat
+        /// Set true when the editor text changes (typing or external update) so
+        /// the next `updateNSView` re-runs search highlighting. Without this,
+        /// `applySearchHighlighting` would run on every update and reset the
+        /// active match index to 0.
+        var searchMatchesStale = true
 
         private var debounceTimer: Timer?
         private var highlightDebounceTimer: Timer?
@@ -167,9 +195,24 @@ struct MarkdownEditorView: NSViewRepresentable {
             highlightDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
                 self?.applySyntaxHighlighting()
             }
+
+            // The search matches are now stale — re-highlight on the next
+            // updateNSView pass so activeMatchIndex isn't left pointing at a
+            // range that no longer exists.
+            searchMatchesStale = true
         }
 
-        private var lastSearchQuery: String = ""
+        private var searchMatches: [NSRange] = []
+        private var activeMatchIndex: Int = -1
+        var lastSearchQuery: String = ""
+        var currentSearchNavToken: Int = 0
+
+        private var inactiveHighlightColor: NSColor {
+            NSColor.systemYellow.withAlphaComponent(0.4)
+        }
+        private var activeHighlightColor: NSColor {
+            NSColor.systemOrange.withAlphaComponent(0.75)
+        }
 
         func applySearchHighlighting(query: String) {
             guard let textView, let layoutManager = textView.layoutManager else { return }
@@ -181,27 +224,71 @@ struct MarkdownEditorView: NSViewRepresentable {
             lastSearchQuery = query
 
             let trimmed = query.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty else { return }
+            guard !trimmed.isEmpty else {
+                searchMatches = []
+                activeMatchIndex = -1
+                reportMatchUpdate()
+                searchMatchesStale = false
+                return
+            }
 
             let text = textView.string as NSString
-            let highlightBg = NSColor.systemYellow.withAlphaComponent(0.4)
+            var matches: [NSRange] = []
             var searchRange = NSRange(location: 0, length: text.length)
-            var firstMatch: NSRange?
 
             while searchRange.location < text.length {
                 let foundRange = text.range(of: trimmed, options: .caseInsensitive, range: searchRange)
                 guard foundRange.location != NSNotFound else { break }
 
-                layoutManager.addTemporaryAttribute(.backgroundColor, value: highlightBg, forCharacterRange: foundRange)
-
-                if firstMatch == nil { firstMatch = foundRange }
+                matches.append(foundRange)
+                layoutManager.addTemporaryAttribute(.backgroundColor, value: inactiveHighlightColor, forCharacterRange: foundRange)
 
                 searchRange.location = foundRange.location + foundRange.length
                 searchRange.length = text.length - searchRange.location
             }
 
-            if let first = firstMatch {
+            searchMatches = matches
+            activeMatchIndex = matches.isEmpty ? -1 : 0
+
+            if let first = matches.first {
+                layoutManager.addTemporaryAttribute(.backgroundColor, value: activeHighlightColor, forCharacterRange: first)
                 textView.scrollRangeToVisible(first)
+            }
+            reportMatchUpdate()
+            searchMatchesStale = false
+        }
+
+        func nextMatch() {
+            guard let textView, let layoutManager = textView.layoutManager,
+                  !searchMatches.isEmpty else { return }
+            let prev = activeMatchIndex
+            activeMatchIndex = (activeMatchIndex + 1) % searchMatches.count
+            applyActiveHighlight(prev: prev, layoutManager: layoutManager, textView: textView)
+        }
+
+        func prevMatch() {
+            guard let textView, let layoutManager = textView.layoutManager,
+                  !searchMatches.isEmpty else { return }
+            let prev = activeMatchIndex
+            activeMatchIndex = (activeMatchIndex - 1 + searchMatches.count) % searchMatches.count
+            applyActiveHighlight(prev: prev, layoutManager: layoutManager, textView: textView)
+        }
+
+        private func applyActiveHighlight(prev: Int, layoutManager: NSLayoutManager, textView: NSTextView) {
+            if prev >= 0 && prev < searchMatches.count {
+                layoutManager.addTemporaryAttribute(.backgroundColor, value: inactiveHighlightColor, forCharacterRange: searchMatches[prev])
+            }
+            let active = searchMatches[activeMatchIndex]
+            layoutManager.addTemporaryAttribute(.backgroundColor, value: activeHighlightColor, forCharacterRange: active)
+            textView.scrollRangeToVisible(active)
+            reportMatchUpdate()
+        }
+
+        private func reportMatchUpdate() {
+            let count = searchMatches.count
+            let active = activeMatchIndex
+            DispatchQueue.main.async { [weak self] in
+                self?.parent.onMatchUpdate?(count, active)
             }
         }
 

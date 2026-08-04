@@ -121,8 +121,7 @@ struct MarkrawCommands: Commands {
 
             Button("Find in File...") { appState?.focusInFileSearch = true }
                 .keyboardShortcut("f")
-                // Only in preview: edit/split keep the native NSTextView find bar.
-                .disabled(!hasFile || appState?.viewMode != .preview)
+                .disabled(!hasFile)
 
             Button("Find in All Files...") {
                 appState?.isSidebarVisible = true
