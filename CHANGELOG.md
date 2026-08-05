@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-08-04
+
+### Features
+
+- **search:** unify in-file search across preview and edit with next/prev navigation
+
+
 ## [1.6.0] - 2026-07-30
 
 ### Features
