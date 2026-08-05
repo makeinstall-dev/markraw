@@ -167,6 +167,40 @@ final class AppStateBehaviorTests: XCTestCase {
         XCTAssertGreaterThan(app.openFolders[0].files.count, before)
     }
 
+    // MARK: - Watcher lifecycle (app-activation observer)
+
+    func testActivationRescanRunsWhileWatching() throws {
+        try write("a.md")
+        app.openFolder(tempRoot)
+        app.startWatching()
+        try write("b.md")
+        NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(app.openFolders[0].files.count, 2)
+    }
+
+    func testStopFileWatchersRemovesActivationObserver() throws {
+        try write("a.md")
+        app.openFolder(tempRoot)
+        app.startWatching()
+        app.stopFileWatchers()
+        try write("b.md")
+        NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(app.openFolders[0].files.count, 1)
+    }
+
+    func testRepeatedStartWatchingDoesNotLeakObservers() throws {
+        try write("a.md")
+        app.openFolder(tempRoot)
+        // .onAppear can call startWatching more than once per window; a single
+        // stop must still tear everything down.
+        app.startWatching()
+        app.startWatching()
+        app.stopFileWatchers()
+        try write("b.md")
+        NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(app.openFolders[0].files.count, 1)
+    }
+
     func testRemoveFolderClearsActiveTab() throws {
         try write("only.md")
         app.openFolder(tempRoot) // selects the only file

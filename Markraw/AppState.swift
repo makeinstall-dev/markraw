@@ -203,11 +203,17 @@ class AppState: ObservableObject {
     // MARK: - Lifecycle
 
     private let fileWatcher = FileWatcherService()
+    private var didBecomeActiveObserver: NSObjectProtocol?
 
     func startWatching() {
         fileWatcher.onChange = { [weak self] in self?.handleExternalFileChange() }
-        // Fallback: rescan + reconcile open tabs on app focus
-        NotificationCenter.default.addObserver(
+        // Fallback: rescan + reconcile open tabs on app focus. Remove any
+        // previous token first — .onAppear can fire more than once per window,
+        // and block observers are only released via removeObserver.
+        if let observer = didBecomeActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        didBecomeActiveObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
@@ -236,6 +242,10 @@ class AppState: ObservableObject {
 
     func stopFileWatchers() {
         fileWatcher.stop()
+        if let observer = didBecomeActiveObserver {
+            NotificationCenter.default.removeObserver(observer)
+            didBecomeActiveObserver = nil
+        }
     }
 
     // MARK: - Tab Operations
