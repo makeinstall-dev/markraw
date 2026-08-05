@@ -52,7 +52,9 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
         self.webView = wv
 
         let dir = baseDirectory ?? FileManager.default.temporaryDirectory
-        let temp = dir.appendingPathComponent(".markraw-pdf-export.html")
+        // Unique name so two simultaneous exports from the same folder (e.g.
+        // two windows) can't overwrite each other's page mid-load.
+        let temp = dir.appendingPathComponent(".markraw-pdf-export-\(UUID().uuidString).html")
         do {
             try html.write(to: temp, atomically: true, encoding: .utf8)
             self.tempFile = temp

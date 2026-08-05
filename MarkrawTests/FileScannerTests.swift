@@ -73,6 +73,33 @@ final class FileScannerTests: XCTestCase {
         XCTAssertFalse(paths.contains { $0.contains("/.git/") })
     }
 
+    // The app's own temp pages (.markraw- prefix) must never appear, even with
+    // Show All Files on — otherwise writing the preview page would re-trigger
+    // the FSEvents rescan that lists it.
+    func testMarkrawTempFilesAreAlwaysExcluded() throws {
+        try write("doc.md")
+        try write(".markraw-preview-ABC123.html")
+        try write(".markraw-pdf-export-DEF456.html")
+
+        let files = FileScanner.scanFiles(in: tempRoot, excludedFolders: defaultExclusions(), includeAllFiles: true)
+        let names = Set(files.map { $0.url.lastPathComponent })
+
+        XCTAssertTrue(names.contains("doc.md"))
+        XCTAssertFalse(names.contains { $0.hasPrefix(".markraw-") })
+    }
+
+    // Only the app's own prefix is special-cased — a user's hidden markdown
+    // file still shows up when Show All Files is on.
+    func testOtherHiddenFilesStillListedWithIncludeAll() throws {
+        try write("doc.md")
+        try write(".hidden.md")
+
+        let files = FileScanner.scanFiles(in: tempRoot, excludedFolders: defaultExclusions(), includeAllFiles: true)
+        let names = Set(files.map { $0.url.lastPathComponent })
+
+        XCTAssertTrue(names.contains(".hidden.md"))
+    }
+
     // The excluded file itself must not be returned.
     func testExcludedFileIsNotReturned() throws {
         try write("doc.md")

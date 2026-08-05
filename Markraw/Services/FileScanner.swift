@@ -38,6 +38,11 @@ enum FileScanner {
             // Skip directories themselves (we only want files)
             guard resourceValues?.isRegularFile ?? false else { continue }
 
+            // The app's own transient files (preview/PDF-export temp pages)
+            // must never surface in the sidebar, even with Show All Files on.
+            // Deliberately narrow — other hidden files stay listable.
+            guard !fileURL.lastPathComponent.hasPrefix(".markraw-") else { continue }
+
             let ext = fileURL.pathExtension.lowercased()
             let isMarkdown = validExtensions.contains(ext)
 

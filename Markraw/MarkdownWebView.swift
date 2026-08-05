@@ -47,6 +47,9 @@ struct MarkdownWebView: NSViewRepresentable {
         // Balance the add(_:name:) in makeNSView so the controller stops
         // strongly retaining the coordinator when the view goes away.
         webView.configuration.userContentController.removeAllScriptMessageHandlers()
+        // Covers the "window closed before the load finished" case, where
+        // didFinish/didFail never get to delete the temp page.
+        coordinator.cleanupTempFile()
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
@@ -80,7 +83,7 @@ struct MarkdownWebView: NSViewRepresentable {
 
             let fileDir = currentFileURL?.deletingLastPathComponent()
                 ?? FileManager.default.temporaryDirectory
-            let tempFile = fileDir.appendingPathComponent(".mdviewer-preview.html")
+            let tempFile = fileDir.appendingPathComponent(coordinator.tempFileName)
             try? html.write(to: tempFile, atomically: true, encoding: .utf8)
             webView.loadFileURL(tempFile, allowingReadAccessTo: fileDir)
             coordinator.tempFileToClean = tempFile
@@ -135,6 +138,11 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentFontSize: Double = 16
         var templateLoaded = false
         var tempFileToClean: URL?
+        /// Unique per webview so two windows previewing the same folder never
+        /// overwrite each other's page; stable per coordinator so successive
+        /// reloads reuse one file instead of littering. The `.markraw-` prefix
+        /// is what `FileScanner` filters out of sidebar listings.
+        let tempFileName = ".markraw-preview-\(UUID().uuidString).html"
 
         init(parent: MarkdownWebView) {
             self.parent = parent
@@ -225,6 +233,18 @@ struct MarkdownWebView: NSViewRepresentable {
                 runScroll(pendingScroll, in: webView)
                 pendingScroll = ""
             }
+            cleanupTempFile()
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            cleanupTempFile()
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            cleanupTempFile()
+        }
+
+        func cleanupTempFile() {
             if let tempFile = tempFileToClean {
                 try? FileManager.default.removeItem(at: tempFile)
                 tempFileToClean = nil
