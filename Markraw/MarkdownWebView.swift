@@ -35,7 +35,10 @@ struct MarkdownWebView: NSViewRepresentable {
         config.userContentController.add(context.coordinator, name: "linkClick")
 
         let webView = WKWebView(frame: .zero, configuration: config)
-        webView.setValue(false, forKey: "drawsBackground")
+        // The HTML paints its own html/body background; this only covers the
+        // pre-render frame and overscroll, replacing the old private
+        // "drawsBackground" KVC with supported API.
+        webView.underPageBackgroundColor = themeColors.nsBackground
         webView.unregisterDraggedTypes()
         webView.navigationDelegate = context.coordinator
         context.coordinator.webView = webView
@@ -79,6 +82,9 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.currentFileDir = fileDirPath
             coordinator.currentFilePath = filePath
             coordinator.templateLoaded = true
+            // Re-pin before the reload so the brief unpainted frame between
+            // navigation and first render already shows the new theme.
+            webView.underPageBackgroundColor = themeColors.nsBackground
             let html = buildHTML()
 
             let fileDir = currentFileURL?.deletingLastPathComponent()

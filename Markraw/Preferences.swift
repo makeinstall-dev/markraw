@@ -424,4 +424,9 @@ struct ThemeColors {
 
     var isDark: Bool { colorMode == "dark" }
     var highlightCSS: String { isDark ? "github-highlight-dark" : "github-highlight" }
+
+    /// The page background as an `NSColor` — fed to the web view's
+    /// `underPageBackgroundColor` so the pre-render paint and rubber-band
+    /// overscroll match the theme instead of flashing the system default.
+    var nsBackground: NSColor { NSColor(hex: background) ?? .textBackgroundColor }
 }

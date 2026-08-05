@@ -10,7 +10,6 @@ class PreviewViewController: NSViewController, QLPreviewingController {
 
     override func loadView() {
         webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
-        webView.setValue(false, forKey: "drawsBackground")
         self.view = webView
     }
 
