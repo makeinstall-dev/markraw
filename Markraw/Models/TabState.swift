@@ -55,7 +55,7 @@ class TabState: ObservableObject, Identifiable, Hashable {
     /// new path. Does NOT reload content — callers decide whether to discard
     /// current edits (use `reload()`), adopt the disk version at the new path,
     /// or write the current edits to the new path via `saveCurrentFile`.
-    func repoint(to newURL: URL, from oldURL: URL) {
+    func repoint(to newURL: URL) {
         fileURL = newURL
     }
 

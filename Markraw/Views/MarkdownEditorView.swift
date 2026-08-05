@@ -292,6 +292,19 @@ struct MarkdownEditorView: NSViewRepresentable {
             }
         }
 
+        // Compiled once — these run on every highlight pass (200ms debounce),
+        // so recompiling per call is wasted work. Patterns are literals, so
+        // `try!` can only fail at first use in development.
+        private static let codeFenceRegex = try! NSRegularExpression(pattern: "^(`{3,}|~{3,}).*$\\n([\\s\\S]*?)^\\1\\s*$", options: [.anchorsMatchLines])
+        private static let headingRegex = try! NSRegularExpression(pattern: "^(#{1,6})\\s+(.+)$", options: .anchorsMatchLines)
+        private static let boldRegex = try! NSRegularExpression(pattern: "(\\*\\*|__)(.*?)\\1", options: [])
+        private static let italicRegex = try! NSRegularExpression(pattern: "(?<!\\*)\\*(?!\\*)(.*?)(?<!\\*)\\*(?!\\*)|(?<!_)_(?!_)(.*?)(?<!_)_(?!_)", options: [])
+        private static let inlineCodeRegex = try! NSRegularExpression(pattern: "`([^`]+)`", options: [])
+        private static let linkRegex = try! NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\(([^)]+)\\)", options: [])
+        private static let listMarkerRegex = try! NSRegularExpression(pattern: "^(\\s*)([-*+]|\\d+\\.)\\s", options: .anchorsMatchLines)
+        private static let blockquoteRegex = try! NSRegularExpression(pattern: "^>\\s?(.*)$", options: .anchorsMatchLines)
+        private static let horizontalRuleRegex = try! NSRegularExpression(pattern: "^(---+|\\*\\*\\*+|___+)\\s*$", options: .anchorsMatchLines)
+
         func applySyntaxHighlighting() {
             guard let textView, let layoutManager = textView.layoutManager else { return }
 
@@ -311,11 +324,9 @@ struct MarkdownEditorView: NSViewRepresentable {
 
             // Code fences — highlight first so contents are skipped
             var codeRanges: [NSRange] = []
-            if let regex = try? NSRegularExpression(pattern: "^(`{3,}|~{3,}).*$\\n([\\s\\S]*?)^\\1\\s*$", options: [.anchorsMatchLines]) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    codeRanges.append(match.range)
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
-                }
+            for match in Self.codeFenceRegex.matches(in: text, range: fullRange) {
+                codeRanges.append(match.range)
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
             }
 
             func isInCodeBlock(_ range: NSRange) -> Bool {
@@ -323,75 +334,59 @@ struct MarkdownEditorView: NSViewRepresentable {
             }
 
             // Headings
-            if let regex = try? NSRegularExpression(pattern: "^(#{1,6})\\s+(.+)$", options: .anchorsMatchLines) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    let level = nsText.substring(with: match.range(at: 1)).count
-                    // Scale headings off the base size; preserves the original
-                    // 18.5→13 ramp when the base is the default 13pt.
-                    let size: CGFloat = max(parent.fontSize, parent.fontSize + 7 - CGFloat(level) * 1.5)
-                    let headingFont = NSFont.monospacedSystemFont(ofSize: size, weight: .bold)
-                    layoutManager.addTemporaryAttribute(.font, value: headingFont, forCharacterRange: match.range)
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.heading, forCharacterRange: match.range)
-                }
+            for match in Self.headingRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                let level = nsText.substring(with: match.range(at: 1)).count
+                // Scale headings off the base size; preserves the original
+                // 18.5→13 ramp when the base is the default 13pt.
+                let size: CGFloat = max(parent.fontSize, parent.fontSize + 7 - CGFloat(level) * 1.5)
+                let headingFont = NSFont.monospacedSystemFont(ofSize: size, weight: .bold)
+                layoutManager.addTemporaryAttribute(.font, value: headingFont, forCharacterRange: match.range)
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.heading, forCharacterRange: match.range)
             }
 
             // Bold
-            if let regex = try? NSRegularExpression(pattern: "(\\*\\*|__)(.*?)\\1", options: []) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    let boldFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .bold)
-                    layoutManager.addTemporaryAttribute(.font, value: boldFont, forCharacterRange: match.range)
-                }
+            for match in Self.boldRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                let boldFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .bold)
+                layoutManager.addTemporaryAttribute(.font, value: boldFont, forCharacterRange: match.range)
             }
 
             // Italic
-            if let regex = try? NSRegularExpression(pattern: "(?<!\\*)\\*(?!\\*)(.*?)(?<!\\*)\\*(?!\\*)|(?<!_)_(?!_)(.*?)(?<!_)_(?!_)", options: []) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    let italicFont = NSFontManager.shared.convert(baseFont, toHaveTrait: .italicFontMask)
-                    layoutManager.addTemporaryAttribute(.font, value: italicFont, forCharacterRange: match.range)
-                }
+            for match in Self.italicRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                let italicFont = NSFontManager.shared.convert(baseFont, toHaveTrait: .italicFontMask)
+                layoutManager.addTemporaryAttribute(.font, value: italicFont, forCharacterRange: match.range)
             }
 
             // Inline code
-            if let regex = try? NSRegularExpression(pattern: "`([^`]+)`", options: []) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
-                }
+            for match in Self.inlineCodeRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.code, forCharacterRange: match.range)
             }
 
             // Links [text](url)
-            if let regex = try? NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\(([^)]+)\\)", options: []) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.link, forCharacterRange: match.range)
-                }
+            for match in Self.linkRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.link, forCharacterRange: match.range)
             }
 
             // List markers
-            if let regex = try? NSRegularExpression(pattern: "^(\\s*)([-*+]|\\d+\\.)\\s", options: .anchorsMatchLines) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.listMarker, forCharacterRange: match.range(at: 2))
-                }
+            for match in Self.listMarkerRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.listMarker, forCharacterRange: match.range(at: 2))
             }
 
             // Blockquotes
-            if let regex = try? NSRegularExpression(pattern: "^>\\s?(.*)$", options: .anchorsMatchLines) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
-                }
+            for match in Self.blockquoteRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
             }
 
             // Horizontal rules
-            if let regex = try? NSRegularExpression(pattern: "^(---+|\\*\\*\\*+|___+)\\s*$", options: .anchorsMatchLines) {
-                for match in regex.matches(in: text, range: fullRange) {
-                    guard !isInCodeBlock(match.range) else { continue }
-                    layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
-                }
+            for match in Self.horizontalRuleRegex.matches(in: text, range: fullRange) {
+                guard !isInCodeBlock(match.range) else { continue }
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: colors.comment, forCharacterRange: match.range)
             }
         }
     }

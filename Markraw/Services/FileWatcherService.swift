@@ -32,10 +32,13 @@ final class FileWatcherService {
             { _, info, _, _, _, _ in
                 guard let info else { return }
                 let service = Unmanaged<FileWatcherService>.fromOpaque(info).takeUnretainedValue()
-                DispatchQueue.main.async {
+                DispatchQueue.main.async { [weak service] in
+                    guard let service else { return }
                     service.debounceTimer?.invalidate()
-                    service.debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { _ in
-                        service.onChange?()
+                    // Weak capture: a fired-but-uninvalidated timer must not keep
+                    // the service alive past stop()/deinit.
+                    service.debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak service] _ in
+                        service?.onChange?()
                     }
                 }
             },

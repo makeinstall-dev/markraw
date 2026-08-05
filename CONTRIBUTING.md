@@ -135,7 +135,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
 9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
 10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
-11. Session persistence is currently disabled: `AppState.restoreSession`/`saveSession` are no-op hooks, so the app starts with no tabs each launch.
+11. Session persistence is intentionally not implemented, so the app starts with no tabs each launch.
 
 ## Running Tests
 

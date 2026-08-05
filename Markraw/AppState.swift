@@ -238,14 +238,6 @@ class AppState: ObservableObject {
         fileWatcher.stop()
     }
 
-    func restoreSession() {
-        // No session restore — app starts fresh each time
-    }
-
-    func saveSession() {
-        // No session persistence
-    }
-
     // MARK: - Tab Operations
 
     func openInTab(_ url: URL) {
@@ -310,8 +302,6 @@ class AppState: ObservableObject {
     }
 
     func openFolder(_ url: URL) {
-        _ = url.startAccessingSecurityScopedResource()
-
         if let existing = workspace.folder(for: url) {
             if let first = existing.files.first { selectFile(first.url) }
             return
@@ -590,7 +580,7 @@ class AppState: ObservableObject {
         if saveFirst {
             // Save lands at the new path (fileURL was just re-pointed below).
             // Capture the post-save content for the contentOnDisk baseline.
-            tab.repoint(to: newURL, from: oldURL)
+            tab.repoint(to: newURL)
             do {
                 try fs.write(tab.content, to: newURL)
                 tab.contentOnDisk = tab.content
@@ -602,7 +592,7 @@ class AppState: ObservableObject {
         } else {
             // Discard: drop local edits, adopt the disk content (the one we
             // just moved) as the new baseline, then re-point.
-            tab.repoint(to: newURL, from: oldURL)
+            tab.repoint(to: newURL)
             // Re-read from the new path so content / contentOnDisk / TOC all
             // match the canonical file at its new location.
             tab.reload()
@@ -635,7 +625,7 @@ class AppState: ObservableObject {
     /// unsaved edits) — it's skipped so its state isn't clobbered.
     private func applyRenamedFile(from oldURL: URL, to newURL: URL, excludingTab: UUID? = nil) {
         for tab in tabs where tab.fileURL == oldURL && tab.id != excludingTab {
-            tab.repoint(to: newURL, from: oldURL)
+            tab.repoint(to: newURL)
             tab.reload()
         }
         // If the file was a standalone entry, swap it in place so the sidebar
@@ -694,7 +684,7 @@ class AppState: ObservableObject {
         for tab in tabs {
             if tab.fileURL.path.hasPrefix(oldURL.path + "/") {
                 let suffix = tab.fileURL.path.dropFirst(oldURL.path.count)
-                tab.repoint(to: newURL.appendingPathComponent(String(suffix)), from: tab.fileURL)
+                tab.repoint(to: newURL.appendingPathComponent(String(suffix)))
             }
         }
         // Re-point favorites the same way (covers the folder itself and every
