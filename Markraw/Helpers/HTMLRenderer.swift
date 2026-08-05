@@ -48,11 +48,8 @@ enum HTMLRenderer {
         fileDir: String,
         standalone: Bool = false
     ) -> String {
-        let escaped = markdown
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "`", with: "\\`")
-            .replacingOccurrences(of: "$", with: "\\$")
-            .replacingOccurrences(of: "</script>", with: "<\\/script>")
+        let escaped = JSEscape.templateLiteral(markdown)
+        let escapedFileDir = JSEscape.templateLiteral(fileDir)
 
         let c = themeColors
         let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
@@ -256,7 +253,7 @@ enum HTMLRenderer {
                 }
 
                 // Initial render
-                renderMarkdown(`\(escaped)`, `\(fileDir)`);
+                renderMarkdown(`\(escaped)`, `\(escapedFileDir)`);
 
                 // --- In-file search ---
                 let searchMatches = [];

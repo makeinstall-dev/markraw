@@ -52,6 +52,9 @@ targets:
       - path: QuickLookExtension
         excludes:
           - "*.entitlements"
+      # Shared JS-escaping helper — the extension interpolates markdown into
+      # its inline <script> just like the app does.
+      - path: Markraw/Helpers/JSEscape.swift
       - path: Markraw/Resources
         buildPhase: resources
     settings:

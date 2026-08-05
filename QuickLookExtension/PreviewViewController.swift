@@ -26,11 +26,7 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     }
 
     private func buildHTML(markdown: String) -> String {
-        let escaped = markdown
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "`", with: "\\`")
-            .replacingOccurrences(of: "$", with: "\\$")
-            .replacingOccurrences(of: "</script>", with: "<\\/script>")
+        let escaped = JSEscape.templateLiteral(markdown)
 
         // Use prefers-color-scheme to auto-match system appearance
         return """

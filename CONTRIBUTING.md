@@ -252,6 +252,8 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 
 Both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a `<meta http-equiv="Content-Security-Policy">` tag into the HTML they generate (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
 
+**Every string interpolated into JavaScript must go through `Helpers/JSEscape.swift`** (shared with the QuickLook extension). Use `JSEscape.templateLiteral(_:)` for text placed inside a `` `...` `` template literal in the generated page (markdown content, file directory paths) and `JSEscape.singleQuoted(_:)` for `'...'` string arguments passed to `evaluateJavaScript` (search queries, anchor ids, scroll targets). Raw interpolation is script injection — a folder named `` doc`+alert(1)+`s `` would execute.
+
 ### Modifying the About screen
 
 The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.

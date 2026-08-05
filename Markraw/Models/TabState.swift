@@ -120,7 +120,7 @@ class TabState: ObservableObject, Identifiable, Hashable {
     // MARK: - Scrolling
 
     func scrollToWebView(anchor: String) {
-        let escaped = anchor.replacingOccurrences(of: "'", with: "\\'")
+        let escaped = JSEscape.singleQuoted(anchor)
         webView?.evaluateJavaScript(
             "document.getElementById('\(escaped)')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
         ) { _, _ in }

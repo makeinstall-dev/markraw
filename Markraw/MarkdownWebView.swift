@@ -90,12 +90,9 @@ struct MarkdownWebView: NSViewRepresentable {
         } else if contentChanged {
             // Fast path: just update the markdown content via JavaScript
             coordinator.currentMarkdown = markdown
-            let escaped = markdown
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "`", with: "\\`")
-                .replacingOccurrences(of: "$", with: "\\$")
-                .replacingOccurrences(of: "</script>", with: "<\\/script>")
-            webView.evaluateJavaScript("renderMarkdown(`\(escaped)`, `\(fileDirPath)`)") { _, _ in }
+            let escaped = JSEscape.templateLiteral(markdown)
+            let escapedDir = JSEscape.templateLiteral(fileDirPath)
+            webView.evaluateJavaScript("renderMarkdown(`\(escaped)`, `\(escapedDir)`)") { _, _ in }
             coordinator.pendingSearch = searchQuery
         } else if fontSize != coordinator.currentFontSize {
             // Live-update the base font size without reloading (preserves scroll).
@@ -200,7 +197,7 @@ struct MarkdownWebView: NSViewRepresentable {
             if let rawFragment = url.fragment, !rawFragment.isEmpty {
                 decisionHandler(.cancel)
                 let fragment = rawFragment.removingPercentEncoding ?? rawFragment
-                let escaped = fragment.replacingOccurrences(of: "'", with: "\\'")
+                let escaped = JSEscape.singleQuoted(fragment)
                 webView.evaluateJavaScript("""
                     (function() {
                         var el = document.getElementById('\(escaped)');
@@ -242,9 +239,7 @@ struct MarkdownWebView: NSViewRepresentable {
                     self?.parent.onMatchUpdate?(0, -1)
                 }
             } else {
-                let escaped = query
-                    .replacingOccurrences(of: "\\", with: "\\\\")
-                    .replacingOccurrences(of: "'", with: "\\'")
+                let escaped = JSEscape.singleQuoted(query)
                 webView.evaluateJavaScript("searchInPage('\(escaped)')") { [weak self] result, _ in
                     guard let self,
                           let dict = result as? [String: Any],
@@ -275,9 +270,7 @@ struct MarkdownWebView: NSViewRepresentable {
         /// pending target is cleared (a later reload must not re-scroll).
         func runScroll(_ text: String, in webView: WKWebView) {
             guard !text.isEmpty else { return }
-            let escaped = text
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "'", with: "\\'")
+            let escaped = JSEscape.singleQuoted(text)
             webView.evaluateJavaScript("scrollToText('\(escaped)')") { _, _ in }
             DispatchQueue.main.async { [weak self] in
                 self?.parent.onScrollConsumed?()
