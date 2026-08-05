@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import XCTest
+import Combine
 @testable import Markraw
 
 final class WorkspaceStoreTests: XCTestCase {
@@ -52,13 +53,55 @@ final class WorkspaceStoreTests: XCTestCase {
         XCTAssertTrue(secondCall.isEmpty)
     }
 
-    func testRescanAllPicksUpNewFile() throws {
+    func testRescanAllPicksUpNewFile() async throws {
         try write("a.md")
         store.addFolder(tempRoot)
         let before = store.openFolders[0].files.count
         try write("b.md")
-        store.rescanAll()
+        await store.rescanAll().value
         XCTAssertGreaterThan(store.openFolders[0].files.count, before)
+    }
+
+    func testRescanFolderPicksUpNewFile() async throws {
+        try write("a.md")
+        store.addFolder(tempRoot)
+        try write("b.md")
+        await store.rescanFolder(store.openFolders[0]).value
+        XCTAssertEqual(store.openFolders[0].files.count, 2)
+    }
+
+    func testRescanResultForRemovedFolderIsDropped() async throws {
+        try write("a.md")
+        store.addFolder(tempRoot)
+        let task = store.rescanAll()
+        store.removeFolder(store.openFolders[0])
+        await task.value
+        XCTAssertTrue(store.openFolders.isEmpty, "a rescan must not resurrect a removed folder")
+    }
+
+    func testOverlappingRescansNewestWins() async throws {
+        try write("a.md")
+        store.addFolder(tempRoot)
+        let first = store.rescanAll()
+        try write("b.md")
+        let second = store.rescanAll()
+        await first.value
+        await second.value
+        XCTAssertEqual(store.openFolders[0].files.count, 2)
+    }
+
+    func testRescanAllPublishesExactlyOnce() async throws {
+        try write("root1/a.md")
+        try write("root2/b.md")
+        store.addFolder(tempRoot.appendingPathComponent("root1"))
+        store.addFolder(tempRoot.appendingPathComponent("root2"))
+
+        var publishCount = 0
+        let sink = store.objectWillChange.sink { _ in publishCount += 1 }
+        defer { sink.cancel() }
+
+        await store.rescanAll().value
+        XCTAssertEqual(publishCount, 1, "a rescan of N folders must publish a single update")
     }
 
     func testRemoveFolder() throws {
@@ -104,10 +147,10 @@ final class WorkspaceStoreTests: XCTestCase {
         XCTAssertEqual(store.openFolders.map(\.name), ["a", "b"])
     }
 
-    func testMoveFolderOrderSurvivesRescan() throws {
+    func testMoveFolderOrderSurvivesRescan() async throws {
         try addFolders(named: ["a", "b"])
         store.moveFolder(fromOffsets: IndexSet(integer: 1), toOffset: 0)
-        store.rescanAll()
+        await store.rescanAll().value
         XCTAssertEqual(store.openFolders.map(\.name), ["b", "a"])
     }
 

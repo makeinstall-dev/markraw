@@ -62,15 +62,65 @@ final class WorkspaceStore: ObservableObject {
         openFolders.swapAt(i, i + 1)
     }
 
-    func rescanAll() {
-        for i in openFolders.indices {
-            openFolders[i].files = scan(openFolders[i].url)
+    /// Monotonic ticket for rescans: only the newest rescan's results are
+    /// applied, so a burst of FSEvents can't land stale snapshots out of order.
+    private var rescanGeneration = 0
+
+    /// Re-walk every open folder **off the main thread** and publish the
+    /// results in a single `openFolders` assignment (one `objectWillChange`
+    /// instead of one per folder). Returns the task so callers — tests, mainly
+    /// — can await completion; production call sites fire-and-forget.
+    @discardableResult
+    func rescanAll() -> Task<Void, Never> {
+        rescanGeneration += 1
+        let generation = rescanGeneration
+        // Snapshot inputs on the caller's (main) thread; the walk itself only
+        // touches these values and the filesystem.
+        let targets = openFolders.map { ($0.id, $0.url) }
+        let excluded = settings.excludedFolders
+        let includeAll = settings.showAllFiles
+        return Task { [weak self] in
+            let scanned: [(URL, [MarkdownFileItem])] = await Task.detached(priority: .utility) {
+                targets.map { id, url in
+                    (id, FileScanner.scanFiles(in: url, excludedFolders: excluded, includeAllFiles: includeAll))
+                }
+            }.value
+            // @Published state must only change on the main thread.
+            await MainActor.run { [weak self] in
+                guard let self, self.rescanGeneration == generation else { return }
+                self.applyScanResults(scanned)
+            }
         }
     }
 
-    func rescanFolder(_ folder: OpenFolder) {
-        guard let i = openFolders.firstIndex(where: { $0.id == folder.id }) else { return }
-        openFolders[i].files = scan(openFolders[i].url)
+    /// Same shape as `rescanAll` for a single folder. Doesn't take a
+    /// generation ticket — a per-folder result is applied by folder id, and
+    /// the last writer for a folder always carries the newest disk walk.
+    @discardableResult
+    func rescanFolder(_ folder: OpenFolder) -> Task<Void, Never> {
+        let target = (folder.id, folder.url)
+        let excluded = settings.excludedFolders
+        let includeAll = settings.showAllFiles
+        return Task { [weak self] in
+            let files = await Task.detached(priority: .utility) {
+                FileScanner.scanFiles(in: target.1, excludedFolders: excluded, includeAllFiles: includeAll)
+            }.value
+            await MainActor.run { [weak self] in
+                self?.applyScanResults([(target.0, files)])
+            }
+        }
+    }
+
+    /// Merge scan results back by folder id (a folder removed or reordered
+    /// mid-scan is handled naturally) and publish once.
+    private func applyScanResults(_ scanned: [(URL, [MarkdownFileItem])]) {
+        var folders = openFolders
+        for (id, files) in scanned {
+            if let i = folders.firstIndex(where: { $0.id == id }) {
+                folders[i].files = files
+            }
+        }
+        openFolders = folders
     }
 
     // MARK: - Standalone files

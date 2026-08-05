@@ -827,11 +827,13 @@ class AppState: ObservableObject {
 
     // MARK: - File scanning
 
-    func rescanAllFolders() {
+    @discardableResult
+    func rescanAllFolders() -> Task<Void, Never> {
         workspace.rescanAll()
     }
 
-    func rescanFolder(_ folder: OpenFolder) {
+    @discardableResult
+    func rescanFolder(_ folder: OpenFolder) -> Task<Void, Never> {
         workspace.rescanFolder(folder)
     }
 

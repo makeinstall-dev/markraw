@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import XCTest
+import Combine
 @testable import Markraw
 
 /// Characterization tests that lock the current behavior of `AppState`'s
@@ -158,16 +159,28 @@ final class AppStateBehaviorTests: XCTestCase {
 
     // MARK: - Folder management
 
-    func testRescanPicksUpNewFile() throws {
+    func testRescanPicksUpNewFile() async throws {
         try write("a.md")
         app.openFolder(tempRoot)
         let before = app.openFolders[0].files.count
         try write("b.md")
-        app.rescanAllFolders()
+        await app.rescanAllFolders().value
         XCTAssertGreaterThan(app.openFolders[0].files.count, before)
     }
 
     // MARK: - Watcher lifecycle (app-activation observer)
+
+    /// Wait until the workspace publishes a folder list satisfying `predicate`
+    /// (the activation rescan is fire-and-forget, so there's no task to await).
+    private func waitForFolderUpdate(timeout: TimeInterval = 5,
+                                     where predicate: @escaping ([OpenFolder]) -> Bool) {
+        let expectation = expectation(description: "workspace published expected folders")
+        let sink = app.workspace.$openFolders.sink { folders in
+            if predicate(folders) { expectation.fulfill() }
+        }
+        defer { sink.cancel() }
+        wait(for: [expectation], timeout: timeout)
+    }
 
     func testActivationRescanRunsWhileWatching() throws {
         try write("a.md")
@@ -175,7 +188,19 @@ final class AppStateBehaviorTests: XCTestCase {
         app.startWatching()
         try write("b.md")
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
-        XCTAssertEqual(app.openFolders[0].files.count, 2)
+        waitForFolderUpdate { $0.first?.files.count == 2 }
+    }
+
+    /// Assert that no rescan lands within a short grace period — the negative
+    /// counterpart to the test above (an inverted expectation is the only way
+    /// to check that fire-and-forget work was *not* scheduled).
+    private func assertNoFolderUpdate(within interval: TimeInterval = 0.4) {
+        let expectation = expectation(description: "no workspace publish")
+        expectation.isInverted = true
+        // dropFirst: @Published replays the current value on subscription.
+        let sink = app.workspace.$openFolders.dropFirst().sink { _ in expectation.fulfill() }
+        defer { sink.cancel() }
+        wait(for: [expectation], timeout: interval)
     }
 
     func testStopFileWatchersRemovesActivationObserver() throws {
@@ -185,6 +210,7 @@ final class AppStateBehaviorTests: XCTestCase {
         app.stopFileWatchers()
         try write("b.md")
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        assertNoFolderUpdate()
         XCTAssertEqual(app.openFolders[0].files.count, 1)
     }
 
@@ -198,6 +224,7 @@ final class AppStateBehaviorTests: XCTestCase {
         app.stopFileWatchers()
         try write("b.md")
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        assertNoFolderUpdate()
         XCTAssertEqual(app.openFolders[0].files.count, 1)
     }
 
