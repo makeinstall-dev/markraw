@@ -59,7 +59,7 @@ Markraw includes an optional `markraw` command line tool (`markraw README.md`, `
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 268 unit tests
+- **XCTest** — 300+ unit tests
 
 The codebase architecture is documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 

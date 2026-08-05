@@ -120,7 +120,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 268 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
+| `MarkrawTests/` | 305 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
 | `scripts/` | Icon generator (`generate-icon.swift`), DMG background generator (`generate-dmg-background.swift`), and changelog generator (`changelog.sh`) |
 
 ## How It Works
@@ -143,7 +143,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs the full XCTest suite (268 tests) covering:
+This runs the full XCTest suite (~305 tests; the count drifts, `make test` output is authoritative) covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -151,7 +151,9 @@ This runs the full XCTest suite (268 tests) covering:
 - `TabStateTests` — tab creation, navigation history, tab cycling
 - `FavoritesStoreTests` — add/remove/toggle favorites, persistence, legacy migration, path normalization (isolated UserDefaults suites)
 - `FuzzyMatchTests` — token matching, scoring, edge cases
-- `FileSearchServiceTests` — content search, result grouping
+- `FileSearchServiceTests` — content search, result grouping, Unicode match-range validity, cancellation
+- `JSEscapeTests` — JS string-escaping helper (template-literal + single-quoted variants)
+- `ThemeColorsTests` — NSColor hex parsing + theme background resolution
 - `FileScannerTests` — folder scanning, exclusion handling (incl. excluded-file edge cases)
 - `LinkRoutingTests` — local-markdown vs other link routing
 - `FileSystemClientTests` — in-memory file system fake (read/write/exists)

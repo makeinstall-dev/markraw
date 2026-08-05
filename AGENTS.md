@@ -83,6 +83,7 @@ Markraw/
 │   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
 ├── Helpers/
 │   ├── HTMLRenderer.swift           # Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by MarkdownWebView, PDF export, and HTML export (standalone mode)
+│   ├── JSEscape.swift               # Escapes strings interpolated into JS (template-literal + single-quoted variants); shared with QuickLookExtension
 │   ├── ImageInliner.swift           # Rewrites local markdown/HTML images to base64 data: URIs so exported HTML is self-contained
 │   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake); read/readData/write/writeData
 │   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)
@@ -129,7 +130,7 @@ Markraw/
     ├── highlight.min.js
     └── marked.min.js
 
-MarkrawTests/                        # 268 tests
+MarkrawTests/                        # 305 tests (count drifts — `make test` is the source of truth)
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDeleteTests.swift        # AppState sidebar delete flow (file/folder, via fake DialogService)
 ├── AppStateRenameTests.swift        # AppState sidebar rename flow (file/folder, unsaved-edit guard, favorites reparent)
@@ -145,6 +146,9 @@ MarkrawTests/                        # 268 tests
 ├── TabStateTests.swift / AppStateTests.swift / FileScannerTests.swift / FileSearchServiceTests.swift
 ├── LinkRoutingTests.swift / TOCItemTests.swift / SlugTests.swift
 ├── WindowManagerTests.swift         # Multi-window registry: register/unregister, active tracking, file-open routing + queueing
+├── JSEscapeTests.swift              # JS string-escaping helper (template-literal + single-quoted variants)
+├── ThemeColorsTests.swift           # NSColor hex parsing + ThemeColors.nsBackground resolution
+├── TestSupport.swift                # Shared helpers (isolatedFavorites() — throwaway UserDefaults per test)
 └── FileTreeNodeTests.swift / FuzzyMatchTests.swift / FavoritesStoreTests.swift
 
 QuickLookExtension/
@@ -163,11 +167,15 @@ QuickLookExtension/
 - `MarkdownWebView.swift` — `NSViewRepresentable` wrapping `WKWebView`. Writes a temp HTML page next to the markdown file so `loadFileURL` can resolve relative images — named `.markraw-preview-<uuid>.html` (unique per webview so two windows on the same folder don't race; deleted in `didFinish`/`didFail*`/`dismantleNSView`, and `FileScanner` never lists `.markraw-*` files). A JS click handler intercepts every link, scrolls in-page anchors itself, and posts other links to a `linkClick` `WKScriptMessageHandler`; the Coordinator's `routeLinkClick` then routes them (local `.md` → app navigation, other local files & web/mail/tel → default app via `NSWorkspace`). The `decidePolicyFor` navigation delegate reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch. Search runs via `evaluateJavaScript` without reload.
 - `TabState.swift` — Per-tab `ObservableObject`: owns `fileURL`, `content`, `contentOnDisk`, `tableOfContents`, and a weak `WKWebView` reference.
 
+### Sandbox stance
+
+The main app is **deliberately unsandboxed** (`Markraw/Markraw.entitlements` sets `com.apple.security.app-sandbox` to false): it's a direct-download developer tool whose core workflow is opening arbitrary folders and following FSEvents across them, which under the sandbox would require security-scoped bookmark ceremony for every folder and re-consent after relaunch. This also means the app is not App-Store-distributable as-is. The QuickLook extension **is** sandboxed (required for app extensions) with read-only access to the previewed file and **no network entitlement** — a Finder preview must never make network requests. Don't add entitlements to either target without updating this rationale.
+
 ### Three Targets in `project.yml`
 
 - `Markraw` — main app
 - `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 268 unit tests. The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/delete/rename/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
+- `MarkrawTests` — 305 unit tests (count drifts; `make test` is authoritative). The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/delete/rename/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
