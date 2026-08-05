@@ -35,7 +35,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
 
         app.renameFile(at: src)
@@ -54,7 +54,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = nil
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
 
         app.renameFile(at: src)
@@ -68,7 +68,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "old.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
 
         app.renameFile(at: src)
 
@@ -81,7 +81,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "src", collision: "dst"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "exists.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
 
         app.renameFile(at: src)
 
@@ -95,7 +95,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "a/b.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
 
         app.renameFile(at: src)
 
@@ -110,7 +110,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
         app.selectedContent = "# Edited"
 
@@ -129,7 +129,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
         app.selectedContent = "# Edited"
 
@@ -150,7 +150,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
         app.selectedContent = "# Edited"
 
@@ -169,7 +169,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
         app.selectedContent = "# Edited"
 
@@ -188,7 +188,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [src: "# Body"])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new.md"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         app.openFile(src)
 
         app.renameFile(at: src)
@@ -207,7 +207,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(directories: [folder])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         let items = [MarkdownFileItem(url: folder.appendingPathComponent("a.md"),
                                       relativePath: "a.md")]
         _ = app.workspace.addFolder(folder)
@@ -228,7 +228,7 @@ final class AppStateRenameTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = RenameTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         // Open the nested file directly so it's tracked as a standalone.
         app.openFile(fileInside)
         // Reset prompt to "manuals" for the folder rename.
@@ -250,7 +250,7 @@ final class AppStateRenameTests: XCTestCase {
         )
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "manuals"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
 
         app.favorites.toggle(fileInside)
         app.favorites.toggle(folder)
@@ -277,7 +277,7 @@ final class AppStateRenameTests: XCTestCase {
         )
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "manuals"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
         // Open the nested file as standalone so it ends up in standaloneFiles.
         app.openFile(fileInside)
         let oldStandaloneURL = app.standaloneFiles.first?.url
@@ -295,7 +295,7 @@ final class AppStateRenameTests: XCTestCase {
         let fs = InMemoryFileSystem(directories: [folder, collision])
         let dialogs = RenameTestDialogService()
         dialogs.promptNameResult = "new"
-        let app = AppState(fileSystem: fs, dialogs: dialogs)
+        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
 
         app.renameFolder(at: folder)
 

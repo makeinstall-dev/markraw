@@ -72,7 +72,8 @@ final class AppStatePDFExportTests: XCTestCase {
         AppState(fileSystem: fs,
                  dialogs: dialogs,
                  pdfRenderer: renderer,
-                 settings: SettingsStore(defaults: defaults))
+                 settings: SettingsStore(defaults: defaults),
+                 favorites: isolatedFavorites())
     }
 
     func testExportWritesRenderedPDFToChosenDestination() {

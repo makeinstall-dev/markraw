@@ -30,7 +30,7 @@ final class WindowManagerTests: XCTestCase {
 
     func testRegisterAddsStateAndMakesItActive() {
         let manager = WindowManager()
-        let a = AppState()
+        let a = AppState(favorites: isolatedFavorites())
         manager.register(a)
 
         XCTAssertEqual(manager.states.count, 1)
@@ -39,7 +39,7 @@ final class WindowManagerTests: XCTestCase {
 
     func testRegisterIsIdempotent() {
         let manager = WindowManager()
-        let a = AppState()
+        let a = AppState(favorites: isolatedFavorites())
         manager.register(a)
         manager.register(a)
         XCTAssertEqual(manager.states.count, 1)
@@ -47,7 +47,7 @@ final class WindowManagerTests: XCTestCase {
 
     func testUnregisterRemovesAndFallsBackToLast() {
         let manager = WindowManager()
-        let a = AppState(); let b = AppState()
+        let a = AppState(favorites: isolatedFavorites()); let b = AppState(favorites: isolatedFavorites())
         manager.register(a)
         manager.register(b)        // active = b
         manager.unregister(b)
@@ -58,7 +58,7 @@ final class WindowManagerTests: XCTestCase {
 
     func testSetActiveTracksKeyWindow() {
         let manager = WindowManager()
-        let a = AppState(); let b = AppState()
+        let a = AppState(favorites: isolatedFavorites()); let b = AppState(favorites: isolatedFavorites())
         manager.register(a)
         manager.register(b)
         manager.setActive(a)
@@ -70,7 +70,7 @@ final class WindowManagerTests: XCTestCase {
     func testOpenRoutesToActiveWindow() {
         let url = tempFile("doc.md")
         let manager = WindowManager()
-        let a = AppState()
+        let a = AppState(favorites: isolatedFavorites())
         manager.register(a)
 
         manager.open(url)
@@ -84,7 +84,7 @@ final class WindowManagerTests: XCTestCase {
         let manager = WindowManager()
         manager.open(url)          // no window yet — queued
 
-        let a = AppState()
+        let a = AppState(favorites: isolatedFavorites())
         manager.register(a)        // flushes the queued open into the first window
 
         XCTAssertEqual(a.tabs.count, 1)
@@ -96,9 +96,9 @@ final class WindowManagerTests: XCTestCase {
         let manager = WindowManager()
         manager.open(url)
 
-        let a = AppState()
+        let a = AppState(favorites: isolatedFavorites())
         manager.register(a)
-        let b = AppState()
+        let b = AppState(favorites: isolatedFavorites())
         manager.register(b)        // must NOT receive the already-flushed open
 
         XCTAssertEqual(a.tabs.count, 1)

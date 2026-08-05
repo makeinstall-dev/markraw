@@ -12,7 +12,7 @@ final class CoordinatorGuardTests: XCTestCase {
     private let b = URL(fileURLWithPath: "/v/b.md")
 
     private func makeApp() -> AppState {
-        AppState(fileSystem: InMemoryFileSystem(files: [a: "# A", b: "# B"]))
+        AppState(fileSystem: InMemoryFileSystem(files: [a: "# A", b: "# B"]), favorites: isolatedFavorites())
     }
 
     // MARK: - closeTabWithCheck

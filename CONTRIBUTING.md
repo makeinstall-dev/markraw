@@ -83,7 +83,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, TOC, weak WKWebView reference |
 | `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
-| `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths via `@AppStorage` (comma-separated) |
+| `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths as a string array in UserDefaults (injectable `init(defaults:)`, standardized paths, migrates the legacy comma-joined format) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
 | `SortOrder.swift` | Enum: `nameAscending`, `nameDescending`, `dateNewest`, `dateOldest` |
@@ -149,7 +149,7 @@ This runs the full XCTest suite (268 tests) covering:
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
 - `SlugTests` — GitHub-style heading slug generation
 - `TabStateTests` — tab creation, navigation history, tab cycling
-- `FavoritesStoreTests` — add/remove/toggle favorites
+- `FavoritesStoreTests` — add/remove/toggle favorites, persistence, legacy migration, path normalization (isolated UserDefaults suites)
 - `FuzzyMatchTests` — token matching, scoring, edge cases
 - `FileSearchServiceTests` — content search, result grouping
 - `FileScannerTests` — folder scanning, exclusion handling (incl. excluded-file edge cases)

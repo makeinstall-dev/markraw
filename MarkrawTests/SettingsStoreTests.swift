@@ -43,7 +43,7 @@ final class SettingsStoreTests: XCTestCase {
 
     func testAppStateDelegatesToSettings() {
         let settings = SettingsStore(defaults: defaults)
-        let app = AppState(settings: settings)
+        let app = AppState(settings: settings, favorites: isolatedFavorites())
         app.showAllFiles = true
         app.sortOrder = .dateOldest
         XCTAssertTrue(settings.showAllFiles)
@@ -69,7 +69,7 @@ final class SettingsStoreTests: XCTestCase {
     }
 
     func testAppStateClampsFontSizes() {
-        let app = AppState(settings: SettingsStore(defaults: defaults))
+        let app = AppState(settings: SettingsStore(defaults: defaults), favorites: isolatedFavorites())
         app.editorFontSize = 1000
         XCTAssertEqual(app.editorFontSize, AppState.editorFontRange.upperBound)
         app.editorFontSize = 0
@@ -80,7 +80,7 @@ final class SettingsStoreTests: XCTestCase {
     }
 
     func testActiveFontCommandsTargetSurfaceByViewMode() {
-        let app = AppState(settings: SettingsStore(defaults: defaults))
+        let app = AppState(settings: SettingsStore(defaults: defaults), favorites: isolatedFavorites())
 
         // Preview mode → preview font; editor untouched.
         app.viewMode = .preview
