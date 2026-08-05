@@ -141,6 +141,7 @@ Click the **Search** icon in the activity bar (or press `Cmd + Shift + F`, which
 
 - **External links** (`http://`, `https://`, `mailto:`) open in your default browser
 - **Local `.md` links** — clicking a relative link to another Markdown file (e.g., `[Guide](./guide.md)`) opens that file directly in the app
+- **Remote images** embedded in a document load over `https://` only — plaintext `http://` images are blocked and show a placeholder
 
 ### Drag and Drop
 
@@ -189,6 +190,8 @@ Star your most-used files for quick access:
 ### QuickLook Preview (Finder)
 
 After launching Markraw at least once, you can preview Markdown files in Finder by selecting a `.md` file and pressing **Space**. The rendered Markdown appears in the QuickLook popup — no need to open the full app.
+
+QuickLook previews render **fully offline by design**: remote images are intentionally not loaded (they show a placeholder). Pressing Space on a file you downloaded should never make network requests on your behalf — a document embedding a remote image would otherwise report your IP and the fact that you previewed it (a "tracking pixel"). Local and embedded (`data:`) images render normally; open the file in Markraw itself to see `https://` images.
 
 ### Opening from the Terminal
 
@@ -338,6 +341,8 @@ xattr -cr "/Applications/Markraw.app"
 Then open the app normally.
 
 ### QuickLook preview doesn't work
+
+Note: remote images never load in QuickLook previews — that's intentional (see the QuickLook section above), not a rendering failure.
 
 The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder shows the Markdown as **raw text** instead of a rendered preview, macOS is using its built-in text previewer because Markraw isn't yet the handler for `.md` files. Fix it by making Markraw the default app for Markdown:
 

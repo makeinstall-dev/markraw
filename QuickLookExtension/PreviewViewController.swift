@@ -33,7 +33,7 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         <html>
         <head>
             <meta charset="utf-8">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src file: data: https: http:; font-src file: data: https:; connect-src 'none'; base-uri 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src file: data:; font-src file: data:; connect-src 'none'; base-uri 'none'">
             <link rel="stylesheet" href="github-markdown.css">
             <link rel="stylesheet" href="github-highlight.css"
                   media="(prefers-color-scheme: light)">

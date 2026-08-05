@@ -113,7 +113,7 @@ enum HTMLRenderer {
         <html data-color-mode="\(c.colorMode)" data-\(c.colorMode)-theme="\(c.colorMode)">
         <head>
             <meta charset="utf-8">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data: https: http:; font-src file: data: https:; connect-src 'none'; base-uri 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data: https:; font-src file: data: https:; connect-src 'none'; base-uri 'none'">
             <style>\(bundledCSS)</style>
         \(themeLock)
             <style>
