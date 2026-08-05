@@ -6,6 +6,7 @@ import Combine
 /// Owns the set of open folders and standalone files, and the folder scanning.
 /// Pure data + scanning concern — no tab/selection/watcher logic (that stays in
 /// the coordinator). Scanning honors the injected `SettingsStore`.
+@MainActor
 final class WorkspaceStore: ObservableObject {
     @Published var standaloneFiles: [MarkdownFileItem] = []
     @Published var openFolders: [OpenFolder] = []

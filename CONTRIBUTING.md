@@ -248,6 +248,10 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 - `decidePolicyFor navigationAction` reuses `routeLinkClick` as a fallback for navigations the JS handler doesn't catch
 - Local link resolution: the relative path is resolved against the directory of the currently viewed file
 
+### Concurrency
+
+The project builds with `SWIFT_STRICT_CONCURRENCY: targeted` (set in `project.yml` for all three targets). Every `ObservableObject` that feeds SwiftUI is annotated `@MainActor`; pure helpers (`FileScanner`, `HTMLRenderer`, `JSEscape`, …) stay nonisolated so background work — the detached folder rescans in `WorkspaceStore` and the search engine in `FileSearchService` — remains legal. New code rule: annotate any new SwiftUI-facing store/service `@MainActor`, keep blocking work in `Task.detached` over value-type snapshots, and keep the build warning-free under targeted checking.
+
 ### Rendered-HTML security (CSP)
 
 Both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a `<meta http-equiv="Content-Security-Policy">` tag into the HTML they generate (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). The two CSPs are deliberately different: the app allows `img-src https:` (remote images are a feature; plaintext `http:` is blocked), while the QuickLook extension allows only `img-src file: data:` and has **no network entitlement at all** — a Finder preview must never phone home (tracking pixels). If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.

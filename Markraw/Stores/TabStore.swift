@@ -6,6 +6,7 @@ import Combine
 /// Owns the open tabs and the active selection. Pure tab-array logic — no file
 /// IO beyond constructing a TabState (via the injected FileSystemClient), and
 /// no workspace/standalone-file cleanup (that stays in the coordinator).
+@MainActor
 final class TabStore: ObservableObject {
     @Published var tabs: [TabState] = []
     @Published var activeTabID: UUID?

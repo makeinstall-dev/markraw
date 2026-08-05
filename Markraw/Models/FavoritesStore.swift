@@ -8,6 +8,7 @@ import Combine
 /// deletes, and folder renames all agree on what a path looks like — and the
 /// array format survives paths containing commas, which the legacy
 /// comma-joined string could not.
+@MainActor
 final class FavoritesStore: ObservableObject {
     private static let key = "favoritePaths"
     private let defaults: UserDefaults

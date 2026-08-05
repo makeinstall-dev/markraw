@@ -7,9 +7,15 @@ import CoreServices
 /// main queue, debounced) when anything under them changes. Encapsulates the
 /// CoreServices C bridge so AppState doesn't deal with `Unmanaged`/`FSEventStream`
 /// directly. `deinit` tears the stream down, so a dangling callback can't fire.
+///
+/// Deliberately NOT `@MainActor`: an isolated `stop()` couldn't be called from
+/// the nonisolated `deinit`, and that teardown is load-bearing. Main-queue
+/// discipline holds by construction instead — the FSEvents stream is bound to
+/// `DispatchQueue.main` and the debounce Timer fires on the main run loop —
+/// which is what lets the callback assume main-actor isolation below.
 final class FileWatcherService {
     /// Called on the main queue after changes settle.
-    var onChange: (() -> Void)?
+    var onChange: (@MainActor () -> Void)?
 
     private var stream: FSEventStreamRef?
     private var debounceTimer: Timer?
@@ -38,7 +44,11 @@ final class FileWatcherService {
                     // Weak capture: a fired-but-uninvalidated timer must not keep
                     // the service alive past stop()/deinit.
                     service.debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak service] _ in
-                        service?.onChange?()
+                        // The timer was scheduled on the main run loop, so
+                        // this block provably runs on the main thread.
+                        MainActor.assumeIsolated {
+                            service?.onChange?()
+                        }
                     }
                 }
             },

@@ -3,6 +3,7 @@
 import XCTest
 @testable import Markraw
 
+@MainActor
 final class ExportThemeTests: XCTestCase {
 
     // MARK: - Raw value round-tripping

@@ -5,6 +5,7 @@ import WebKit
 
 // MARK: - Tab State
 
+@MainActor
 class TabState: ObservableObject, Identifiable, Hashable {
     let id: UUID
     @Published var fileURL: URL
@@ -36,11 +37,13 @@ class TabState: ObservableObject, Identifiable, Hashable {
 
     // MARK: - Hashable / Equatable
 
-    static func == (lhs: TabState, rhs: TabState) -> Bool {
+    // nonisolated: Hashable/Equatable requirements are nonisolated, and these
+    // only touch the immutable `id`.
+    nonisolated static func == (lhs: TabState, rhs: TabState) -> Bool {
         lhs.id == rhs.id
     }
 
-    func hash(into hasher: inout Hasher) {
+    nonisolated func hash(into hasher: inout Hasher) {
         hasher.combine(id)
     }
 

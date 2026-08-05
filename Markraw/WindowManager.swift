@@ -13,6 +13,7 @@ import AppKit
 /// when they become key; `activeState` is the front window — the target for
 /// newly opened files. File-open events that arrive before any window exists are
 /// queued and flushed to the first window that registers.
+@MainActor
 final class WindowManager: ObservableObject {
     static let shared = WindowManager()
 

@@ -7,9 +7,10 @@ import Combine
 /// Backed by `UserDefaults` (injectable so tests can use an isolated suite).
 /// Views that bind these keys with `@AppStorage` stay in sync because the
 /// production store reads/writes the same keys in `.standard`.
+@MainActor
 final class SettingsStore: ObservableObject {
 
-    static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
+    nonisolated static let defaultExcludedFolders = ".git, .svn, .hg, .DS_Store, .Spotlight-V100, .Trashes, node_modules, .next, bower_components, build, dist, .build, DerivedData, Pods, Carthage, __pycache__, .venv, venv, .tox, target, .gradle"
 
     private enum Key {
         static let excludedFolders = "excludedFolders"

@@ -3,6 +3,7 @@
 import XCTest
 @testable import Markraw
 
+@MainActor
 final class SettingsStoreTests: XCTestCase {
 
     private var suiteName: String!

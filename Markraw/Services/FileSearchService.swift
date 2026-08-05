@@ -3,6 +3,7 @@
 import Foundation
 import Combine
 
+@MainActor
 class FileSearchService: ObservableObject {
     @Published private(set) var results: [SearchResult] = []
     @Published private(set) var isSearching = false

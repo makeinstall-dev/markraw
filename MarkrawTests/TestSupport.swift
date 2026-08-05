@@ -9,6 +9,7 @@ extension XCTestCase {
     /// `AppState` must use this — the initializer's default store writes to
     /// the real `favoritePaths` key in `UserDefaults.standard`, which would
     /// corrupt the developer's actual favorites on every test run.
+    @MainActor
     func isolatedFavorites() -> FavoritesStore {
         let name = "IsolatedFavorites-\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: name) else {

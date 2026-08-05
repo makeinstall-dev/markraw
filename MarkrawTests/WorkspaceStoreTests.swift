@@ -4,6 +4,7 @@ import XCTest
 import Combine
 @testable import Markraw
 
+@MainActor
 final class WorkspaceStoreTests: XCTestCase {
 
     private var tempRoot: URL!

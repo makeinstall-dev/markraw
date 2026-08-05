@@ -9,6 +9,7 @@ import Combine
 
 // MARK: - App State
 
+@MainActor
 class AppState: ObservableObject {
     /// Injected seams/stores so file IO, dialogs, settings, and the workspace
     /// can be faked in tests.
@@ -22,17 +23,21 @@ class AppState: ObservableObject {
     let favorites: FavoritesStore
     private var storeObservers = Set<AnyCancellable>()
 
+    // The store/renderer parameters default to nil and are resolved inside
+    // the init: default-argument expressions are evaluated in a nonisolated
+    // context, so they can't construct @MainActor types directly.
     init(fileSystem: FileSystemClient = LiveFileSystem(),
          dialogs: DialogService = LiveDialogService(),
-         pdfRenderer: PDFRenderer = LiveWebViewPDFRenderer(),
-         settings: SettingsStore = SettingsStore(),
-         favorites: FavoritesStore = FavoritesStore(),
+         pdfRenderer: PDFRenderer? = nil,
+         settings: SettingsStore? = nil,
+         favorites: FavoritesStore? = nil,
          workspace: WorkspaceStore? = nil) {
+        let settings = settings ?? SettingsStore()
         self.fs = fileSystem
         self.dialogs = dialogs
-        self.pdfRenderer = pdfRenderer
+        self.pdfRenderer = pdfRenderer ?? LiveWebViewPDFRenderer()
         self.settings = settings
-        self.favorites = favorites
+        self.favorites = favorites ?? FavoritesStore()
         self.workspace = workspace ?? WorkspaceStore(settings: settings)
         self.tabStore = TabStore(fs: fileSystem)
         // Re-publish store changes so views observing AppState update.
@@ -191,7 +196,7 @@ class AppState: ObservableObject {
     }
 
     /// Kept for callers that reference the default list (e.g. SettingsView's Reset).
-    static let defaultExcludedFolders = SettingsStore.defaultExcludedFolders
+    nonisolated static let defaultExcludedFolders = SettingsStore.defaultExcludedFolders
 
     var excludedFolders: Set<String> { settings.excludedFolders }
 
@@ -218,7 +223,10 @@ class AppState: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.handleExternalFileChange()
+            // Delivered on the main queue (queue: .main above).
+            MainActor.assumeIsolated {
+                self?.handleExternalFileChange()
+            }
         }
     }
 
@@ -343,7 +351,7 @@ class AppState: ObservableObject {
     /// 1. README file in the root
     /// 2. First file in the root (per `sortOrder`)
     /// 3. First file overall (per `sortOrder`)
-    static func preferredInitialFile(from files: [MarkdownFileItem], sortOrder: SortOrder) -> MarkdownFileItem? {
+    nonisolated static func preferredInitialFile(from files: [MarkdownFileItem], sortOrder: SortOrder) -> MarkdownFileItem? {
         let sortedRootFiles = files
             .filter { !$0.relativePath.contains("/") }
             .sorted(by: sortOrder)
@@ -418,7 +426,7 @@ class AppState: ObservableObject {
     /// file URL) or as a path relative to the current file — including
     /// subdirectories ("docs/setup.md") or parent references ("../foo.md").
     /// Pure: does not check whether the file exists.
-    static func resolveLinkedFileURL(target: String, relativeTo currentFile: URL) -> URL {
+    nonisolated static func resolveLinkedFileURL(target: String, relativeTo currentFile: URL) -> URL {
         if target.hasPrefix("/") {
             return URL(fileURLWithPath: target).standardized
         }

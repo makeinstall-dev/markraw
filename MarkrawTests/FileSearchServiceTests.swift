@@ -3,6 +3,7 @@
 import XCTest
 @testable import Markraw
 
+@MainActor
 final class FileSearchServiceTests: XCTestCase {
 
     private var tempDir: URL!

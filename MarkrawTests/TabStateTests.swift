@@ -3,6 +3,7 @@
 import XCTest
 @testable import Markraw
 
+@MainActor
 final class TabStateTests: XCTestCase {
 
     // MARK: - Helpers
