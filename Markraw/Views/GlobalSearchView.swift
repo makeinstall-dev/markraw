@@ -39,7 +39,6 @@ struct GlobalSearchView: View {
                 if !query.isEmpty {
                     Button {
                         query = ""
-                        searchService.results = []
                         searchService.cancel()
                     } label: {
                         Image(systemName: "xmark.circle.fill")
@@ -97,8 +96,7 @@ struct GlobalSearchView: View {
                 searchService.search(
                     query: newQuery,
                     folders: appState.openFolders,
-                    standaloneFiles: appState.standaloneFiles,
-                    excludedFolders: appState.excludedFolders
+                    standaloneFiles: appState.standaloneFiles
                 )
             }
         }

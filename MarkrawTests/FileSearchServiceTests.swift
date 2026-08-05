@@ -27,6 +27,16 @@ final class FileSearchServiceTests: XCTestCase {
         return url
     }
 
+    private func candidates(_ urls: [URL]) -> [FileSearchService.Candidate] {
+        urls.map { url in
+            FileSearchService.Candidate(
+                url: url,
+                fileName: url.lastPathComponent,
+                relativePath: url.path.replacingOccurrences(of: tempDir.path + "/", with: "")
+            )
+        }
+    }
+
     private func makeFolder(files: [URL]) -> OpenFolder {
         let items = files.map { url in
             MarkdownFileItem(
@@ -37,118 +47,48 @@ final class FileSearchServiceTests: XCTestCase {
         return OpenFolder(id: tempDir, url: tempDir, name: tempDir.lastPathComponent, files: items)
     }
 
-    // MARK: - Basic search
+    // MARK: - Engine (performSearch, synchronous)
 
     func testFindsMatchInSingleFile() throws {
         let url = try createFile("test.md", content: "Hello world\nThis is a test\nGoodbye world")
-        let folder = makeFolder(files: [url])
 
-        let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
+        let results = FileSearchService.performSearch(query: "world", files: candidates([url]))
 
-        service.search(query: "world", folders: [folder], standaloneFiles: [], excludedFolders: [])
-
-        // Wait for async search
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        XCTAssertEqual(service.results.count, 1)
-        XCTAssertEqual(service.results[0].matches.count, 2) // "world" appears on 2 lines
-        XCTAssertEqual(service.results[0].matches[0].lineNumber, 1)
-        XCTAssertEqual(service.results[0].matches[1].lineNumber, 3)
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].matches.count, 2) // "world" appears on 2 lines
+        XCTAssertEqual(results[0].matches[0].lineNumber, 1)
+        XCTAssertEqual(results[0].matches[1].lineNumber, 3)
     }
-
-    // MARK: - Case insensitive
 
     func testCaseInsensitiveSearch() throws {
         let url = try createFile("test.md", content: "Hello World\nhello world\nHELLO WORLD")
-        let folder = makeFolder(files: [url])
 
-        let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
+        let results = FileSearchService.performSearch(query: "hello", files: candidates([url]))
 
-        service.search(query: "hello", folders: [folder], standaloneFiles: [], excludedFolders: [])
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        XCTAssertEqual(service.results.count, 1)
-        XCTAssertEqual(service.results[0].matches.count, 3)
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].matches.count, 3)
     }
-
-    // MARK: - Multiple files
 
     func testSearchAcrossMultipleFiles() throws {
         let url1 = try createFile("a.md", content: "apple orange\nbanana")
         let url2 = try createFile("b.md", content: "cherry\napple pie")
         let url3 = try createFile("c.md", content: "no match here")
-        let folder = makeFolder(files: [url1, url2, url3])
 
-        let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
+        let results = FileSearchService.performSearch(query: "apple", files: candidates([url1, url2, url3]))
 
-        service.search(query: "apple", folders: [folder], standaloneFiles: [], excludedFolders: [])
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        XCTAssertEqual(service.results.count, 2)
-        let fileNames = Set(service.results.map { $0.fileName })
+        XCTAssertEqual(results.count, 2)
+        let fileNames = Set(results.map { $0.fileName })
         XCTAssertTrue(fileNames.contains("a.md"))
         XCTAssertTrue(fileNames.contains("b.md"))
     }
 
-    // MARK: - No results
-
     func testNoResults() throws {
         let url = try createFile("test.md", content: "Hello world")
-        let folder = makeFolder(files: [url])
 
-        let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
+        let results = FileSearchService.performSearch(query: "zzzzz", files: candidates([url]))
 
-        service.search(query: "zzzzz", folders: [folder], standaloneFiles: [], excludedFolders: [])
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        XCTAssertTrue(service.results.isEmpty)
+        XCTAssertTrue(results.isEmpty)
     }
-
-    // MARK: - Empty query clears results
-
-    func testEmptyQueryClearsResults() throws {
-        let url = try createFile("test.md", content: "Hello world")
-        let folder = makeFolder(files: [url])
-
-        let service = FileSearchService()
-
-        // First search
-        let expectation1 = XCTestExpectation(description: "First search completes")
-        service.search(query: "world", folders: [folder], standaloneFiles: [], excludedFolders: [])
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { expectation1.fulfill() }
-        wait(for: [expectation1], timeout: 5.0)
-        XCTAssertEqual(service.results.count, 1)
-
-        // Empty query
-        service.search(query: "", folders: [folder], standaloneFiles: [], excludedFolders: [])
-        XCTAssertTrue(service.results.isEmpty)
-        XCTAssertFalse(service.isSearching)
-    }
-
-    // MARK: - Line numbers are correct
 
     func testLineNumbers() throws {
         let content = """
@@ -159,45 +99,95 @@ final class FileSearchServiceTests: XCTestCase {
         Line five
         """
         let url = try createFile("test.md", content: content)
-        let folder = makeFolder(files: [url])
 
-        let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
+        let results = FileSearchService.performSearch(query: "target", files: candidates([url]))
 
-        service.search(query: "target", folders: [folder], standaloneFiles: [], excludedFolders: [])
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        XCTAssertEqual(service.results.count, 1)
-        XCTAssertEqual(service.results[0].matches.count, 2)
-        XCTAssertEqual(service.results[0].matches[0].lineNumber, 2)
-        XCTAssertEqual(service.results[0].matches[1].lineNumber, 4)
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].matches.count, 2)
+        XCTAssertEqual(results[0].matches[0].lineNumber, 2)
+        XCTAssertEqual(results[0].matches[1].lineNumber, 4)
     }
-
-    // MARK: - Multiple matches on same line
 
     func testMultipleOccurrencesOnSameLineCountAsOneMatch() throws {
         let url = try createFile("test.md", content: "hello hello hello")
+
+        let results = FileSearchService.performSearch(query: "hello", files: candidates([url]))
+
+        // One match per line (first occurrence): multiple occurrences on a
+        // single line collapse into a single match.
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].matches.count, 1)
+    }
+
+    // MARK: - Unicode ranges
+
+    func testMatchRangeIsValidAfterLengthChangingCaseFold() throws {
+        // "İ" (U+0130) lowercases to a two-scalar sequence; the old
+        // lowercased-copy offset math produced an invalid range here.
+        let line = "Trip to İstanbul was great"
+        let url = try createFile("test.md", content: line)
+
+        let results = FileSearchService.performSearch(query: "was", files: candidates([url]))
+
+        XCTAssertEqual(results.count, 1)
+        let match = results[0].matches[0]
+        XCTAssertEqual(String(match.lineContent[match.matchRange]), "was")
+    }
+
+    func testMatchRangeIsValidAfterEmoji() throws {
+        let line = "🇧🇷🎉 party notes"
+        let url = try createFile("test.md", content: line)
+
+        let results = FileSearchService.performSearch(query: "notes", files: candidates([url]))
+
+        XCTAssertEqual(results.count, 1)
+        let match = results[0].matches[0]
+        XCTAssertEqual(String(match.lineContent[match.matchRange]), "notes")
+    }
+
+    // MARK: - Service integration (async, awaits the returned task)
+
+    func testSearchPublishesResultsAndResetsIsSearching() async throws {
+        let url = try createFile("test.md", content: "Hello world")
         let folder = makeFolder(files: [url])
-
         let service = FileSearchService()
-        let expectation = XCTestExpectation(description: "Search completes")
 
-        service.search(query: "hello", folders: [folder], standaloneFiles: [], excludedFolders: [])
+        let task = service.search(query: "world", folders: [folder], standaloneFiles: [])
+        await task?.value
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            expectation.fulfill()
-        }
-
-        wait(for: [expectation], timeout: 5.0)
-
-        // FileSearchService reports one match per line (first occurrence), so
-        // multiple occurrences on a single line collapse into a single match.
         XCTAssertEqual(service.results.count, 1)
-        XCTAssertEqual(service.results[0].matches.count, 1)
+        XCTAssertFalse(service.isSearching)
+    }
+
+    func testEmptyQueryClearsResults() async throws {
+        let url = try createFile("test.md", content: "Hello world")
+        let folder = makeFolder(files: [url])
+        let service = FileSearchService()
+
+        await service.search(query: "world", folders: [folder], standaloneFiles: [])?.value
+        XCTAssertEqual(service.results.count, 1)
+
+        // Empty query clears synchronously — no task to await.
+        let task = service.search(query: "", folders: [folder], standaloneFiles: [])
+        XCTAssertNil(task)
+        XCTAssertTrue(service.results.isEmpty)
+        XCTAssertFalse(service.isSearching)
+    }
+
+    func testCancelStopsSearchAndClearsResults() async throws {
+        let url = try createFile("test.md", content: "Hello world")
+        let folder = makeFolder(files: [url])
+        let service = FileSearchService()
+
+        await service.search(query: "world", folders: [folder], standaloneFiles: [])?.value
+        XCTAssertEqual(service.results.count, 1)
+
+        let task = service.search(query: "hello", folders: [folder], standaloneFiles: [])
+        service.cancel()
+        await task?.value
+
+        // Cancelled search must not publish; cancel clears prior results.
+        XCTAssertTrue(service.results.isEmpty)
+        XCTAssertFalse(service.isSearching)
     }
 }
