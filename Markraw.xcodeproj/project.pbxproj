@@ -70,6 +70,7 @@
 		A6ED31AF5EF7300F18FDAF9D /* TOCItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926D32656923F836A3DD9997 /* TOCItemTests.swift */; };
 		A8E2629D7E4A7761F96E7E4A /* TabStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DE724D8526A04FDAE0294A /* TabStoreTests.swift */; };
 		ACB2C3EC3C12269812C28500 /* CoordinatorGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0B7EC7719AA00AB465CA28 /* CoordinatorGuardTests.swift */; };
+		ACFA3BF9AEA483B70A90CDD5 /* SearchFolding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26EDB883E7C9A9AFEAD497E /* SearchFolding.swift */; };
 		AD1EE103005DF3BE21EBF9C4 /* MarkdownEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556F497D197FBC4916032027 /* MarkdownEditorView.swift */; };
 		B97AB4330A843DFE9C15ECF0 /* TabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A805060E3717BB0C18F4E97F /* TabBarView.swift */; };
 		B980362CEB476A623AC63948 /* GlobalSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B88CF6A21FA6256CC3BCD9 /* GlobalSearchView.swift */; };
@@ -198,6 +199,7 @@
 		9AA0EC9FE22987D487B16058 /* FileScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScanner.swift; sourceTree = "<group>"; };
 		9ED3B6A943678D882A874E4E /* SearchInFileField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchInFileField.swift; sourceTree = "<group>"; };
 		A1F07E7D2F3C5BCD44070D10 /* QuickOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenView.swift; sourceTree = "<group>"; };
+		A26EDB883E7C9A9AFEAD497E /* SearchFolding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFolding.swift; sourceTree = "<group>"; };
 		A3AFEBF0452C8100017217AF /* TOCItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOCItem.swift; sourceTree = "<group>"; };
 		A40FB03144CE3B67D7512D00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDeleteTests.swift; sourceTree = "<group>"; };
@@ -288,6 +290,7 @@
 				E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */,
 				705FB41BAEBA5027FC684052 /* ImageInliner.swift */,
 				29EBCE0F1B94CEB05090C4B0 /* JSEscape.swift */,
+				A26EDB883E7C9A9AFEAD497E /* SearchFolding.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -659,6 +662,7 @@
 				5AEB835278090F28B12EC5F9 /* PDFRenderer.swift in Sources */,
 				97C79DF3A85B356496637374 /* Preferences.swift in Sources */,
 				70AECB90833D8886025C6E90 /* QuickOpenView.swift in Sources */,
+				ACFA3BF9AEA483B70A90CDD5 /* SearchFolding.swift in Sources */,
 				5AF8173D9FBE2968F5DCCDB7 /* SearchInFileField.swift in Sources */,
 				D6CAC3D61DCD38603881B719 /* SearchNavigation.swift in Sources */,
 				6B67E625AE218D1C3F609ED9 /* SearchResult.swift in Sources */,
@@ -770,6 +774,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 			};
 			name = Debug;
@@ -793,6 +798,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 			};
 			name = Debug;
@@ -811,6 +817,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.tests;
 				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markraw.app/Contents/MacOS/Markraw";
 			};
@@ -830,6 +837,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.tests;
 				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markraw.app/Contents/MacOS/Markraw";
 			};
@@ -854,6 +862,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 			};
 			name = Release;
@@ -877,6 +886,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
 			};
 			name = Release;

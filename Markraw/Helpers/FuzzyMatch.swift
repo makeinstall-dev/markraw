@@ -11,7 +11,8 @@ struct FuzzyMatchResult {
 /// Fuzzy-match a query against a file's name and path.
 ///
 /// The query is split by whitespace into tokens. All tokens must match
-/// somewhere in either the filename or the full path (case-insensitive).
+/// somewhere in either the filename or the full path (case- and
+/// diacritic-insensitive, so "memoria" matches "memória").
 ///
 /// Scoring prioritizes filename matches over path-only matches:
 /// - Token matches filename exactly: 1000 points
@@ -29,7 +30,7 @@ func fuzzyMatch(query: String, candidate: String) -> FuzzyMatchResult {
         return FuzzyMatchResult(matches: false, score: 0)
     }
 
-    let tokens = trimmedQuery.lowercased()
+    let tokens = trimmedQuery.searchFolded
         .split(separator: " ")
         .map { String($0) }
         .filter { !$0.isEmpty }
@@ -39,9 +40,9 @@ func fuzzyMatch(query: String, candidate: String) -> FuzzyMatchResult {
     }
 
     // Match only against the filename (not directory path)
-    let fileName = URL(fileURLWithPath: candidate).lastPathComponent.lowercased()
+    let fileName = URL(fileURLWithPath: candidate).lastPathComponent.searchFolded
     let fileNameWithoutExt = URL(fileURLWithPath: candidate)
-        .deletingPathExtension().lastPathComponent.lowercased()
+        .deletingPathExtension().lastPathComponent.searchFolded
 
     var totalScore = 0
 

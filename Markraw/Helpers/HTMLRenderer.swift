@@ -269,37 +269,60 @@ enum HTMLRenderer {
                     activeMatchIndex = -1;
                 }
 
+                // Case- and diacritic-insensitive fold (mirrors Swift's
+                // .caseInsensitive + .diacriticInsensitive, so preview and
+                // editor agree on match counts). Folding changes lengths
+                // ("á" → NFD "a"+mark → "a"), so alongside the folded string
+                // we build a map from each folded UTF-16 index back to the
+                // original index — never index the original with folded math.
+                function foldWithMap(text) {
+                    let folded = '';
+                    const map = [];
+                    let i = 0;
+                    for (const ch of text) {
+                        const f = ch.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+                        for (let k = 0; k < f.length; k++) map.push(i);
+                        folded += f;
+                        i += ch.length;
+                    }
+                    map.push(text.length); // one-past-the-end sentinel
+                    return { folded, map };
+                }
+
                 function searchInPage(query) {
                     clearSearch();
                     if (!query) return { count: 0, active: -1 };
+                    const foldedQuery = foldWithMap(query).folded;
+                    if (!foldedQuery) return { count: 0, active: -1 };
 
                     const content = document.getElementById('content');
                     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
                     const textNodes = [];
                     while (walker.nextNode()) textNodes.push(walker.currentNode);
 
-                    const lowerQuery = query.toLowerCase();
-
+                    // Later nodes first, and ranges within a node applied
+                    // back-to-front: surroundContents splits the node, so
+                    // pending earlier indices stay valid.
                     textNodes.reverse().forEach(node => {
-                        const text = node.textContent;
-                        const lowerText = text.toLowerCase();
-                        let idx = lowerText.lastIndexOf(lowerQuery);
+                        const { folded, map } = foldWithMap(node.textContent);
+                        const ranges = [];
+                        let idx = folded.indexOf(foldedQuery);
                         while (idx >= 0) {
+                            const start = map[idx];
+                            const end = map[idx + foldedQuery.length];
+                            // end === start only for the degenerate case of a
+                            // match entirely inside one char's folded expansion.
+                            if (end > start) ranges.push([start, end]);
+                            idx = folded.indexOf(foldedQuery, idx + foldedQuery.length);
+                        }
+                        ranges.reverse().forEach(([start, end]) => {
                             const range = document.createRange();
-                            range.setStart(node, idx);
-                            range.setEnd(node, idx + query.length);
+                            range.setStart(node, start);
+                            range.setEnd(node, end);
                             const mark = document.createElement('mark');
                             mark.className = 'search-hl';
                             range.surroundContents(mark);
-                            // A match at index 0 must end the loop explicitly:
-                            // lastIndexOf clamps a negative fromIndex to 0, so
-                            // it would re-find the same match — and the node
-                            // was just truncated by surroundContents, making
-                            // the retried setEnd throw and abort the search
-                            // for the whole page.
-                            if (idx === 0) break;
-                            idx = lowerText.lastIndexOf(lowerQuery, idx - 1);
-                        }
+                        });
                     });
 
                     searchMatches = Array.from(document.querySelectorAll('mark.search-hl'));

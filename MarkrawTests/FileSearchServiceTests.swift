@@ -120,6 +120,30 @@ final class FileSearchServiceTests: XCTestCase {
         XCTAssertEqual(results[0].matches.count, 1)
     }
 
+    // MARK: - Diacritic insensitivity
+
+    func testUnaccentedQueryMatchesAccentedText() throws {
+        let url = try createFile("test.md", content: "memória volátil\nvolatil sem acento")
+
+        let results = FileSearchService.performSearch(query: "volatil", files: candidates([url]))
+
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results[0].matches.count, 2)
+        // The range must slice the *accented* original text correctly.
+        let first = results[0].matches[0]
+        XCTAssertEqual(String(first.lineContent[first.matchRange]), "volátil")
+    }
+
+    func testAccentedQueryMatchesUnaccentedText() throws {
+        let url = try createFile("test.md", content: "volatil sem acento")
+
+        let results = FileSearchService.performSearch(query: "volátil", files: candidates([url]))
+
+        XCTAssertEqual(results.count, 1)
+        let match = results[0].matches[0]
+        XCTAssertEqual(String(match.lineContent[match.matchRange]), "volatil")
+    }
+
     // MARK: - Unicode ranges
 
     func testMatchRangeIsValidAfterLengthChangingCaseFold() throws {

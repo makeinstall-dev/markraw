@@ -38,6 +38,20 @@ final class FuzzyMatchTests: XCTestCase {
         XCTAssertTrue(result.matches)
     }
 
+    // MARK: - Diacritic insensitivity
+
+    func testUnaccentedQueryMatchesAccentedFilename() {
+        let result = fuzzyMatch(query: "memoria", candidate: "docs/memória.md")
+        XCTAssertTrue(result.matches)
+        XCTAssertEqual(result.score, 1000) // folds to an exact filename match
+    }
+
+    func testAccentedQueryMatchesUnaccentedFilename() {
+        let result = fuzzyMatch(query: "memória", candidate: "docs/memoria.md")
+        XCTAssertTrue(result.matches)
+        XCTAssertEqual(result.score, 1000)
+    }
+
     func testCaseInsensitiveReverse() {
         let result = fuzzyMatch(query: "README", candidate: "readme.md")
         XCTAssertTrue(result.matches)

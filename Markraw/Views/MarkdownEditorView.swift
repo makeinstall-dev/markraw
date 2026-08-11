@@ -237,7 +237,7 @@ struct MarkdownEditorView: NSViewRepresentable {
             var searchRange = NSRange(location: 0, length: text.length)
 
             while searchRange.location < text.length {
-                let foundRange = text.range(of: trimmed, options: .caseInsensitive, range: searchRange)
+                let foundRange = text.range(of: trimmed, options: String.searchFoldingOptions, range: searchRange)
                 guard foundRange.location != NSNotFound else { break }
 
                 matches.append(foundRange)

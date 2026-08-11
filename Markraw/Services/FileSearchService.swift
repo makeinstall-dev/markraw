@@ -82,7 +82,7 @@ class FileSearchService: ObservableObject {
                 // Match on the original line so the range is valid by
                 // construction — comparing against line.lowercased() breaks
                 // for length-changing case folds (e.g. İ → i̇).
-                guard let range = line.range(of: query, options: .caseInsensitive) else { continue }
+                guard let range = line.range(of: query, options: String.searchFoldingOptions) else { continue }
 
                 matches.append(SearchMatch(
                     lineNumber: lineIndex + 1,
