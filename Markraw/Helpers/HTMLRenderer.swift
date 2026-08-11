@@ -291,6 +291,13 @@ enum HTMLRenderer {
                             const mark = document.createElement('mark');
                             mark.className = 'search-hl';
                             range.surroundContents(mark);
+                            // A match at index 0 must end the loop explicitly:
+                            // lastIndexOf clamps a negative fromIndex to 0, so
+                            // it would re-find the same match — and the node
+                            // was just truncated by surroundContents, making
+                            // the retried setEnd throw and abort the search
+                            // for the whole page.
+                            if (idx === 0) break;
                             idx = lowerText.lastIndexOf(lowerQuery, idx - 1);
                         }
                     });
