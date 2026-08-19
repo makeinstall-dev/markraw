@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] - 2026-08-19
+
+### Features
+
+- **search:** match ignoring diacritics across every search surface
+
+### Bug Fixes
+
+- **search:** in-file search no longer dies on a match at the start of a text node
+- **search:** valid Unicode match ranges and deterministic tests
+- **quicklook:** render previews fully offline; block plaintext-http images app-wide
+- **webview:** replace private drawsBackground KVC with public API
+- **webview:** unique temp preview pages with full cleanup
+- **webview:** escape every string interpolated into JavaScript
+- **appstate:** stop leaking the didBecomeActive observer
+
+### Performance
+
+- **workspace:** move folder rescans off the main thread
+
+### Internal improvements
+
+- sync guides with the hardening changes; document sandbox stance
+- **concurrency:** adopt @MainActor and targeted strict checking
+- **favorites:** store paths as a string array with legacy migration
+- remove dead code and hoist editor syntax regexes
+
+
 ## [1.7.0] - 2026-08-04
 
 ### Features
