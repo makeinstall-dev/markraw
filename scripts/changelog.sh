@@ -33,6 +33,14 @@ else
     subjects="$(git log --no-merges --pretty=format:'%s')"
 fi
 
+# GitHub linkifies bare @handles in release notes: an @MainActor in a
+# commit subject pings the unrelated user "mainactor" and lists them as a
+# release contributor. Wrap handles in backticks so they render as code.
+escape_mentions() {
+    # shellcheck disable=SC2016  # sed backrefs, not shell expansion
+    printf '%s' "$1" | sed -E 's/(^|[^`[:alnum:]_])@([[:alnum:]][-[:alnum:]_]*)/\1`@\2`/g'
+}
+
 feat=""
 fix=""
 perf=""
@@ -44,7 +52,7 @@ while IFS= read -r line; do
     if [[ "$line" =~ ^([a-z]+)(\(([^\)]*)\))?!?:[[:space:]]+(.*)$ ]]; then
         type="${BASH_REMATCH[1]}"
         scope="${BASH_REMATCH[3]}"
-        desc="${BASH_REMATCH[4]}"
+        desc="$(escape_mentions "${BASH_REMATCH[4]}")"
 
         prefix=""
         [ -n "$scope" ] && prefix="**${scope}:** "
@@ -58,7 +66,7 @@ while IFS= read -r line; do
         esac
     else
         # Non-conventional subject — treat as an internal note.
-        internal+="- ${line}"$'\n'
+        internal+="- $(escape_mentions "$line")"$'\n'
     fi
 done <<< "$subjects"
 

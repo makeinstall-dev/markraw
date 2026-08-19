@@ -25,7 +25,7 @@ All notable changes to this project will be documented in this file.
 ### Internal improvements
 
 - sync guides with the hardening changes; document sandbox stance
-- **concurrency:** adopt @MainActor and targeted strict checking
+- **concurrency:** adopt `@MainActor` and targeted strict checking
 - **favorites:** store paths as a string array with legacy migration
 - remove dead code and hoist editor syntax regexes
 
