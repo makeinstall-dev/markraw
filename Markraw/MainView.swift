@@ -86,6 +86,18 @@ struct WindowAppearanceSetter: NSViewRepresentable {
 
         func apply(_ appTheme: AppTheme, to window: NSWindow?) {
             guard let window else { return }
+
+            // Pin the titlebar separator. The default `.automatic` style lets
+            // AppKit infer the line from the scroll position of the content
+            // below it; our content is a SwiftUI hierarchy whose detail area is
+            // a WKWebView, which AppKit can't introspect, so that inference
+            // drifts — the line silently disappears and the sidebar blends into
+            // the titlebar. `.line` draws it unconditionally. Re-applied on
+            // every update so it survives AppKit resetting window chrome.
+            if window.titlebarSeparatorStyle != .line {
+                window.titlebarSeparatorStyle = .line
+            }
+
             let raw = appTheme.rawValue
             guard window !== self.window || raw != lastThemeRaw else { return }
             self.window = window
