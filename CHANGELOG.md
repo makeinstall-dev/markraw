@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.1] - 2026-08-21
+
+### Bug Fixes
+
+- **window:** pin the titlebar separator so the sidebar stops blending in
+- **changelog:** escape at-mentions in generated release notes
+
+
 ## [1.8.0] - 2026-08-19
 
 ### Features
