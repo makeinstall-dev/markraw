@@ -27,7 +27,8 @@ protocol PDFRenderer {
 final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate {
     private var webView: WKWebView?
     private var completion: ((Result<Data, Error>) -> Void)?
-    private var tempFile: URL?
+    /// Serves the page from memory (no temp file next to the document).
+    private let schemeHandler = PreviewSchemeHandler()
     /// Keeps the renderer alive across the async load/createPDF round trip even
     /// if the caller drops its reference.
     private var selfRef: LiveWebViewPDFRenderer?
@@ -42,6 +43,7 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
 
         let frame = NSRect(x: 0, y: 0, width: max(width, 320), height: 600)
         let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(schemeHandler, forURLScheme: PreviewSchemeHandler.scheme)
         let wv = WKWebView(frame: frame, configuration: config)
         // Pin the appearance to the export theme so the bundled CSS, which keys
         // its color variables off `prefers-color-scheme` (not our data-color-mode
@@ -51,17 +53,11 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
         wv.navigationDelegate = self
         self.webView = wv
 
-        let dir = baseDirectory ?? FileManager.default.temporaryDirectory
-        // Unique name so two simultaneous exports from the same folder (e.g.
-        // two windows) can't overwrite each other's page mid-load.
-        let temp = dir.appendingPathComponent(".markraw-pdf-export-\(UUID().uuidString).html")
-        do {
-            try html.write(to: temp, atomically: true, encoding: .utf8)
-            self.tempFile = temp
-            wv.loadFileURL(temp, allowingReadAccessTo: dir)
-        } catch {
-            finish(.failure(error))
-        }
+        // A virtual page inside the document's folder, so relative images
+        // resolve against it; it is never written to disk.
+        let pagePath = (baseDirectory?.path ?? "") + "/markraw-pdf-export.html"
+        let pageURL = schemeHandler.serve(html: html, pagePath: pagePath, readableRoot: baseDirectory)
+        wv.load(URLRequest(url: pageURL))
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -88,10 +84,6 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
     }
 
     private func finish(_ result: Result<Data, Error>) {
-        if let temp = tempFile {
-            try? FileManager.default.removeItem(at: temp)
-            tempFile = nil
-        }
         let callback = completion
         completion = nil
         webView = nil

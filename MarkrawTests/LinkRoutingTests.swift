@@ -48,6 +48,23 @@ final class LinkRoutingTests: XCTestCase {
         XCTAssertEqual(received, "/project/sub/NESTED.md")
     }
 
+    // Relative links resolve against the page's markraw-preview: URL; they
+    // must route like the file they stand for.
+    func testRoutesPreviewSchemeMarkdownToApp() {
+        let exp = expectation(description: "onLocalMdLink called")
+        var received: String?
+        let coordinator = makeCoordinator { path in
+            received = path
+            exp.fulfill()
+        }
+
+        let handled = coordinator.routeLinkClick(PreviewSchemeHandler.url(forPath: "/docs/sub/../other.md"))
+
+        XCTAssertTrue(handled)
+        wait(for: [exp], timeout: 1.0)
+        XCTAssertEqual(received, "/docs/other.md")
+    }
+
     // Unknown schemes (javascript:, data:, …) are ignored, not opened.
     func testIgnoresUnknownScheme() {
         var called = false

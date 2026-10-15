@@ -113,7 +113,7 @@ enum HTMLRenderer {
         <html data-color-mode="\(c.colorMode)" data-\(c.colorMode)-theme="\(c.colorMode)">
         <head>
             <meta charset="utf-8">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file: data: https:; font-src file: data: https:; connect-src 'none'; base-uri 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src markraw-preview: file: data: https:; font-src markraw-preview: file: data: https:; connect-src 'none'; base-uri 'none'">
             <style>\(bundledCSS)</style>
         \(themeLock)
             <style>
@@ -243,7 +243,14 @@ enum HTMLRenderer {
                     if (fileDir) {
                         document.querySelectorAll('img').forEach(img => {
                             const src = img.getAttribute('src');
-                            if (src && !src.startsWith('http') && !src.startsWith('file:') && !src.startsWith('data:')) {
+                            if (!src || src.startsWith('http') || src.startsWith('data:')) return;
+                            if (src.startsWith('file://')) {
+                                // In-app pages are served from markraw-preview:,
+                                // which can't load file: URLs; a bare absolute
+                                // path resolves against the page's scheme (and
+                                // back to file: in a browser-opened export).
+                                img.src = src.substring('file://'.length);
+                            } else {
                                 img.src = fileDir + '/' + src;
                             }
                         });
