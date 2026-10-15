@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.2] - 2026-10-14
+
+### Bug Fixes
+
+- **quicklook:** restore network.client so WKWebView can launch
+
+
 ## [1.8.1] - 2026-08-21
 
 ### Bug Fixes
