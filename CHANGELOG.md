@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.3] - 2026-10-15
+
+### Bug Fixes
+
+- **webview:** serve the preview from memory instead of temp files
+
+
 ## [1.8.2] - 2026-10-14
 
 ### Bug Fixes
