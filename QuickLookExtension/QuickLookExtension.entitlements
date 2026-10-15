@@ -4,6 +4,11 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
+    <!-- Required for WKWebView: without it the sandboxed web content process
+         fails to launch and every preview renders blank. Remote loads stay
+         blocked by the page CSP (img-src file: data:, connect-src 'none'). -->
+    <key>com.apple.security.network.client</key>
+    <true/>
     <key>com.apple.security.files.user-selected.read-only</key>
     <true/>
 </dict>
