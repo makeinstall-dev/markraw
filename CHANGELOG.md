@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] - 2026-10-27
+
+### Features
+
+- **webview:** render yaml front matter as a metadata table
+
+
 ## [1.8.3] - 2026-10-15
 
 ### Bug Fixes
