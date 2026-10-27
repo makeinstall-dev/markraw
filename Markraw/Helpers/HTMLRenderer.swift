@@ -39,6 +39,17 @@ enum HTMLRenderer {
     ///   so it does not flip with the viewer's OS appearance, and let links work
     ///   natively (no `WKWebView` message-handler interception). When false
     ///   (the live preview / PDF export inside a `WKWebView`), behave as before.
+    /// The JS call that (re)renders `markdown` into the page: front matter is
+    /// split off and rendered as a metadata table before marked.js sees the
+    /// body. Used for the initial render and for live updates.
+    static func renderCall(markdown: String, fileDir: String) -> String {
+        let (frontMatter, body) = FrontMatter.split(markdown)
+        let md = JSEscape.templateLiteral(body)
+        let dir = JSEscape.templateLiteral(fileDir)
+        let fm = JSEscape.templateLiteral(frontMatter?.html ?? "")
+        return "renderMarkdown(`\(md)`, `\(dir)`, `\(fm)`)"
+    }
+
     static func page(
         markdown: String,
         themeColors: ThemeColors,
@@ -48,9 +59,6 @@ enum HTMLRenderer {
         fileDir: String,
         standalone: Bool = false
     ) -> String {
-        let escaped = JSEscape.templateLiteral(markdown)
-        let escapedFileDir = JSEscape.templateLiteral(fileDir)
-
         let c = themeColors
         let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
         let activeHighlight = c.isDark ? "rgba(255, 152, 0, 0.5)" : "rgba(255, 152, 0, 0.7)"
@@ -156,6 +164,29 @@ enum HTMLRenderer {
                 .hljs-number, .hljs-literal, .hljs-variable { color: \(c.syntax.number); }
                 .hljs-title, .hljs-section, .hljs-built_in { color: \(c.syntax.function); }
                 .hljs-name, .hljs-tag { color: \(c.syntax.tag); }
+                .markdown-body table.front-matter {
+                    display: table;
+                    width: 100%;
+                    font-size: 0.85em;
+                }
+                .markdown-body table.front-matter th {
+                    width: 1%;
+                    white-space: nowrap;
+                    text-align: left;
+                    vertical-align: top;
+                    color: color-mix(in srgb, \(c.foreground) 65%, \(c.background));
+                }
+                .markdown-body table.front-matter td pre {
+                    margin: 0;
+                    padding: 8px;
+                }
+                .front-matter-tag {
+                    display: inline-block;
+                    margin: 1px 0;
+                    padding: 0 8px;
+                    border-radius: 2em;
+                    background-color: \(c.inlineCodeBg);
+                }
                 mark.search-hl {
                     background-color: \(highlightColor);
                     color: inherit;
@@ -238,8 +269,10 @@ enum HTMLRenderer {
                     document.getElementById('content').style.fontSize = px + 'px';
                 }
 
-                function renderMarkdown(md, fileDir) {
-                    document.getElementById('content').innerHTML = marked.parse(md);
+                // `frontMatterHTML` is the document's front matter, already
+                // split off and rendered (escaped) by Swift's `FrontMatter`.
+                function renderMarkdown(md, fileDir, frontMatterHTML) {
+                    document.getElementById('content').innerHTML = (frontMatterHTML || '') + marked.parse(md);
                     if (fileDir) {
                         document.querySelectorAll('img').forEach(img => {
                             const src = img.getAttribute('src');
@@ -260,7 +293,7 @@ enum HTMLRenderer {
                 }
 
                 // Initial render
-                renderMarkdown(`\(escaped)`, `\(escapedFileDir)`);
+                \(renderCall(markdown: markdown, fileDir: fileDir));
 
                 // --- In-file search ---
                 let searchMatches = [];

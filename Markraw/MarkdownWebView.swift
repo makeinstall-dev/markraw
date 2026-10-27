@@ -99,9 +99,7 @@ struct MarkdownWebView: NSViewRepresentable {
         } else if contentChanged {
             // Fast path: just update the markdown content via JavaScript
             coordinator.currentMarkdown = markdown
-            let escaped = JSEscape.templateLiteral(markdown)
-            let escapedDir = JSEscape.templateLiteral(fileDirPath)
-            webView.evaluateJavaScript("renderMarkdown(`\(escaped)`, `\(escapedDir)`)") { _, _ in }
+            webView.evaluateJavaScript(HTMLRenderer.renderCall(markdown: markdown, fileDir: fileDirPath)) { _, _ in }
             coordinator.pendingSearch = searchQuery
         } else if fontSize != coordinator.currentFontSize {
             // Live-update the base font size without reloading (preserves scroll).

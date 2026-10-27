@@ -25,7 +25,9 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     }
 
     private func buildHTML(markdown: String) -> String {
-        let escaped = JSEscape.templateLiteral(markdown)
+        let (frontMatter, body) = FrontMatter.split(markdown)
+        let escaped = JSEscape.templateLiteral(body)
+        let frontMatterHTML = JSEscape.templateLiteral(frontMatter?.html ?? "")
 
         // Use prefers-color-scheme to auto-match system appearance
         return """
@@ -55,6 +57,8 @@ class PreviewViewController: NSViewController, QLPreviewingController {
                     .markdown-body code { background-color: #eff1f3; }
                     .markdown-body pre code { background-color: transparent; }
                     .hljs { background: #f6f8fa !important; }
+                    .front-matter th { color: #59636e; }
+                    .front-matter-tag { background-color: #eff1f3; }
                 }
                 @media (prefers-color-scheme: dark) {
                     html, body { background-color: #0d1117; color: #e6edf3; }
@@ -63,6 +67,8 @@ class PreviewViewController: NSViewController, QLPreviewingController {
                     .markdown-body code { background-color: #343942; }
                     .markdown-body pre code { background-color: transparent; }
                     .hljs { background: #161b22 !important; }
+                    .front-matter th { color: #9198a1; }
+                    .front-matter-tag { background-color: #343942; }
                 }
                 .markdown-body {
                     box-sizing: border-box;
@@ -71,6 +77,10 @@ class PreviewViewController: NSViewController, QLPreviewingController {
                     margin: 0 auto;
                     padding: 24px;
                 }
+                .markdown-body table.front-matter { display: table; width: 100%; font-size: 0.85em; }
+                .markdown-body table.front-matter th { width: 1%; white-space: nowrap; text-align: left; vertical-align: top; }
+                .markdown-body table.front-matter td pre { margin: 0; padding: 8px; }
+                .front-matter-tag { display: inline-block; margin: 1px 0; padding: 0 8px; border-radius: 2em; }
             </style>
             <script src="marked.min.js"></script>
         </head>
@@ -78,7 +88,7 @@ class PreviewViewController: NSViewController, QLPreviewingController {
             <article class="markdown-body" id="content"></article>
             <script>
                 marked.setOptions({ gfm: true, breaks: false });
-                document.getElementById('content').innerHTML = marked.parse(`\(escaped)`);
+                document.getElementById('content').innerHTML = `\(frontMatterHTML)` + marked.parse(`\(escaped)`);
                 hljs.highlightAll();
             </script>
         </body>

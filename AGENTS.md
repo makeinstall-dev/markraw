@@ -85,6 +85,7 @@ Markraw/
 ├── Helpers/
 │   ├── HTMLRenderer.swift           # Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by MarkdownWebView, PDF export, and HTML export (standalone mode)
 │   ├── JSEscape.swift               # Escapes strings interpolated into JS (template-literal + single-quoted variants); shared with QuickLookExtension
+│   ├── FrontMatter.swift            # Splits YAML front matter off a document and renders it as a metadata table (small YAML subset); shared with QuickLookExtension
 │   ├── ImageInliner.swift           # Rewrites local markdown/HTML images to base64 data: URIs so exported HTML is self-contained
 │   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake); read/readData/write/writeData
 │   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)

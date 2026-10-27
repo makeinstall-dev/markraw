@@ -4,7 +4,7 @@ import Foundation
 
 /// A table-of-contents entry parsed from markdown headings. The Swift parser
 /// here mirrors the GitHub-style heading slugs produced by the marked.js
-/// renderer in the HTML template, and skips fenced code blocks.
+/// renderer in the HTML template, and skips front matter and fenced code blocks.
 struct TOCItem: Identifiable {
     let id = UUID()
     let level: Int
@@ -12,7 +12,9 @@ struct TOCItem: Identifiable {
     let slug: String
 
     static func extract(from markdown: String) -> [TOCItem] {
-        let lines = markdown.components(separatedBy: .newlines)
+        // Front matter isn't rendered as markdown, so a `# comment` in it
+        // must not become a heading.
+        let lines = FrontMatter.split(markdown).body.components(separatedBy: .newlines)
         var results: [TOCItem] = []
         var inCodeBlock = false
 
