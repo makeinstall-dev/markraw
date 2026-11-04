@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.1] - 2026-11-04
+
+### Bug Fixes
+
+- **webview:** load parent-relative images within the open folder
+
+
 ## [1.9.0] - 2026-10-27
 
 ### Features
