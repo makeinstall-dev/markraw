@@ -41,6 +41,7 @@ private final class FakePDFRenderer: PDFRenderer {
 
     func renderPDF(html: String,
                    baseDirectory: URL?,
+                   readableRoot: URL?,
                    width: Double,
                    isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void) {

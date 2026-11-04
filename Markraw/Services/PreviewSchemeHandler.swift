@@ -18,8 +18,8 @@ import WebKit
 /// `markraw-preview://local/docs/README.md`, so relative image and link
 /// references resolve exactly as they would against a `file:` URL. Requests
 /// other than the page itself are served from disk only when they fall inside
-/// `readableRoot` (the document's folder) — the same boundary the old
-/// `allowingReadAccessTo:` grant enforced.
+/// `readableRoot` — the open workspace folder containing the document (see
+/// `AppState.previewReadableRoot`), or the document's own folder.
 @MainActor
 final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "markraw-preview"

@@ -14,6 +14,9 @@ struct MarkdownWebView: NSViewRepresentable {
     let searchQuery: String
     var searchNavigation: SearchNavigation = .idle
     let currentFileURL: URL?
+    /// Directory local images may be loaded from (see `AppState.previewReadableRoot`);
+    /// `nil` falls back to the document's folder.
+    var readableRoot: URL? = nil
     var contentMaxWidth: Double = 980
     var imageMaxWidth: Double = 100
     var fontSize: Double = 16
@@ -57,6 +60,7 @@ struct MarkdownWebView: NSViewRepresentable {
         let coordinator = context.coordinator
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
         let fileDirPath = currentFileURL?.deletingLastPathComponent().path ?? ""
+        let readableRootPath = readableRoot?.path ?? ""
         let filePath = currentFileURL?.path ?? ""
         coordinator.parent = self
 
@@ -64,7 +68,10 @@ struct MarkdownWebView: NSViewRepresentable {
         onWebViewReady?(webView)
 
         let themeChanged = themeKey != coordinator.currentTheme
+        // Opening/closing the enclosing folder changes the image boundary, so
+        // the page must be re-served too.
         let dirChanged = fileDirPath != coordinator.currentFileDir
+            || readableRootPath != coordinator.currentReadableRoot
         // Switching to a different file (e.g. another tab) must do a full reload,
         // not the JS fast path — the fast path is only for live edits to the same
         // file. Re-rendering a different file in place leaves images broken because
@@ -78,6 +85,7 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.currentMarkdown = markdown
             coordinator.currentTheme = themeKey
             coordinator.currentFileDir = fileDirPath
+            coordinator.currentReadableRoot = readableRootPath
             coordinator.currentFilePath = filePath
             coordinator.templateLoaded = true
             // Re-pin before the reload so the brief unpainted frame between
@@ -91,7 +99,7 @@ struct MarkdownWebView: NSViewRepresentable {
             let pageURL = coordinator.schemeHandler.serve(
                 html: html,
                 pagePath: currentFileURL?.path ?? "/markraw-preview.html",
-                readableRoot: currentFileURL?.deletingLastPathComponent())
+                readableRoot: readableRoot ?? currentFileURL?.deletingLastPathComponent())
             webView.load(URLRequest(url: pageURL))
             coordinator.currentFontSize = fontSize
             coordinator.pendingSearch = searchQuery
@@ -134,6 +142,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentMarkdown = ""
         var currentTheme = ""
         var currentFileDir = ""
+        var currentReadableRoot = ""
         var currentFilePath = ""
         var currentSearch = ""
         var pendingSearch = ""

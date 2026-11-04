@@ -9,11 +9,15 @@ import AppKit
 /// returns canned bytes, without spinning up a real `WKWebView`.
 protocol PDFRenderer {
     /// Render `html` to PDF data. `baseDirectory` is the directory the page is
-    /// loaded from so relative image paths resolve; `width` is the page content
+    /// loaded from so relative image paths resolve; `readableRoot` is the
+    /// directory local images may be loaded from (the open workspace folder
+    /// containing the document, so `../` images work; defaults to
+    /// `baseDirectory` when `nil`); `width` is the page content
     /// width in points; `isDark` is the export theme's darkness, used to pin the
     /// web view's appearance. The completion is always called on the main thread.
     func renderPDF(html: String,
                    baseDirectory: URL?,
+                   readableRoot: URL?,
                    width: Double,
                    isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void)
@@ -35,6 +39,7 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
 
     func renderPDF(html: String,
                    baseDirectory: URL?,
+                   readableRoot: URL?,
                    width: Double,
                    isDark: Bool,
                    completion: @escaping (Result<Data, Error>) -> Void) {
@@ -56,7 +61,7 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
         // A virtual page inside the document's folder, so relative images
         // resolve against it; it is never written to disk.
         let pagePath = (baseDirectory?.path ?? "") + "/markraw-pdf-export.html"
-        let pageURL = schemeHandler.serve(html: html, pagePath: pagePath, readableRoot: baseDirectory)
+        let pageURL = schemeHandler.serve(html: html, pagePath: pagePath, readableRoot: readableRoot ?? baseDirectory)
         wv.load(URLRequest(url: pageURL))
     }
 

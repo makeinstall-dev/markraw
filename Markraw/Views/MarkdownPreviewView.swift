@@ -21,6 +21,7 @@ struct MarkdownPreviewView: View {
             searchQuery: searchQuery,
             searchNavigation: searchNavigation,
             currentFileURL: appState.selectedFileURL,
+            readableRoot: appState.selectedFileURL.map { appState.previewReadableRoot(for: $0) },
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
             fontSize: previewFontSize,

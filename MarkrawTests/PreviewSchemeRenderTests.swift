@@ -63,6 +63,35 @@ final class PreviewSchemeRenderTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(Set(entries), ["img"], "nothing may be written next to the document")
     }
 
+    // With the readable root widened to the enclosing (open) folder, a `../`
+    // image elsewhere in the repo loads — e.g. a plugin README pointing at
+    // `../../docs/assets/x.png`.
+    func testParentRelativeImageLoadsWhenRootIsEnclosingFolder() async throws {
+        let docDir = root.appendingPathComponent("My Docs")
+        let docURL = docDir.appendingPathComponent("README.md")
+        let html = HTMLRenderer.page(markdown: "![out](../outside/secret.png)\n",
+                                     themeColors: MarkdownTheme.githubLight.colors,
+                                     fontSize: 16, contentMaxWidth: 980, imageMaxWidth: 100,
+                                     fileDir: docDir.path)
+        let handler = PreviewSchemeHandler()
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(handler, forURLScheme: PreviewSchemeHandler.scheme)
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 600, height: 400), configuration: config)
+        webView.navigationDelegate = self
+        loaded = expectation(description: "page loaded")
+        webView.load(URLRequest(url: handler.serve(html: html, pagePath: docURL.path, readableRoot: root)))
+        await fulfillment(of: [loaded!], timeout: 10)
+
+        var widths: [Int] = []
+        for _ in 0..<50 {
+            let result = try await webView.evaluateJavaScript(
+                "Array.from(document.images).every(i => i.complete) ? Array.from(document.images).map(i => i.naturalWidth) : null")
+            if let array = result as? [Int] { widths = array; break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertEqual(widths, [1], "image inside the readable root (but outside the doc's folder) should load")
+    }
+
     // PDF export renders through the same handler, also without temp files.
     func testPDFExportWritesNoTempFile() async throws {
         let docDir = root.appendingPathComponent("My Docs")
@@ -71,7 +100,7 @@ final class PreviewSchemeRenderTests: XCTestCase, WKNavigationDelegate {
                                      fontSize: 16, contentMaxWidth: 980, imageMaxWidth: 100,
                                      fileDir: docDir.path)
         let data: Data = try await withCheckedThrowingContinuation { continuation in
-            LiveWebViewPDFRenderer().renderPDF(html: html, baseDirectory: docDir, width: 600, isDark: false) {
+            LiveWebViewPDFRenderer().renderPDF(html: html, baseDirectory: docDir, readableRoot: nil, width: 600, isDark: false) {
                 continuation.resume(with: $0)
             }
         }

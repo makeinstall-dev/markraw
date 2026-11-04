@@ -69,6 +69,24 @@ class AppState: ObservableObject {
     var standaloneFiles: [MarkdownFileItem] { workspace.standaloneFiles }
     var openFolders: [OpenFolder] { workspace.openFolders }
 
+    /// The directory a rendered page (preview / PDF export) may load local
+    /// images from: the outermost open folder containing `fileURL`, so a README
+    /// can reference `../../docs/img.png` elsewhere in the same repo. Falls
+    /// back to the file's own folder for standalone files. Never wider than a
+    /// folder the user explicitly opened — the CSP allows `https:` images, so
+    /// readable files are a potential exfiltration surface.
+    func previewReadableRoot(for fileURL: URL) -> URL {
+        let file = fileURL.standardizedFileURL.pathComponents
+        let containing = workspace.openFolders
+            .map { $0.url.standardizedFileURL }
+            .filter { folder in
+                let comps = folder.pathComponents
+                return file.count > comps.count && Array(file.prefix(comps.count)) == comps
+            }
+            .min { $0.pathComponents.count < $1.pathComponents.count }
+        return containing ?? fileURL.deletingLastPathComponent()
+    }
+
     @Published var focusFileSearch = false      // sidebar filter field (⌘⌥F)
     @Published var focusInFileSearch = false     // toolbar "search in file" field (⌘F)
     @Published var focusGlobalSearch = false     // global search panel field (⌘⇧F)
@@ -941,6 +959,7 @@ class AppState: ObservableObject {
 
         pdfRenderer.renderPDF(html: html,
                               baseDirectory: fileURL.deletingLastPathComponent(),
+                              readableRoot: previewReadableRoot(for: fileURL),
                               width: width,
                               isDark: colors.isDark) { [weak self] result in
             guard let self else { return }

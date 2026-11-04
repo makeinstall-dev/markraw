@@ -25,6 +25,7 @@
 		297BA5DFFD9762C640641B50 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5488F4B20E4246CE883A18 /* AppState.swift */; };
 		2AE1E228247CAB5F1EA50A58 /* MarkrawApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9B85D5C5449F8C5159B2D6 /* MarkrawApp.swift */; };
 		2BE190829A814C5DBCB2148C /* JSEscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29EBCE0F1B94CEB05090C4B0 /* JSEscape.swift */; };
+		2C5C89F294A91A743E50A590 /* PreviewReadableRootTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D67476C14B561F0E3C4E08B /* PreviewReadableRootTests.swift */; };
 		2DE76FD034F437B1CF330593 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FC5F48B059F8A3F2BB7172 /* MainView.swift */; };
 		2E344CF58BED2C522989E3D8 /* FrontMatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCABF6C19759ED973F2DC8C /* FrontMatter.swift */; };
 		2E655F87C35DB55C4218B5CC /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA10F66F8E97B8F17F0675C /* WelcomeView.swift */; };
@@ -159,6 +160,7 @@
 		29EBCE0F1B94CEB05090C4B0 /* JSEscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSEscape.swift; sourceTree = "<group>"; };
 		2CFC5FEEE66F363EAAEFD496 /* WorkspaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceStore.swift; sourceTree = "<group>"; };
 		2D5488F4B20E4246CE883A18 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		2D67476C14B561F0E3C4E08B /* PreviewReadableRootTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewReadableRootTests.swift; sourceTree = "<group>"; };
 		2D6C2677A9249BF83C8E62EA /* ThemeColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeColorsTests.swift; sourceTree = "<group>"; };
 		2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-dmg-background.swift"; sourceTree = "<group>"; };
 		3176AEDA5F769821B63D4B42 /* ExportThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportThemeTests.swift; sourceTree = "<group>"; };
@@ -367,6 +369,7 @@
 				345314B118659122A13D1242 /* JSEscapeTests.swift */,
 				E0146B81050945964AF5B373 /* LinkRoutingTests.swift */,
 				31FEF30B5F6E0CED08838B0D /* PanelDirectoryMemoryTests.swift */,
+				2D67476C14B561F0E3C4E08B /* PreviewReadableRootTests.swift */,
 				DC68E8C06AF256AAE839EAD5 /* PreviewSchemeHandlerTests.swift */,
 				5E90E870A8956BA683B8F71A /* PreviewSchemeRenderTests.swift */,
 				587D220F82E9CE764308A40E /* SettingsStoreTests.swift */,
@@ -622,6 +625,7 @@
 				A63BF35E48182D04DB4443E9 /* JSEscapeTests.swift in Sources */,
 				CAAA9BC4DF5B9E52FD182E71 /* LinkRoutingTests.swift in Sources */,
 				0B93EF2B7ACE79756EC9AC9C /* PanelDirectoryMemoryTests.swift in Sources */,
+				2C5C89F294A91A743E50A590 /* PreviewReadableRootTests.swift in Sources */,
 				C13C489153DC21263CE8B4DB /* PreviewSchemeHandlerTests.swift in Sources */,
 				32BDA7410EFBBEBF4266FE88 /* PreviewSchemeRenderTests.swift in Sources */,
 				1CEFF8B5DD4BC09595EDDC6D /* SettingsStoreTests.swift in Sources */,
