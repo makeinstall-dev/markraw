@@ -137,6 +137,37 @@ final class AlertRenderTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(outer.map { $0[0] }, ["note"])
     }
 
+    // `[!note]` defined as a link reference renders as a link, not as the
+    // marker text: the alert falls back to a plain blockquote.
+    func testLinkDefinitionMarkerStaysBlockquote() async throws {
+        let wv = try await load("x")
+        let md = "> [!note]\n> body\n\n[!note]: https://example.com\n"
+        let result = try await alerts(wv, md)
+        XCTAssertEqual(result, [])
+        let html = try await js(wv, "return marked.parse(md)", ["md": md]) as? String
+        XCTAssertTrue(html?.contains("<blockquote>") == true, html ?? "nil")
+        XCTAssertTrue(html?.contains("href=\"https://example.com\"") == true, html ?? "nil")
+    }
+
+    // Raw HTML in an alert body is passed through exactly as in a plain
+    // blockquote (marked's own handling — the alert adds nothing).
+    func testRawHTMLInBodyMatchesPlainBlockquote() async throws {
+        let wv = try await load("x")
+        let body = "> Press <kbd>Ctrl</kbd> and <em>wait</em>.\n>\n> <details><summary>More</summary>hidden</details>\n"
+        let result = try await js(wv, """
+            const a = document.createElement('div');
+            a.innerHTML = marked.parse('> [!TIP]\\n' + body);
+            const q = document.createElement('div');
+            q.innerHTML = marked.parse(body);
+            const alert = a.querySelector('.markdown-alert');
+            alert.querySelector('.markdown-alert-title').remove();
+            return [alert.innerHTML.trim(), q.querySelector('blockquote').innerHTML.trim(),
+                    alert.querySelectorAll('kbd, details summary').length];
+            """, ["body": body]) as? [Any]
+        XCTAssertEqual(result?[0] as? String, result?[1] as? String)
+        XCTAssertEqual(result?[2] as? Int, 2)
+    }
+
     // Search sees the title (as rendered text, like GitHub) but never the
     // marker, and the editor's count for the type word over the source agrees.
     func testSearchSeesTitleNotMarker() async throws {
