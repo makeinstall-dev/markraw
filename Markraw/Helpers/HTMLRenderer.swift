@@ -347,7 +347,10 @@ enum HTMLRenderer {
                     // body[data-render-state] = "done" when finished.
                     if (hasRender) MarkrawRender.render(content);
                     else document.body.dataset.renderState = 'done';
-                    window.scrollTo(0, 0);
+                    // No scroll reset: a fresh page starts at the top anyway,
+                    // and a live re-render (split-mode typing, a reload from
+                    // disk) must keep the reader's place. Other files always
+                    // get a full page load.
                 }
 
                 // Resolves when the latest render (incl. async math/diagrams)

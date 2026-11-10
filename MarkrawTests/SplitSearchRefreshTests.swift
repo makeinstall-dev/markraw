@@ -111,6 +111,27 @@ final class SplitSearchRefreshTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(m?[0] as? Int, 0)
     }
 
+    // A refresh neither scrolls to the active match nor resets the page to
+    // the top: typing must not move the preview.
+    func testEditKeepsPreviewScrollPosition() async throws {
+        let filler = (1...80).map { "Paragraph \($0) filler text." }.joined(separator: "\n\n")
+        let md = "alpha at the top\n\n\(filler)\n"
+        let wv = try await load(md)
+        let c = coordinator(md)
+        c.runSearch("alpha", in: wv)
+        _ = try await update(1)
+        try await js(wv, "window.scrollTo(0, 1500)")
+        let before = try await js(wv, "return window.scrollY") as? Double
+        XCTAssertEqual(before, 1500)
+
+        fastPathEdit(c, wv, to: md + "\nalpha at the end\n", query: "alpha")
+        let refreshed = try await update(2)
+        XCTAssertEqual(refreshed.count, 2)
+        try await Task.sleep(nanoseconds: 300_000_000) // past any smooth scroll
+        let after = try await js(wv, "return window.scrollY") as? Double
+        XCTAssertEqual(after, 1500)
+    }
+
     func testNoSearchMeansNoMarksAfterEdit() async throws {
         let md = "alpha\n"
         let wv = try await load(md)
