@@ -2,6 +2,7 @@
 
 import XCTest
 import WebKit
+import PDFKit
 @testable import Markraw
 
 /// End-to-end: a real WKWebView loads the page through the scheme handler,
@@ -107,5 +108,70 @@ final class PreviewSchemeRenderTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(data.prefix(4), Data("%PDF".utf8))
         let entries = try FileManager.default.contentsOfDirectory(atPath: docDir.path)
         XCTAssertEqual(Set(entries), ["img"])
+    }
+
+    // The PDF is captured after the async Mermaid render, not before: it
+    // contains the drawn diagram's labels, not the fence source.
+    func testPDFExportWaitsForDiagram() async throws {
+        let docDir = root.appendingPathComponent("My Docs")
+        let md = "# Flow\n\n```mermaid\ngraph TD\n  A[Alphanode] --> B[Betanode]\n```\n"
+        let html = HTMLRenderer.page(markdown: md, themeColors: MarkdownTheme.githubLight.colors,
+                                     fontSize: 16, contentMaxWidth: 980, imageMaxWidth: 100,
+                                     fileDir: docDir.path)
+        let data: Data = try await withCheckedThrowingContinuation { continuation in
+            LiveWebViewPDFRenderer().renderPDF(html: html, baseDirectory: docDir, readableRoot: nil, width: 600, isDark: false) {
+                continuation.resume(with: $0)
+            }
+        }
+        let text = try XCTUnwrap(PDFDocument(data: data)?.string)
+        XCTAssertTrue(text.contains("Alphanode") && text.contains("Betanode"), text)
+        XCTAssertFalse(text.contains("-->"), "diagram source must not be captured: \(text)")
+        XCTAssertFalse(text.contains("graph TD"), text)
+    }
+
+    // Math is captured rendered (KaTeX markup), not as raw TeX.
+    func testPDFExportWaitsForMath() async throws {
+        let docDir = root.appendingPathComponent("My Docs")
+        let html = HTMLRenderer.page(markdown: "Area $\\frac{a}{b}$ here.\n", themeColors: MarkdownTheme.githubLight.colors,
+                                     fontSize: 16, contentMaxWidth: 980, imageMaxWidth: 100,
+                                     fileDir: docDir.path)
+        let data: Data = try await withCheckedThrowingContinuation { continuation in
+            LiveWebViewPDFRenderer().renderPDF(html: html, baseDirectory: docDir, readableRoot: nil, width: 600, isDark: false) {
+                continuation.resume(with: $0)
+            }
+        }
+        let text = try XCTUnwrap(PDFDocument(data: data)?.string)
+        XCTAssertTrue(text.contains("Area"), text)
+        XCTAssertFalse(text.contains("\\frac"), "TeX source must not be captured: \(text)")
+    }
+
+    private func pdfText(_ html: String, configure: (LiveWebViewPDFRenderer) -> Void = { _ in }) async throws -> String {
+        let renderer = LiveWebViewPDFRenderer()
+        configure(renderer)
+        let data: Data = try await withCheckedThrowingContinuation { continuation in
+            renderer.renderPDF(html: html, baseDirectory: root, readableRoot: nil, width: 600, isDark: false) {
+                continuation.resume(with: $0)
+            }
+        }
+        return PDFDocument(data: data)?.string ?? ""
+    }
+
+    // Deterministic: the page finishes rendering well after load, and the
+    // capture waits for it (a fixed delay would capture "before").
+    func testPDFCaptureWaitsForRenderStateDone() async throws {
+        let html = """
+            <body data-render-state="pending"><p id="x">before</p><script>
+            setTimeout(() => { x.textContent = 'after'; document.body.dataset.renderState = 'done'; }, 600);
+            </script></body>
+            """
+        let text = try await pdfText(html)
+        XCTAssertTrue(text.contains("after"), text)
+    }
+
+    // A render that never finishes can't hang the export.
+    func testPDFCaptureTimesOut() async throws {
+        let html = #"<body data-render-state="pending"><p>stuck</p></body>"#
+        let text = try await pdfText(html) { $0.renderTimeout = 0.3 }
+        XCTAssertTrue(text.contains("stuck"), text)
     }
 }

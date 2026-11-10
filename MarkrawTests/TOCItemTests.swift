@@ -74,6 +74,41 @@ final class TOCItemTests: XCTestCase {
 
     // MARK: - Empty input
 
+    // MARK: - Display math
+
+    func testHeadingsInsideDisplayMathAreSkipped() {
+        let md = """
+        # Before
+        $$
+        # not a heading
+        x^2
+        $$
+        $$ y $$
+        ## After
+        """
+        XCTAssertEqual(TOCItem.extract(from: md).map(\.text), ["Before", "After"])
+    }
+
+    // An unclosed $$, or one cut off by a blank line, isn't a math block
+    // (same as the renderer), so it can't hide the headings that follow.
+    func testUnclosedDisplayMathHidesNothing() {
+        XCTAssertEqual(TOCItem.extract(from: "$$\n# One\n\n# Two\n$$").map(\.text), ["One", "Two"])
+        XCTAssertEqual(TOCItem.extract(from: "$$ a\n# One").map(\.text), ["One"])
+        XCTAssertEqual(TOCItem.extract(from: "$$\n$$\n# One").map(\.text), ["One"])
+    }
+
+    // A lone `$` inside $$…$$ breaks the block, as in the renderer.
+    func testLoneDollarBreaksDisplayMath() {
+        XCTAssertNil(TOCItem.mathBlockEnd(startingAt: 0, in: ["$$ a $ b $$"]))
+        XCTAssertNil(TOCItem.mathBlockEnd(startingAt: 0, in: ["$$", "a $ b", "$$"]))
+        XCTAssertEqual(TOCItem.mathBlockEnd(startingAt: 0, in: ["$$", "a \\$ b", "$$"]), 2)
+    }
+
+    // Math inside a fence is just code; the fence still wins.
+    func testDollarsInsideCodeFenceDoNotOpenMath() {
+        XCTAssertEqual(TOCItem.extract(from: "```\n$$\n```\n# One\n$$x$$").map(\.text), ["One"])
+    }
+
     func testEmptyInput() {
         let items = TOCItem.extract(from: "")
         XCTAssertTrue(items.isEmpty)

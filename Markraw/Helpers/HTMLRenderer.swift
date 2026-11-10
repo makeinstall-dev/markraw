@@ -28,6 +28,15 @@ let bundledHighlight: String = {
     return content
 }()
 
+/// Mermaid/math parsing + lazy rendering, shared with the QuickLook extension
+/// (`Resources/markraw-render.js`). Small; the libraries it drives are not
+/// inlined but loaded on demand from the assets host.
+let bundledRenderJS: String = {
+    guard let url = Bundle.main.url(forResource: "markraw-render", withExtension: "js"),
+          let content = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+    return content
+}()
+
 // MARK: - HTML Renderer
 
 /// Builds the full HTML page that renders a markdown document with marked.js +
@@ -234,6 +243,8 @@ enum HTMLRenderer {
             </style>
             <script>\(bundledHighlight)</script>
             <script>\(bundledMarked)</script>
+            <script>\(bundledRenderJS)</script>
+        \(standalone ? StandaloneLibraries.inlined(for: markdown) : "")
         </head>
         <body>
             <article class="markdown-body" id="content"></article>
@@ -266,6 +277,19 @@ enum HTMLRenderer {
                     return '<h' + depth + ' id="' + slug + '">' + text + '</h' + depth + '>';
                 };
                 marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
+                // Math ($…$, $$…$$, ```math) and ```mermaid fences. The
+                // libraries load lazily from the assets host, only when a
+                // document uses them; the theme is fixed per page load (a
+                // theme change reloads the page). Guarded so a missing
+                // markraw-render.js degrades to plain markdown, not a blank page.
+                const hasRender = !!window.MarkrawRender;
+                if (hasRender) {
+                    MarkrawRender.configure({
+                        assetBase: '\(assetsOrigin)/',
+                        mermaidTheme: '\(c.isDark ? "dark" : "default")'
+                    });
+                    MarkrawRender.install(marked);
+                }
 
         \(linkHandlerJS)
 
@@ -276,7 +300,8 @@ enum HTMLRenderer {
                 // `frontMatterHTML` is the document's front matter, already
                 // split off and rendered (escaped) by Swift's `FrontMatter`.
                 function renderMarkdown(md, fileDir, frontMatterHTML) {
-                    document.getElementById('content').innerHTML = (frontMatterHTML || '') + marked.parse(md);
+                    const content = document.getElementById('content');
+                    content.innerHTML = (frontMatterHTML || '') + marked.parse(md);
                     if (fileDir) {
                         document.querySelectorAll('img').forEach(img => {
                             const src = img.getAttribute('src');
@@ -293,7 +318,37 @@ enum HTMLRenderer {
                         });
                     }
                     hljs.highlightAll();
+                    // Math/diagrams: synchronous where possible (no flicker),
+                    // async when a library still has to load. Sets
+                    // body[data-render-state] = "done" when finished.
+                    if (hasRender) MarkrawRender.render(content);
+                    else document.body.dataset.renderState = 'done';
                     window.scrollTo(0, 0);
+                }
+
+                // Resolves when the latest render (incl. async math/diagrams)
+                // is finished, or after a timeout; search and scroll-to-text
+                // wait on it so they see the final DOM.
+                function renderDone() { return hasRender ? MarkrawRender.whenDone() : Promise.resolve(); }
+
+                // In-file search requests from Swift. Requests queue behind
+                // renderDone(), so they can complete after a newer request
+                // (e.g. a clear) was issued; `requestedSearch` is set
+                // synchronously on arrival, and a superseded request returns
+                // null instead of re-marking stale matches.
+                let requestedSearch = '';
+                async function requestSearch(q) {
+                    requestedSearch = q;
+                    await renderDone();
+                    if (requestedSearch !== q) return null;
+                    if (!q) { clearSearch(); return { count: 0, active: -1 }; }
+                    return searchInPage(q);
+                }
+                async function requestSearchNavigation(direction) {
+                    const q = requestedSearch;
+                    await renderDone();
+                    if (requestedSearch !== q) return null;
+                    return direction === 'next' ? nextMatch() : prevMatch();
                 }
 
                 // Initial render
@@ -339,10 +394,16 @@ enum HTMLRenderer {
                     const foldedQuery = foldWithMap(query).folded;
                     if (!foldedQuery) return { count: 0, active: -1 };
 
-                    const content = document.getElementById('content');
-                    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
-                    const textNodes = [];
-                    while (walker.nextNode()) textNodes.push(walker.currentNode);
+                    // Skips KaTeX's hidden MathML copy and diagram SVGs, so a
+                    // word inside a formula counts once, as in the editor.
+                    const textNodes = hasRender
+                        ? MarkrawRender.searchableTextNodes(document.getElementById('content'))
+                        : (function () {
+                            const walker = document.createTreeWalker(document.getElementById('content'), NodeFilter.SHOW_TEXT);
+                            const nodes = [];
+                            while (walker.nextNode()) nodes.push(walker.currentNode);
+                            return nodes;
+                        })();
 
                     // Later nodes first, and ranges within a node applied
                     // back-to-front: surroundContents splits the node, so
@@ -427,7 +488,7 @@ enum HTMLRenderer {
                     const blocks = content.querySelectorAll(
                         'p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th, dt, dd');
                     for (const el of blocks) {
-                        const elText = el.textContent.toLowerCase().replace(/\\s+/g, ' ').trim();
+                        const elText = (hasRender ? MarkrawRender.searchableText(el) : el.textContent).toLowerCase().replace(/\\s+/g, ' ').trim();
                         if (elText.includes(needle)) {
                             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             el.classList.remove('search-flash');

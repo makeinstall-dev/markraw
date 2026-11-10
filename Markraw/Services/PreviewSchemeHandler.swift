@@ -29,20 +29,20 @@ import WebKit
 /// only, so a document can't load scripts from the user's folders.
 @MainActor
 final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "markraw-preview"
-    static let host = "local"
-    static let assetsHost = "assets"
+    nonisolated static let scheme = "markraw-preview"
+    nonisolated static let host = "local"
+    nonisolated static let assetsHost = "assets"
 
     /// Bundled vendor files the assets host may serve, relative to
     /// `Resources/vendor`. KaTeX fonts are matched by `isAllowedAsset`.
-    static let assetAllowlist: Set<String> = [
+    nonisolated static let assetAllowlist: Set<String> = [
         "mermaid.min.js",
         "katex/katex.min.js",
         "katex/katex.min.css",
     ]
 
     /// The bundled vendor directory the assets host serves from.
-    static let bundledAssetsRoot: URL? = Bundle.main.resourceURL?.appendingPathComponent("vendor")
+    nonisolated static let bundledAssetsRoot: URL? = Bundle.main.resourceURL?.appendingPathComponent("vendor")
 
     /// What a request resolves to. Pure so the access rules are unit-testable.
     enum Resolution: Equatable {
@@ -123,7 +123,7 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         return .asset(assetsRoot.appendingPathComponent(name))
     }
 
-    static func isAllowedAsset(_ name: String) -> Bool {
+    nonisolated static func isAllowedAsset(_ name: String) -> Bool {
         if assetAllowlist.contains(name) { return true }
         return name.range(of: #"^katex/fonts/KaTeX_[A-Za-z0-9-]+\.woff2$"#, options: .regularExpression) != nil
     }

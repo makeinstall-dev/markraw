@@ -24,7 +24,8 @@ protocol PDFRenderer {
 }
 
 /// Production renderer: loads the HTML into an off-screen `WKWebView` and uses
-/// `createPDF` once the page finishes laying out. Renders off-screen (rather
+/// `createPDF` once the page has finished rendering (including async
+/// diagrams/math). Renders off-screen (rather
 /// than snapshotting the live preview) so the PDF is independent of the user's
 /// scroll position, in-file search highlights, and on-screen theme — it always
 /// reflects the document and the configured export theme.
@@ -65,17 +66,40 @@ final class LiveWebViewPDFRenderer: NSObject, PDFRenderer, WKNavigationDelegate 
         wv.load(URLRequest(url: pageURL))
     }
 
+    /// How often, and for how long, to wait for the page's async rendering
+    /// (lazily loaded Mermaid/KaTeX, fonts) before capturing anyway.
+    static let renderPollInterval: TimeInterval = 0.05
+    var renderTimeout: TimeInterval = 5
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        // Give marked.js / highlight.js and local images a beat to settle before
-        // capturing, so code highlighting and images make it into the PDF.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+        // The page renders asynchronously when it has diagrams or math (the
+        // libraries load on demand, Mermaid renders in promises), and marks
+        // body[data-render-state="done"] when finished — a fixed delay would
+        // race it. Poll for that, capturing anyway after a timeout so a
+        // stuck render can't hang the export.
+        waitForRender(webView, deadline: Date().addingTimeInterval(renderTimeout))
+    }
+
+    private func waitForRender(_ webView: WKWebView, deadline: Date) {
+        guard completion != nil else { return }
+        webView.evaluateJavaScript("document.body.dataset.renderState") { [weak self] result, _ in
             guard let self, self.completion != nil else { return }
-            let config = WKPDFConfiguration() // nil rect → capture the full content
-            webView.createPDF(configuration: config) { [weak self] result in
-                switch result {
-                case .success(let data): self?.finish(.success(data))
-                case .failure(let error): self?.finish(.failure(error))
+            if result as? String == "done" || Date() >= deadline {
+                self.capture(webView)
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.renderPollInterval) { [weak self] in
+                    self?.waitForRender(webView, deadline: deadline)
                 }
+            }
+        }
+    }
+
+    private func capture(_ webView: WKWebView) {
+        let config = WKPDFConfiguration() // nil rect → capture the full content
+        webView.createPDF(configuration: config) { [weak self] result in
+            switch result {
+            case .success(let data): self?.finish(.success(data))
+            case .failure(let error): self?.finish(.failure(error))
             }
         }
     }

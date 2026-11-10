@@ -251,34 +251,38 @@ struct MarkdownWebView: NSViewRepresentable {
         func runSearch(_ query: String, in webView: WKWebView) {
             currentSearch = query
             if query.isEmpty {
-                webView.evaluateJavaScript("clearSearch()") { _, _ in }
+                // Clear the counter now; the page-side clear goes through the
+                // same queue as searches (below), so a search still waiting on
+                // renderDone() can't land after it and re-mark stale matches.
                 DispatchQueue.main.async { [weak self] in
                     self?.parent.onMatchUpdate?(0, -1)
                 }
-            } else {
-                let escaped = JSEscape.singleQuoted(query)
-                webView.evaluateJavaScript("searchInPage('\(escaped)')") { [weak self] result, _ in
-                    guard let self,
-                          let dict = result as? [String: Any],
-                          let count = dict["count"] as? Int,
-                          let active = dict["active"] as? Int else { return }
-                    DispatchQueue.main.async {
-                        self.parent.onMatchUpdate?(count, active)
-                    }
-                }
+            }
+            // Waits for async math/diagram rendering first, so matches are
+            // counted (and marked) in the final DOM. A request superseded by
+            // a newer one while waiting resolves to null and is ignored.
+            webView.callAsyncJavaScript("return await requestSearch(q);",
+                                        arguments: ["q": query], in: nil, in: .page) { [weak self] result in
+                guard !query.isEmpty else { return }
+                self?.reportMatches(result)
             }
         }
 
         func runSearchNavigation(_ direction: SearchNavigation.Direction, in webView: WKWebView) {
-            let js = direction == .next ? "nextMatch()" : "prevMatch()"
-            webView.evaluateJavaScript(js) { [weak self] result, _ in
-                guard let self,
-                      let dict = result as? [String: Any],
-                      let count = dict["count"] as? Int,
-                      let active = dict["active"] as? Int else { return }
-                DispatchQueue.main.async {
-                    self.parent.onMatchUpdate?(count, active)
-                }
+            webView.callAsyncJavaScript("return await requestSearchNavigation(d);",
+                                        arguments: ["d": direction == .next ? "next" : "prev"],
+                                        in: nil, in: .page) { [weak self] result in
+                self?.reportMatches(result)
+            }
+        }
+
+        private func reportMatches(_ result: Result<Any, Error>) {
+            guard case .success(let value) = result,
+                  let dict = value as? [String: Any],
+                  let count = dict["count"] as? Int,
+                  let active = dict["active"] as? Int else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.parent.onMatchUpdate?(count, active)
             }
         }
 
@@ -287,8 +291,10 @@ struct MarkdownWebView: NSViewRepresentable {
         /// pending target is cleared (a later reload must not re-scroll).
         func runScroll(_ text: String, in webView: WKWebView) {
             guard !text.isEmpty else { return }
-            let escaped = JSEscape.singleQuoted(text)
-            webView.evaluateJavaScript("scrollToText('\(escaped)')") { _, _ in }
+            // After async math/diagram rendering, whose layout shifts would
+            // otherwise move the target away from where it was scrolled to.
+            webView.callAsyncJavaScript("await renderDone(); scrollToText(t);",
+                                        arguments: ["t": text], in: nil, in: .page) { _ in }
             DispatchQueue.main.async { [weak self] in
                 self?.parent.onScrollConsumed?()
             }
