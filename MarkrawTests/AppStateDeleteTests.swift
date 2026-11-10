@@ -34,7 +34,7 @@ final class AppStateDeleteTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService() // confirmResult defaults to true
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
 
         app.deleteFile(at: url)
@@ -47,7 +47,7 @@ final class AppStateDeleteTests: XCTestCase {
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService()
         dialogs.confirmResult = false
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
 
         app.deleteFile(at: url)
@@ -60,7 +60,7 @@ final class AppStateDeleteTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
         XCTAssertEqual(app.tabs.count, 1)
 
@@ -73,7 +73,7 @@ final class AppStateDeleteTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
         XCTAssertEqual(app.standaloneFiles.count, 1)
 
@@ -86,7 +86,7 @@ final class AppStateDeleteTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
         app.favorites.toggle(url)
         XCTAssertTrue(app.favorites.isFavorite(url))
@@ -102,7 +102,7 @@ final class AppStateDeleteTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/a.md")
         let fs = InMemoryFileSystem(files: [url: "# Body"])
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
         app.selectedContent = "# Edited"
 
@@ -124,7 +124,7 @@ final class AppStateDeleteTests: XCTestCase {
         let b = URL(fileURLWithPath: "/v/b.md")
         let fs = InMemoryFileSystem(files: [a: "A", b: "B"])
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(a)
         app.openFile(b) // now active
         // Make the first tab dirty without making it active.
@@ -147,7 +147,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.deleteFolder(at: folder)
 
@@ -163,7 +163,7 @@ final class AppStateDeleteTests: XCTestCase {
         )
         let dialogs = DeleteTestDialogService()
         dialogs.confirmResult = false
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.deleteFolder(at: folder)
 
@@ -179,7 +179,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(nested) // standalone entry + tab
         XCTAssertEqual(app.tabs.count, 1)
 
@@ -196,7 +196,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.favorites.toggle(nested)
         app.favorites.toggle(folder)
         XCTAssertTrue(app.favorites.isFavorite(nested))
@@ -216,7 +216,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(nested) // standalone + tab
         XCTAssertEqual(app.standaloneFiles.count, 1)
 
@@ -235,7 +235,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(nested)
         app.selectedContent = "# Edited"
 
@@ -259,7 +259,7 @@ final class AppStateDeleteTests: XCTestCase {
             directories: [folder]
         )
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(a)
         app.openFile(b)
         // Dirty both.
@@ -283,7 +283,7 @@ final class AppStateDeleteTests: XCTestCase {
         // returns true.
         let fs = InMemoryFileSystem()
         let dialogs = DeleteTestDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.deleteFile(at: url)
 

@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class PreviewReadableRootTests: XCTestCase {
     private func makeApp(folders: [String]) -> AppState {
-        let app = AppState(fileSystem: InMemoryFileSystem(), favorites: isolatedFavorites())
+        let app = AppState(fileSystem: InMemoryFileSystem(), settings: isolatedSettings(), favorites: isolatedFavorites())
         for path in folders { app.workspace.addFolder(URL(fileURLWithPath: path)) }
         return app
     }

@@ -15,12 +15,6 @@ final class TabStateTests: XCTestCase {
         return url
     }
 
-    override func tearDown() {
-        super.tearDown()
-        // Clean up UserDefaults
-        UserDefaults.standard.removeObject(forKey: "savedSession")
-    }
-
     // MARK: - Tab Creation
 
     func testTabCreation() {
@@ -36,7 +30,7 @@ final class TabStateTests: XCTestCase {
     // MARK: - AppState Tab Management
 
     func testOpenInTabCreatesTab() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url = tempFile(name: "tab-test-open.md")
 
         appState.openInTab(url)
@@ -46,7 +40,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testOpenInTabSameURLSelectsExisting() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url = tempFile(name: "tab-test-dedup.md")
 
         appState.openInTab(url)
@@ -56,7 +50,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testOpenInTabMultipleURLs() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-multi1.md")
         let url2 = tempFile(name: "tab-test-multi2.md")
 
@@ -70,7 +64,7 @@ final class TabStateTests: XCTestCase {
     // MARK: - Close Tab
 
     func testCloseTabSelectsAdjacent() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-close1.md")
         let url2 = tempFile(name: "tab-test-close2.md")
         let url3 = tempFile(name: "tab-test-close3.md")
@@ -88,7 +82,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testCloseMiddleTabSelectsNext() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-mid1.md")
         let url2 = tempFile(name: "tab-test-mid2.md")
         let url3 = tempFile(name: "tab-test-mid3.md")
@@ -108,7 +102,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testCloseLastRemainingTab() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url = tempFile(name: "tab-test-last.md")
 
         appState.openInTab(url)
@@ -122,7 +116,7 @@ final class TabStateTests: XCTestCase {
     // MARK: - Close Others / Close All
 
     func testCloseOtherTabs() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-others1.md")
         let url2 = tempFile(name: "tab-test-others2.md")
         let url3 = tempFile(name: "tab-test-others3.md")
@@ -139,7 +133,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testCloseAllTabs() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-all1.md")
         let url2 = tempFile(name: "tab-test-all2.md")
 
@@ -154,7 +148,7 @@ final class TabStateTests: XCTestCase {
     // MARK: - Tab Cycling
 
     func testSelectNextTab() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-next1.md")
         let url2 = tempFile(name: "tab-test-next2.md")
         let url3 = tempFile(name: "tab-test-next3.md")
@@ -170,7 +164,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testSelectPreviousTab() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-prev1.md")
         let url2 = tempFile(name: "tab-test-prev2.md")
 
@@ -183,7 +177,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testSelectPreviousTabWraps() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url1 = tempFile(name: "tab-test-prevw1.md")
         let url2 = tempFile(name: "tab-test-prevw2.md")
 
@@ -200,7 +194,7 @@ final class TabStateTests: XCTestCase {
     // MARK: - Compatibility Shims
 
     func testSelectedFileURLDelegatesToActiveTab() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
         let url = tempFile(name: "tab-test-shim.md", content: "# Shim")
 
         appState.openInTab(url)
@@ -211,7 +205,7 @@ final class TabStateTests: XCTestCase {
     }
 
     func testSelectedFileURLIsNilWithNoTabs() {
-        let appState = AppState(favorites: isolatedFavorites())
+        let appState = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
 
         XCTAssertNil(appState.selectedFileURL)
         XCTAssertEqual(appState.selectedContent, "")

@@ -47,7 +47,7 @@ final class AppStateDialogTests: XCTestCase {
     func testOpenFilePanelOpensChosenFiles() {
         let url = URL(fileURLWithPath: "/v/a.md")
         let dialogs = FakeDialogService(); dialogs.openFilesResult = [url]
-        let app = AppState(fileSystem: InMemoryFileSystem(files: [url: "# A"]), dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: InMemoryFileSystem(files: [url: "# A"]), dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.openFilePanel()
 
@@ -59,7 +59,7 @@ final class AppStateDialogTests: XCTestCase {
         let url = URL(fileURLWithPath: "/v/new.md")
         let fs = InMemoryFileSystem()
         let dialogs = FakeDialogService(); dialogs.saveURLResult = url
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.newFile()
 
@@ -70,7 +70,7 @@ final class AppStateDialogTests: XCTestCase {
 
     func testNewFileCancelledDoesNothing() {
         let dialogs = FakeDialogService(); dialogs.saveURLResult = nil
-        let app = AppState(fileSystem: InMemoryFileSystem(), dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: InMemoryFileSystem(), dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.newFile()
 
@@ -82,7 +82,7 @@ final class AppStateDialogTests: XCTestCase {
         let dst = URL(fileURLWithPath: "/v/b.md")
         let fs = InMemoryFileSystem(files: [src: "# A"])
         let dialogs = FakeDialogService()
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(src)
         app.selectedContent = "# Edited"
         dialogs.saveURLResult = dst
@@ -96,7 +96,7 @@ final class AppStateDialogTests: XCTestCase {
         let dir = URL(fileURLWithPath: "/v/folder")
         let fs = InMemoryFileSystem()
         let dialogs = FakeDialogService(); dialogs.promptNameResult = "notes"
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.createFileInFolder(directory: dir)
 
@@ -111,7 +111,7 @@ final class AppStateDialogTests: XCTestCase {
         let existing = dir.appendingPathComponent("notes.md")
         let fs = InMemoryFileSystem(files: [existing: "old"])
         let dialogs = FakeDialogService(); dialogs.promptNameResult = "notes"
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.createFileInFolder(directory: dir)
 
@@ -124,7 +124,7 @@ final class AppStateDialogTests: XCTestCase {
         let dir = URL(fileURLWithPath: "/v/folder")
         let fs = InMemoryFileSystem()
         let dialogs = FakeDialogService(); dialogs.promptNameResult = "sub"
-        let app = AppState(fileSystem: fs, dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: fs, dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
 
         app.createSubfolder(in: dir)
 
@@ -134,7 +134,7 @@ final class AppStateDialogTests: XCTestCase {
     func testSaveCurrentFileErrorSurfacesViaDialog() {
         let url = URL(fileURLWithPath: "/v/a.md")
         let dialogs = FakeDialogService()
-        let app = AppState(fileSystem: FailingWriteFileSystem(seed: [url: "# A"]), dialogs: dialogs, favorites: isolatedFavorites())
+        let app = AppState(fileSystem: FailingWriteFileSystem(seed: [url: "# A"]), dialogs: dialogs, settings: isolatedSettings(), favorites: isolatedFavorites())
         app.openFile(url)
         app.selectedContent = "# Edited"
 

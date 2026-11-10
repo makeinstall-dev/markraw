@@ -77,13 +77,21 @@ final class PreferencesMigrationTests: XCTestCase {
         XCTAssertNil(legacy.object(forKey: PreferencesMigration.doneKey))
     }
 
-    func testLaunchHookSkipsTestHostAndBundlesWithoutIdentifier() {
-        // Running here: the test host environment has XCTestConfigurationFilePath,
-        // so the hook must do nothing (and not touch the real domains).
-        XCTAssertNotNil(ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"])
-        let before = UserDefaults.standard.object(forKey: PreferencesMigration.doneKey)
-        PreferencesMigration.runAtLaunch()
-        XCTAssertEqual(UserDefaults.standard.object(forKey: PreferencesMigration.doneKey) as? Bool, before as? Bool)
+    // The launch hook, on throwaway suites only: skipped in the test host,
+    // migrates otherwise.
+    func testLaunchHookSkipsTestHostAndMigratesOtherwise() {
+        let (legacy, legacyName) = suite("legacy")
+        legacy.set("dracula", forKey: "markdownTheme")
+        let (target, _) = suite("target")
+
+        PreferencesMigration.runAtLaunch(environment: ["XCTestConfigurationFilePath": "/x"],
+                                         legacyDomain: legacyName, into: target)
+        XCTAssertNil(target.object(forKey: "markdownTheme"))
+        XCTAssertNil(target.object(forKey: PreferencesMigration.doneKey))
+
+        PreferencesMigration.runAtLaunch(environment: [:], legacyDomain: legacyName, into: target)
+        XCTAssertEqual(target.string(forKey: "markdownTheme"), "dracula")
+        XCTAssertTrue(target.bool(forKey: PreferencesMigration.doneKey))
     }
 
     func testAppBundleHasItsIdentifier() {
