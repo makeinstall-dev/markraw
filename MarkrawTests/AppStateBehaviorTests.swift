@@ -22,7 +22,7 @@ final class AppStateBehaviorTests: XCTestCase {
         // Resolve symlinks (/var -> /private/var) so URL comparisons match what
         // the directory enumerator returns.
         tempRoot = base.resolvingSymlinksInPath()
-        app = AppState(favorites: isolatedFavorites())
+        app = AppState(settings: isolatedSettings(), favorites: isolatedFavorites())
     }
 
     override func tearDownWithError() throws {
