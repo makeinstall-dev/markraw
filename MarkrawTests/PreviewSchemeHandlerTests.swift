@@ -80,4 +80,73 @@ final class PreviewSchemeHandlerTests: XCTestCase {
         let url = handler.serve(html: "<p>x</p>", pagePath: "/docs/./README.md", readableRoot: nil)
         XCTAssertEqual(url, PreviewSchemeHandler.url(forPath: "/docs/README.md"))
     }
+
+    // MARK: Assets host
+
+    private var assets: URL { root.appendingPathComponent("vendor") }
+
+    private func resolve(host: String?, _ path: String) -> PreviewSchemeHandler.Resolution {
+        PreviewSchemeHandler.resolve(host: host, requestPath: path, pagePath: page,
+                                     readableRoot: docs, assetsRoot: assets)
+    }
+
+    // Allowlisted bundled libraries (and KaTeX's woff2 fonts) are served.
+    func testAssetsHostServesAllowlistedFiles() {
+        for name in ["mermaid.min.js", "katex/katex.min.js", "katex/katex.min.css",
+                     "katex/fonts/KaTeX_Main-Regular.woff2", "katex/fonts/KaTeX_AMS-Regular.woff2"] {
+            XCTAssertEqual(resolve(host: "assets", "/" + name), .asset(assets.appendingPathComponent(name)), name)
+        }
+        // Host matching is case-insensitive, like URL hosts.
+        XCTAssertEqual(resolve(host: "ASSETS", "/mermaid.min.js"), .asset(assets.appendingPathComponent("mermaid.min.js")))
+    }
+
+    // Anything not on the allowlist is denied, including traversal tricks and
+    // other files that do exist in the vendor folder.
+    func testAssetsHostDeniesUnknownAndTraversal() {
+        for path in ["/VERSIONS", "/LICENSES", "/evil.js", "/katex/fonts/KaTeX_Main-Regular.ttf",
+                     "/katex/fonts/../../../../etc/passwd", "/../Info.plist", "/./mermaid.min.js",
+                     "//mermaid.min.js", "/katex/../mermaid.min.js", "/katex/fonts/x/KaTeX_Main.woff2",
+                     "/" + docs.appendingPathComponent("README.md").path, "mermaid.min.js", "/", ""] {
+            XCTAssertEqual(resolve(host: "assets", path), .denied, path)
+        }
+    }
+
+    // The assets host never serves the page or the user's files, and the
+    // local host never serves bundle files outside the readable root.
+    func testHostsDoNotCrossOver() {
+        XCTAssertEqual(resolve(host: "assets", page), .denied)
+        let bundled = assets.appendingPathComponent("mermaid.min.js").path
+        XCTAssertEqual(resolve(host: "local", bundled), .denied)
+        XCTAssertEqual(resolve(host: "local", Bundle.main.bundlePath + "/Contents/Resources/vendor/mermaid.min.js"), .denied)
+        XCTAssertEqual(resolve(host: "local", page), .page)
+    }
+
+    func testOnlyFontsGetCORS() {
+        XCTAssertTrue(PreviewSchemeHandler.allowsCrossOrigin(.asset(assets.appendingPathComponent("katex/fonts/KaTeX_Main-Regular.woff2"))))
+        XCTAssertFalse(PreviewSchemeHandler.allowsCrossOrigin(.asset(assets.appendingPathComponent("mermaid.min.js"))))
+        XCTAssertFalse(PreviewSchemeHandler.allowsCrossOrigin(.asset(assets.appendingPathComponent("katex/katex.min.css"))))
+        XCTAssertFalse(PreviewSchemeHandler.allowsCrossOrigin(.file(docs.appendingPathComponent("font.woff2"))))
+        XCTAssertFalse(PreviewSchemeHandler.allowsCrossOrigin(.page))
+    }
+
+    func testUnknownHostIsDenied() {
+        XCTAssertEqual(resolve(host: "evil", "/mermaid.min.js"), .denied)
+        XCTAssertEqual(resolve(host: nil, page), .denied)
+    }
+
+    func testNoAssetsRootDeniesAssets() {
+        XCTAssertEqual(PreviewSchemeHandler.resolve(host: "assets", requestPath: "/mermaid.min.js", pagePath: page,
+                                                    readableRoot: docs, assetsRoot: nil), .denied)
+    }
+
+    // The bundled files the allowlist names actually ship in the app.
+    func testAllowlistedAssetsAreBundled() throws {
+        let root = try XCTUnwrap(PreviewSchemeHandler.bundledAssetsRoot)
+        for name in PreviewSchemeHandler.assetAllowlist {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(name).path), name)
+        }
+        let fonts = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("katex/fonts").path)
+        XCTAssertFalse(fonts.isEmpty)
+        for font in fonts { XCTAssertTrue(PreviewSchemeHandler.isAllowedAsset("katex/fonts/" + font), font) }
+    }
 }

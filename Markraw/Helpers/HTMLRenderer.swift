@@ -34,6 +34,10 @@ let bundledHighlight: String = {
 /// highlight.js + GitHub CSS. Pure (no UIKit/WebKit) so it can be reused by the
 /// live `WKWebView` preview and the off-screen PDF export path alike.
 enum HTMLRenderer {
+    /// Origin of `PreviewSchemeHandler`'s assets host (bundled Mermaid/KaTeX),
+    /// the only non-inline script/style source the page CSP allows.
+    static let assetsOrigin = "markraw-preview://assets"
+
     /// - Parameter standalone: when true, produce HTML meant to be opened
     ///   directly in a web browser (the "Export as HTML" output): pin the theme
     ///   so it does not flip with the viewer's OS appearance, and let links work
@@ -121,7 +125,7 @@ enum HTMLRenderer {
         <html data-color-mode="\(c.colorMode)" data-\(c.colorMode)-theme="\(c.colorMode)">
         <head>
             <meta charset="utf-8">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src markraw-preview: file: data: https:; font-src markraw-preview: file: data: https:; connect-src 'none'; base-uri 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' \(HTMLRenderer.assetsOrigin); style-src 'unsafe-inline' \(HTMLRenderer.assetsOrigin); img-src markraw-preview: file: data: https:; font-src markraw-preview: file: data: https:; connect-src 'none'; base-uri 'none'">
             <style>\(bundledCSS)</style>
         \(themeLock)
             <style>
