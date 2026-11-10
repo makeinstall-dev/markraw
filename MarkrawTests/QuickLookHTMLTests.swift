@@ -63,6 +63,22 @@ final class QuickLookHTMLTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(result?[2] as? Int, 0)
     }
 
+    func testRendersGitHubAlerts() async throws {
+        let wv = try await render("> [!WARNING]\n> Careful.\n\n> [!FOO]\n> plain\n")
+        let result = try await wv.evaluateJavaScript("""
+            [document.querySelectorAll('.markdown-alert').length,
+             document.querySelector('.markdown-alert-warning .markdown-alert-title').textContent,
+             document.querySelectorAll('.markdown-alert-warning svg.octicon-alert').length,
+             document.querySelectorAll('blockquote').length,
+             document.getElementById('content').textContent.includes('[!WARNING]')]
+            """) as? [Any]
+        XCTAssertEqual(result?[0] as? Int, 1)
+        XCTAssertEqual(result?[1] as? String, "Warning")
+        XCTAssertEqual(result?[2] as? Int, 1)
+        XCTAssertEqual(result?[3] as? Int, 1, "the unknown type stays a blockquote")
+        XCTAssertEqual(result?[4] as? Bool, false)
+    }
+
     func testStaysOffline() {
         let html = QuickLookHTML.page(markdown: "x")
         XCTAssertTrue(html.contains("img-src file: data:;"))

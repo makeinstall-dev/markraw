@@ -95,6 +95,29 @@ enum HTMLRenderer {
             </style>
         """ : ""
 
+        // GitHub alert colors (`> [!NOTE]` …). github-markdown.css takes them
+        // from `prefers-color-scheme`, which follows the app/OS appearance,
+        // not the markdown theme (a dark markdown theme in a light app, or an
+        // export opened in a browser). Pin them to the theme, scoped to the
+        // alerts so nothing else picks them up.
+        let alertColors = c.isDark ? """
+            .markdown-body .markdown-alert {
+                --fgColor-accent: #4493f8; --borderColor-accent-emphasis: #1f6feb;
+                --fgColor-success: #3fb950; --borderColor-success-emphasis: #238636;
+                --fgColor-done: #ab7df8; --borderColor-done-emphasis: #8957e5;
+                --fgColor-attention: #d29922; --borderColor-attention-emphasis: #9e6a03;
+                --fgColor-danger: #f85149; --borderColor-danger-emphasis: #da3633;
+            }
+        """ : """
+            .markdown-body .markdown-alert {
+                --fgColor-accent: #0969da; --borderColor-accent-emphasis: #0969da;
+                --fgColor-success: #1a7f37; --borderColor-success-emphasis: #1a7f37;
+                --fgColor-done: #8250df; --borderColor-done-emphasis: #8250df;
+                --fgColor-attention: #9a6700; --borderColor-attention-emphasis: #9a6700;
+                --fgColor-danger: #d1242f; --borderColor-danger-emphasis: #cf222e;
+            }
+        """
+
         // The WKWebView paths intercept link clicks and route them through a
         // message handler; in a standalone browser file we want links to behave
         // natively, so that script is omitted there.
@@ -193,6 +216,7 @@ enum HTMLRenderer {
                     margin: 0;
                     padding: 8px;
                 }
+        \(alertColors)
                 .front-matter-tag {
                     display: inline-block;
                     margin: 1px 0;
