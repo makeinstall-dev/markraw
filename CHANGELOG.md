@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.0] - 2026-11-10
+
+### Features
+
+- **workspace:** reopen the last session's windows and documents at launch
+- **webview:** render github alert blockquotes
+- **quicklook:** render mermaid diagrams and math
+- **webview:** render mermaid diagrams and math
+- **webview:** serve bundled libraries from the assets host
+
+### Bug Fixes
+
+- **app:** stop the unsaved-changes quit alert from crashing
+- **webview:** keep the preview scroll position on live re-render
+- **webview:** refresh in-file search after a live re-render
+- **app:** set the bundle identifier and migrate preferences
+
+### Internal improvements
+
+- note positional arguments for plural strings with extra args
+- keep the suite off the real preferences domain
+- document session restore
+- note live search refresh and scroll keeping in split mode
+- note the preferences domain and its migration
+- keep AppStateBehaviorTests off the real preferences
+- **webview:** cover alert link-definition fallback and raw html bodies
+- document github alerts
+- sync agent notes with mermaid/math review fixes and the 13.3 minimum
+- **make:** add run-bg and hooks to .PHONY
+- require macOS 13.3 for the bundled mermaid
+- document mermaid and math rendering
+- **make:** vendor mermaid and katex
+
+
 ## [1.9.1] - 2026-11-04
 
 ### Bug Fixes
