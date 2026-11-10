@@ -310,6 +310,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         !flag
     }
 
+    /// Body of the quit-with-unsaved-changes alert. Plural-varied in the
+    /// String Catalog on the file count (%lld); %@ is the comma-separated list
+    /// of file names (user data — never translated). The catalog value must
+    /// reference the names positionally (`%#@arg1@: %2$@`): the plural
+    /// substitution consumes argument 1, so a bare `%@` would read the count
+    /// as an object and crash. `bundle` lets tests check every localization.
+    static func unsavedChangesMessage(count: Int, fileNames: String, bundle: Bundle = .main) -> String {
+        String(
+            localized: "\(count) files have unsaved changes: \(fileNames)",
+            bundle: bundle,
+            comment: "Alert body when quitting with unsaved files. Vary by plural on the count."
+        )
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Aggregate unsaved tabs across every open window.
         let unsavedTabs = WindowManager.shared.states.flatMap { state in
@@ -325,12 +339,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let alert = NSAlert()
         alert.messageText = String(localized: "Unsaved Changes", comment: "Title of the alert shown when quitting with unsaved files")
-        // Plural-varied in the String Catalog on the file count (%lld); %@ is the
-        // comma-separated list of file names (user data — never translated).
-        alert.informativeText = String(
-            localized: "\(count) files have unsaved changes: \(fileNames)",
-            comment: "Alert body when quitting with unsaved files. Vary by plural on the count."
-        )
+        alert.informativeText = Self.unsavedChangesMessage(count: count, fileNames: fileNames)
         alert.addButton(withTitle: String(localized: "Save All and Quit", comment: "Alert button: save every unsaved file, then quit"))
         alert.addButton(withTitle: String(localized: "Discard and Quit", comment: "Alert button: quit without saving changes"))
         alert.addButton(withTitle: String(localized: "Cancel", comment: "Alert button: cancel quitting"))
