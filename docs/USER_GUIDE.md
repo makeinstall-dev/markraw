@@ -83,6 +83,8 @@ Files open in tabs, similar to a code editor or web browser:
 
 Open a new window with `Cmd + Shift + N` or **File > New Window**. Each window is an **independent workspace** — its own open folders, tabs, selection, and view mode — so you can keep separate projects side by side. Menu commands act on whichever window is focused. (Favorites are shared across all windows.)
 
+When you quit and relaunch Markraw, it reopens every window that was open, each with its folders, standalone files, tabs, active tab, view mode, and sidebar state. Folders and files that no longer exist are skipped. Window sizes and positions (windows reopen at the default size), scroll positions, searches, and unsaved changes aren't kept — Markraw asks about unsaved changes when you quit, as before. If you launch Markraw by opening a file (double-click in Finder, `open -a Markraw`, or `markraw file.md`), the previous windows reopen first and the file opens in the front one. To start with an empty window every time instead, turn off **Reopen windows and documents at launch** in Settings → General.
+
 ### Command Palette
 
 Press `Cmd + P` to open the command palette — a quick file search overlay that lets you jump to any file across all open folders:
@@ -325,6 +327,7 @@ Font sizes can also be changed on the fly with `Cmd + +` / `Cmd + =` (increase),
 | Setting | Options | Description |
 |---|---|---|
 | **Language** | System Default + 15 languages | The app interface language. Defaults to your macOS system language; pick a specific language to override it. Changing it prompts a restart to take effect. |
+| **Reopen windows and documents at launch** | On / Off (default On) | Reopens the windows, folders, and tabs that were open when you quit. Off: every launch starts with one empty window. |
 | **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
 | **Command Line Tool** | Install / Uninstall | Shows whether `markraw` is installed and lets you install or remove it |
 
