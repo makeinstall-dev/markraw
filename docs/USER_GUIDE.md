@@ -13,6 +13,7 @@ Everything you need to install, use, and build Markraw.
   - [Command Palette](#command-palette)
   - [Editing Files](#editing-files)
   - [Diagrams and Math](#diagrams-and-math)
+  - [Alerts](#alerts)
   - [Saving Files](#saving-files)
   - [Exporting to PDF and HTML](#exporting-to-pdf-and-html)
   - [Searching Within a File](#searching-within-a-file)
@@ -127,6 +128,29 @@ A diagram with a syntax error shows an inline error box with Mermaid's message. 
 | a ` ```math ` fenced block | a display equation |
 
 So that prices stay text, inline `$…$` follows GitHub's rules: the opening `$` can't be followed by a space, and the closing `$` can't be preceded by a space or followed by a digit. `costs $5 and $10` renders as plain text, and `\$` is always a literal dollar sign. In-file search finds words inside formulas once and skips text inside diagrams.
+
+### Alerts
+
+GitHub's alert blockquotes render as colored callouts with an icon and a title — in the preview, split mode, PDF and HTML export, and QuickLook:
+
+```markdown
+> [!NOTE]
+> Useful information that users should know, even when skimming.
+
+> [!TIP]
+> Helpful advice for doing things better or more easily.
+
+> [!IMPORTANT]
+> Key information users need to know to achieve their goal.
+
+> [!WARNING]
+> Urgent info that needs immediate user attention to avoid problems.
+
+> [!CAUTION]
+> Advises about risks or negative outcomes of certain actions.
+```
+
+The rules match GitHub's: the marker must be alone on the first line of the blockquote, its type is case-insensitive (`[!note]` works), and the alert needs some content after it. An unknown type, text after the marker on the same line, or an alert nested inside another blockquote or a list stays a plain blockquote. Titles are shown in English ("Note", "Tip", …), as on GitHub, and the colors follow the light/dark Markdown theme.
 
 ### Saving Files
 
