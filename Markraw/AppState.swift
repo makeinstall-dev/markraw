@@ -357,6 +357,71 @@ class AppState: ObservableObject {
         selectFile(url)
     }
 
+    // MARK: - Session snapshot / restore
+
+    /// Set by `WindowManager` on this window's first registration (a state
+    /// can re-register when its view reappears; it restores only once).
+    var hasRegisteredWindow = false
+    /// The window showing this state, once known (set by `WindowRootView`).
+    weak var hostWindow: NSWindow?
+    /// Set when `WindowManager` finds this restore window surplus; the window
+    /// closes as soon as it's attached.
+    var closeWindowRequested = false
+
+    /// This window's part of the saved session.
+    func sessionSnapshot() -> WindowSnapshot {
+        WindowSnapshot(
+            folders: openFolders.map { $0.url.sessionPath },
+            standaloneFiles: workspace.standaloneFiles.map { $0.url.sessionPath },
+            tabs: tabs.map { $0.fileURL.sessionPath },
+            activeTab: activeTab?.fileURL.sessionPath,
+            viewMode: viewMode.rawValue,
+            sidebarPanel: activeSidebarPanel.rawValue,
+            sidebarVisible: isSidebarVisible)
+    }
+
+    /// Rebuild this window from a saved snapshot. Folders, files and tabs that
+    /// no longer exist are skipped silently (the count is returned). Unlike
+    /// `openFolder`, no initial file is picked: the saved tabs and active tab
+    /// are restored instead.
+    @discardableResult
+    func restore(from snapshot: WindowSnapshot) -> Int {
+        var skipped = 0
+        for path in snapshot.folders {
+            let url = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
+            guard fs.fileExists(url) else { skipped += 1; continue }
+            workspace.addFolder(url)
+        }
+        for path in snapshot.standaloneFiles {
+            let url = URL(fileURLWithPath: path).standardizedFileURL
+            guard fs.fileExists(url) else { skipped += 1; continue }
+            workspace.addStandaloneFile(url)
+        }
+        // Reuse the sidebar's own URL for files inside the restored folders:
+        // a URL rebuilt from the path can differ in form (/var vs
+        // /private/var, base URL), and selection matching compares URLs.
+        var scanned: [String: URL] = [:]
+        for folder in openFolders {
+            for file in folder.files { scanned[file.url.sessionPath] = file.url }
+        }
+        var active: URL?
+        for path in snapshot.tabs {
+            let url = scanned[path] ?? URL(fileURLWithPath: path).standardizedFileURL
+            guard fs.fileExists(url) else { skipped += 1; continue }
+            openInTab(url)
+            if path == snapshot.activeTab { active = url }
+        }
+        // openInTab leaves the last tab active; restore the saved one (or
+        // keep the last when the saved active tab is gone).
+        if let active { openInTab(active) }
+
+        viewMode = tabs.isEmpty ? .preview : (ViewMode(rawValue: snapshot.viewMode) ?? .preview)
+        activeSidebarPanel = SidebarPanel(rawValue: snapshot.sidebarPanel) ?? .explorer
+        isSidebarVisible = snapshot.sidebarVisible
+        updateFileWatchers()
+        return skipped
+    }
+
     // MARK: - Selection & Navigation
 
     func selectFile(_ url: URL) {

@@ -10002,6 +10002,95 @@
         }
       }
     },
+    "Markraw reopens the windows, folders, and tabs that were open when you quit. Items that no longer exist are skipped." : {
+      "comment" : "Settings → General: caption under the reopen-at-launch toggle",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw öffnet die Fenster, Ordner und Tabs wieder, die beim Beenden geöffnet waren. Nicht mehr vorhandene Objekte werden übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw vuelve a abrir las ventanas, carpetas y pestañas que estaban abiertas al salir. Los elementos que ya no existen se omiten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw rouvre les fenêtres, dossiers et onglets qui étaient ouverts lorsque vous avez quitté l’app. Les éléments qui n’existent plus sont ignorés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw riapre le finestre, le cartelle e le schede aperte quando hai chiuso l’app. Gli elementi che non esistono più vengono ignorati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了時に開いていたウインドウ、フォルダ、タブをMarkrawが再度開きます。存在しなくなった項目はスキップされます。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw gjenåpner vinduene, mappene og fanene som var åpne da du avsluttet. Objekter som ikke lenger finnes, hoppes over."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw ponownie otwiera okna, foldery i karty, które były otwarte w chwili zakończenia. Elementy, które już nie istnieją, są pomijane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Markraw reabre as janelas, pastas e abas que estavam abertas quando você encerrou o app. Itens que não existem mais são ignorados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Markraw reabre as janelas, pastas e separadores que estavam abertos quando saiu da app. Os itens que já não existem são ignorados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw снова открывает окна, папки и вкладки, которые были открыты при выходе. Объекты, которых больше нет, пропускаются."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw öppnar igen de fönster, mappar och flikar som var öppna när du avslutade. Objekt som inte längre finns hoppas över."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw знову відкриває вікна, теки та вкладки, які були відкриті під час виходу. Елементи, яких більше немає, пропускаються."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw 会重新打开退出时处于打开状态的窗口、文件夹和标签页。已不存在的项目会被跳过。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markraw 會重新打開結束時開啟的視窗、檔案夾和標籤頁。已不存在的項目會被略過。"
+          }
+        }
+      }
+    },
     "Match selected theme" : {
       "comment" : "PDF export theme option: use whatever Markdown theme is currently active",
       "localizations" : {
@@ -14076,6 +14165,95 @@
         }
       }
     },
+    "Reopen windows and documents at launch" : {
+      "comment" : "Settings → General: toggle that restores the last session's windows, folders and tabs when the app launches",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster und Dokumente beim Start wieder öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a abrir ventanas y documentos al iniciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrir les fenêtres et les documents au lancement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri finestre e documenti all’avvio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動時にウインドウと書類を再度開く"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne vinduer og dokumenter på nytt ved oppstart"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj ponownie okna i dokumenty po uruchomieniu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir janelas e documentos ao abrir o app"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir janelas e documentos ao iniciar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстанавливать окна и документы при запуске"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna fönster och dokument igen vid start"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновлювати вікна та документи під час запуску"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动时重新打开窗口和文稿"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動時重新打開視窗和文件"
+          }
+        }
+      }
+    },
     "Reorder Folders" : {
       "comment" : "Title of the sheet where root folders can be drag-reordered",
       "localizations" : {
@@ -17166,6 +17344,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分割"
+          }
+        }
+      }
+    },
+    "Startup" : {
+      "comment" : "Settings → General: section header for what happens when the app launches",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動時"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppstart"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamianie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicialização"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranque"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppstart"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動"
           }
         }
       }

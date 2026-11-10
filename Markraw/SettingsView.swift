@@ -247,6 +247,8 @@ struct ContentTab: View {
 struct GeneralTab: View {
     @AppStorage("excludedFolders") private var excludedFolders: String = AppState.defaultExcludedFolders
     @AppStorage("appLanguageOverride") private var languageRaw: String = AppLanguage.system.rawValue
+    // Default must match SettingsStore.reopenWindowsAtLaunch.
+    @AppStorage(SettingsStore.reopenWindowsAtLaunchKey) private var reopenWindowsAtLaunch = true
     @State private var cliToggle = false
     @State private var showRestartAlert = false
 
@@ -280,6 +282,20 @@ struct GeneralTab: View {
                 .frame(maxWidth: 260, alignment: .leading)
 
                 Text("Markraw follows your system language by default. Changing this takes effect after you restart the app.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Divider()
+
+            // Startup
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Startup", systemImage: "macwindow.on.rectangle")
+                    .font(.headline)
+
+                Toggle("Reopen windows and documents at launch", isOn: $reopenWindowsAtLaunch)
+
+                Text("Markraw reopens the windows, folders, and tabs that were open when you quit. Items that no longer exist are skipped.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

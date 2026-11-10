@@ -22,6 +22,16 @@ struct MarkrawApp: App {
             MarkrawCommands()
         }
 
+        // Windows opened by session restore (same content). A separate group
+        // so each one registers as requested by the restore — see
+        // WindowManager.openWindow. Never the target of external events
+        // (file opens go to the "main" group, as before).
+        WindowGroup(id: "restore") {
+            WindowRootView(favoritesStore: favoritesStore, isRestoreWindow: true)
+        }
+        .windowStyle(.titleBar)
+        .handlesExternalEvents(matching: [])
+
         Settings {
             SettingsView()
         }
@@ -38,9 +48,12 @@ struct MarkrawApp: App {
 struct WindowRootView: View {
     @StateObject private var appState: AppState
     private let favoritesStore: FavoritesStore
+    @Environment(\.openWindow) private var openWindow
+    private let isRestoreWindow: Bool
 
-    init(favoritesStore: FavoritesStore) {
+    init(favoritesStore: FavoritesStore, isRestoreWindow: Bool = false) {
         self.favoritesStore = favoritesStore
+        self.isRestoreWindow = isRestoreWindow
         _appState = StateObject(wrappedValue: AppState(favorites: favoritesStore))
     }
 
@@ -49,9 +62,19 @@ struct WindowRootView: View {
             .environmentObject(appState)
             .environmentObject(favoritesStore)
             .focusedSceneObject(appState)
-            .background(WindowActivationObserver { WindowManager.shared.setActive(appState) })
+            .background(WindowActivationObserver(
+                onActivate: { WindowManager.shared.setActive(appState) },
+                onAttach: { window in
+                    // Markraw restores its own session; keep macOS's window
+                    // restoration from reopening the same windows again.
+                    if WindowManager.shared.restoresSession { window.isRestorable = false }
+                    appState.hostWindow = window
+                    if appState.closeWindowRequested { window.close() }
+                }))
             .onAppear {
-                WindowManager.shared.register(appState)
+                // Restoring the last session opens its other windows from here.
+                WindowManager.shared.openWindow = { openWindow(id: "restore") }
+                WindowManager.shared.register(appState, requested: isRestoreWindow)
                 appState.startWatching()
             }
             .onDisappear {
@@ -235,6 +258,17 @@ struct MarkrawCommands: Commands {
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var keyMonitor: Any?
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // With session restore on, Markraw reopens the last session's windows
+        // itself. Ignore any window state macOS saved (when "Close windows
+        // when quitting an application" is off, or from a version without
+        // this setting), so those windows aren't reopened twice. Registered,
+        // not persisted: with the setting off, launches behave as before.
+        if WindowManager.shared.restoresSession {
+            UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A file path passed directly on the command line (e.g. launching the
         // binary with an argument). `open -a` / double-clicks come through
@@ -281,7 +315,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let unsavedTabs = WindowManager.shared.states.flatMap { state in
             state.tabs.filter { $0.content != $0.contentOnDisk }
         }
-        guard !unsavedTabs.isEmpty else { return .terminateNow }
+        guard !unsavedTabs.isEmpty else {
+            WindowManager.shared.prepareForTermination()
+            return .terminateNow
+        }
 
         let count = unsavedTabs.count
         let fileNames = unsavedTabs.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
@@ -305,8 +342,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             for tab in unsavedTabs {
                 try? tab.content.write(to: tab.fileURL, atomically: true, encoding: .utf8)
             }
+            WindowManager.shared.prepareForTermination()
             return .terminateNow
         case .alertSecondButtonReturn:
+            // Unsaved edits aren't part of the session: their tabs reopen
+            // with the file as it is on disk.
+            WindowManager.shared.prepareForTermination()
             return .terminateNow
         default:
             return .terminateCancel

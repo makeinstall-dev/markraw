@@ -23,6 +23,7 @@ final class SettingsStore: ObservableObject {
         static let contentMaxWidth = "contentMaxWidth"
         static let imageMaxWidth = "imageMaxWidth"
         static let exportTheme = "exportTheme"
+        static let reopenWindowsAtLaunch = "reopenWindowsAtLaunch"
     }
 
     /// Defaults must match the `@AppStorage` defaults declared in the views so
@@ -31,6 +32,8 @@ final class SettingsStore: ObservableObject {
     static let defaultPreviewFontSize = 16.0
     static let defaultContentMaxWidth = 980.0
     static let defaultImageMaxWidth = 100.0
+    /// The key the General tab's toggle binds with `@AppStorage`.
+    nonisolated static let reopenWindowsAtLaunchKey = Key.reopenWindowsAtLaunch
 
     private let defaults: UserDefaults
 
@@ -102,6 +105,15 @@ final class SettingsStore: ObservableObject {
     /// Image max width percentage applied in the rendered HTML.
     var imageMaxWidth: Double {
         defaults.object(forKey: Key.imageMaxWidth) as? Double ?? Self.defaultImageMaxWidth
+    }
+
+    // MARK: - Session restore
+
+    /// Reopen the windows, folders and tabs of the last session at launch.
+    /// Absent → on.
+    var reopenWindowsAtLaunch: Bool {
+        get { defaults.object(forKey: Key.reopenWindowsAtLaunch) as? Bool ?? true }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Key.reopenWindowsAtLaunch) }
     }
 
     /// Theme used when exporting to PDF. Defaults to following the selected
