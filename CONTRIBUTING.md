@@ -4,7 +4,7 @@ Thanks for your interest in contributing! This guide will help you get set up an
 
 ## Prerequisites
 
-- **macOS 13.0+** (Ventura or later)
+- **macOS 13.3+** (Ventura 13.3 or later)
 - **Xcode 15+** (install from the Mac App Store)
 - **xcodegen** — install via Homebrew:
   ```bash

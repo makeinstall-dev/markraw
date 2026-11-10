@@ -2,7 +2,7 @@ name: Markraw
 options:
   bundleIdPrefix: com.carlosroberto
   deploymentTarget:
-    macOS: "13.0"
+    macOS: "13.3"
   xcodeVersion: "15.0"
   createIntermediateGroups: true
   developmentLanguage: en
@@ -47,7 +47,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Markraw/Markraw.entitlements
         CODE_SIGN_IDENTITY: "-"
         SWIFT_VERSION: "5.9"
-        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        MACOSX_DEPLOYMENT_TARGET: "13.3"
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -81,7 +81,7 @@ targets:
         INFOPLIST_FILE: QuickLookExtension/Info.plist
         CODE_SIGN_IDENTITY: "-"
         SWIFT_VERSION: "5.9"
-        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        MACOSX_DEPLOYMENT_TARGET: "13.3"
         GENERATE_INFOPLIST_FILE: false
         SKIP_INSTALL: true
         SWIFT_STRICT_CONCURRENCY: targeted
@@ -97,7 +97,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.tests
         SWIFT_VERSION: "5.9"
-        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        MACOSX_DEPLOYMENT_TARGET: "13.3"
         GENERATE_INFOPLIST_FILE: true
         SWIFT_STRICT_CONCURRENCY: targeted
 

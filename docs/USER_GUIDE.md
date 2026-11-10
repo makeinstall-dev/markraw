@@ -52,7 +52,7 @@ Everything you need to install, use, and build Markraw.
 3. Drag **Markraw.app** to your `/Applications` folder
 4. On first launch macOS blocks the unsigned app — see [Troubleshooting](#macos-blocks-the-app) to open it
 
-> **Requirements:** macOS 13.0 (Ventura) or later.
+> **Requirements:** macOS 13.3 (Ventura) or later.
 
 ---
 
@@ -436,7 +436,7 @@ The search shortcuts — `Cmd + F` (Search in file), `Cmd + Shift + F` (Search i
 
 ### Prerequisites
 
-- **macOS 13.0+** (Ventura or later)
+- **macOS 13.3+** (Ventura 13.3 or later)
 - **Xcode 15+** — install from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
 - **xcodegen** — install via Homebrew:
   ```bash

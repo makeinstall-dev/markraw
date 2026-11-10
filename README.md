@@ -26,7 +26,7 @@ _See the [User Guide](docs/USER_GUIDE.md) for the full feature tour._
 
 ## Requirements
 
-- macOS 13.0 (Ventura) or later
+- macOS 13.3 (Ventura) or later
 - Apple Silicon or Intel Mac (Universal build)
 
 ## Download
