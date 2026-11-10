@@ -8,6 +8,11 @@ struct MarkrawApp: App {
     // Shared across all windows so favorites stay in sync everywhere.
     @StateObject private var favoritesStore = FavoritesStore()
 
+    init() {
+        // Before any store/@AppStorage reads preferences.
+        PreferencesMigration.runAtLaunch()
+    }
+
     var body: some Scene {
         WindowGroup(id: "main") {
             WindowRootView(favoritesStore: favoritesStore)
