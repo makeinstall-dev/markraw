@@ -9,6 +9,7 @@ _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, setting
 ## Features
 
 - **GitHub-flavored Markdown** — tables, task lists, strikethrough, autolinks, and syntax-highlighted code (190+ languages via highlight.js)
+- **Diagrams & math** — Mermaid diagrams (` ```mermaid `) and LaTeX math (`$…$`, `$$…$$`, ` ```math `) render like on GitHub, in the preview, exports, and QuickLook — fully offline
 - **20+ built-in themes** — GitHub (Light/Dark/Dimmed), Solarized, Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, and more, with a macOS dark-mode match; the app theme is independent from the Markdown theme
 - **Tabs & multiple windows** — open many files in tabs and several independent workspace windows at once, each with its own content, scroll position, and navigation history
 - **Edit modes** — preview, edit, or side-by-side split with live preview and inline syntax highlighting (Cmd+E to cycle)
@@ -58,8 +59,9 @@ Markraw includes an optional `markraw` command line tool (`markraw README.md`, `
 - **NSTextView** — Markdown editing with syntax highlighting
 - **marked.js** — GitHub-flavored Markdown to HTML conversion
 - **highlight.js** — syntax highlighting for code blocks
+- **Mermaid** and **KaTeX** — diagrams and math, bundled and loaded only by documents that use them
 - **xcodegen** — Xcode project generation from `project.yml`
-- **XCTest** — 300+ unit tests
+- **XCTest** — 370+ unit tests
 
 The codebase architecture is documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -71,4 +73,4 @@ Copyright (C) 2026 Carlos Roberto Gomes Junior
 
 You may use, study, share, and modify it under the terms of the GPLv3. If you distribute a modified version, you must also release it under the GPLv3 with the corresponding source code. Markraw comes with no warranty, to the extent permitted by law. See [LICENSE](LICENSE) for the full text.
 
-Bundled third-party components — [marked](https://github.com/markedjs/marked) and [highlight.js](https://github.com/highlightjs/highlight.js) — are MIT licensed and remain under their own terms.
+Bundled third-party components — [marked](https://github.com/markedjs/marked), [highlight.js](https://github.com/highlightjs/highlight.js), [Mermaid](https://github.com/mermaid-js/mermaid), and [KaTeX](https://github.com/KaTeX/KaTeX) — are MIT licensed and remain under their own terms.

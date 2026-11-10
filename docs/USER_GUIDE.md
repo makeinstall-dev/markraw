@@ -12,6 +12,7 @@ Everything you need to install, use, and build Markraw.
   - [Multiple Windows](#multiple-windows)
   - [Command Palette](#command-palette)
   - [Editing Files](#editing-files)
+  - [Diagrams and Math](#diagrams-and-math)
   - [Saving Files](#saving-files)
   - [Exporting to PDF and HTML](#exporting-to-pdf-and-html)
   - [Searching Within a File](#searching-within-a-file)
@@ -100,6 +101,33 @@ Press `Cmd + E` to cycle through view modes:
 
 The editor uses a monospaced font with regex-based syntax highlighting for headings, bold, italic, code, links, lists, and blockquotes. The preview updates live as you type in split mode.
 
+### Diagrams and Math
+
+Markraw renders [Mermaid](https://mermaid.js.org) diagrams and LaTeX math with the same syntax as GitHub — in the preview, split mode, PDF and HTML export, and QuickLook. Everything is bundled, so it works offline.
+
+**Diagrams** — a fenced code block with the `mermaid` language:
+
+````markdown
+```mermaid
+graph TD
+  A[Start] --> B{Works?}
+  B -->|Yes| C[Ship it]
+```
+````
+
+A diagram with a syntax error shows an inline error box with Mermaid's message. Diagrams follow the light/dark Markdown theme.
+
+**Math** (rendered with [KaTeX](https://katex.org)):
+
+| Syntax | Renders as |
+|---|---|
+| `$E = mc^2$` | inline math |
+| `` $`a $ b`$ `` | inline math whose TeX contains a `$` |
+| `$$` on its own lines around TeX | a display (centered) equation |
+| a ` ```math ` fenced block | a display equation |
+
+So that prices stay text, inline `$…$` follows GitHub's rules: the opening `$` can't be followed by a space, and the closing `$` can't be preceded by a space or followed by a digit. `costs $5 and $10` renders as plain text, and `\$` is always a literal dollar sign. In-file search finds words inside formulas once and skips text inside diagrams.
+
 ### Saving Files
 
 - Press `Cmd + S` to save the current file
@@ -111,7 +139,7 @@ The editor uses a monospaced font with regex-based syntax highlighting for headi
 Export the current file from the **File** menu:
 
 - **Export as PDF...** (`Cmd + Option + P`) — renders a clean, paginated PDF, independent of scroll position and in-file search highlights
-- **Export as HTML...** — writes a self-contained HTML file with local images embedded as data URIs, so it opens correctly anywhere and prints well from a browser
+- **Export as HTML...** — writes a self-contained HTML file with local images embedded as data URIs, so it opens correctly anywhere and prints well from a browser. If the document has diagrams or math, the Mermaid/KaTeX code (and KaTeX's fonts) is embedded too, which adds roughly 3 MB for diagrams and 0.6 MB for math.
 
 Both use the **Export Theme** setting (Settings > Appearance), which either follows your active Markdown theme or pins a specific one.
 

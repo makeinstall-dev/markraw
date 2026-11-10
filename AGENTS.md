@@ -59,6 +59,8 @@ The Xcode project is generated from `project.yml` using [xcodegen](https://githu
 
 **Rendering pipeline:** User opens `.md` file → `AppState` opens a `TabState` (via `TabStore`) → `TabState` reads file content (through `FileSystemClient`) → `MarkdownWebView` builds an HTML page using `marked.js` (GFM parser) + `highlight.js` (syntax highlighting) + GitHub CSS → served to `WKWebView` from memory by `PreviewSchemeHandler` (custom `markraw-preview:` scheme — nothing is written to disk). All rendering happens in JavaScript inside the WebView.
 
+**Diagrams & math:** `Resources/markraw-render.js` (shared by the app page, which inlines it, and QuickLook, which loads it with `<script src>`) adds GitHub's syntax to marked — `$…$`/`` $`…`$ `` inline math, `$$…$$` and ` ```math ` display math, ` ```mermaid ` diagrams — as placeholders (`.math`, `pre.mermaid`); after each render `MarkrawRender.render(root)` lazily loads **KaTeX 0.16 / Mermaid 11** (vendored in `Resources/vendor/`, pinned + sha256-checked by `make vendor` → `scripts/vendor-libs.sh`; MIT, see `vendor/LICENSES`) **only if the document has math/diagrams**, from `markraw-preview://assets/…` (app) or the bundle's `vendor/` (QuickLook). ~3.5 MB of libraries are never inlined into ordinary pages. Inline-`$` rules: opening `$` not followed by whitespace, closing `$` not preceded by whitespace nor followed by a digit, `\$` literal (so `costs $5 and $10` stays text); a `$$` block can't span a blank line, and `TOCItem.mathBlockEnd` mirrors that rule so headings inside math don't enter the TOC. Rendered Mermaid SVGs are cached by source and swapped in synchronously (split-mode typing re-renders only changed diagrams; a diagram being edited keeps its previous drawing, dimmed, until the new one is ready). Mermaid runs with `securityLevel: 'strict'`, theme fixed per page load (`dark`/`default`; theme changes reload the page). When a render (incl. KaTeX fonts, which are `font-display:block`) finishes it sets `body[data-render-state="done"]`: `LiveWebViewPDFRenderer` polls that (50ms, 5s timeout) instead of a fixed delay, and the coordinator's in-file search / scroll-to-text `await renderDone()` via `callAsyncJavaScript`. Search skips `.katex-mathml` (KaTeX's hidden duplicate), diagram SVGs and unrendered placeholders, so preview and editor counts agree for words in formulas. HTML export inlines only what a document uses (`StandaloneLibraries`: Swift-side detection that's a superset of the JS rules, KaTeX fonts → `data:` URIs, `</script` escaped) — a document with neither gets no library code. JS here must avoid regex lookbehind (macOS 13.0 WebKit lacks it).
+
 **Edit pipeline:** User toggles edit mode (Cmd+E) → `MarkdownEditorView` (`NSViewRepresentable` wrapping `NSTextView`) displays raw markdown → applies regex-based syntax highlighting inline (no separate highlighter class) → edits update `AppState.selectedContent` (debounced 300ms) → preview updates live in split mode. Cmd+S saves to disk.
 
 ### Directory Structure
@@ -80,12 +82,14 @@ Markraw/
 │   ├── FileWatcherService.swift     # FSEvents wrapper with debounced onChange (deinit-safe), extracted from AppState
 │   ├── FileSearchService.swift      # Async file content search across all open folders (cancellable Task)
 │   ├── PDFRenderer.swift            # PDF export seam: protocol + LiveWebViewPDFRenderer (off-screen WKWebView.createPDF)
-│   ├── PreviewSchemeHandler.swift   # WKURLSchemeHandler for `markraw-preview:` — serves the page from memory + local images confined to the doc's folder (no temp files)
+│   ├── PreviewSchemeHandler.swift   # WKURLSchemeHandler for `markraw-preview:` — `local` host: page from memory + local images confined to the readable root (no temp files); `assets` host: allowlisted bundled Mermaid/KaTeX files only
 │   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
 ├── Helpers/
 │   ├── HTMLRenderer.swift           # Builds the rendered-markdown HTML page (marked.js + highlight.js + GitHub CSS); shared by MarkdownWebView, PDF export, and HTML export (standalone mode)
 │   ├── JSEscape.swift               # Escapes strings interpolated into JS (template-literal + single-quoted variants); shared with QuickLookExtension
 │   ├── FrontMatter.swift            # Splits YAML front matter off a document and renders it as a metadata table (small YAML subset); shared with QuickLookExtension
+│   ├── QuickLookHTML.swift          # The QuickLook preview page (compiled into the extension and the app, so tests can render it)
+│   ├── StandaloneLibraries.swift    # HTML export: detects math/diagrams and inlines KaTeX (fonts as data: URIs) / Mermaid only when used
 │   ├── ImageInliner.swift           # Rewrites local markdown/HTML images to base64 data: URIs so exported HTML is self-contained
 │   ├── FileSystemClient.swift       # File IO seam: protocol + LiveFileSystem + InMemoryFileSystem (test fake); read/readData/write/writeData
 │   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)
@@ -130,9 +134,15 @@ Markraw/
     ├── github-markdown.css
     ├── github-highlight.css / github-highlight-dark.css
     ├── highlight.min.js
-    └── marked.min.js
+    ├── marked.min.js
+    ├── markraw-render.js            # Math/mermaid marked extension + lazy loader + rendering (shared with QuickLook)
+    └── vendor/                      # Folder reference (keeps katex/fonts/ layout); `make vendor` regenerates it — never edit by hand
+        ├── mermaid.min.js           # Mermaid 11 (MIT)
+        ├── katex/                   # katex.min.js + katex.min.css + fonts/*.woff2 (KaTeX 0.16, MIT)
+        ├── VERSIONS                 # Pinned versions + tarball sha256
+        └── LICENSES
 
-MarkrawTests/                        # 321 tests (count drifts — `make test` is the source of truth)
+MarkrawTests/                        # 370+ tests (count drifts — `make test` is the source of truth)
 ├── AppStateBehaviorTests.swift      # Characterization tests for AppState (open/tabs/navigation/save)
 ├── AppStateDeleteTests.swift        # AppState sidebar delete flow (file/folder, via fake DialogService)
 ├── AppStateRenameTests.swift        # AppState sidebar rename flow (file/folder, unsaved-edit guard, favorites reparent)
@@ -140,7 +150,10 @@ MarkrawTests/                        # 321 tests (count drifts — `make test` i
 ├── AppStatePDFExportTests.swift     # PDF + HTML export orchestration via fake PDFRenderer + DialogService
 ├── ImageInlinerTests.swift          # Local images → base64 data: URIs (remote/data/missing left as-is)
 ├── PreviewSchemeHandlerTests.swift  # Scheme access rules (page / inside-folder / `..` / prefix-sibling / symlink escape) + URL mapping
-├── PreviewSchemeRenderTests.swift   # Real WKWebView + PDF export through the scheme: inside image loads, outside blocked, no files written
+├── PreviewSchemeRenderTests.swift   # Real WKWebView + PDF export through the scheme: inside image loads, outside blocked, no files written; PDF waits for render-state "done"
+├── MermaidMathRenderTests.swift     # Real WKWebView: mermaid SVG/error box/cache, KaTeX + fonts, GitHub `$` rules table, search counts, CSP blocks folder scripts, standalone export
+├── HTMLRendererTests.swift          # CSP (assets host, no unsafe-eval), standalone inlining only when used, script/style escaping
+├── QuickLookHTMLTests.swift         # QuickLook page against the embedded extension's resources (math + mermaid, plain files load nothing)
 ├── PanelDirectoryMemoryTests.swift  # Open/save panels remember their last directory independently
 ├── ExportThemeTests.swift        # ExportTheme resolution + SettingsStore persistence
 ├── CoordinatorGuardTests.swift      # Unsaved-changes guard routing
@@ -156,7 +169,7 @@ MarkrawTests/                        # 321 tests (count drifts — `make test` i
 └── FileTreeNodeTests.swift / FuzzyMatchTests.swift / FavoritesStoreTests.swift
 
 QuickLookExtension/
-├── PreviewViewController.swift      # Independent HTML generation (uses prefers-color-scheme media queries)
+├── PreviewViewController.swift      # Loads `QuickLookHTML.page` (prefers-color-scheme media queries) with the bundle's resources as base URL
 ├── Info.plist
 └── QuickLookExtension.entitlements
 ```
@@ -178,8 +191,8 @@ The main app is **deliberately unsandboxed** (`Markraw/Markraw.entitlements` set
 ### Three Targets in `project.yml`
 
 - `Markraw` — main app
-- `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Has its own `PreviewViewController.swift` with independent HTML generation (uses `prefers-color-scheme` media queries instead of explicit theme). QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
-- `MarkrawTests` — 321 unit tests (count drifts; `make test` is authoritative). The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/delete/rename/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
+- `QuickLookExtension` — Finder spacebar preview (shares `Markraw/Resources/` for CSS/JS). Its page (`Helpers/QuickLookHTML.swift`, compiled into both targets) is independent of `HTMLRenderer` (uses `prefers-color-scheme` media queries instead of explicit theme) but shares `markraw-render.js`; `Markraw/Resources` is a group except `vendor/`, which both targets include as a folder reference. QuickLook only uses this extension when Markraw is the handler for `.md`, so the main app declares `LSHandlerRank = Owner` for `net.daringfireball.markdown`; the extension's `QLSupportedContentTypes` lists only `net.daringfireball.markdown` (claiming `public.plain-text` makes macOS skip the extension and fall back to raw text).
+- `MarkrawTests` — 370+ unit tests (count drifts; `make test` is authoritative). The pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) plus the decomposed stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) and AppState behavior/dialog/delete/rename/guard/PDF+HTML-export coverage via in-memory and scripted fakes.
 
 ## Key Patterns
 
@@ -198,7 +211,7 @@ The main app is **deliberately unsandboxed** (`Markraw/Markraw.entitlements` set
   - `⌘F` — **Find in file**: focuses the in-file search field (`SearchInFileField`, placeholder `Search in file (⌘ F)`), enabled in all view modes (preview, edit, split). Drives `appState.focusInFileSearch`. The field highlights all matches in the active surface (the rendered `WKWebView` in preview/split, the `NSTextView` in edit/split), auto-scrolls to the first match, and shows a `x / N` counter. **Enter** jumps to the next match, **⇧+Enter** to the previous; chevron-up/down buttons in the field do the same. Navigation is dispatched via a `SearchNavigation` value (direction + monotonic token) held in `BrowserView` and forwarded down to `MarkdownWebView` (which calls the existing JS `nextMatch()`/`prevMatch()`) and `MarkdownEditorView` (whose coordinator stores `searchMatches: [NSRange]` + `activeMatchIndex` and applies active=orange / inactive=yellow background colors). Both surfaces report match count + active index back to `BrowserView` via an `onMatchUpdate` callback so the counter stays in sync. The editor re-runs highlighting only when the query or text changes (guarded by a `searchMatchesStale` flag) — not on every `updateNSView`, which would otherwise reset `activeMatchIndex` to 0 each time the counter updates.
   - `⌘⇧F` — **Find in all files**: shows the sidebar, switches `activeSidebarPanel = .search`, and sets `focusGlobalSearch` to focus `GlobalSearchView`'s field (placeholder `Search in all files (⌘ ⇧ F)`).
   - `⌘⌥F` — **Filter files in sidebar**: shows the sidebar, switches `activeSidebarPanel = .explorer`, and sets `focusFileSearch` to focus the sidebar filter field (placeholder `Filter files (⌘ ⌥ F)`). `SidebarView` honors the flag in both `.onAppear` (panel just mounted) and `.onChange`, deferring focus a runloop tick.
-- **Security (rendered HTML)** — both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a CSP `<meta http-equiv="Content-Security-Policy">` tag into the generated HTML (`connect-src 'none'`, `base-uri 'none'`, no remote scripts). The app allows `img-src https:` (not `http:`); the QuickLook extension is fully offline — `img-src file: data:` only (it keeps the `network.client` entitlement solely so `WKWebView` can launch), so spacebar previews can't leak the user's IP to tracking pixels. Every string interpolated into JavaScript (markdown content, file paths, search queries, anchor ids) goes through `Helpers/JSEscape.swift` — `templateLiteral(_:)` for `` `...` `` contexts in the generated page, `singleQuoted(_:)` for `evaluateJavaScript` string arguments; the file is compiled into both the app and the QuickLook extension. `CLIInstaller` shell-quotes every path passed into the privileged `do shell script` via `shellQuote()` (single-quote wrap, `'` → `'\''`).
+- **Security (rendered HTML)** — both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a CSP `<meta http-equiv="Content-Security-Policy">` tag into the generated HTML (`connect-src 'none'`, `base-uri 'none'`, no remote scripts). The app allows `img-src https:` (not `http:`); the QuickLook extension is fully offline — `img-src file: data:` only (it keeps the `network.client` entitlement solely so `WKWebView` can launch), so spacebar previews can't leak the user's IP to tracking pixels. Every string interpolated into JavaScript (markdown content, file paths, search queries, anchor ids) goes through `Helpers/JSEscape.swift` — `templateLiteral(_:)` for `` `...` `` contexts in the generated page, `singleQuoted(_:)` for `evaluateJavaScript` string arguments; the file is compiled into both the app and the QuickLook extension. The page CSP's `script-src`/`style-src` allow `'unsafe-inline'` plus **only** `markraw-preview://assets` — the scheme handler's assets host, which serves a fixed allowlist of bundled files (resolved in the pure, unit-tested `PreviewSchemeHandler.resolve(host:…)`; `..`/unknown names denied; CORS header so KaTeX fonts load). Never allow the `local` host (or `markraw-preview:` wholesale) in `script-src`: that would let a document run scripts from the user's folders. Mermaid 11 and KaTeX run without `'unsafe-eval'`; keep it that way (`HTMLRendererTests` asserts it). `CLIInstaller` shell-quotes every path passed into the privileged `do shell script` via `shellQuote()` (single-quote wrap, `'` → `'\''`).
 - **Edit mode** cycles preview → edit → split via `ViewMode.next`. `MarkdownEditorView` wraps `NSTextView` and applies regex-based syntax highlighting inline (no separate highlighter class). Text changes are debounced (300ms for binding, 200ms for highlighting). Unsaved state tracked by comparing `content` vs `contentOnDisk`.
 - **TOC** is cached in `TabState.tableOfContents` (rebuilt on file load, not computed on every render). In split mode, TOC updates live as you type. Scrolling uses `tabState.scrollToWebView(anchor:)` which calls `evaluateJavaScript` directly on the stored `WKWebView` reference.
 - **Settings** are centralized in `SettingsStore` (typed wrapper over `UserDefaults`, injectable for tests): `excludedFolders` (comma-separated string; the single source of truth for which folders to skip — no `.skipsHiddenFiles`), `sortOrder` (name asc/desc, date newest/oldest; applied in `SidebarView.sortedFiles()`), `showAllFiles`, and `editorFontSize`/`previewFontSize`. Settings-bound views still use `@AppStorage` on the same keys, so they stay in sync.
