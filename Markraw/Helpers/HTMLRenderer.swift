@@ -360,13 +360,18 @@ enum HTMLRenderer {
                 // (e.g. a clear) was issued; `requestedSearch` is set
                 // synchronously on arrival, and a superseded request returns
                 // null instead of re-marking stale matches.
+                //
+                // `refresh` re-marks the same query after a live re-render
+                // (split-mode typing): the active match keeps its index
+                // (clamped to the new count) and nothing scrolls, so the
+                // preview doesn't jump on every keystroke.
                 let requestedSearch = '';
-                async function requestSearch(q) {
+                async function requestSearch(q, refresh) {
                     requestedSearch = q;
                     await renderDone();
                     if (requestedSearch !== q) return null;
                     if (!q) { clearSearch(); return { count: 0, active: -1 }; }
-                    return searchInPage(q);
+                    return refresh ? searchInPage(q, Math.max(activeMatchIndex, 0)) : searchInPage(q);
                 }
                 async function requestSearchNavigation(direction) {
                     const q = requestedSearch;
@@ -412,7 +417,9 @@ enum HTMLRenderer {
                     return { folded, map };
                 }
 
-                function searchInPage(query) {
+                // `keepIndex` (a refresh): make that match active, clamped,
+                // without scrolling. Otherwise the first match, scrolled to.
+                function searchInPage(query, keepIndex) {
                     clearSearch();
                     if (!query) return { count: 0, active: -1 };
                     const foldedQuery = foldWithMap(query).folded;
@@ -456,9 +463,12 @@ enum HTMLRenderer {
 
                     searchMatches = Array.from(document.querySelectorAll('mark.search-hl'));
                     if (searchMatches.length > 0) {
-                        activeMatchIndex = 0;
-                        searchMatches[0].classList.add('active');
-                        searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        const refreshing = typeof keepIndex === 'number';
+                        activeMatchIndex = refreshing ? Math.min(keepIndex, searchMatches.length - 1) : 0;
+                        searchMatches[activeMatchIndex].classList.add('active');
+                        if (!refreshing) {
+                            searchMatches[activeMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
                     }
                     return { count: searchMatches.length, active: activeMatchIndex };
                 }

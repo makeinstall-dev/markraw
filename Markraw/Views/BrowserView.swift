@@ -230,6 +230,7 @@ struct BrowserView: View {
                 }
             ),
             searchQuery: searchInFileQuery,
+            documentURL: appState.selectedFileURL,
             searchNavigation: searchNavigation,
             onMatchUpdate: { count, active in
                 matchCount = count

@@ -105,10 +105,9 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.pendingSearch = searchQuery
             coordinator.pendingScroll = scrollToText ?? ""
         } else if contentChanged {
-            // Fast path: just update the markdown content via JavaScript
-            coordinator.currentMarkdown = markdown
-            webView.evaluateJavaScript(HTMLRenderer.renderCall(markdown: markdown, fileDir: fileDirPath)) { _, _ in }
-            coordinator.pendingSearch = searchQuery
+            // Fast path (same file, new content: typing, reload from disk).
+            coordinator.applyLiveEdit(markdown: markdown, fileDir: fileDirPath,
+                                      searchQuery: searchQuery, in: webView)
         } else if fontSize != coordinator.currentFontSize {
             // Live-update the base font size without reloading (preserves scroll).
             coordinator.currentFontSize = fontSize
@@ -264,6 +263,43 @@ struct MarkdownWebView: NSViewRepresentable {
             webView.callAsyncJavaScript("return await requestSearch(q);",
                                         arguments: ["q": query], in: nil, in: .page) { [weak self] result in
                 guard !query.isEmpty else { return }
+                self?.reportMatches(result)
+            }
+        }
+
+        /// The fast path: re-render `markdown` in place via JavaScript (no
+        /// navigation), then bring in-file search up to date. The re-render
+        /// drops the search marks and no navigation follows (so didFinish
+        /// won't re-run the search): re-mark now. Queued after the render
+        /// call, and requestSearch awaits the render, so the matches are
+        /// counted in the new DOM.
+        func applyLiveEdit(markdown: String, fileDir: String, searchQuery: String, in webView: WKWebView) {
+            currentMarkdown = markdown
+            webView.evaluateJavaScript(HTMLRenderer.renderCall(markdown: markdown, fileDir: fileDir)) { _, _ in }
+            switch Coordinator.searchAfterRerender(query: searchQuery, current: currentSearch) {
+            case .none: break
+            case .fresh: runSearch(searchQuery, in: webView)
+            case .refresh: refreshSearch(searchQuery, in: webView)
+            }
+        }
+
+        enum SearchAfterRerender: Equatable { case none, fresh, refresh }
+
+        /// What to do with in-file search after a live (fast-path) re-render:
+        /// a query that changed in the same update is a new search (first
+        /// match, scrolled to); an unchanged one is re-marked in place.
+        static func searchAfterRerender(query: String, current: String) -> SearchAfterRerender {
+            if query != current { return .fresh }
+            return query.isEmpty ? .none : .refresh
+        }
+
+        /// Re-mark the current query after a live re-render, keeping the
+        /// active match's index (clamped) and the scroll position.
+        func refreshSearch(_ query: String, in webView: WKWebView) {
+            guard !query.isEmpty else { return }
+            currentSearch = query
+            webView.callAsyncJavaScript("return await requestSearch(q, true);",
+                                        arguments: ["q": query], in: nil, in: .page) { [weak self] result in
                 self?.reportMatches(result)
             }
         }

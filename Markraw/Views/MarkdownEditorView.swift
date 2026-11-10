@@ -11,6 +11,9 @@ struct MarkdownEditorView: NSViewRepresentable {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("editorFontSize") private var editorFontSize: Double = 13
     var searchQuery: String = ""
+    /// The document being edited. The editor's NSTextView is reused across
+    /// tabs, so search keeps its active match only within one document.
+    var documentURL: URL? = nil
     var searchNavigation: SearchNavigation = .idle
     var onMatchUpdate: ((Int, Int) -> Void)? = nil
 
@@ -89,20 +92,11 @@ struct MarkdownEditorView: NSViewRepresentable {
             coordinator.applySyntaxHighlighting()
         }
 
-        // Re-run search highlighting only when the query or text changes —
-        // not on every updateNSView (which fires again when we report the new
-        // active index back to BrowserView). Re-highlighting would reset
-        // activeMatchIndex to 0, snapping back to the first match.
         let textChanged = !coordinator.isUpdatingFromTextView && textView.string != text
         if textChanged {
             applyText(to: textView, context: context)
         }
-        let needsRehighlight = searchQuery != coordinator.lastSearchQuery
-            || textChanged
-            || coordinator.searchMatchesStale
-        if needsRehighlight {
-            coordinator.applySearchHighlighting(query: searchQuery)
-        }
+        coordinator.updateSearch(query: searchQuery, document: documentURL, textChanged: textChanged)
 
         // Next/prev match requests from the toolbar field.
         if searchNavigation.token != coordinator.currentSearchNavToken
@@ -203,8 +197,32 @@ struct MarkdownEditorView: NSViewRepresentable {
         }
 
         private var searchMatches: [NSRange] = []
-        private var activeMatchIndex: Int = -1
+        private(set) var activeMatchIndex: Int = -1
         var lastSearchQuery: String = ""
+        /// The document the current matches belong to.
+        private(set) var lastSearchDocument: URL?
+
+        /// Whether re-highlighting keeps the active match (by index, clamped)
+        /// without scrolling: only for the same query in the same document —
+        /// typing, or a reload from disk (as the preview does). A new query or
+        /// another document (a tab switch reuses this text view) starts at the
+        /// first match and scrolls to it, like the preview's fresh search.
+        static func preservesActiveMatch(query: String, lastQuery: String,
+                                         document: URL?, lastDocument: URL?) -> Bool {
+            query == lastQuery && document == lastDocument
+        }
+
+        /// Re-run search highlighting only when the query, the document or the
+        /// text changed — not on every updateNSView (which fires again when we
+        /// report the new active index back to BrowserView).
+        func updateSearch(query: String, document: URL?, textChanged: Bool) {
+            let documentChanged = document != lastSearchDocument
+            guard query != lastSearchQuery || documentChanged || textChanged || searchMatchesStale else { return }
+            let preserve = Self.preservesActiveMatch(query: query, lastQuery: lastSearchQuery,
+                                                     document: document, lastDocument: lastSearchDocument)
+            lastSearchDocument = document
+            applySearchHighlighting(query: query, preserveActive: preserve)
+        }
         var currentSearchNavToken: Int = 0
 
         private var inactiveHighlightColor: NSColor {
@@ -214,7 +232,10 @@ struct MarkdownEditorView: NSViewRepresentable {
             NSColor.systemOrange.withAlphaComponent(0.75)
         }
 
-        func applySearchHighlighting(query: String) {
+        /// - Parameter preserveActive: re-highlighting the same query after a
+        ///   text change: keep the active match's index (clamped to the new
+        ///   count) and don't scroll. Otherwise activate and reveal the first.
+        func applySearchHighlighting(query: String, preserveActive: Bool = false) {
             guard let textView, let layoutManager = textView.layoutManager else { return }
 
             let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
@@ -248,14 +269,23 @@ struct MarkdownEditorView: NSViewRepresentable {
             }
 
             searchMatches = matches
-            activeMatchIndex = matches.isEmpty ? -1 : 0
+            activeMatchIndex = Self.activeIndex(previous: activeMatchIndex, count: matches.count,
+                                                preserve: preserveActive)
 
-            if let first = matches.first {
-                layoutManager.addTemporaryAttribute(.backgroundColor, value: activeHighlightColor, forCharacterRange: first)
-                textView.scrollRangeToVisible(first)
+            if activeMatchIndex >= 0 {
+                let active = matches[activeMatchIndex]
+                layoutManager.addTemporaryAttribute(.backgroundColor, value: activeHighlightColor, forCharacterRange: active)
+                if !preserveActive { textView.scrollRangeToVisible(active) }
             }
             reportMatchUpdate()
             searchMatchesStale = false
+        }
+
+        /// The active match after re-highlighting `count` matches: the first,
+        /// or (preserving) the previous index clamped to the new count.
+        static func activeIndex(previous: Int, count: Int, preserve: Bool) -> Int {
+            guard count > 0 else { return -1 }
+            return preserve ? min(max(previous, 0), count - 1) : 0
         }
 
         func nextMatch() {
