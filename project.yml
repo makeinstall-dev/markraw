@@ -25,6 +25,13 @@ targets:
       - path: Markraw
         excludes:
           - "*.entitlements"
+          - "Resources/vendor"
+      # Vendored Mermaid/KaTeX as a folder reference, so the bundle keeps the
+      # katex/fonts/ layout katex.min.css points at. Loaded lazily (see
+      # PreviewSchemeHandler's assets host), never inlined into every page.
+      - path: Markraw/Resources/vendor
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: QuickLookExtension
         embed: true
@@ -58,6 +65,11 @@ targets:
       - path: Markraw/Helpers/JSEscape.swift
       - path: Markraw/Helpers/FrontMatter.swift
       - path: Markraw/Resources
+        buildPhase: resources
+        excludes:
+          - "vendor"
+      - path: Markraw/Resources/vendor
+        type: folder
         buildPhase: resources
     settings:
       base:

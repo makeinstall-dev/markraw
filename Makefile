@@ -49,6 +49,9 @@
 #   make icon           Regenerate app icon from scripts/generate-icon.swift
 #   make icon-cache-clear  Force macOS to refresh the cached icon (needs sudo)
 #
+# VENDORED LIBRARIES:
+#   make vendor         Re-download pinned Mermaid + KaTeX (sha256-checked)
+#
 # TROUBLESHOOTING:
 #   make clean          Fix stale build artifacts, phantom errors, old icons
 #   make ql-reset       Fix QuickLook spacebar preview not working
@@ -105,6 +108,11 @@ run-bg: build ## Build and launch the app (non-blocking)
 	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
 	APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/$(APP_NAME).app 2>/dev/null | head -1) && \
 	open "$$APP"
+
+# --- Vendored libraries ---
+
+vendor: ## Re-download the pinned Mermaid + KaTeX into Markraw/Resources/vendor (sha256-checked)
+	scripts/vendor-libs.sh
 
 # --- Icon ---
 
@@ -274,5 +282,5 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: generate build build-release clean clean-build test open run icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: vendor generate build build-release clean clean-build test open run icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help
