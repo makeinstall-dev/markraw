@@ -44,6 +44,7 @@ See the [User Guide](docs/USER_GUIDE.md) for installation instructions and troub
 - **[Contributing](CONTRIBUTING.md)** — architecture overview and how to contribute
 - **[Changelog](CHANGELOG.md)** — release history
 - **[Screenshots](docs/screenshots.md)** — preview, edit, split, dark mode, and settings
+- **[Sample documents](samples/README.md)** — one file per kind of content Markraw can render (text, images, tables, code, diagrams, math, alerts, front matter); open the folder in Markraw (`markraw samples/`) to try every feature
 
 ## Keyboard Shortcuts
 

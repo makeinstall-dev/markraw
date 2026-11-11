@@ -180,6 +180,8 @@ QuickLookExtension/
 ├── PreviewViewController.swift      # Loads `QuickLookHTML.page` (prefers-color-scheme media queries) with the bundle's resources as base URL
 ├── Info.plist
 └── QuickLookExtension.entitlements
+
+samples/                             # Feature tour, one kind of content per file (basics, images, tables, code, diagrams, math, alerts, front matter, long document for the TOC) + assets/ (SVG/PNG/JPG, incl. a nested photos/ folder); used for screenshots and to try features — not test fixtures. Update it when a new kind of content becomes renderable
 ```
 
 ### Key Files

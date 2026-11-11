@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200" role="img" aria-label="A simple landscape with mountains and a sun">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ec5ff"/>
+      <stop offset="1" stop-color="#dff0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="200" fill="url(#sky)"/>
+  <circle cx="380" cy="60" r="28" fill="#ffd166"/>
+  <polygon points="0,200 120,70 240,200" fill="#5b7fa6"/>
+  <polygon points="150,200 290,50 430,200" fill="#3f5f85"/>
+  <polygon points="320,200 420,110 480,160 480,200" fill="#5b7fa6"/>
+  <polygon points="262,80 290,50 318,80 304,74 290,86 276,74" fill="#ffffff"/>
+  <rect y="180" width="480" height="20" fill="#6aa86f"/>
+</svg>
