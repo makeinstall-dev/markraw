@@ -9,11 +9,11 @@ Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, sessio
 | # | Task | Depends on | Touches |
 |---|---|---|---|
 | A | Decision records | – | `docs/decisions/`, `AGENTS.md`, Makefile, `scripts/` |
-| B | Plans for D, E, F and going public | A's conventions | `docs/plans/` |
+| B | Plans for D, E and going public | A's conventions | `docs/plans/` |
 | C | Split the user guide into pages | – | `docs/`, README links |
 | D | Screenshot automation | B's screenshots plan | app code, `project.yml`, Makefile |
 | E | Website | C, D, B's website plan | `website/`, Makefile |
-| F | Signing, notarization and auto-updates | A paid Apple Developer account | branch `feat/auto-updates` |
+| F | Signing, notarization and auto-updates ([plan](signing-and-updates.md)) | A paid Apple Developer account, hosting decision | branch `feat/auto-updates` |
 
 ### A. Decision records
 
@@ -38,7 +38,7 @@ Adopt the pattern from the tux project (`~/projects/personal/tux/docs/decisions/
 
 ### B. Plans
 
-Write a plan for each of D, E and F, plus one for **going public**: repo visibility, the repo's About and topics, a Homebrew cask, the landing page, and upgrade notes for the first public release (macOS 13.3 minimum, larger app, set "Always Open With" again, `qlmanage -r`). Each plan replaces the sketch below and is linked from the table in [README.md](README.md).
+Write a plan for each of D and E (F already has [its own](signing-and-updates.md)), plus one for **going public**: repo visibility, the repo's About and topics, a Homebrew cask, the landing page, and upgrade notes for the first public release (macOS 13.3 minimum, larger app, set "Always Open With" again, `qlmanage -r`). Each plan replaces the sketch below and is linked from the table in [README.md](README.md).
 
 ### C. Split the user guide
 
@@ -66,7 +66,7 @@ Same stack as the tux site (`~/projects/personal/tux/website`): Hugo, with CSS f
 
 ### F. Signing, notarization and auto-updates
 
-Continue `feat/auto-updates`: rebased onto main, Sparkle 2.10.1, an https-feed and signing-key gate (`UpdateService.Configuration`), feed published as a release asset, `scripts/notarize.sh`. Without a Developer ID everything builds and the updater stays off. Shipping updates needs a paid Apple Developer account (Developer ID certificate, notarization). Open UX point: the Settings caption says Markraw checks once a day, but automatic checks start off (`SUEnableAutomaticChecks` is unset); set it or reword the caption.
+Has its own plan: [signing-and-updates.md](signing-and-updates.md). It's blocked on a paid Apple Developer account and on where updates are hosted; while the repo is private, the release-asset feed isn't reachable by installed copies.
 
 ## Waves
 
