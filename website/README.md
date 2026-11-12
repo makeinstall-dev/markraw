@@ -88,24 +88,36 @@ Open Graph image (1200×630) is cut from the top of
   with the marker alone on its line and a body. A custom title, an unknown
   type or a nested blockquote stays a plain blockquote, marker included.
 - **The look** is in `layouts/` and `assets/css/main.css`. Check it in
-  light and dark (the site follows the system's appearance, like the app)
-  and at phone width.
+  light and dark and at phone width.
+- **Light and dark** follow the system's appearance unless the header's
+  theme toggle fixes one
+  ([0016](../docs/decisions/0016-the-website-has-a-theme-switch-over-the-system-appearance.md)).
+  `head/theme.html` applies a saved choice before the stylesheet;
+  `layout/theme.html` runs the toggle. Write a theme-dependent rule inside
+  `main.css`'s `@variant dark { … }` (or `light`), never a bare
+  `prefers-color-scheme` query, or a fixed theme won't reach it. A
+  `<source>` with a dark image needs `data-dark-shot` (the screenshot
+  component sets it).
 
 ### Code colors
 
 `assets/css/chroma.css` is GitHub's light and dark Chroma styles, each
-inside its `prefers-color-scheme` query (so no light color leaks into
-dark). To regenerate it, from `website/`:
+inside `main.css`'s `light` or `dark` variant (so no light color leaks into
+dark, whether the theme comes from the system or the theme toggle). To
+regenerate it, from `website/`:
 
 ```sh
 { echo '/* Code highlighting: Chroma'"'"'s classes (markup.highlight.noClasses = false),'
-  echo '   GitHub'"'"'s light and dark styles, each scoped to its color scheme so no'
-  echo '   light color leaks into dark. Generated: see website/README.md ("Code colors"). */'
+  echo '   GitHub'"'"'s light and dark styles, each scoped to its theme (main.css'"'"'s light'
+  echo '   and dark variants) so no light color leaks into dark. Generated: see'
+  echo '   website/README.md ("Code colors"). */'
+  echo '.chroma {'
   for m in light:github dark:github-dark; do
-    echo "@media (prefers-color-scheme: ${m%%:*}) {"
-    hugo gen chromastyles --style=${m#*:} --omitClassComments | rg -v '^/\* Generated|^\s*$|\.bg \{|^\.chroma \{' | sed 's/^/  /'
-    echo '}'
-  done; } > assets/css/chroma.css
+    echo "  @variant ${m%%:*} {"
+    hugo gen chromastyles --style=${m#*:} --omitClassComments | rg -v '^/\* Generated|^\s*$|\.bg \{|^\.chroma \{' | sed -e 's/^\.chroma /\& /' -e 's/^/    /'
+    echo '  }'
+  done
+  echo '}'; } > assets/css/chroma.css
 ```
 
 ## Math and diagrams
@@ -119,9 +131,9 @@ dark). To regenerate it, from `website/`:
   them disagree visibly, use the CSS that matches Hugo's output.
 - **Mermaid** diagrams are drawn in the browser by the app's vendored
   `mermaid.min.js`, loaded only on pages that have one, with
-  `securityLevel: 'strict'` and the theme of the system's appearance
+  `securityLevel: 'strict'` and the page's theme
   (`head/mermaid.html` keeps each diagram's source and redraws it when
-  the appearance changes, one draw at a time, swapping each new drawing
+  the theme changes, one draw at a time, swapping each new drawing
   in when it's ready).
 - No guide page renders a diagram or math today (the rendering page shows
   their syntax as code), and the gallery shows samples as source next to

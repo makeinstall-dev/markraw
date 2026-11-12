@@ -1,14 +1,20 @@
 {{/* Mermaid, from the app's vendored copy, on pages with a diagram
 (render-codeblock-mermaid.html): strict security, as in the app, and the
-theme of the system's appearance. Loaded at the end of <body>, so the
-diagrams are already parsed: their source is kept before the first draw, and
-an appearance change redraws them in the other theme. Draws are chained, so
-one never overlaps another (Mermaid's state is shared), and each diagram is
-rendered off the page and swapped in, so a redraw doesn't flash the source. */}}
+page's theme (the theme toggle's choice, else the system's appearance).
+Loaded at the end of <body>, so the diagrams are already parsed: their
+source is kept before the first draw, and a theme change (the toggle's
+"themechange" event, or the system's appearance) redraws them. Draws are
+chained, so one never overlaps another (Mermaid's state is shared), and
+each diagram is rendered off the page and swapped in, so a redraw doesn't
+flash the source. */}}
 <script src="{{ "vendor/mermaid.min.js" | relURL }}"></script>
 <script>
   (() => {
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => {
+      const fixed = document.documentElement.dataset.theme;
+      return fixed ? fixed === "dark" : dark.matches;
+    };
     const nodes = [...document.querySelectorAll("pre.mermaid")];
     const sources = nodes.map((n) => n.textContent);
     let queue = Promise.resolve();
@@ -18,7 +24,7 @@ rendered off the page and swapped in, so a redraw doesn't flash the source. */}}
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
-          theme: dark.matches ? "dark" : "default",
+          theme: isDark() ? "dark" : "default",
         });
         for (const [i, node] of nodes.entries()) {
           try {
@@ -32,6 +38,15 @@ rendered off the page and swapped in, so a redraw doesn't flash the source. */}}
       });
     };
     draw();
-    dark.addEventListener("change", draw);
+    // A redraw only when the theme it would draw in changed: the system's
+    // appearance doesn't matter while the switch fixes one.
+    let drawnDark = isDark();
+    const redraw = () => {
+      if (isDark() === drawnDark) return;
+      drawnDark = isDark();
+      draw();
+    };
+    dark.addEventListener("change", redraw);
+    document.addEventListener("themechange", redraw);
   })();
 </script>

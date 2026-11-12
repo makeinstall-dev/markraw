@@ -71,3 +71,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0013](0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md) | UI tests run Markraw isolated, under its own bundle id |
 | [0014](0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md) | The website is built from the repo's docs with Hugo |
 | [0015](0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md) | A forwarding window delegate asks before a window with unsaved tabs closes |
+| [0016](0016-the-website-has-a-theme-switch-over-the-system-appearance.md) | The website has a theme switch over the system appearance |

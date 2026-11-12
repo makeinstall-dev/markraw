@@ -5,8 +5,32 @@ the classes in the layouts and the data; Hugo then takes it as it is. */
 @source "../../data";
 @import "./chroma.css";
 
-/* Colors from the app icon: its charcoal tile and orange stroke. Light and
-dark follow the system (prefers-color-scheme), like Markraw itself. */
+/* Light and dark follow the system (prefers-color-scheme), like Markraw
+itself, unless the header's theme toggle (layout/theme.html) set
+<html data-theme="light|dark">. A rule written inside `@variant dark { … }`
+(or `light`) applies in that theme either way. */
+@custom-variant dark {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant light {
+  &:where(:root[data-theme="light"], :root[data-theme="light"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme="dark"]), :root:not([data-theme="dark"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Colors from the app icon: its charcoal tile and orange stroke. */
 :root {
   --c-bg: #fbfbfa;
   --c-side: #f3f3f1;
@@ -21,9 +45,7 @@ dark follow the system (prefers-color-scheme), like Markraw itself. */
   --c-code: #f0f0ed;
   --c-mark: #ea7a3f; /* the icon's orange, for decoration only */
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
+  @variant dark {
     --c-bg: #16171c;
     --c-side: #1b1c22;
     --c-card: #202128;
@@ -95,9 +117,40 @@ dark follow the system (prefers-color-scheme), like Markraw itself. */
     height: auto;
     filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
   }
-  @media (prefers-color-scheme: dark) {
-    .shot {
+  .shot {
+    @variant dark {
       filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.55)) drop-shadow(0 0 1px rgb(255 255 255 / 0.25));
+    }
+  }
+
+  /* The header's theme toggle (layout/theme.html): the icon of the theme a
+  click switches to. */
+  .theme-toggle:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    color: var(--color-fg);
+    background: var(--color-card);
+  }
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .theme-toggle .theme-icon-sun {
+    display: none;
+    @variant dark {
+      display: block;
+    }
+  }
+  .theme-toggle .theme-icon-moon {
+    @variant dark {
+      display: none;
     }
   }
 
@@ -366,13 +419,11 @@ dark follow the system (prefers-color-scheme), like Markraw itself. */
   .markdown-alert-important { --alert: #8250df; }
   .markdown-alert-warning { --alert: #9a6700; }
   .markdown-alert-caution { --alert: #d1242f; }
-  @media (prefers-color-scheme: dark) {
-    .markdown-alert-note { --alert: #4493f8; }
-    .markdown-alert-tip { --alert: #3fb950; }
-    .markdown-alert-important { --alert: #ab7df8; }
-    .markdown-alert-warning { --alert: #d29922; }
-    .markdown-alert-caution { --alert: #f85149; }
-  }
+  .markdown-alert-note { @variant dark { --alert: #4493f8; } }
+  .markdown-alert-tip { @variant dark { --alert: #3fb950; } }
+  .markdown-alert-important { @variant dark { --alert: #ab7df8; } }
+  .markdown-alert-warning { @variant dark { --alert: #d29922; } }
+  .markdown-alert-caution { @variant dark { --alert: #f85149; } }
 
   /* The gallery's Markdown source. */
   .source pre {

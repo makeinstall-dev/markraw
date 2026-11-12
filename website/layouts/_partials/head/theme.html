@@ -1,0 +1,27 @@
+{{/* The theme chosen with the header's toggle (layout/theme.html), applied
+before the CSS so the page never shows in the other theme first. No saved
+choice (or no storage): the system's appearance, through main.css's media
+queries. With a saved choice, each screenshot's dark <source> gets its media
+query fixed as the parser adds it, before the <img> picks a file, so the
+other theme's screenshot never shows (layout/theme.html takes over once the
+page is parsed). The browser's preload scanner, which reads the HTML before
+any script runs, may still request the system's file for the hero. */}}
+<script>
+  try {
+    const t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") {
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+      const media = t === "dark" ? "all" : "not all";
+      const observer = new MutationObserver((records) => {
+        for (const r of records) {
+          for (const n of r.addedNodes) {
+            if (n.nodeName === "SOURCE" && n.hasAttribute("data-dark-shot")) n.media = media;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("DOMContentLoaded", () => observer.disconnect());
+    }
+  } catch (e) {}
+</script>

@@ -1,0 +1,63 @@
+{{/* The header's theme toggle: switches between light and dark. The page
+follows the system's appearance until it's clicked; a click saves the other
+theme in localStorage and sets <html data-theme>, which main.css's light and
+dark variants follow. A click that lands on the system's own theme forgets
+the choice instead, so the page follows the system again.
+Screenshots pick their dark file through a <source media> query, so a fixed
+theme rewrites that query (head/theme.html does it during parsing for a
+saved one); Mermaid listens for the "themechange" event. A choice made in
+another tab applies here too (the "storage" event).
+Without scripts the toggle stays hidden and the system decides. */}}
+<script>
+  (() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const toggle = document.querySelector(".theme-toggle");
+    const systemQuery = "(prefers-color-scheme: dark)";
+    const system = window.matchMedia(systemQuery);
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+    const label = () => {
+      if (!toggle) return;
+      const text = isDark() ? "Switch to light theme" : "Switch to dark theme";
+      toggle.setAttribute("aria-label", text);
+      toggle.title = text;
+    };
+    const apply = (theme) => {
+      if (theme === "light" || theme === "dark") {
+        root.dataset.theme = theme;
+        meta.content = theme;
+      } else {
+        delete root.dataset.theme;
+        meta.content = "light dark";
+      }
+      const media = theme === "dark" ? "all" : theme === "light" ? "not all" : systemQuery;
+      document.querySelectorAll("source[data-dark-shot]").forEach((s) => {
+        if (s.media !== media) s.media = media;
+      });
+      label();
+      document.dispatchEvent(new CustomEvent("themechange"));
+    };
+    apply(root.dataset.theme);
+    system.addEventListener("change", label);
+    // A choice made in another tab of the site.
+    window.addEventListener("storage", (e) => {
+      if (e.key !== "theme" && e.key !== null) return;
+      let theme = "";
+      try {
+        theme = localStorage.getItem("theme") || "";
+      } catch (err) {}
+      apply(theme);
+    });
+    if (!toggle) return;
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const next = isDark() ? "light" : "dark";
+      const theme = next === (system.matches ? "dark" : "light") ? "" : next;
+      try {
+        if (theme) localStorage.setItem("theme", theme);
+        else localStorage.removeItem("theme");
+      } catch (err) {}
+      apply(theme);
+    });
+  })();
+</script>
