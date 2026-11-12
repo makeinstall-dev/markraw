@@ -1,3 +1,7 @@
+{{- /* A script URL in a Markdown link would run on the site (safeURL lets it through): refuse it. */ -}}
+{{- if findRE `(?i)^\s*(javascript|vbscript|data):` .Destination -}}
+{{- errorf "website: %s links to a script URL (%q); the site won't ship it" .Page.Params.source .Destination -}}
+{{- end -}}
 {{- $href := partial "func/resolve.html" (dict "page" .Page "dest" .Destination) -}}
 {{- $ext := and (strings.HasPrefix $href "http") (not (strings.HasPrefix $href site.BaseURL)) -}}
 <a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $ext }} rel="noopener"{{ end }}>{{ .Text }}</a>

@@ -78,9 +78,11 @@ Open Graph image (1200×630) is cut from the top of
 - **Raw HTML** is on (`unsafe = true`) for the `<kbd>` keys in
   `samples/README.md`, the gallery's intro; the guide has none. Hugo
   passes HTML through as it is, so a `<script>`, an event handler or a
-  `javascript:` link in a guide page, a sample's README or
+  `javascript:` link written as HTML in a guide page, a sample's README or
   `CHANGELOG.md` would run on the site: review HTML in those files like
   code ([0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)).
+  A Markdown link to a `javascript:`, `vbscript:` or `data:` URL fails the
+  build (`render-link.html`).
 - **Alerts** follow GitHub's and Markraw's rules (`render-blockquote.html`):
   only a top-level `> [!NOTE]`/`[!TIP]`/`[!IMPORTANT]`/`[!WARNING]`/`[!CAUTION]`
   with the marker alone on its line and a body. A custom title, an unknown
