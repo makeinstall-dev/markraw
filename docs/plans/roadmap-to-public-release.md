@@ -41,5 +41,4 @@ Has its own plan: [signing-and-updates.md](signing-and-updates.md). It's blocked
 
 ## Open items from tasks A–E
 
-- **Window-close guard ([0015](../decisions/0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md)), not yet checked in the app:** that it still asks after toggling the sidebar (full screen was checked), and a run with `NSZombieEnabled=YES` on a real on-screen window to catch any message to a freed guard during close. Recheck both after macOS or Xcode updates.
 - **Unverified by hand:** the UI-test refusal under the real bundle id is unit-tested only (nothing was launched under `com.carlosroberto.markraw` on purpose); the website's Mermaid theme doesn't follow a live appearance switch.

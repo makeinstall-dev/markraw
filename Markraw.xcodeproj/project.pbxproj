@@ -237,6 +237,7 @@
 		4B3B818C89F9348E49FDFE47 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4DCA17ADE25BFD10B0028EAB /* 0011-plural-strings-with-extra-arguments-use-positional-specifiers.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0011-plural-strings-with-extra-arguments-use-positional-specifiers.md"; sourceTree = "<group>"; };
 		4DEF70186F4A4779E4FCC523 /* SearchResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResult.swift; sourceTree = "<group>"; };
+		5033209A4A3C0FDB0D8B19C4 /* SECURITY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SECURITY.md; sourceTree = "<group>"; };
 		5482644D80147591B082D30C /* FavoritesStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStoreTests.swift; sourceTree = "<group>"; };
 		552B3B515A052AEB64FF2F90 /* USER_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = USER_GUIDE.md; sourceTree = "<group>"; };
 		556F497D197FBC4916032027 /* MarkdownEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditorView.swift; sourceTree = "<group>"; };
@@ -268,6 +269,7 @@
 		81ADA874B0B688F65DFF2DFE /* 0008-macos-13-3-is-the-minimum.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0008-macos-13-3-is-the-minimum.md"; sourceTree = "<group>"; };
 		835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "signing-and-updates.md"; sourceTree = "<group>"; };
 		84BB8AB715E2E0C7E39AC7A1 /* ActivityBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityBarView.swift; sourceTree = "<group>"; };
+		84BBBCA19068BB79DEEF429C /* test.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test.sh; sourceTree = "<group>"; };
 		84DF6EB480909C01F5C46EE6 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		8536E88A048FE1A7B63C5898 /* rendering.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = rendering.md; sourceTree = "<group>"; };
 		86128F0CE4867EA0DE7615E8 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
@@ -338,6 +340,7 @@
 		F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "vendor-libs.sh"; sourceTree = "<group>"; };
 		F7F268E14A0C842E57693180 /* CLIInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CLIInstaller.swift; sourceTree = "<group>"; };
 		F9E6FD3BF6CB138758FADECF /* RenderStateRelayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderStateRelayTests.swift; sourceTree = "<group>"; };
+		FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "unregister-builds.sh"; sourceTree = "<group>"; };
 		FBAE0EBA69100D3A21C11BEC /* LaunchMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchMode.swift; sourceTree = "<group>"; };
 		FDCAF41391C40958E31DDF15 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FF0DADFEA1C2FD68CEC397EA /* SlugTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlugTests.swift; sourceTree = "<group>"; };
@@ -354,6 +357,7 @@
 				B62ACEE3BC6652C566F60AB0 /* Makefile */,
 				3C74D9CD30CEEA35F15574A1 /* project.yml */,
 				63D9D28D18BCB1A8D56564E4 /* README.md */,
+				5033209A4A3C0FDB0D8B19C4 /* SECURITY.md */,
 				F7984F6EA4F21C56A5E04FC1 /* docs */,
 				A40C69011826DBA9240A2BA5 /* Markraw */,
 				31B01450B71B22F4CEFA187D /* MarkrawScreenshots */,
@@ -618,6 +622,8 @@
 				2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */,
 				35A496264262F687600C5060 /* generate-icon.swift */,
 				A3C6E26EBB5A091E77EBD297 /* screenshots.sh */,
+				84BBBCA19068BB79DEEF429C /* test.sh */,
+				FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */,
 				F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */,
 			);
 			path = scripts;
