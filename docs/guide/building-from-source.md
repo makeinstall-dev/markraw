@@ -63,3 +63,19 @@ Or build a distributable archive / installer:
 make dist   # Markraw-<version>.zip
 make dmg    # drag-to-Applications Markraw-<version>.dmg
 ```
+
+## Regenerating the Screenshots
+
+The images in [`docs/screenshots/`](../screenshots/) come from the app itself:
+
+```bash
+make screenshots
+```
+
+It runs the `MarkrawScreenshots` UI tests, one per screenshot, against the documents in [`samples/`](../../samples/), and copies the results into `docs/screenshots/`. It takes about three minutes; leave the Mac alone while it runs, since the tests drive real windows.
+
+- **Your own Markraw is never touched.** The tests run a separate build (bundle id `com.carlosroberto.markraw.screenshots`) with throwaway preferences, no session restore, and nothing left registered with Finder or QuickLook afterwards. If a run is killed, `make screenshots-clean` unregisters that build.
+- **Automation Mode.** UI tests need macOS Automation Mode. On a Mac where enabling it requires authentication, the first run asks for Touch ID or your password; approve it with the Mac unlocked and nothing else asking for authentication, or the request is cancelled and the run fails with *"Authentication canceled. System authentication is running."* To allow it without asking, `sudo automationmodetool enable-automationmode-without-authentication` (your call).
+- **Resolution.** Shots are taken at the window's display scale: 2560 × 1600 pixels on a Retina display, 1280 × 800 on a 1× display.
+- **Run to run,** the shots look the same, but aren't byte-identical: the window's rounded corners, its edge and the translucent title bar show whatever is behind the window, and editor text antialiasing can vary slightly.
+- **Adding a screenshot:** add a test to `MarkrawScreenshots/ScreenshotTests.swift` and its name to `SHOTS` in `scripts/screenshots.sh`; the run fails if a listed shot is missing.

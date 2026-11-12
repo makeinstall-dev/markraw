@@ -2,7 +2,7 @@
 
 A website for Markraw, built from the repo with Hugo, the way the tux site is (`~/projects/personal/tux/website`, its `README.md` and decision 0037 there). It covers what Markraw is, the user guide, a gallery of what it renders, the changelog and the download. This is task E of the [roadmap](roadmap-to-public-release.md).
 
-**Status:** proposed. It waits for the user-guide split (done) and the screenshots ([screenshot-automation.md](screenshot-automation.md)). Building and reviewing it locally needs nothing else; **publishing it is blocked** on a hosting decision and on downloads anyone can reach (see [Hosting](#hosting)).
+**Status:** proposed. It waits for the user-guide split (done) and the screenshots (done: `make screenshots`, [docs/screenshots.md](../screenshots.md)). Building and reviewing it locally needs nothing else; **publishing it is blocked** on a hosting decision and on downloads anyone can reach (see [Hosting](#hosting)).
 
 ## What's already decided
 

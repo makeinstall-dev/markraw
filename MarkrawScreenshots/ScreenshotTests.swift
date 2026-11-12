@@ -50,11 +50,71 @@ final class ScreenshotTests: XCTestCase {
     }
 
     // MARK: - Shots
+    // Names are `<scene>-<light|dark>`; scripts/screenshots.sh lists them.
 
-    func testPreviewBasicsLight() {
-        launch(sample: "basics.md", theme: .light)
+    func testWelcomeLight() { welcome(.light) }
+    func testWelcomeDark() { welcome(.dark) }
+
+    func testPreviewBasicsLight() { preview("basics.md", .light, shot: "preview-basics-light") }
+    func testPreviewBasicsDark() { preview("basics.md", .dark, shot: "preview-basics-dark") }
+
+    func testEditLight() { edit(.light) }
+    func testEditDark() { edit(.dark) }
+
+    func testSplitLight() { split(.light) }
+    func testSplitDark() { split(.dark) }
+
+    func testTOCLight() {
+        launch(sample: "long-document.md", theme: .light, showTOC: true)
         waitForRender()
-        snapshot("preview-basics-light")
+        snapshot("toc-light")
+    }
+
+    func testSampleCode() { preview("code.md", .light, shot: "sample-code-light") }
+    func testSampleTables() { preview("tables.md", .light, shot: "sample-tables-light") }
+    func testSampleImages() { preview("images.md", .light, shot: "sample-images-light") }
+    func testSampleDiagramsLight() { preview("diagrams.md", .light, shot: "sample-diagrams-light") }
+    func testSampleDiagramsDark() { preview("diagrams.md", .dark, shot: "sample-diagrams-dark") }
+    func testSampleMathLight() { preview("math.md", .light, shot: "sample-math-light") }
+    func testSampleMathDark() { preview("math.md", .dark, shot: "sample-math-dark") }
+    func testSampleAlerts() { preview("alerts.md", .light, shot: "sample-alerts-light") }
+    func testSampleFrontMatter() { preview("front-matter.md", .light, shot: "sample-front-matter-light") }
+
+    func testSettingsAppearanceLight() {
+        launch(sample: nil, theme: .light)
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows["com_apple_SwiftUI_Settings_window"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "no Settings window")
+        // Appearance is the first tab; select it in case another was remembered.
+        let tab = settings.toolbars.buttons["Appearance"]
+        if tab.exists { tab.click() }
+        snapshot("settings-appearance-light", window: settings)
+    }
+
+    // MARK: - Scenes
+
+    private func welcome(_ theme: Theme) {
+        launch(sample: nil, theme: theme)
+        snapshot("welcome-\(theme.appTheme)")
+    }
+
+    private func preview(_ sample: String, _ theme: Theme, shot: String) {
+        launch(sample: sample, theme: theme)
+        waitForRender()
+        snapshot(shot)
+    }
+
+    private func edit(_ theme: Theme) {
+        launch(sample: "basics.md", theme: theme, viewMode: "edit")
+        XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 10), "no editor")
+        snapshot("edit-\(theme.appTheme)")
+    }
+
+    private func split(_ theme: Theme) {
+        launch(sample: "basics.md", theme: theme, viewMode: "split")
+        XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 10), "no editor")
+        waitForRender()
+        snapshot("split-\(theme.appTheme)")
     }
 
     // MARK: - Helpers
@@ -100,10 +160,11 @@ final class ScreenshotTests: XCTestCase {
 
     /// Screenshot the front window as an attachment named `name`, which
     /// `scripts/screenshots.sh` copies to `docs/screenshots/<name>.png`.
-    private func snapshot(_ name: String) {
-        // Let overlay scrollbars (shown when a scroll view appears) fade out.
-        settle(seconds: 1.5)
-        let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+    private func snapshot(_ name: String, window: XCUIElement? = nil) {
+        // Let overlay scrollbars (shown when a scroll view appears) fade out,
+        // and the app drop the launch focus (see UITestScene.attach).
+        settle(seconds: 2)
+        let attachment = XCTAttachment(screenshot: (window ?? app.windows.firstMatch).screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

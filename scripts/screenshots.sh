@@ -33,7 +33,16 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 # One per test in MarkrawScreenshots/ScreenshotTests.swift. A shot missing
 # from the run fails the script, so a skipped test can't leave a stale image.
 SHOTS=(
-    preview-basics-light
+    welcome-light welcome-dark
+    preview-basics-light preview-basics-dark
+    edit-light edit-dark
+    split-light split-dark
+    toc-light
+    sample-code-light sample-tables-light sample-images-light
+    sample-diagrams-light sample-diagrams-dark
+    sample-math-light sample-math-dark
+    sample-alerts-light sample-front-matter-light
+    settings-appearance-light
 )
 
 # Widest image kept; wider ones are resampled (2x Retina pixels otherwise).
@@ -50,6 +59,7 @@ xcb() {
 cleanup() {
     # The app's throwaway UI-test suite (it's emptied at each launch anyway).
     defaults delete com.carlosroberto.markraw.uitest >/dev/null 2>&1 || true
+    rm -f "$HOME/Library/Preferences/com.carlosroberto.markraw.uitest.plist"
     if [ -d "$APPEX" ]; then pluginkit -r "$APPEX" 2>/dev/null || true; fi
     for bundle in "$APP" "$RUNNER"; do
         if [ -d "$bundle" ]; then "$LSREGISTER" -u "$bundle" 2>/dev/null || true; fi

@@ -11,7 +11,7 @@ Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, sessio
 | A | Decision records — **done** (integrated) | – | `docs/decisions/`, `AGENTS.md`, Makefile, `scripts/` |
 | B | Plans for D, E and going public — **done** (integrated) | A's conventions | `docs/plans/` |
 | C | Split the user guide into pages — **done** (integrated) | – | `docs/`, README links |
-| D | Screenshot automation ([plan](screenshot-automation.md)) | B's screenshots plan | app code, `project.yml`, Makefile |
+| D | Screenshot automation — **done** (branch `feat/screenshot-automation`, [0013](../decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)) | B's screenshots plan | app code, `project.yml`, Makefile |
 | E | Website ([plan](website.md)) | C, D, B's website plan | `website/`, Makefile |
 | F | Signing, notarization and auto-updates ([plan](signing-and-updates.md)) | A paid Apple Developer account, hosting decision | branch `feat/auto-updates` |
 
@@ -21,7 +21,7 @@ Done: [docs/decisions/](../decisions/README.md) (12 records, `make decision`, `s
 
 ### B. Plans
 
-Done: [screenshot-automation.md](screenshot-automation.md) (D), [website.md](website.md) (E) and [going-public.md](going-public.md), each linked from [README.md](README.md). They replace the sketches that were here.
+Done: the screenshot automation plan (D, since finished and deleted), [website.md](website.md) (E) and [going-public.md](going-public.md), each linked from [README.md](README.md). They replace the sketches that were here.
 
 ### C. Split the user guide
 
@@ -29,7 +29,7 @@ Done: one page per topic in [docs/guide/](../guide/), with [USER_GUIDE.md](../US
 
 ### D. Screenshot automation
 
-See [screenshot-automation.md](screenshot-automation.md).
+Done: `make screenshots` regenerates [docs/screenshots/](../screenshots.md) from the app; the decisions are in [0013](../decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md).
 
 ### E. Website
 

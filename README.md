@@ -2,7 +2,7 @@
 
 A lightweight, native macOS app for previewing and editing Markdown files with GitHub-flavored styling, syntax highlighting, tabs, and dark mode support.
 
-![Markraw Screenshot](docs/screenshots/toc_sidebar.png)
+![Markraw Screenshot](docs/screenshots/toc-light.png)
 
 _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, settings, and more._
 

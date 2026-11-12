@@ -1,41 +1,69 @@
 # Screenshots
 
+Generated from the app by `make screenshots` (see [Building from source](guide/building-from-source.md#regenerating-the-screenshots)), from the documents in [`samples/`](../samples/). Window: 1280 × 800 points; light shots use the GitHub Light Markdown theme, dark shots GitHub Dark.
+
 ## Preview
 
-![Markraw Screenshot](screenshots/sample.png)
+![Preview, light](screenshots/preview-basics-light.png)
 
-## Start view
+![Preview, dark](screenshots/preview-basics-dark.png)
 
-![Markraw Screenshot](screenshots/start_view.png)
+## Welcome
 
-## Edit view
+![Welcome, light](screenshots/welcome-light.png)
 
-![Markraw Screenshot](screenshots/edit_view.png)
+![Welcome, dark](screenshots/welcome-dark.png)
 
-## Split view
+## Edit
 
-![Markraw Screenshot](screenshots/split_view.png)
+![Edit, light](screenshots/edit-light.png)
 
-## Table of contents sidebar
+![Edit, dark](screenshots/edit-dark.png)
 
-![Markraw Screenshot](screenshots/toc_sidebar.png)
+## Split
 
-## Settings/Appearance
+![Split, light](screenshots/split-light.png)
 
-![Markraw Screenshot](screenshots/settings.png)
+![Split, dark](screenshots/split-dark.png)
 
-## Start view - dark mode
+## Table of contents
 
-![Markraw Screenshot](screenshots/start_view_dark.png)
+![Table of contents panel](screenshots/toc-light.png)
 
-## Edit view - dark mode
+## Rendering
 
-![Markraw Screenshot](screenshots/edit_view_dark.png)
+### Code
 
-## Preview - dark mode
+![Code with syntax highlighting](screenshots/sample-code-light.png)
 
-![Markraw Screenshot](screenshots/preview_dark.png)
+### Tables
 
-## Split view - dark mode
+![Tables](screenshots/sample-tables-light.png)
 
-![Markraw Screenshot](screenshots/split_view_dark.png)
+### Images
+
+![Images](screenshots/sample-images-light.png)
+
+### Diagrams
+
+![Mermaid diagrams, light](screenshots/sample-diagrams-light.png)
+
+![Mermaid diagrams, dark](screenshots/sample-diagrams-dark.png)
+
+### Math
+
+![KaTeX math, light](screenshots/sample-math-light.png)
+
+![KaTeX math, dark](screenshots/sample-math-dark.png)
+
+### Alerts
+
+![GitHub alerts](screenshots/sample-alerts-light.png)
+
+### Front matter
+
+![Front matter table](screenshots/sample-front-matter-light.png)
+
+## Settings
+
+![Settings, Appearance](screenshots/settings-appearance-light.png)

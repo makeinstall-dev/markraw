@@ -70,7 +70,16 @@ environment as a parameter) reads it once. In that mode:
   preview publishes the state as the value of an invisible accessibility
   element, `preview-render-state` (`loading`, `pending`, `done`), which
   the test waits on. Outside UI-test mode the element doesn't exist, so
-  VoiceOver users never meet it.
+  VoiceOver users never meet it. The element is a 1-point AppKit view
+  (static-text role, `accessibilityValue()` overridden), not a SwiftUI
+  `.accessibilityValue`: the first run found the SwiftUI element with
+  no value at all, so the test timed out although the page had
+  rendered. `RenderStateRelayTests` checks the page side in a real
+  `WKWebView`.
+- **Stable shots.** The scene sets the window to 1280 × 800 points and
+  then clears the first responder, so no blinking caret ends up in a
+  shot (the sidebar filter takes focus at launch). Each shot waits two
+  seconds after the render (overlay scrollbars fade).
 
 **2. A separate bundle id.** The `Screenshots` build configuration
 (Debug-based) sets `com.carlosroberto.markraw.screenshots` for the app,
@@ -138,5 +147,14 @@ build whose bundle id isn't `com.carlosroberto.markraw`.
   `LaunchModeTests`; use `LaunchMode.defaults`. A view hosted outside the
   scenes (`NSHostingView` in the Help/About windows) that uses
   `@AppStorage` needs its own `.defaultAppStorage(LaunchMode.defaults)`.
+- Two runs give the same document pixels. The window's rounded corners,
+  its 1-point edge and the translucent title bar and sidebar divider
+  show whatever is behind the window, so those pixels differ between
+  runs. The first comparison (19 shots) found 170 to 900 differing
+  pixels per shot, all there; 57,000 in one dark shot whose title bar
+  had a different window behind it; and 2,900 in `split-light`, where
+  the editor's glyph antialiasing also differed (no visible change at
+  4× zoom). Shots are taken at the
+  display's scale: 1× (1280 × 800 pixels) on the maintainer's display.
 - `make ql-clean` also matches extensions registered from
   `build/screenshots/`, in case a run was killed before its cleanup.
