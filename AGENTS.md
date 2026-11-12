@@ -28,7 +28,7 @@ make hooks          # Install git hooks only (pre-push runs `make test`; sets co
 make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
 make build          # Build debug
 make build-release  # Build universal (arm64 + x86_64) release
-make clean          # Kill a running app, unregister every Markraw build but /Applications' (scripts/unregister-builds.sh), wipe DerivedData
+make clean          # Quit running dev builds, unregister every Markraw build but /Applications' (scripts/unregister-builds.sh), wipe this checkout's DerivedData
 make clean-build    # clean + build (fixes stale caches)
 make test           # check-docs, then the unit tests
 make check-docs     # Decision records + plans checks only
@@ -57,7 +57,7 @@ make dist / dmg / install / release-notes / prepare / release / undo-release
 
 # Troubleshooting
 make ql-reset       # Reset the QuickLook daemon (spacebar preview not refreshing)
-make ql-clean       # Unregister stale QuickLook extensions from old/renamed dev builds
+make ql-clean       # Unregister old builds and their QuickLook extensions (no build deleted), reset QuickLook
 ```
 
 Or `make open` and Cmd+R with the **Markraw** scheme (not QuickLookExtension). `make` uses only `$(HOME)`-relative and standard macOS paths. `make release` invokes gh as `GH_TOKEN=$(gh auth token --user carlosrberto) gh` (the maintainer's personal-account token, since make's non-interactive shell lacks their `gh p` function); contributors override with `make release GH=gh`.

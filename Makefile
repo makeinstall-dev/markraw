@@ -13,7 +13,8 @@
 #   make open           Open project in Xcode (build & run with Cmd+R there)
 #   make run            Build and launch the app from the terminal
 #   make build          Build without launching
-#   make clean          Wipe build cache (fixes stale icons, phantom errors)
+#   make clean          Unregister old builds, wipe this checkout's build cache
+#                       (fixes stale icons, phantom errors)
 #   make clean-build    Wipe cache + rebuild from scratch
 #
 # AFTER EDITING project.yml (targets, settings, build config):
@@ -26,17 +27,13 @@
 #   make bump-patch     Bug fix release:      1.0.0 → 1.0.1 (build +1)
 #   make bump-minor     New feature release:  1.0.0 → 1.1.0 (build +1)
 #   make bump-major     Breaking change:      1.0.0 → 2.0.0 (build +1)
-#                       Each bump also updates CHANGELOG.md and regenerates
-#                       the Xcode project automatically.
+#                       Each bump updates project.yml and regenerates the
+#                       Xcode project; make prepare writes CHANGELOG.md.
 #
 # RELEASING (run in order):
 #   make bump-patch     1. Bump version (pick patch/minor/major)
-#   make prepare        2. Update CHANGELOG, commit, build release zip
+#   make prepare        2. Update CHANGELOG, build release zip + dmg, commit
 #   make release        3. Tag, push, and create GitHub Release
-#
-# For the very first release (already at 1.0.0), skip the bump:
-#   make prepare        1. Update CHANGELOG, commit, build release zip
-#   make release        2. Tag, push, and create GitHub Release
 #
 #   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
 #
@@ -70,8 +67,9 @@
 # TROUBLESHOOTING:
 #   make clean          Fix stale build artifacts, phantom errors, old icons
 #   make ql-reset       Fix QuickLook spacebar preview not working
-#   make ql-clean       Remove a ghost QuickLook preview that still works
-#                       after you deleted the build (stale/renamed dev builds)
+#   make ql-clean       Fix a QuickLook preview (or .md opening) coming from an
+#                       old dev build: unregisters them all but /Applications'
+#                       and resets QuickLook, without deleting any build
 #   make icon-cache-clear  Fix Dock showing old icon after rebuild
 #
 # ============================================================================
@@ -79,8 +77,19 @@
 PROJECT = Markraw.xcodeproj
 SCHEME = Markraw
 APP_NAME = Markraw
-DERIVED_DATA = $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*
 ICON_DEST = Markraw/Assets.xcassets/AppIcon.appiconset
+
+# This checkout's build folders, from Xcode's own settings. Each worktree gets
+# its own DerivedData/Markraw-<hash>, so a Markraw-* glob could pick another
+# worktree's build. Shell text for a recipe: $(call build_setting,Release,BUILT_PRODUCTS_DIR).
+build_setting = $$(xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(1) -showBuildSettings 2>/dev/null | awk -F' = ' '/^ *$(2) =/ {print $$2; exit}')
+# Sets APP to this checkout's built $(1) app; fails if it hasn't been built.
+define find_app
+PRODUCTS="$(call build_setting,$(1),BUILT_PRODUCTS_DIR)"; \
+[ -n "$$PRODUCTS" ] || { echo "Couldn't read the $(1) build folder from xcodebuild -showBuildSettings (run make generate?)" >&2; exit 1; }; \
+APP="$$PRODUCTS/$(APP_NAME).app"; \
+[ -d "$$APP" ] || { echo "No $(1) build at $$APP" >&2; exit 1; }
+endef
 
 # GitHub CLI invocation used by `make release`. Defaults to running gh with the
 # personal account's token (mirrors the maintainer's `gh p` shell function),
@@ -100,10 +109,17 @@ build: ## Build debug version
 build-release: ## Build universal release (ARM + Intel)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
-clean: ## Kill the running app, unregister every Markraw build but /Applications', delete DerivedData
-	@pkill -x $(APP_NAME) 2>/dev/null || true
+# Stops dev builds only: the installed app in /Applications keeps running.
+# Unregisters every Markraw build (all worktrees'), then deletes this
+# checkout's DerivedData; other worktrees keep their build caches.
+clean: ## Quit running dev builds, unregister every Markraw build but /Applications', delete this checkout's DerivedData
+	@for pid in $$(pgrep -x $(APP_NAME)); do \
+		case "$$(ps -o comm= -p $$pid)" in /Applications/*) ;; *) kill $$pid 2>/dev/null || true;; esac; \
+	done
 	@scripts/unregister-builds.sh
-	rm -rf $(DERIVED_DATA)
+	@DD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${DD%/Build/Products}; \
+	case "$$DD" in */DerivedData/$(APP_NAME)-*) echo "rm -rf $$DD"; rm -rf "$$DD";; \
+		*) echo "clean: couldn't find this checkout's DerivedData (got '$$DD'); nothing deleted" >&2; exit 1;; esac
 
 clean-build: clean build ## Clean and rebuild
 
@@ -146,14 +162,17 @@ website-check: ## Build the website failing on any warning (skipped without hugo
 open: ## Open project in Xcode
 	open $(PROJECT)
 
+# Both quit every running Markraw, /Applications' too: a dev build has the
+# same bundle id, so the two would share settings and open could just bring
+# the installed one forward.
 run: build ## Build and launch the app (logs visible in terminal)
-	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/$(APP_NAME).app 2>/dev/null | head -1) && \
+	@$(call find_app,Debug); \
+	pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
 	"$$APP/Contents/MacOS/$(APP_NAME)"
 
 run-bg: build ## Build and launch the app (non-blocking)
-	@pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
-	APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Debug/$(APP_NAME).app 2>/dev/null | head -1) && \
+	@$(call find_app,Debug); \
+	pkill -x $(APP_NAME) 2>/dev/null; sleep 0.3; \
 	open "$$APP"
 
 # --- Vendored libraries ---
@@ -180,17 +199,25 @@ icon-cache-clear: ## Clear macOS icon cache
 # --- Distribution ---
 
 dist: build-release ## Build release and create a version-stamped distributable zip
-	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
-	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
-	cd "$$(dirname "$$APP")" && zip -r "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
-	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
+	@$(MAKE) --no-print-directory package-zip
 
 dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
 	swift scripts/generate-dmg-background.swift
 
 dmg: build-release ## Build release and create a styled drag-to-Applications DMG
+	@$(MAKE) --no-print-directory package-dmg
+
+# Packaging only, from the Release build already there: dist and dmg build
+# first; prepare builds once, then runs both.
+package-zip:
+	@$(call find_app,Release); \
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
+	cd "$$(dirname "$$APP")" && zip -qr "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
+	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
+
+package-dmg:
 	@command -v create-dmg >/dev/null || { echo "create-dmg not found — run: brew install create-dmg" >&2; exit 1; }
-	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
+	@$(call find_app,Release); \
 	rm -f $(APP_NAME)-$(CUR_VERSION).dmg && \
 	STAGE=$$(mktemp -d) && cp -R "$$APP" "$$STAGE/" && \
 	create-dmg \
@@ -218,11 +245,12 @@ prepare: ## Update changelog, commit, and build the release zip + dmg
 	BODY="$$(bash scripts/changelog.sh)" && \
 	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
 	  echo "## [$(CUR_VERSION)] - $$DATE"; echo ""; printf '%s\n' "$$BODY"; echo ""; \
-	  tail -n +4 CHANGELOG.md; } > CHANGELOG.tmp && \
+	  tail -n +5 CHANGELOG.md; } > CHANGELOG.tmp && \
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
-	$(MAKE) dist
-	$(MAKE) dmg
+	$(MAKE) build-release
+	$(MAKE) --no-print-directory package-zip
+	$(MAKE) --no-print-directory package-dmg
 	git add project.yml CHANGELOG.md Markraw.xcodeproj
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
@@ -233,7 +261,7 @@ release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push
 		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
-	git push --follow-tags && \
+	{ git push --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); deleted the local tag v$(CUR_VERSION), so make release can run again." >&2; exit 1; }; } && \
 	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
@@ -255,7 +283,7 @@ undo-release: ## Undo the last release: delete the GitHub release, tag (local+re
 	@echo "Undone v$(CUR_VERSION)."
 
 install: build-release ## Build release and copy to /Applications
-	@APP=$$(ls -dt $(HOME)/Library/Developer/Xcode/DerivedData/Markraw-*/Build/Products/Release/$(APP_NAME).app 2>/dev/null | head -1) && \
+	@$(call find_app,Release); \
 	rm -rf "/Applications/$(APP_NAME).app" && \
 	cp -R "$$APP" "/Applications/$(APP_NAME).app" && \
 	echo "Installed to /Applications/$(APP_NAME).app"
@@ -269,19 +297,19 @@ bump-patch: ## Bump patch version (1.0.0 → 1.0.1)
 	@NEW=$$(echo $(CUR_VERSION) | awk -F. '{printf "%d.%d.%d", $$1, $$2, $$3+1}') && \
 	BUILD=$$(($(CUR_BUILD) + 1)) && \
 	$(call do-bump,$$NEW,$$BUILD)
-	@xcodegen generate >/dev/null 2>&1
+	@xcodegen generate --quiet
 
 bump-minor: ## Bump minor version (1.0.x → 1.1.0)
 	@NEW=$$(echo $(CUR_VERSION) | awk -F. '{printf "%d.%d.0", $$1, $$2+1}') && \
 	BUILD=$$(($(CUR_BUILD) + 1)) && \
 	$(call do-bump,$$NEW,$$BUILD)
-	@xcodegen generate >/dev/null 2>&1
+	@xcodegen generate --quiet
 
 bump-major: ## Bump major version (1.x.x → 2.0.0)
 	@NEW=$$(echo $(CUR_VERSION) | awk -F. '{printf "%d.0.0", $$1+1}') && \
 	BUILD=$$(($(CUR_BUILD) + 1)) && \
 	$(call do-bump,$$NEW,$$BUILD)
-	@xcodegen generate >/dev/null 2>&1
+	@xcodegen generate --quiet
 
 # Shared bump logic: updates project.yml version and build number
 define do-bump
@@ -309,20 +337,10 @@ ql-reset: ## Reset QuickLook daemon
 	qlmanage -r
 	@echo "QuickLook cache reset."
 
-ql-clean: ## Unregister stale QuickLook extensions from old dev builds
-	@echo "Looking for QuickLook extensions registered from DerivedData or build/screenshots..."
-	@pluginkit -mvA 2>/dev/null \
-		| awk -F '\t' '/com\.carlosroberto\..*\.quicklook/ && (/DerivedData/ || /\/build\/screenshots\//) {print $$NF}' \
-		| sort -u \
-		| while IFS= read -r appex; do \
-			[ -z "$$appex" ] && continue; \
-			echo "  unregistering $$appex"; \
-			pluginkit -r "$$appex" 2>/dev/null || true; \
-			dd=$$(echo "$$appex" | sed -E 's#(.*/DerivedData/[^/]+).*#\1#'); \
-			case "$$dd" in */DerivedData/*) echo "  removing build  $$dd"; rm -rf "$$dd";; esac; \
-		done
+ql-clean: ## Unregister old Markraw builds and their QuickLook extensions, then reset QuickLook
+	@scripts/unregister-builds.sh
 	@qlmanage -r >/dev/null 2>&1 || true
-	@echo "Done. The current extension re-registers next time you 'make run'."
+	@echo "Done. The current dev build registers again the next time you build or run it."
 
 # --- Screenshots ---
 
@@ -374,5 +392,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

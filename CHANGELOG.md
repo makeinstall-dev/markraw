@@ -35,13 +35,11 @@ All notable changes to this project will be documented in this file.
 - document mermaid and math rendering
 - **make:** vendor mermaid and katex
 
-
 ## [1.9.1] - 2026-11-04
 
 ### Bug Fixes
 
 - **webview:** load parent-relative images within the open folder
-
 
 ## [1.9.0] - 2026-10-27
 
@@ -49,13 +47,11 @@ All notable changes to this project will be documented in this file.
 
 - **webview:** render yaml front matter as a metadata table
 
-
 ## [1.8.3] - 2026-10-15
 
 ### Bug Fixes
 
 - **webview:** serve the preview from memory instead of temp files
-
 
 ## [1.8.2] - 2026-10-14
 
@@ -63,14 +59,12 @@ All notable changes to this project will be documented in this file.
 
 - **quicklook:** restore network.client so WKWebView can launch
 
-
 ## [1.8.1] - 2026-08-21
 
 ### Bug Fixes
 
 - **window:** pin the titlebar separator so the sidebar stops blending in
 - **changelog:** escape at-mentions in generated release notes
-
 
 ## [1.8.0] - 2026-08-19
 
@@ -99,13 +93,11 @@ All notable changes to this project will be documented in this file.
 - **favorites:** store paths as a string array with legacy migration
 - remove dead code and hoist editor syntax regexes
 
-
 ## [1.7.0] - 2026-08-04
 
 ### Features
 
 - **search:** unify in-file search across preview and edit with next/prev navigation
-
 
 ## [1.6.0] - 2026-07-30
 
@@ -129,7 +121,6 @@ All notable changes to this project will be documented in this file.
 - **dialogs:** unify rename/delete on the NSAlert-based seam
 - document root folder reordering in README and user guide
 
-
 ## [1.5.0] - 2026-07-18
 
 ### Features
@@ -140,13 +131,11 @@ All notable changes to this project will be documented in this file.
 
 - **sidebar:** honor current sort order when picking the initial file
 
-
 ## [1.4.1] - 2026-07-14
 
 ### Bug Fixes
 
 - fix issue with theme switching not propagating correctly
-
 
 ## [1.4.0] - 2026-07-08
 
@@ -157,7 +146,6 @@ All notable changes to this project will be documented in this file.
 ### Internal improvements
 
 - sync README, guides, and CLAUDE.md with current code
-
 
 ## [1.3.0] - 2026-06-29
 
@@ -181,7 +169,6 @@ All notable changes to this project will be documented in this file.
 - docs,i18n: localize PDF export strings and sync CLAUDE.md
 - **webview:** extract shared HTMLRenderer from MarkdownWebView
 
-
 ## [1.2.0] - 2026-06-23
 
 ### Features
@@ -194,7 +181,6 @@ All notable changes to this project will be documented in this file.
 - document font-size and show-all features, rename guide title
 - **help:** group keyboard shortcuts into a two-column layout
 - move user guide to docs/USER_GUIDE.md and link screenshots
-
 
 ## [1.1.0] - 2026-06-23
 
@@ -213,7 +199,6 @@ All notable changes to this project will be documented in this file.
 - update screenshot
 - update .gitignore
 - explain the Gatekeeper first-launch block (Privacy & Security / xattr)
-
 
 ## [1.0.0] - 2026-06-22
 
