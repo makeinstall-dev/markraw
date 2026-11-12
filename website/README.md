@@ -119,8 +119,9 @@ dark). To regenerate it, from `website/`:
   them disagree visibly, use the CSS that matches Hugo's output.
 - **Mermaid** diagrams are drawn in the browser by the app's vendored
   `mermaid.min.js`, loaded only on pages that have one, with
-  `securityLevel: 'strict'` and the theme of the system's appearance when
-  the page loads.
+  `securityLevel: 'strict'` and the theme of the system's appearance
+  (`head/mermaid.html` keeps each diagram's source and redraws it when
+  the appearance changes).
 - No guide page renders a diagram or math today (the rendering page shows
   their syntax as code), and the gallery shows samples as source next to
   screenshots. The hooks are there for when a page does.

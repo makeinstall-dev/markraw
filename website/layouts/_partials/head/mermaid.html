@@ -1,11 +1,27 @@
 {{/* Mermaid, from the app's vendored copy, on pages with a diagram
 (render-codeblock-mermaid.html): strict security, as in the app, and the
-theme of the system's appearance when the page loads. */}}
+theme of the system's appearance. Loaded at the end of <body>, so the
+diagrams are already parsed: their source is kept before the first draw, and
+an appearance change redraws them in the other theme. */}}
 <script src="{{ "vendor/mermaid.min.js" | relURL }}"></script>
 <script>
-  mermaid.initialize({
-    startOnLoad: true,
-    securityLevel: "strict",
-    theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default",
-  });
+  (() => {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    const nodes = [...document.querySelectorAll("pre.mermaid")];
+    const sources = nodes.map((n) => n.textContent);
+    const draw = () => {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: dark.matches ? "dark" : "default",
+      });
+      nodes.forEach((n, i) => {
+        n.removeAttribute("data-processed");
+        n.textContent = sources[i];
+      });
+      mermaid.run({ nodes }).catch((e) => console.error(e));
+    };
+    draw();
+    dark.addEventListener("change", draw);
+  })();
 </script>
