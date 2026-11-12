@@ -63,7 +63,7 @@ enum LaunchMode {
     /// The defaults the app reads and writes: `.standard`, or in UI-test mode
     /// the throwaway suite, emptied and seeded with the scene's preferences
     /// on first use (before any store or `@AppStorage` reads it).
-    nonisolated(unsafe) static let defaults: UserDefaults = {
+    static let defaults: UserDefaults = {
         guard isUITest else { return .standard }
         return uiTestDefaults(scene: scene)
     }()
