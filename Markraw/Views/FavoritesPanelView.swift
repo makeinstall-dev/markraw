@@ -8,6 +8,12 @@ struct FavoritesPanelView: View {
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var favoritesStore: FavoritesStore
 
+    /// A favorite's click: the same path as the sidebar, Quick Open and
+    /// global search. Unsaved edits stay in their own tab, so nothing asks.
+    static func open(_ url: URL, in appState: AppState) {
+        appState.selectFile(url)
+    }
+
     private var favoriteItems: [MarkdownFileItem] {
         favoritesStore.favorites.map { url in
             // Prefer the item from an open folder/standalone (it carries
@@ -72,11 +78,7 @@ struct FavoritesPanelView: View {
                 List {
                     ForEach(favoriteItems) { item in
                         Button {
-                            if appState.hasUnsavedChanges && appState.viewMode != .preview {
-                                appState.selectFileWithUnsavedCheck(item.url)
-                            } else {
-                                appState.selectFile(item.url)
-                            }
+                            Self.open(item.url, in: appState)
                         } label: {
                             FavoritePanelRow(item: item, isSelected: appState.selectedFileURL == item.url)
                         }

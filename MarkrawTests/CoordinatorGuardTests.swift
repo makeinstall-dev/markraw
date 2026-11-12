@@ -52,27 +52,40 @@ final class CoordinatorGuardTests: XCTestCase {
         XCTAssertTrue(app.tabs.isEmpty)
     }
 
-    // MARK: - selectFileWithUnsavedCheck
+    // MARK: - Opening a favorite
 
-    func testSelectFilePromptsWhenDirty() {
+    func testOpeningFavoriteWithUnsavedEditsInEditModeOpensItAndKeepsTheEdits() {
         let app = makeApp()
         app.openFile(a)
+        app.viewMode = .edit
         app.selectedContent = "# Edited" // dirty
 
-        app.selectFileWithUnsavedCheck(b)
+        FavoritesPanelView.open(b, in: app)
 
-        XCTAssertTrue(app.showUnsavedAlert)
-        XCTAssertEqual(app.pendingFileURL, b)
-        XCTAssertEqual(app.selectedFileURL, a, "Navigation must wait for the prompt")
+        XCTAssertEqual(app.selectedFileURL, b)
+        XCTAssertEqual(app.tabs.count, 2)
+        let aTab = app.tabs.first { $0.fileURL == a }
+        XCTAssertEqual(aTab?.content, "# Edited", "The edits stay in their tab")
+        XCTAssertEqual(aTab?.contentOnDisk, "# A", "Nothing is saved or discarded")
     }
 
-    func testSelectFileNavigatesWhenClean() {
+    func testOpeningFavoriteWithUnsavedEditsInSplitModeOpensIt() {
+        let app = makeApp()
+        app.openFile(a)
+        app.viewMode = .split
+        app.selectedContent = "# Edited"
+
+        FavoritesPanelView.open(b, in: app)
+
+        XCTAssertEqual(app.selectedFileURL, b)
+    }
+
+    func testOpeningFavoriteWhenCleanOpensIt() {
         let app = makeApp()
         app.openFile(a)
 
-        app.selectFileWithUnsavedCheck(b)
+        FavoritesPanelView.open(b, in: app)
 
-        XCTAssertFalse(app.showUnsavedAlert)
         XCTAssertEqual(app.selectedFileURL, b)
     }
 }

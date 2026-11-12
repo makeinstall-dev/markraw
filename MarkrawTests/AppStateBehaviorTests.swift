@@ -255,31 +255,6 @@ final class AppStateBehaviorTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "# Edited")
     }
 
-    func testDiscardAndNavigateResetsContentAndMoves() throws {
-        let a = try write("a.md", "# A")
-        let b = try write("b.md", "# B")
-        app.openFile(a)
-        app.selectedContent = "# Edited"
-        app.pendingFileURL = b
-        app.discardAndNavigate()
-
-        XCTAssertEqual(app.selectedFileURL, b)
-        let aTab = app.tabs.first { $0.fileURL == a }
-        XCTAssertEqual(aTab?.content, "# A")
-    }
-
-    func testSaveAndNavigateWritesThenMoves() throws {
-        let a = try write("a.md", "# A")
-        let b = try write("b.md", "# B")
-        app.openFile(a)
-        app.selectedContent = "# Edited A"
-        app.pendingFileURL = b
-        app.saveAndNavigate()
-
-        XCTAssertEqual(app.selectedFileURL, b)
-        XCTAssertEqual(try String(contentsOf: a, encoding: .utf8), "# Edited A")
-    }
-
     // MARK: - closeTab standalone cleanup (split between AppState and TabStore)
 
     func testClosingStandaloneFileTabRemovesStandaloneEntry() throws {

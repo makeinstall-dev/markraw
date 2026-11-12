@@ -147,7 +147,6 @@ class AppState: ObservableObject {
         }
     }
     @Published var viewMode: ViewMode = .preview
-    @Published var showUnsavedAlert = false
     @Published var showCloseTabAlert = false
     /// Shown when a sidebar rename targets the active file and the active tab
     /// has unsaved edits. The alert offers Save / Discard / Cancel; whichever
@@ -155,7 +154,6 @@ class AppState: ObservableObject {
     @Published var showRenameAlert = false
 
     var pendingRenameURL: URL?
-    var pendingFileURL: URL?
     var pendingCloseTab: TabState?
 
     /// Per-tab unsaved state: compares active tab's content with what's on disk
@@ -470,35 +468,6 @@ class AppState: ObservableObject {
             activeTab?.contentOnDisk = selectedContent
         } catch {
             dialogs.presentError(title: String(localized: "Save Failed", comment: "Error alert title when writing a file to disk fails"), message: error.localizedDescription)
-        }
-    }
-
-    /// Attempt to navigate to a file; if there are unsaved changes, show a confirmation alert.
-    func selectFileWithUnsavedCheck(_ url: URL) {
-        if hasUnsavedChanges {
-            pendingFileURL = url
-            showUnsavedAlert = true
-        } else {
-            selectFile(url)
-        }
-    }
-
-    func discardAndNavigate() {
-        // Reset content to what's on disk
-        if let tab = activeTab {
-            tab.content = tab.contentOnDisk
-        }
-        if let url = pendingFileURL {
-            pendingFileURL = nil
-            selectFile(url)
-        }
-    }
-
-    func saveAndNavigate() {
-        saveCurrentFile()
-        if let url = pendingFileURL {
-            pendingFileURL = nil
-            selectFile(url)
         }
     }
 
