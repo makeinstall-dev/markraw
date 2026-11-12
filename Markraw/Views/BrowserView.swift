@@ -184,17 +184,13 @@ struct BrowserView: View {
                     appState.cancelPendingClose()
                 }
             } message: {
-                // One tab: the original wording. Several (Close Others/All):
-                // the quit guard's count + file names, naming the unsaved ones.
+                // The quit guard's count + file names, so the prompt names the
+                // file even when it isn't the one on screen.
                 let unsaved = appState.pendingUnsavedCloseTabs
-                if appState.pendingCloseTabs.count <= 1 {
-                    Text("This file has unsaved changes. Do you want to save before closing?")
-                } else {
-                    Text(verbatim: AppDelegate.unsavedChangesMessage(
-                        count: unsaved.count,
-                        fileNames: unsaved.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
-                    ))
-                }
+                Text(verbatim: AppDelegate.unsavedChangesMessage(
+                    count: unsaved.count,
+                    fileNames: unsaved.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
+                ))
             }
             .alert("Unsaved Changes", isPresented: $appState.showRenameAlert) {
                 Button("Save and Rename") {
