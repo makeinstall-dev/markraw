@@ -1,0 +1,36 @@
+{{/* Lightbox: a screenshot link (components/shot.html) opens its image,
+the variant on screen (img.currentSrc), at full size in a modal dialog.
+Escape, the close button or a click anywhere closes it, and focus goes
+back to the link. A modified click (new tab) is left to the browser. */}}
+<script>
+(() => {
+  let dialog, img;
+  function build() {
+    dialog = document.createElement("dialog");
+    dialog.className = "lightbox";
+    dialog.setAttribute("aria-label", "Screenshot");
+    img = document.createElement("img");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "lightbox-close";
+    close.setAttribute("aria-label", "Close");
+    close.textContent = "×";
+    dialog.append(img, close);
+    dialog.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { img.removeAttribute("src"); dialog.opener?.focus(); });
+    document.body.append(dialog);
+  }
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a.shot-zoom");
+    if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const shot = link.querySelector("img");
+    if (!shot || typeof HTMLDialogElement !== "function") return;
+    e.preventDefault();
+    if (!dialog) build();
+    img.src = shot.currentSrc || shot.src;
+    img.alt = shot.alt;
+    dialog.opener = link;
+    dialog.showModal();
+  });
+})();
+</script>

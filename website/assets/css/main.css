@@ -101,6 +101,53 @@ dark follow the system (prefers-color-scheme), like Markraw itself. */
     }
   }
 
+  /* A screenshot opens full size (layout/lightbox.html). */
+  .shot-zoom {
+    display: block;
+    cursor: zoom-in;
+  }
+  .lightbox {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 2rem;
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.8);
+  }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.15);
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox-close:hover {
+    background: rgb(255 255 255 / 0.3);
+  }
+
   /* A heading's Markdown marker (## …), as Markraw's editor shows it. */
   .md-mark {
     font-family: var(--font-mono);

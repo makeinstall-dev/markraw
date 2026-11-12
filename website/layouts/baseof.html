@@ -15,6 +15,7 @@
   {{ partial "layout/header.html" . }}
   <div class="flex-1">{{ block "main" . }}{{ end }}</div>
   {{ partial "layout/footer.html" . }}
+  {{ partial "layout/lightbox.html" . }}
   {{ if .Store.Get "hasMermaid" }}{{ partial "head/mermaid.html" . }}{{ end }}
 </body>
 </html>

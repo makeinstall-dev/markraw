@@ -1,12 +1,14 @@
 {{/* A screenshot from docs/screenshots: dict "name" (without -light/-dark),
 "dark" (a -dark.png exists: shown when the system is dark), "alt",
-"eager" (the hero: loaded first). Shown at 1280x800; the files are 2x. */}}
+"eager" (the hero: loaded first). Shown at 1280x800; the files are 2x.
+A link to the full-size file, which layout/lightbox.html opens in a
+dialog (the light or dark one shown); without scripts it opens the file. */}}
 {{ $light := printf "screenshots/%s-light.png" .name }}
 {{ if not (resources.Get $light) }}{{ errorf "website: no docs/screenshots/%s-light.png" .name }}{{ end }}
-<picture>
+<a class="shot-zoom" href="{{ $light | relURL }}" aria-label="Enlarge: {{ .alt }}"><picture>
   {{ if .dark }}
     {{ if not (resources.Get (printf "screenshots/%s-dark.png" .name)) }}{{ errorf "website: no docs/screenshots/%s-dark.png" .name }}{{ end }}
     <source srcset="{{ printf "screenshots/%s-dark.png" .name | relURL }}" media="(prefers-color-scheme: dark)">
   {{ end }}
   <img class="shot" src="{{ $light | relURL }}" alt="{{ .alt }}" width="1280" height="800"{{ if .eager }} fetchpriority="high"{{ else }} loading="lazy"{{ end }}>
-</picture>
+</picture></a>
