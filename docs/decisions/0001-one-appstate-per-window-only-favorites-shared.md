@@ -8,8 +8,9 @@
 Markraw started as a single window with one `AppState`. Supporting
 several windows meant choosing what a second window is: another view of
 the same workspace, or a workspace of its own (for example, one per
-repository, each with its own folders and tabs). SwiftUI's menu commands, the `AppDelegate` (file opens, ⌘W, the
-unsaved-changes guard on quit) and every view assumed there was one state.
+repository, each with its own folders and tabs). SwiftUI's menu
+commands, the `AppDelegate` (file opens, ⌘W, the unsaved-changes guard
+on quit) and every view assumed there was one state.
 
 ## Decision
 
@@ -47,5 +48,6 @@ folders, standalone files, tabs, selection and view mode.
   command) can spawn a new window: that's SwiftUI's `WindowGroup`
   behavior for an app that declares it handles `.md`, not something
   Markraw chooses.
-- Session restore ([0010](0010-session-restore-on-by-default-in-a-separate-restore-window-group.md))
+- Session restore
+  ([0010](0010-session-restore-on-by-default-in-a-separate-restore-window-group.md))
   builds on this registry.

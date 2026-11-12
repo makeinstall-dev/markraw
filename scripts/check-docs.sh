@@ -59,9 +59,11 @@ for f in "$DECISIONS"/*.md; do
     line4=$(sed -n 4p "$f")
 
     title=${line1#"# $num. "}
+    title_ok=1
     if [ "$title" = "$line1" ] || [ -z "$title" ]; then
         fail "$f:1: first line must be \"# $num. Title\""
         title="Title"
+        title_ok=0
     fi
 
     status_re='^- Status: (accepted|superseded by \[[0-9]{4}\]\([0-9]{4}-[^)]+\.md\)|accepted, supersedes \[[0-9]{4}\]\([0-9]{4}-[^)]+\.md\))$'
@@ -81,8 +83,15 @@ for f in "$DECISIONS"/*.md; do
         fail "$f:4: expected \"- Date: YYYY-MM-DD\""
     fi
 
-    # Level-2 headings outside fenced code blocks.
-    sections=$(awk '/^ ? ? ?(```|~~~)/ { fenced = !fenced; next } !fenced && /^## / { printf "%s|", $0 }' "$f")
+    # Level-2 headings outside fenced code blocks. A fence is closed only by
+    # the same kind it was opened with (``` or ~~~).
+    sections=$(awk '
+        /^ ? ? ?(```|~~~)/ {
+            kind = ($0 ~ /^ ? ? ?```/) ? "backticks" : "tildes"
+            if (fence == "") { fence = kind; next }
+            if (kind == fence) { fence = ""; next }
+        }
+        fence == "" && /^## / { printf "%s|", $0 }' "$f")
     if [ "$sections" != "## Context|## Decision|## Alternatives|## Consequences|" ]; then
         fail "$f: sections must be ## Context, ## Decision, ## Alternatives, ## Consequences, in that order (found: ${sections:-none})"
     fi
@@ -97,7 +106,7 @@ for f in "$DECISIONS"/*.md; do
         link=$(printf '%s' "$row" | cut -f2)
         text=$(printf '%s' "$row" | cut -f3)
         [ "$link" = "$base" ] || fail "$index: $num links to $link, expected $base"
-        [ "$text" = "$title" ] || fail "$index: $num's title is \"$text\", the record's is \"$title\""
+        [ "$title_ok" -eq 0 ] || [ "$text" = "$title" ] || fail "$index: $num's title is \"$text\", the record's is \"$title\""
     fi
 done
 
