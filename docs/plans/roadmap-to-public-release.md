@@ -2,7 +2,7 @@
 
 Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, session restore), but it isn't public yet: the repo is private, the app isn't signed or notarized, and there's no website. This plan splits the remaining work into tasks that separate agent sessions can run in parallel, in waves ordered by their dependencies.
 
-**Status:** in progress. A–D are integrated on `chore/roadmap-integration`; E (wave 3) started on 2026-11-11. Task F has its own branch and stays blocked.
+**Status:** blocked. Tasks A–E are done and integrated on `chore/roadmap-integration` (2026-11-11). What's left is task F, which needs a paid Apple Developer account and a hosting decision, then [going public](going-public.md) and publishing the [website](website.md).
 
 ## Tasks
 
@@ -12,7 +12,7 @@ Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, sessio
 | B | Plans for D, E and going public — **done** (integrated) | A's conventions | `docs/plans/` |
 | C | Split the user guide into pages — **done** (integrated) | – | `docs/`, README links |
 | D | Screenshot automation — **done** (integrated, [0013](../decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)) | B's screenshots plan | app code, `project.yml`, Makefile |
-| E | Website ([plan](website.md)) | C, D, B's website plan | `website/`, Makefile |
+| E | Website — **done** (integrated, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md); publishing: [plan](website.md)) | C, D, B's website plan | `website/`, Makefile |
 | F | Signing, notarization and auto-updates ([plan](signing-and-updates.md)) | A paid Apple Developer account, hosting decision | branch `feat/auto-updates` |
 
 ### A. Decision records
@@ -33,11 +33,17 @@ Done: `make screenshots` regenerates [docs/screenshots/](../screenshots.md) from
 
 ### E. Website
 
-See [website.md](website.md).
+Done: a Hugo site in `website/`, built from the repo's docs ([0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)). Publishing it waits on hosting: [website.md](website.md).
 
 ### F. Signing, notarization and auto-updates
 
 Has its own plan: [signing-and-updates.md](signing-and-updates.md). It's blocked on a paid Apple Developer account and on where updates are hosted; while the repo is private, the release-asset feed isn't reachable by installed copies.
+
+## Open items from tasks A–E
+
+- **Retina screenshots:** `docs/screenshots/` was taken on a 1× display (1280×800). Re-run `make screenshots` on a Retina display before going public, so the README hero and the website's hero and Open Graph image are sharp.
+- **`sample-images-light` lags one run:** `samples/images.md` embeds `welcome-light.png`, and the images shot is taken before the new welcome shot is written, so it shows the previous run's welcome screen. Point the sample at an image under `samples/assets/`, or run `make screenshots` twice after changing the welcome screen.
+- **Unverified by hand:** the UI-test refusal under the real bundle id is unit-tested only (nothing was launched under `com.carlosroberto.markraw` on purpose); the website's Mermaid theme doesn't follow a live appearance switch.
 
 ## Waves
 

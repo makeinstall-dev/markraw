@@ -10,7 +10,7 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 
 | Plan | Status |
 |---|---|
-| [Roadmap to a public release](roadmap-to-public-release.md) | in progress |
-| [Website](website.md) | proposed (publishing blocked: hosting decision) |
+| [Roadmap to a public release](roadmap-to-public-release.md) | blocked: task F (Apple Developer account, hosting decision) |
+| [Website](website.md) | blocked: hosting decision (the site is built) |
 | [Signing, notarization and auto-updates](signing-and-updates.md) | blocked: Apple Developer account, hosting decision |
 | [Going public](going-public.md) | blocked: signing and notarization |
