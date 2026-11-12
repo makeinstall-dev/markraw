@@ -60,7 +60,7 @@ make ql-reset       # Reset the QuickLook daemon (spacebar preview not refreshin
 make ql-clean       # Unregister old builds and their QuickLook extensions (no build deleted), reset QuickLook
 ```
 
-Or `make open` and Cmd+R with the **Markraw** scheme (not QuickLookExtension). `make` uses only `$(HOME)`-relative and standard macOS paths. `make release` invokes gh as `GH_TOKEN=$(gh auth token --user carlosrberto) gh` (the maintainer's personal-account token, since make's non-interactive shell lacks their `gh p` function); contributors override with `make release GH=gh`.
+Or `make open` and Cmd+R with the **Markraw** scheme (not QuickLookExtension). `make` uses only `$(HOME)`-relative and standard macOS paths. `make release` runs `$(GH)`, plain `gh` by default; a gitignored `Makefile.local` (included if present; see `Makefile.local.example`) holds machine-specific settings, such as `GH` set to another account's token, since make's shell doesn't load shell functions or aliases.
 
 ## Project Generation
 

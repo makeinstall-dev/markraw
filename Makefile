@@ -91,12 +91,15 @@ APP="$$PRODUCTS/$(APP_NAME).app"; \
 [ -d "$$APP" ] || { echo "No $(1) build at $$APP" >&2; exit 1; }
 endef
 
-# GitHub CLI invocation used by `make release`. Defaults to running gh with the
-# personal account's token (mirrors the maintainer's `gh p` shell function),
-# resolved via the real gh binary so it works under make's non-interactive
-# shell — where shell functions/aliases aren't loaded. Contributors override
-# with the standard CLI: `make release GH=gh`.
-GH ?= GH_TOKEN=$$(gh auth token --user carlosrberto) gh
+# Machine-specific settings, gitignored: e.g. GH for an account other than
+# gh's active one. See Makefile.local.example.
+-include Makefile.local
+
+# GitHub CLI invocation used by `make release` / `make undo-release`. Make's
+# shell doesn't load shell functions or aliases, so to release from another gh
+# account set it in Makefile.local, e.g.
+#   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
+GH ?= gh
 
 # --- Build ---
 

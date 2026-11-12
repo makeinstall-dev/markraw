@@ -41,3 +41,6 @@ website/public/
 website/resources/
 website/.hugo_build.lock
 website/assets/css/tailwind.css
+
+# Machine-specific make settings (see Makefile.local.example)
+Makefile.local
