@@ -6,8 +6,8 @@ import Foundation
 
 /// What one window restores at launch: its workspace and tabs. Paths are
 /// standardized absolute paths (`standardizedFileURL.path`), as in
-/// `FavoritesStore`. Scroll positions, search state, navigation history and
-/// unsaved edits are deliberately not part of it.
+/// `FavoritesStore`. Scroll positions, search state and unsaved edits are
+/// deliberately not part of it.
 struct WindowSnapshot: Codable, Equatable {
     var folders: [String] = []
     var standaloneFiles: [String] = []

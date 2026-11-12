@@ -776,11 +776,11 @@ class AppState: ObservableObject {
 
     /// Permanently delete a markdown file from the sidebar. Raises a confirm
     /// alert first; on confirm, removes the file from disk and from every
-    /// in-memory cross-reference (open tabs, standalone entry, favorites,
-    /// navigation history). If the active tab is the file with unsaved
-    /// edits, the delete is blocked with an error — saving into a file the
-    /// user is about to delete is wasted work, so the user must save (or
-    /// close) the tab first, then retry.
+    /// in-memory cross-reference (open tabs, standalone entry, favorites).
+    /// If the active tab is the file with unsaved edits, the delete is
+    /// blocked with an error — saving into a file the user is about to
+    /// delete is wasted work, so the user must save (or close) the tab
+    /// first, then retry.
     func deleteFile(at url: URL) {
         // Block the delete if any tab holds dirty edits for the file —
         // those edits would be lost. Saving into a file the user is about
@@ -809,8 +809,8 @@ class AppState: ObservableObject {
     }
 
     /// Bookkeeping after a file has been removed from disk: close any tab
-    /// that pointed at it, drop the standalone entry, drop the favorite,
-    /// scrub navigation history, and rescan.
+    /// that pointed at it, drop the standalone entry, drop the favorite and
+    /// rescan.
     private func applyDeletedFile(at url: URL) {
         // Close every tab whose file is the deleted URL.
         let tabsAtURL = tabs.filter { $0.fileURL == url }
@@ -851,8 +851,8 @@ class AppState: ObservableObject {
     }
 
     /// Bookkeeping after a folder has been removed from disk: close every
-    /// tab whose file lived inside, scrub history, drop standalones and
-    /// favorites under the prefix, rescan, refresh the watcher.
+    /// tab whose file lived inside, drop standalones and favorites under
+    /// the prefix, rescan, refresh the watcher.
     private func applyDeletedFolder(at url: URL) {
         let prefix = url.path + "/"
         let tabsUnder = tabs.filter { $0.fileURL.path.hasPrefix(prefix) }
