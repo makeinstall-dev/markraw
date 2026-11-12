@@ -347,6 +347,8 @@ screenshots-clean: ## Unregister Screenshots builds (make screenshots, or Xcode'
 	done
 	@defaults delete com.carlosroberto.markraw.uitest >/dev/null 2>&1 || true
 	@rm -f "$(HOME)/Library/Preferences/com.carlosroberto.markraw.uitest.plist"
+	@defaults delete com.carlosroberto.markraw.screenshots >/dev/null 2>&1 || true
+	@rm -f "$(HOME)/Library/Preferences/com.carlosroberto.markraw.screenshots.plist"
 	@echo "Done."
 
 # --- Docs ---

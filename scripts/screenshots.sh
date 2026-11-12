@@ -10,7 +10,8 @@
 # (gitignored, its own DerivedData). On exit, success or not, the built app,
 # its QuickLook extension and the test runner are unregistered from Launch
 # Services / pluginkit, so Finder never picks the screenshot build's
-# extension for .md previews, and the UI-test defaults suite is deleted.
+# extension for .md previews, and the UI-test defaults suite and the screenshot
+# app's own defaults domain (its saved window frames) are deleted.
 # After a killed run, `make screenshots-clean` does the same.
 #
 # See docs/decisions/0013 for the isolation rules.
@@ -60,6 +61,10 @@ cleanup() {
     # The app's throwaway UI-test suite (it's emptied at each launch anyway).
     defaults delete com.carlosroberto.markraw.uitest >/dev/null 2>&1 || true
     rm -f "$HOME/Library/Preferences/com.carlosroberto.markraw.uitest.plist"
+    # The screenshot app's own domain, where AppKit saves its window frames.
+    # Never the real app's com.carlosroberto.markraw.
+    defaults delete com.carlosroberto.markraw.screenshots >/dev/null 2>&1 || true
+    rm -f "$HOME/Library/Preferences/com.carlosroberto.markraw.screenshots.plist"
     if [ -d "$APPEX" ]; then pluginkit -r "$APPEX" 2>/dev/null || true; fi
     for bundle in "$APP" "$RUNNER"; do
         if [ -d "$bundle" ]; then "$LSREGISTER" -u "$bundle" 2>/dev/null || true; fi
