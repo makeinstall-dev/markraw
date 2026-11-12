@@ -1,6 +1,6 @@
 # Contributing to Markraw
 
-Thanks for your interest in contributing! This guide will help you get set up and familiar with the project.
+Thanks for your interest in contributing. This guide covers setting up the project and how the code is organized.
 
 ## Prerequisites
 
@@ -421,7 +421,7 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
 For a truly clean environment:
 
 - **VirtualBuddy** (free) — easiest way to run a macOS VM on Apple Silicon
-- **UTM** (free) — more powerful, supports macOS VMs on Apple Silicon
+- **UTM** (free) — supports macOS VMs on Apple Silicon
 
 **Verification checklist:**
 

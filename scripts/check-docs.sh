@@ -13,6 +13,8 @@
 #   plans    every docs/plans/*.md (README aside) has a "**Status:** proposed",
 #            "in progress" or "blocked" line near the top, and a row in
 #            docs/plans/README.md whose status starts with the same word(s).
+#   wording  scripts/check-tone.pl: no selling words, buzzwords, filler, stock
+#            phrases or exclamations in the repo's prose (AGENTS.md, "Writing").
 #
 # Run by `make test` (so by the pre-push hook too) and `make check-docs`.
 # Prints every problem found, exits 1 if there was any.
@@ -155,8 +157,14 @@ done <<EOF
 $(grep -Eo '^\| \[[^]]+\]\([^)]+\.md\)' "$plans_index" 2>/dev/null | sed -E 's/.*\(([^)]+)\)$/\1/')
 EOF
 
+# --- Wording ----------------------------------------------------------------
+
+if ! perl scripts/check-tone.pl; then
+    fail "wording: rephrase the lines above (AGENTS.md, \"Writing\")"
+fi
+
 if [ "$errors" -gt 0 ]; then
     echo "check-docs: $errors problem(s)" >&2
     exit 1
 fi
-echo "check-docs: decision records and plans OK"
+echo "check-docs: decision records, plans and wording OK"
