@@ -15,11 +15,11 @@ Markraw and here. CHANGELOG.md is generated from commit subjects, so this
 check is what protects it. Code (fenced blocks, inline spans) is skipped. */}}
 {{ $prose := replaceRE "(?ms)^ {0,3}(\x60{4,}|~{4,}).*?^ {0,3}(\x60{4,}|~{4,})[ \t]*$" "" $raw }}
 {{ $prose = replaceRE "(?ms)^ {0,3}(\x60{3}|~{3}).*?^ {0,3}(\x60{3,}|~{3,})[ \t]*$" "" $prose }}
-{{ $prose = replaceRE "(?s)\x60\x60.+?\x60\x60" "" $prose }}
-{{ $prose = replaceRE "\x60[^\x60\n]+\x60" "" $prose }}
+{{ $prose = replaceRE "\x60\x60(?:[^\n]|\n[^\n])+?\x60\x60" "" $prose }}{{/* a span never crosses a blank line */}}
+{{ $prose = replaceRE "\x60(?:[^\x60\n]|\n[^\x60\n])+?\x60" "" $prose }}
 {{ $prose = replaceRE `\\\$` "" $prose }}
 {{ with findRE `(?m)^.*\$.*$` $prose 1 }}
-  {{ errorf "website: %s has a $ outside code, which the site would render as math: %q. Write it \\$ (a plain $ on GitHub and in Markraw too), or put it in code" $ (trim (index . 0) " ") }}
+  {{ errorf "website: %s has a $ outside code, which the site would render as math: %q. In prose write it \\$ (a plain $ on GitHub and in Markraw too) or put it in code; a $ in a URL, an HTML attribute or an indented code block also trips this check (website/layouts/_partials/func/doc.html)" $ (trim (index . 0) " ") }}
 {{ end }}
 {{ $desc := "" }}
 {{ range split $body "\n\n" }}
