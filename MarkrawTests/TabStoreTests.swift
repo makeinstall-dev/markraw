@@ -36,23 +36,6 @@ final class TabStoreTests: XCTestCase {
         XCTAssertEqual(store.activeTab?.fileURL, b)
     }
 
-    func testCloseOtherTabs() {
-        let store = makeStore()
-        store.openInTab(a); store.openInTab(b)
-        let bTab = store.tabs.first { $0.fileURL == b }!
-        store.closeOtherTabs(bTab)
-        XCTAssertEqual(store.tabs.count, 1)
-        XCTAssertEqual(store.activeTab?.fileURL, b)
-    }
-
-    func testCloseAllTabs() {
-        let store = makeStore()
-        store.openInTab(a); store.openInTab(b)
-        store.closeAllTabs()
-        XCTAssertTrue(store.tabs.isEmpty)
-        XCTAssertNil(store.activeTabID)
-    }
-
     func testSelectNextAndPreviousWrapAround() {
         let store = makeStore()
         store.openInTab(a); store.openInTab(b); store.openInTab(c) // active = c (index 2)

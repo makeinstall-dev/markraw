@@ -53,20 +53,6 @@ final class TabStore: ObservableObject {
         }
     }
 
-    func closeOtherTabs(_ tab: TabState) {
-        for t in tabs where t.id != tab.id {
-            tabObservers.removeValue(forKey: t.id)
-        }
-        tabs = [tab]
-        activeTabID = tab.id
-    }
-
-    func closeAllTabs() {
-        tabObservers.removeAll()
-        tabs.removeAll()
-        activeTabID = nil
-    }
-
     func selectTab(_ tab: TabState) {
         activeTabID = tab.id
         objectWillChange.send()
