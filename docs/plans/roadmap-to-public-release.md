@@ -2,7 +2,7 @@
 
 Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, session restore), but it isn't public yet: the repo is private, the app isn't signed or notarized, and there's no website. This plan splits the remaining work into tasks that separate agent sessions can run in parallel, in waves ordered by their dependencies.
 
-**Status:** in progress. Wave 1 (A, C) started on 2026-11-11, integrated on `chore/roadmap-integration`; task F has its own branch and stays blocked.
+**Status:** in progress. Wave 1 (A, C) started on 2026-11-11; C is integrated, integrated on `chore/roadmap-integration`; task F has its own branch and stays blocked.
 
 ## Tasks
 
@@ -10,7 +10,7 @@ Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, sessio
 |---|---|---|---|
 | A | Decision records | – | `docs/decisions/`, `AGENTS.md`, Makefile, `scripts/` |
 | B | Plans for D, E and going public | A's conventions | `docs/plans/` |
-| C | Split the user guide into pages | – | `docs/`, README links |
+| C | Split the user guide into pages — **done** (integrated) | – | `docs/`, README links |
 | D | Screenshot automation | B's screenshots plan | app code, `project.yml`, Makefile |
 | E | Website | C, D, B's website plan | `website/`, Makefile |
 | F | Signing, notarization and auto-updates ([plan](signing-and-updates.md)) | A paid Apple Developer account, hosting decision | branch `feat/auto-updates` |
