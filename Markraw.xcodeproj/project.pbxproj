@@ -185,6 +185,7 @@
 		1226403EAADFCB777380B534 /* going-public.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "going-public.md"; sourceTree = "<group>"; };
 		13BBDAD2E4DE97938D53B6C9 /* FrontMatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontMatterTests.swift; sourceTree = "<group>"; };
 		14F9E6F836B3C50808CD467E /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
+		161419F12EAD7F54F1686716 /* 0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md"; sourceTree = "<group>"; };
 		169FB381AAEBEB65364491CD /* MarkdownWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownWebView.swift; sourceTree = "<group>"; };
 		1792BD55512C84AC8E6C620D /* QuickLookHTMLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookHTMLTests.swift; sourceTree = "<group>"; };
 		1983F4109F41CD03B9224B95 /* command-line.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "command-line.md"; sourceTree = "<group>"; };
@@ -381,6 +382,7 @@
 				3B40221C016811F4A993F33C /* 0012-agents-md-for-the-current-state-records-for-the-reasons.md */,
 				06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */,
 				871D95647A218F1ED9E7618F /* 0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md */,
+				161419F12EAD7F54F1686716 /* 0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;

@@ -12,8 +12,12 @@ import AppKit
 /// surplus restore window, the windows closing during quit) aren't affected;
 /// the close button and File > Close (`performClose(_:)`) are.
 final class WindowCloseGuard: NSObject, NSWindowDelegate {
-    /// SwiftUI owns it; `NSWindow.delegate` is weak too.
-    private weak var original: NSWindowDelegate?
+    /// SwiftUI's delegate, held strongly while the guard is installed: AppKit
+    /// caches what the guard responds to and sends it window notifications,
+    /// so a released original would turn a forwarded message into an
+    /// unrecognized selector. Handed back to the window at `windowWillClose`,
+    /// which also breaks the window → guard → original cycle.
+    private let original: NSWindowDelegate?
     private let shouldClose: @MainActor () -> Bool
 
     /// Associated-object key: the window keeps its guard alive.
@@ -44,6 +48,19 @@ final class WindowCloseGuard: NSObject, NSWindowDelegate {
         let allowed = MainActor.assumeIsolated { shouldClose() }
         guard allowed else { return false }
         return original?.windowShouldClose?(sender) ?? true
+    }
+
+    /// Forward the close to the original, then step aside: the window gets
+    /// its original delegate back and drops the guard.
+    func windowWillClose(_ notification: Notification) {
+        withExtendedLifetime(self) {
+            original?.windowWillClose?(notification)
+            guard let window = notification.object as? NSWindow else { return }
+            if window.delegate === self { window.delegate = original }
+            if Self.installed(on: window) === self {
+                objc_setAssociatedObject(window, Self.key, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        }
     }
 
     override func responds(to aSelector: Selector!) -> Bool {

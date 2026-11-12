@@ -26,6 +26,8 @@ SwiftUI on macOS 13 has no modifier for vetoing a window close.
 delegate with itself, keeping SwiftUI's as `original`:
 
 - `windowShouldClose(_:)` asks a closure first, then the original delegate.
+- `windowWillClose(_:)` forwards to the original, then hands the window
+  its original delegate back and drops the guard.
 - Every other delegate message goes to the original through
   `responds(to:)` and `forwardingTarget(for:)`, so SwiftUI sees what it
   saw before.
@@ -69,5 +71,13 @@ The closure is `AppState.windowShouldClose(isTerminating:closeWindow:)`:
   the guard silently stops asking (and the window closes as before). Check
   window closing, the session saved after a close and session restore
   after a macOS or Xcode update.
+- The guard holds SwiftUI's delegate strongly while installed. AppKit
+  caches which messages a delegate responds to and registers it for the
+  window's notifications when it's set, so if the original were weak and
+  went away first, a forwarded message such as `windowDidResize(_:)` would
+  find no target and raise an unrecognized-selector exception. At
+  `windowWillClose(_:)` the guard forwards the message, gives the window
+  its original delegate back and drops itself, which also breaks the
+  window → guard → original reference cycle.
 - Only the main windows (`WindowGroup` "main" and "restore") get the
   guard; Settings, Help and About keep their own delegates.

@@ -14,6 +14,8 @@ private final class RecordingDelegate: NSObject, NSWindowDelegate {
         return shouldCloseResult
     }
     func windowDidResize(_ notification: Notification) { resizeCalls += 1 }
+    private(set) var willCloseCalls = 0
+    func windowWillClose(_ notification: Notification) { willCloseCalls += 1 }
 }
 
 @MainActor
@@ -200,6 +202,35 @@ final class WindowCloseGuardTests: XCTestCase {
 
         XCTAssertEqual(window.delegate?.windowShouldClose?(window), true)
         XCTAssertEqual(original.shouldCloseCalls, 1, "The second guard wraps the original, not the first guard")
+    }
+
+    func testGuardKeepsTheOriginalAliveWhileInstalled() {
+        let window = makeWindow()
+        weak var weakOriginal: RecordingDelegate?
+        autoreleasepool {
+            let original = RecordingDelegate()
+            weakOriginal = original
+            window.delegate = original
+            WindowCloseGuard.install(on: window) { true }
+        }
+
+        XCTAssertNotNil(weakOriginal, "Released originals made forwarded messages crash")
+        // A forwarded notification still reaches it.
+        NotificationCenter.default.post(name: NSWindow.didResizeNotification, object: window)
+        XCTAssertEqual(weakOriginal?.resizeCalls, 1)
+    }
+
+    func testWillCloseForwardsThenHandsTheOriginalBack() {
+        let window = makeWindow()
+        let original = RecordingDelegate()
+        window.delegate = original
+        WindowCloseGuard.install(on: window) { true }
+
+        window.close()
+
+        XCTAssertEqual(original.willCloseCalls, 1)
+        XCTAssertTrue(window.delegate === original)
+        XCTAssertNil(WindowCloseGuard.installed(on: window))
     }
 
     func testGuardWithoutAnOriginalDelegateAllowsClose() {
