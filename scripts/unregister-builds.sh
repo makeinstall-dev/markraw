@@ -23,7 +23,8 @@ kept() {
     [[ "$1" =~ ^/Volumes/[^/]+/[^/]+\.app(/|$) ]]
 }
 
-# A failing lsregister or pluginkit skips that part with a warning; make
+# A failing lsregister or pluginkit skips that part with a warning (awk runs
+# with LC_ALL=C, so an invalid UTF-8 byte in the dump can't stop it); make
 # clean still goes on to delete DerivedData.
 dump=$("$LSREGISTER" -dump 2>/dev/null) || { echo "unregister-builds: lsregister -dump failed; Launch Services left as is" >&2; dump=""; }
 plugins=$(pluginkit -mvA 2>/dev/null) || { echo "unregister-builds: pluginkit -mvA failed; QuickLook extensions left as is" >&2; plugins=""; }
@@ -32,7 +33,7 @@ plugins=$(pluginkit -mvA 2>/dev/null) || { echo "unregister-builds: pluginkit -m
 # Screenshots builds, the UI-test runner), plus anything registered inside
 # one of them (Sparkle's Updater.app, the QuickLook extension). The dump's
 # records are separated by lines of dashes; a path line ends in " (0x…)".
-apps=$(printf '%s\n' "$dump" | awk '
+apps=$(printf '%s\n' "$dump" | LC_ALL=C awk '
     /^-{20,}/ { flush(); next }
     /^path:/ { p = $0; sub(/^path:[ \t]+/, "", p); sub(/ \(0x[0-9a-f]+\)$/, "", p); next }
     /^identifier:/ { id = $2; next }
@@ -50,7 +51,7 @@ apps=$(printf '%s\n' "$dump" | awk '
 
 # QuickLook extensions PlugInKit still lists (they can outlive the app's
 # Launch Services record).
-appexes=$(printf '%s\n' "$plugins" | awk -F '\t' '/com\.carlosroberto\.markraw.*\.quicklook/ { print $NF }' | sort -u)
+appexes=$(printf '%s\n' "$plugins" | LC_ALL=C awk -F '\t' '/com\.carlosroberto\.markraw.*\.quicklook/ { print $NF }' | sort -u)
 
 count=0
 while IFS= read -r appex; do

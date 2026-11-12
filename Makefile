@@ -90,6 +90,15 @@ PRODUCTS="$(call build_setting,$(1),BUILT_PRODUCTS_DIR)"; \
 APP="$$PRODUCTS/$(APP_NAME).app"; \
 [ -d "$$APP" ] || { echo "No $(1) build at $$APP" >&2; exit 1; }
 endef
+# Sets DD to this checkout's DerivedData folder, or to nothing. A folder
+# counts only if Xcode's own info.plist in it names this checkout's project:
+# with a custom build location ("Relative to Workspace"), stripping
+# /Build/Products could otherwise land on the checkout itself.
+define find_derived_data
+BD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${BD%/Build/Products}; \
+[ -n "$$BD" ] && [ "$$DD" != "$$BD" ] && \
+[ "$$(plutil -extract WorkspacePath raw "$$DD/info.plist" 2>/dev/null)" = "$(CURDIR)/$(PROJECT)" ] || DD=
+endef
 
 # Machine-specific settings, gitignored: e.g. GH for an account other than
 # gh's active one. See Makefile.local.example.
@@ -117,16 +126,16 @@ build-release: ## Build universal release (ARM + Intel)
 # deletes this checkout's DerivedData; other worktrees keep their caches.
 # Without a generated project there's nothing of this checkout's to delete.
 clean: ## Quit this checkout's running builds, unregister every Markraw build but installed ones, delete this checkout's DerivedData
-	@DD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${DD%/Build/Products}; \
-	case "$$DD" in */$(APP_NAME)-*) \
+	@$(find_derived_data); \
+	if [ -n "$$DD" ]; then \
 		for pid in $$(pgrep -x $(APP_NAME)); do \
 			case "$$(ps -o comm= -p $$pid)" in "$$DD"/*) kill $$pid 2>/dev/null || true;; esac; \
-		done;; \
-	esac
+		done; \
+	fi
 	@scripts/unregister-builds.sh
-	@DD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${DD%/Build/Products}; \
-	case "$$DD" in */$(APP_NAME)-*) echo "rm -rf $$DD"; rm -rf "$$DD";; \
-		*) echo "clean: no DerivedData for this checkout (project not generated?); nothing deleted";; esac
+	@$(find_derived_data); \
+	if [ -n "$$DD" ]; then echo "rm -rf $$DD"; rm -rf "$$DD"; \
+	else echo "clean: found no DerivedData for this checkout (not built yet, or a custom build location); nothing deleted"; fi
 
 clean-build: clean build ## Clean and rebuild
 
