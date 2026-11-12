@@ -6,10 +6,10 @@ Thanks for your interest in contributing. This guide covers setting up the proje
 
 - **macOS 13.3+** (Ventura 13.3 or later)
 - **Xcode 15+** (install from the Mac App Store)
-- **xcodegen** — install via Homebrew:
-  ```bash
-  brew install xcodegen
-  ```
+- **Homebrew**, for the tools `make setup` installs: `xcodegen` (generates the Xcode project) and `create-dmg` (packages the DMG)
+- Optional, only to build the website (`website/`): `hugo` (`brew install hugo`) and Tailwind's standalone `tailwindcss`; see `website/README.md`
+
+[`AGENTS.md`](AGENTS.md) is the reference for how the code is now and the rules to follow (architecture, docs, commits); this guide is the walkthrough. Read the matching decision record in [`docs/decisions/`](docs/decisions/README.md) before changing what it covers.
 
 ## Getting Started
 
@@ -19,7 +19,7 @@ Thanks for your interest in contributing. This guide covers setting up the proje
    cd markraw-app
    ```
 
-2. **Run first-time setup** (installs xcodegen + git hooks, generates the Xcode project):
+2. **Run first-time setup** (installs xcodegen and create-dmg, sets up the git hooks, generates the Xcode project):
    ```bash
    make setup
    ```
@@ -65,6 +65,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `MarkdownPreviewView.swift` | Wrapper around `MarkdownWebView` with TOC scroll anchor binding |
 | `FolderTreeView.swift` | `DisclosureGroup`-based folder/subfolder trees with recursive file counts and context menus |
 | `WelcomeView.swift` | Welcome screen with Open File/Folder cards and drag-drop zone |
+| `FolderReorderView.swift` | Sheet for reordering the root folders (**Reorder Folders…** in a folder's context menu) |
 | `TOCView.swift` | Table of contents panel (right sidebar) |
 | `SearchInFileField.swift` | Toolbar search field for in-file text search, with prev/next chevron buttons, Enter/Shift+Enter navigation, and a `x / N` match counter |
 
@@ -74,6 +75,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 |---|---|
 | `WorkspaceStore.swift` | `ObservableObject` owning open folders + standalone files and folder scanning |
 | `TabStore.swift` | `ObservableObject` owning the tabs array, active selection, open/close/cycle, per-tab observation |
+| `SessionStore.swift` | Saves and loads the session (windows, folders, tabs) as JSON in `UserDefaults`, for session restore ([0010](docs/decisions/0010-session-restore-on-by-default-in-a-separate-restore-window-group.md)) |
 
 ### Models/ Directory
 
@@ -102,6 +104,14 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `CLIInstaller.swift` | Installs/uninstalls the `markraw` CLI (privileged via `NSAppleScript`) |
 | `DropHandler.swift` | `handleFileDrop()` function for drag-and-drop, `View.if_available_selectionDisabled()` extension |
 | `FuzzyMatch.swift` | Token-based fuzzy matching for Quick Open (scoring: exact > prefix > contains) |
+| `JSEscape.swift` | Escaping for strings interpolated into JavaScript (shared with QuickLook) |
+| `FrontMatter.swift` | YAML front matter → metadata table (shared with QuickLook) |
+| `QuickLookHTML.swift` | The QuickLook preview page (compiled into both targets so tests can render it) |
+| `StandaloneLibraries.swift` | HTML export: inlines KaTeX and Mermaid only when the document uses them |
+| `SearchFolding.swift` | Case- and diacritic-insensitive matching helpers |
+| `PreferencesMigration.swift` | One-time copy of the legacy `Markraw` preferences domain ([0009](docs/decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)) |
+| `WindowCloseGuard.swift` | Asks before a window with unsaved tabs closes ([0015](docs/decisions/0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md)) |
+| `LaunchMode.swift` | UI-test mode (`MARKRAW_UI_TEST`): isolated preferences and scene arguments |
 
 ### Services/ Directory
 
@@ -111,6 +121,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `FileWatcherService.swift` | FSEvents folder watcher with a debounced `onChange` closure (deinit-safe) |
 | `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
 | `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView.createPDF`) |
+| `PreviewSchemeHandler.swift` | Serves the preview page from memory on the `markraw-preview:` scheme, plus files inside the readable root and the allowlisted vendor files |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
 
 (Editor syntax highlighting is implemented inline in `Views/MarkdownEditorView.swift`, not a separate service.)
@@ -119,9 +130,13 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 
 | Directory | Purpose |
 |---|---|
-| `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | Unit tests (`make test` output is the source of truth for the count): pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
-| `scripts/` | Icon generator (`generate-icon.swift`), DMG background generator (`generate-dmg-background.swift`), and changelog generator (`changelog.sh`) |
+| `QuickLookExtension/` | Finder spacebar preview extension; its page is `Helpers/QuickLookHTML.swift` |
+| `MarkrawTests/` | Unit tests, one file per store, seam or feature (see Running Tests) |
+| `MarkrawScreenshots/` | UI tests that take the screenshots in `docs/screenshots/` (`make screenshots`) |
+| `docs/` | The user guide (`guide/`, also the website's source), decision records (`decisions/`), plans (`plans/`), screenshots |
+| `samples/` | A tour of what Markraw renders, one kind of content per file |
+| `website/` | The Hugo website, built from `docs/guide`, `samples`, the changelog and the screenshots (`website/README.md`) |
+| `scripts/` | The scripts behind the make targets: tests (`test.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots, build unregistering, icon and DMG background generators |
 
 ## How It Works
 
@@ -133,8 +148,8 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
 7. The page is served from memory by `PreviewSchemeHandler` on the `markraw-preview:` scheme, at a URL that mirrors the file's path, so relative image paths resolve while nothing is written to disk ([0003](docs/decisions/0003-previews-are-served-from-memory-never-written-to-disk.md))
 8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
-9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
-10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
+9. In-file search runs in the page: Swift calls `requestSearch(q)` through `callAsyncJavaScript`, which waits for the render to finish, then walks the DOM text nodes and wraps matches in `<mark>` elements
+10. `FileWatcherService` (FSEvents) and app re-activation trigger a rescan, so the sidebar and open tabs follow changes on disk
 11. Windows, folders and tabs are restored at launch when **Reopen windows and documents at launch** is on (the default); see [0010](docs/decisions/0010-session-restore-on-by-default-in-a-separate-restore-window-group.md).
 
 ## Running Tests
@@ -143,34 +158,12 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite through `scripts/test.sh`, which prints one line per test class, each failure with its file, line and message, and the total (the count drifts; `make test` output is authoritative). xcodebuild's full output goes to `build/test.log`; `make test VERBOSE=1` prints it instead. It covers:
-- `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
-- `FileTreeNodeTests` — tree building from flat file lists, file counts
-- `AppStateTests` — file opening, folder management, navigation, link-target resolution
-- `SlugTests` — GitHub-style heading slug generation
-- `TabStateTests` — tab creation, navigation history, tab cycling
-- `FavoritesStoreTests` — add/remove/toggle favorites, persistence, legacy migration, path normalization (isolated UserDefaults suites)
-- `FuzzyMatchTests` — token matching, scoring, edge cases
-- `FileSearchServiceTests` — content search, result grouping, Unicode match-range validity, cancellation
-- `JSEscapeTests` — JS string-escaping helper (template-literal + single-quoted variants)
-- `ThemeColorsTests` — NSColor hex parsing + theme background resolution
-- `FileScannerTests` — folder scanning, exclusion handling (incl. excluded-file edge cases)
-- `LinkRoutingTests` — local-markdown vs other link routing
-- `FileSystemClientTests` — in-memory file system fake (read/write/exists)
-- `SettingsStoreTests` — typed settings parse/persist (isolated UserDefaults suite)
-- `WorkspaceStoreTests` — folder scan/add/rescan/remove, dedup, exclusions
-- `TabStoreTests` — tab open/dedup/close-adjacent/close-others/close-all/cycle
-- `AppStateBehaviorTests` — coordinator open/tabs/navigation/save (real temp dirs)
-- `AppStateDeleteTests` — AppState sidebar delete flow (file/folder, via fake DialogService)
-- `AppStateRenameTests` — AppState sidebar rename flow (file/folder, unsaved-edit guard, favorites reparent)
-- `AppStateDialogTests` — dialog-driven methods via a scripted `FakeDialogService`
-- `AppStatePDFExportTests` — PDF + HTML export orchestration via fake `PDFRenderer`/`DialogService`
-- `ImageInlinerTests` — local images → base64 `data:` URIs
-- `ExportThemeTests` — export-theme resolution + persistence
-- `PanelDirectoryMemoryTests` — open/save panels remember their last directory independently
-- `WindowManagerTests` — multi-window registry: register/unregister, active tracking, file-open routing
-- `AppLanguageTests` — in-app language override (current/apply via isolated UserDefaults)
-- `CoordinatorGuardTests` — unsaved-changes guard routing
+This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite through `scripts/test.sh`, which prints one line per test class, each failure with its file, line and message, and the total (the count drifts; `make test` output is authoritative). xcodebuild's full output goes to `build/test.log`; `make test VERBOSE=1` prints it instead.
+
+- There's one test file per store, seam or feature (`TabStoreTests`, `SessionRestoreTests`, `WindowCloseGuardTests`, …). `AppState` is tested through in-memory and scripted fakes (`InMemoryFileSystem`, `FakeDialogService`): no disk, no modal dialogs.
+- Some suites render in a real `WKWebView` inside the test host: `SplitSearchRefreshTests`, `PreviewSchemeRenderTests`, `MermaidMathRenderTests`, `AlertRenderTests`, `QuickLookHTMLTests`.
+- The test host runs inside the app's real preferences domain, so every test that builds an `AppState` passes `settings: isolatedSettings()` and `favorites: isolatedFavorites()` (`TestSupport.swift`), and no test reads or writes `UserDefaults.standard`.
+- The UI tests (`make screenshots`) aren't part of `make test`. They run under their own bundle id, never `com.carlosroberto.markraw`, so they can't touch your settings ([0013](docs/decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)).
 
 ## Making Changes
 
@@ -190,7 +183,7 @@ The sidebar views are in `Views/SidebarView.swift`:
 Favorites are surfaced separately in `Views/FavoritesPanelView.swift` (`FavoritesPanelView` + `FavoritePanelRow`), the Favorites activity-bar panel. Add a favorite by right-clicking a file row (folder tree / Files list), right-clicking a tab, or pressing `Cmd + D`; persistence is in `Models/FavoritesStore.swift`.
 
 Folder tree views are in `Views/FolderTreeView.swift`:
-- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Refresh and Remove
+- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Move Up, Move Down, Reorder Folders…, Refresh and Remove (only root folders reorder)
 - `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click a file for Add/Remove from Favorites and Reveal in Finder
 - `FileTreeNode` (in `Models/FileTreeNode.swift`) — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
@@ -256,7 +249,7 @@ The project builds with `SWIFT_STRICT_CONCURRENCY: targeted` (set in `project.ym
 
 ### Rendered-HTML security (CSP)
 
-Both `MarkdownWebView` and `QuickLookExtension/PreviewViewController` inject a `<meta http-equiv="Content-Security-Policy">` tag into the HTML they generate (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). The two CSPs are deliberately different: the app allows `img-src https:` (remote images are a feature; plaintext `http:` is blocked), while the QuickLook extension allows only `img-src file: data:` — a Finder preview must never phone home (tracking pixels). The extension still needs the `network.client` entitlement, because a sandboxed `WKWebView` can't launch its web content process without it (previews render blank); the CSP is what keeps it offline, so don't loosen it. If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
+Both pages carry a `<meta http-equiv="Content-Security-Policy">` tag: the app's, built by `Helpers/HTMLRenderer.swift`, and QuickLook's, built by `Helpers/QuickLookHTML.swift` ([0006](docs/decisions/0006-csp-inline-scripts-and-the-assets-host-never-unsafe-eval.md)) (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). The two CSPs are deliberately different: the app allows `img-src https:` (remote images are a feature; plaintext `http:` is blocked), while the QuickLook extension allows only `img-src file: data:` — a Finder preview must never phone home (tracking pixels). The extension still needs the `network.client` entitlement, because a sandboxed `WKWebView` can't launch its web content process without it (previews render blank); the CSP is what keeps it offline, so don't loosen it. If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
 
 **Every string interpolated into JavaScript must go through `Helpers/JSEscape.swift`** (shared with the QuickLook extension). Use `JSEscape.templateLiteral(_:)` for text placed inside a `` `...` `` template literal in the generated page (markdown content, file directory paths) and `JSEscape.singleQuoted(_:)` for `'...'` string arguments passed to `evaluateJavaScript` (search queries, anchor ids, scroll targets). Raw interpolation is script injection — a folder named `` doc`+alert(1)+`s `` would execute.
 
@@ -275,16 +268,14 @@ The CSS and JS libraries are in `Markraw/Resources/`. To update:
 - `highlight.min.js` — download from [highlight.js](https://highlightjs.org/)
 - `github-markdown.css` — download from [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)
 
+Mermaid and KaTeX live in `Markraw/Resources/vendor/`, which `make vendor` regenerates (pinned versions, sha256-checked, `scripts/vendor-libs.sh`); never edit it by hand. Their versions are in the script.
+
 ### Regenerating the app icon
 
 ```bash
-cd /path/to/markraw-app
-swift scripts/generate-icon.swift
-iconutil -c icns AppIcon.iconset -o Markraw/Resources/AppIcon.icns
-rm -rf AppIcon.iconset
+make icon              # runs scripts/generate-icon.swift and copies the PNGs into Assets.xcassets
+make icon-cache-clear  # if Finder or the Dock keeps showing the old icon (needs sudo)
 ```
-
-Then update the PNGs in `Markraw/Assets.xcassets/AppIcon.appiconset/` from the iconset.
 
 ### After adding or removing Swift files
 
@@ -310,6 +301,16 @@ make build          # Build without launching
 make test           # Check the docs, then run the unit tests (VERBOSE=1 for xcodebuild's output)
 make clean          # Unregister old builds from macOS (all but installed copies), wipe this checkout's build cache (DerivedData)
 make clean-build    # Clean + rebuild
+make check-docs     # The docs checks alone (decision records, plans, wording)
+make screenshots    # Regenerate docs/screenshots (UI tests, isolated bundle id)
+```
+
+### Docs and website
+
+```bash
+make decision TITLE="…"  # Next decision record + its index row
+make website-serve       # Serve the website at localhost:1414, rebuilt on change
+make website-check       # Build the website, failing on any warning
 ```
 
 ### Versioning
@@ -333,9 +334,7 @@ make prepare        # 2. Update CHANGELOG, commit, build release zip + DMG
 make release        # 3. Tag, push, and create GitHub Release (zip + DMG)
 ```
 
-`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG, and commits everything. `make release` creates the git tag, pushes to GitHub, and creates a GitHub Release with both artifacts attached.
-
-For the very first release (already at 1.0.0), skip the bump step.
+`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG, and commits everything. `make release` creates the git tag, pushes commits and tag together (the pre-push hook runs the tests once; if the push fails, the local tag is deleted), and creates a GitHub Release with both artifacts attached. `make release` runs `gh`; to use another account's token, set `GH` in a gitignored `Makefile.local` (see `Makefile.local.example`).
 
 ### Other useful commands
 
@@ -346,6 +345,8 @@ make install           # Build release + copy to /Applications
 make icon              # Regenerate app icon
 make icon-cache-clear  # Fix macOS showing old icon
 make ql-reset          # Fix QuickLook not working
+make ql-clean          # Unregister old builds and their QuickLook extensions, then reset QuickLook
+make vendor            # Re-download the pinned Mermaid + KaTeX
 make release-notes     # Preview auto-generated release notes
 ```
 
@@ -357,12 +358,20 @@ make release-notes     # Preview auto-generated release notes
 - **Use `// MARK: -`** to section code within files
 - **Keep files focused** — each file should have a clear, single responsibility
 - **Write tests** — add unit tests in `MarkrawTests/` for new models, services, and helpers
+- **Localize every UI string** — strings live in `Markraw/Localizable.xcstrings` (English + 14 languages), each with a `comment:` saying where it appears; see Localization in `AGENTS.md`
+- **Preferences** — read and write them through `LaunchMode.defaults`, never `UserDefaults.standard` (`LaunchModeTests` fails on a new one)
+
+## Docs
+
+- A significant change (a security boundary, a platform requirement, a dependency, a persistence format, a cross-cutting pattern) comes with a decision record in the same commit: `make decision TITLE="…"`. An accepted record is never edited; a change of mind is a new record that supersedes it.
+- User-facing changes update the matching page in `docs/guide/`, which is also the website's source.
+- `make test` starts with the docs checks, including a list of words and phrases to leave out (`scripts/check-tone.pl`). The writing rules for user and contributor docs are under Docs rules in `AGENTS.md`.
 
 ## Submitting Changes
 
-1. Create a branch from `main`:
+1. Create a branch from `main`, named `<type>/<short-description>` in kebab-case, with a Conventional Commits type (`feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`):
    ```bash
-   git checkout -b feature/your-feature-name
+   git checkout -b feat/your-feature-name
    ```
 
 2. Make your changes and test by building and running in Xcode (`Cmd + R`)
@@ -372,14 +381,14 @@ make release-notes     # Preview auto-generated release notes
    make test
    ```
 
-4. Commit with a clear message:
+4. Commit with a [Conventional Commits](https://www.conventionalcommits.org/) message: `<type>(<scope>): <subject>`, imperative, lowercase, no trailing period. The `commit-msg` hook rejects other subjects, and AI-attribution lines (`Co-Authored-By` an AI model, "Generated with …").
    ```bash
-   git commit -m "Add description of what you changed"
+   git commit -m "fix(scanner): skip excluded files without dropping sibling folders"
    ```
 
-5. Push and open a Pull Request:
+5. Keep history linear: rebase on `main` instead of merging it in. Push and open a Pull Request; the `pre-push` hook runs `make test` (or only the docs checks, for a docs-only change):
    ```bash
-   git push origin feature/your-feature-name
+   git push origin feat/your-feature-name
    ```
 
 6. Describe what you changed and why in the PR description
@@ -411,9 +420,8 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
 4. Test from the release zip:
    ```bash
    make dist
-   cd /tmp
-   unzip -o ~/projects/markraw-app/Markraw-*.zip
-   open Markraw.app
+   unzip -o Markraw-*.zip -d /tmp
+   open /tmp/Markraw.app
    ```
 
 **Option 3: Use a macOS virtual machine**
@@ -429,7 +437,7 @@ For a truly clean environment:
 - [ ] App icon shows correctly in Dock and Finder
 - [ ] Opening a `.md` file works (drag and drop or File > Open)
 - [ ] Opening a folder shows the sidebar tree
-- [ ] Tabs work (open multiple files, close tabs) — note: session persistence is currently disabled, so the app starts with no tabs each launch
+- [ ] Tabs work (open multiple files, close tabs), and they reopen at the next launch (Settings > General > Reopen windows and documents at launch, on by default)
 - [ ] Favorites work (right-click a file or tab / `Cmd + D` to star, check the Favorites panel)
 - [ ] Edit mode works (Cmd+E to toggle, Cmd+S to save)
 - [ ] Command palette works (Cmd+P to open, fuzzy search)
