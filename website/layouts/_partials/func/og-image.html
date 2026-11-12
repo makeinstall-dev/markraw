@@ -1,5 +1,7 @@
 {{/* The Open Graph image: 1200x630, cut at build time from the top of the
-light preview screenshot. */}}
+light preview screenshot, flattened onto the site's light background (the
+screenshot's window corners are transparent; link previews would show
+their own background there). */}}
 {{ $shot := resources.Get "screenshots/preview-basics-light.png" }}
 {{ if not $shot }}{{ errorf "website: docs/screenshots/preview-basics-light.png isn't mounted" }}{{ end }}
-{{ return $shot.Fill "1200x630 top png" }}
+{{ return $shot.Fill "1200x630 top png #fbfbfa" }}

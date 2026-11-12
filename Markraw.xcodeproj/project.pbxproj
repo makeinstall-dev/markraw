@@ -227,6 +227,7 @@
 		3F2AA0F83E4118CF2CF4D125 /* AppLanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageTests.swift; sourceTree = "<group>"; };
 		3F7D12B3A526B7E6898CC0DA /* PreviewSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSchemeHandler.swift; sourceTree = "<group>"; };
 		3FE898B3E5A7689B233A0F1F /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
+		40C928BBC13476A4D399439D /* round-corners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "round-corners.swift"; sourceTree = "<group>"; };
 		418AB9D7D77A07F9E4D3E5F5 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
 		427A8728A3C40768AD4DC5F9 /* FileSystemClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemClient.swift; sourceTree = "<group>"; };
 		448C271054C3DB8DF66A8D54 /* DialogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialogService.swift; sourceTree = "<group>"; };
@@ -267,6 +268,7 @@
 		7E2A41A5585D45C731802C59 /* 0007-inline-math-follows-github-s-dollar-rules.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0007-inline-math-follows-github-s-dollar-rules.md"; sourceTree = "<group>"; };
 		7FE4B29D829F3247A8AB810D /* github-highlight-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-highlight-dark.css"; sourceTree = "<group>"; };
 		81ADA874B0B688F65DFF2DFE /* 0008-macos-13-3-is-the-minimum.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0008-macos-13-3-is-the-minimum.md"; sourceTree = "<group>"; };
+		82FEEE979872E7EAA9BC9115 /* 0016-the-website-has-a-theme-switch-over-the-system-appearance.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0016-the-website-has-a-theme-switch-over-the-system-appearance.md"; sourceTree = "<group>"; };
 		835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "signing-and-updates.md"; sourceTree = "<group>"; };
 		84BB8AB715E2E0C7E39AC7A1 /* ActivityBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityBarView.swift; sourceTree = "<group>"; };
 		84BBBCA19068BB79DEEF429C /* test.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test.sh; sourceTree = "<group>"; };
@@ -387,6 +389,7 @@
 				06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */,
 				871D95647A218F1ED9E7618F /* 0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md */,
 				161419F12EAD7F54F1686716 /* 0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md */,
+				82FEEE979872E7EAA9BC9115 /* 0016-the-website-has-a-theme-switch-over-the-system-appearance.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -621,6 +624,7 @@
 				A775B1F25BC56511B6E672DF /* dmg-background.png */,
 				2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */,
 				35A496264262F687600C5060 /* generate-icon.swift */,
+				40C928BBC13476A4D399439D /* round-corners.swift */,
 				A3C6E26EBB5A091E77EBD297 /* screenshots.sh */,
 				84BBBCA19068BB79DEEF429C /* test.sh */,
 				FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */,

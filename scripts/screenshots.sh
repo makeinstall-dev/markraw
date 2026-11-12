@@ -114,4 +114,24 @@ for shot in "${SHOTS[@]}"; do
     echo "  $target ($(sips -g pixelWidth -g pixelHeight "$target" | awk '/pixel/ {printf "%s ", $2}'| sed 's/ $//; s/ /x/'))"
 done
 [ "$missing" -eq 0 ] || exit 1
+
+# A window screenshot is the window's rectangle of the screen, so the desktop
+# shows outside its rounded corners: make that area transparent. The radii
+# are macOS 26's, in points (the main window 26, the Settings window 13;
+# measured from the light shots, where the corner stands out); another macOS
+# version may draw others. The edge is cut 1 point in, where the window's
+# antialiased border was drawn over the desktop. Pixels per point come from
+# the main window, which the tests open 1280 points wide.
+echo "==> Rounding the window corners"
+scale=$(( $(sips -g pixelWidth "$DEST/welcome-light.png" | awk '/pixelWidth/ {print $2}') / 1280 ))
+main=() settings=()
+for shot in "${SHOTS[@]}"; do
+    case "$shot" in
+        settings-*) settings+=("$DEST/$shot.png") ;;
+        *) main+=("$DEST/$shot.png") ;;
+    esac
+done
+# (bash 3.2 with set -u: an empty array is "unbound", so check the count)
+[ ${#main[@]} -eq 0 ] || swift scripts/round-corners.swift $((26 * scale)) "$scale" "${main[@]}"
+[ ${#settings[@]} -eq 0 ] || swift scripts/round-corners.swift $((13 * scale)) "$scale" "${settings[@]}"
 echo "==> Done: ${#SHOTS[@]} screenshots in $DEST"
