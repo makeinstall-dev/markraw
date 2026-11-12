@@ -24,6 +24,7 @@ flash the source. */}}
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
+          suppressErrorRendering: true, // a diagram that fails to parse: logged, no error graphic added to the page
           theme: isDark() ? "dark" : "default",
         });
         for (const [i, node] of nodes.entries()) {
@@ -35,7 +36,7 @@ flash the source. */}}
             console.error(e);
           }
         }
-      });
+      }).catch((e) => console.error(e)); // a failed step mustn't stop later redraws
     };
     draw();
     // A redraw only when the theme it would draw in changed: the system's
