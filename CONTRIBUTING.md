@@ -308,7 +308,7 @@ make open           # Open in Xcode
 make run            # Build and launch from the terminal
 make build          # Build without launching
 make test           # Run unit tests
-make clean          # Wipe build cache (DerivedData)
+make clean          # Unregister old builds from macOS (all but /Applications), wipe build cache (DerivedData)
 make clean-build    # Clean + rebuild
 ```
 

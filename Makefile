@@ -100,8 +100,9 @@ build: ## Build debug version
 build-release: ## Build universal release (ARM + Intel)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
-clean: ## Clean build cache (DerivedData) and kill running app
+clean: ## Kill the running app, unregister every Markraw build but /Applications', delete DerivedData
 	@pkill -x $(APP_NAME) 2>/dev/null || true
+	@scripts/unregister-builds.sh
 	rm -rf $(DERIVED_DATA)
 
 clean-build: clean build ## Clean and rebuild

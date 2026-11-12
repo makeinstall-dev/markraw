@@ -28,7 +28,7 @@ make hooks          # Install git hooks only (pre-push runs `make test`; sets co
 make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
 make build          # Build debug
 make build-release  # Build universal (arm64 + x86_64) release
-make clean          # Wipe DerivedData and kill a running app
+make clean          # Kill a running app, unregister every Markraw build but /Applications' (scripts/unregister-builds.sh), wipe DerivedData
 make clean-build    # clean + build (fixes stale caches)
 make test           # check-docs, then the unit tests
 make check-docs     # Decision records + plans checks only
@@ -165,7 +165,7 @@ samples/                             # Feature tour, one kind of content per fil
 website/                             # Hugo site built from docs/guide, samples, CHANGELOG, screenshots, the icon and the vendored
                                      # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
                                      # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
-scripts/                             # changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh, icon + DMG background generators
+scripts/                             # changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh, unregister-builds.sh, icon + DMG background generators
 ```
 
 ### Key Files
