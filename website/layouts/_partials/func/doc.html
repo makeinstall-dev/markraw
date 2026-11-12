@@ -1,0 +1,21 @@
+{{/* A repo Markdown file as a page: its title (its # heading), its body
+without it, and a description (its first paragraph, as plain text).
+Takes the file's path in the repo. */}}
+{{ $r := resources.Get (printf "repo/%s" .) }}
+{{ if not $r }}{{ errorf "website: %s isn't mounted (website/hugo.toml)" . }}{{ end }}
+{{ $raw := $r.Content }}
+{{ $m := findRESubmatch `(?m)^# (.+)$` $raw 1 }}
+{{ if not $m }}{{ errorf "website: %s has no # heading" . }}{{ end }}
+{{ $title := index (index $m 0) 1 }}
+{{ $body := replaceRE `^\s*# .+\n` "" $raw 1 }}
+{{ $desc := "" }}
+{{ range split $body "\n\n" }}
+  {{ $p := trim . " \n" }}
+  {{ if and (not $desc) $p (not (findRE `^(!\[|\||\x60\x60\x60|#|<|>|- |\d+\. )` $p)) }}
+    {{ $p = replaceRE `!?\[([^\]]*)\]\([^)]*\)` "$1" $p }}
+    {{ $p = replaceRE `[*\x60]` "" $p }}
+    {{ $desc = replaceRE `\s+` " " $p }}
+  {{ end }}
+{{ end }}
+{{ if gt (len $desc) 200 }}{{ $desc = printf "%s…" (strings.TrimRight " ,;:-" (substr $desc 0 197)) }}{{ end }}
+{{ return dict "title" $title "body" $body "description" $desc }}

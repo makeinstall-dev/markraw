@@ -1,0 +1,15 @@
+{{/* The docs' nav: data/docs.toml's groups, in order. */}}
+{{ $cur := . }}
+<nav aria-label="Docs" class="flex flex-col gap-6 text-[15px]">
+  {{ range hugo.Data.docs.group }}
+    <div class="flex flex-col gap-0.5">
+      <h2 class="mb-1 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">{{ .title }}</h2>
+      {{ range .page }}
+        {{ with site.GetPage (printf "/docs/%s" .path) }}
+          {{ $active := eq .RelPermalink $cur.RelPermalink }}
+          <a href="{{ .RelPermalink }}" class="rounded-md px-2.5 py-1 no-underline {{ if $active }}bg-card font-semibold text-accent{{ else }}text-soft hover:text-fg{{ end }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Title }}</a>
+        {{ end }}
+      {{ end }}
+    </div>
+  {{ end }}
+</nav>

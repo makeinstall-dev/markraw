@@ -1,0 +1,55 @@
+# The home page's sections, in order: the only words written for the site
+# (the rest comes from the repo). shot: a docs/screenshots name without
+# -light/-dark (dark = true when a -dark.png exists); link: a docs page.
+# body is Markdown (inline). Sections without a shot are shown as cards under the ones with one.
+
+[[feature]]
+title = "Your folders, side by side"
+body = "Open several folders in one window, or a window per project. Tabs, favorites and a sidebar that follows the disk as files change. Quit, and the next launch brings back your windows, folders and tabs."
+shot = "welcome"
+dark = true
+link = "/docs/workspace/"
+
+[[feature]]
+title = "Renders like GitHub"
+body = "GitHub Flavored Markdown with the extras GitHub supports: Mermaid diagrams, LaTeX math with GitHub's dollar rules, alerts, and front matter as a table. All of it bundled, so it renders offline."
+shot = "sample-diagrams"
+dark = true
+link = "/gallery/"
+
+[[feature]]
+title = "Read, edit or split"
+body = "Preview, a highlighted editor, or both side by side with a live preview that keeps its scroll. Change a file in another editor or with git, and the preview follows; unsaved edits are never overwritten without asking."
+shot = "split"
+dark = true
+link = "/docs/editing/"
+
+[[feature]]
+title = "Find anything"
+body = "⌘P jumps to any file in any open folder. Search inside every file at once, or within the one you're reading. Matching ignores case and accents: \"volatil\" finds \"volátil\"."
+link = "/docs/search/"
+
+[[feature]]
+title = "Private by design"
+body = "No account, no telemetry. Previews are served from memory, so nothing is written into your folders. Finder's spacebar preview renders fully offline and never loads remote images."
+link = "/docs/quicklook/"
+
+[[feature]]
+title = "Export that travels"
+body = "Self-contained HTML, with images, diagrams and math embedded, that opens anywhere and prints well from a browser. Or a clean PDF, in the theme you pick."
+link = "/docs/export/"
+
+[[feature]]
+title = "The markraw command"
+body = "`markraw docs/` opens a folder, `markraw README.md` a file, from any terminal. Install it from the menu bar or Settings."
+link = "/docs/command-line/"
+
+[[feature]]
+title = "In 15 languages"
+body = "English, Portuguese (Brazil and Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Chinese (Simplified and Traditional) and Japanese. It follows your Mac, or pick one in Settings."
+link = "/docs/settings/"
+
+[[feature]]
+title = "Native, on macOS 13.3+"
+body = "A Mac app for Apple Silicon and Intel, from macOS Ventura 13.3 on. 22 Markdown themes, light and dark."
+link = "/download/"

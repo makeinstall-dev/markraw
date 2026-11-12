@@ -1,0 +1,20 @@
+{{/* A link or image destination in a page made from a repo file, as the
+site's URL. Relative paths resolve from the file's folder, as on GitHub,
+then go through func/url.html; absolute URLs, mailto: and #anchors stay;
+/paths get the site's base. Takes dict "page" "dest". */}}
+{{ $dest := .dest }}
+{{ $u := urls.Parse $dest }}
+{{ $out := $dest }}
+{{ if strings.HasPrefix $dest "/" }}
+  {{ $out = relURL $dest }}
+{{ else if and (not $u.IsAbs) (not (strings.HasPrefix $dest "#")) }}
+  {{ $src := .page.Params.source }}
+  {{ if not $src }}{{ errorf "website: %s links to %q, but has no repo file to resolve it from (use a /path)" .page.Path $dest }}{{ end }}
+  {{ $p := path.Clean (path.Join (path.Dir $src) $u.Path) }}
+  {{ if or (strings.HasPrefix $p "../") (eq $p "..") }}{{ errorf "website: %s links outside the repo: %q" $src $dest }}{{ end }}
+  {{ if strings.HasSuffix $u.Path "/" }}{{ $p = printf "%s/" $p }}{{ end }}
+  {{ $r := partial "func/url.html" (dict "path" $p "from" $src "dest" $dest) }}
+  {{ $out = $r.url }}
+  {{ if and $u.Fragment (not $r.anchored) }}{{ $out = printf "%s#%s" $out $u.Fragment }}{{ end }}
+{{ end }}
+{{ return $out }}

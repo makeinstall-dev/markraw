@@ -1,0 +1,22 @@
+{{ define "main" }}
+{{ $v := partial "func/version.html" . }}
+{{ $latest := printf "%s/releases/latest" site.Params.repo }}
+<main id="content" class="mx-auto max-w-[800px] px-4 pt-12 sm:px-6">
+  <h1 class="m-0 text-4xl font-bold tracking-[-0.02em] sm:text-[44px]"><span class="md-mark" aria-hidden="true">#</span>Download</h1>
+  <div class="mt-8 flex flex-col gap-6 rounded-2xl border border-line bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+    {{ with resources.Get "icon/icon_512.png" }}<img src="{{ (.Resize "192x192 png").RelPermalink }}" alt="" width="96" height="96" class="h-24 w-24 shrink-0">{{ end }}
+    <div class="flex-1">
+      <p class="m-0 text-2xl font-bold">Markraw{{ with $v }} {{ . }}{{ end }}</p>
+      <p class="mt-1 mb-0 text-soft">macOS {{ site.Params.minMacOS }} (Ventura) or later · Apple Silicon and Intel · Free software (GPLv3)</p>
+    </div>
+    <a href="{{ $latest }}" class="rounded-lg bg-accent px-5 py-2.5 text-center font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent" rel="noopener">Download</a>
+  </div>
+  <div class="prose mt-10">
+    <p>The download is the latest release on GitHub: <code>Markraw-&lt;version&gt;.dmg</code> (drag Markraw to Applications) or <code>.zip</code>. What changed in each version is in the <a href="{{ "/changelog/" | relURL }}">changelog</a>.</p>
+    <h2 id="first-launch">The first launch<a class="anchor" href="#first-launch" aria-label="Link to this section">#</a></h2>
+    <p>Markraw isn't signed by Apple yet, so the first time you open it macOS blocks it. <a href="{{ "/docs/installation/" | relURL }}">Installation</a> has the steps to open it anyway; you only need them once.</p>
+    <h2 id="from-source">From source<a class="anchor" href="#from-source" aria-label="Link to this section">#</a></h2>
+    <p>Or build it yourself with Xcode: see <a href="{{ "/docs/building-from-source/" | relURL }}">Building from source</a>.</p>
+  </div>
+</main>
+{{ end }}

@@ -1,0 +1,11 @@
+{{/* Mermaid, from the app's vendored copy, on pages with a diagram
+(render-codeblock-mermaid.html): strict security, as in the app, and the
+theme of the system's appearance when the page loads. */}}
+<script src="{{ "vendor/mermaid.min.js" | relURL }}"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: "strict",
+    theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default",
+  });
+</script>

@@ -1,0 +1,9 @@
+{{/* On this page: a list of dict "id" "title" "level". */}}
+{{ with . }}
+<nav aria-label="On this page" class="flex flex-col gap-1.5 text-sm">
+  <h2 class="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted">On this page</h2>
+  {{ range . }}
+    <a href="#{{ .id }}" class="text-soft no-underline hover:text-accent {{ if eq .level 3 }}pl-3 text-[13px]{{ end }}">{{ .title }}</a>
+  {{ end }}
+</nav>
+{{ end }}

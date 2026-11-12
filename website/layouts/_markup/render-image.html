@@ -1,0 +1,9 @@
+{{- /* Images: the screenshots are on the site; a remote image stays; any
+other repo file fails the build rather than ship a broken image (the repo
+may be private, so a raw GitHub URL wouldn't load). */ -}}
+{{- $src := partial "func/resolve.html" (dict "page" .Page "dest" .Destination) -}}
+{{- if and (strings.HasPrefix $src site.Params.repo) -}}
+{{- errorf "website: %s shows the image %q, which isn't on the site (only docs/screenshots/ is mounted)" .Page.Params.source .Destination -}}
+{{- end -}}
+<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}" loading="lazy"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- /**/ -}}

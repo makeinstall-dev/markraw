@@ -1,0 +1,5 @@
+{{- /* A Mermaid diagram: drawn in the browser by the app's vendored Mermaid,
+loaded only on pages that have one (baseof.html). The template escapes
+the source; Mermaid reads it back as text. */ -}}
+<pre class="mermaid">{{ .Inner }}</pre>
+{{- .Page.Store.Set "hasMermaid" true -}}

@@ -1,0 +1,11 @@
+{{/* A page's headings, levels 2 and 3, as toc.html's items. */}}
+{{ $out := slice }}
+{{ range .Fragments.Headings }}
+  {{ range .Headings }}{{/* h1 level: the guide's own # heading is the page title, so its sections start at h2 */}}
+    {{ if .ID }}{{ $out = $out | append (dict "id" .ID "title" (.Title | plainify | htmlUnescape) "level" .Level) }}{{ end }}
+    {{ range .Headings }}
+      {{ if .ID }}{{ $out = $out | append (dict "id" .ID "title" (.Title | plainify | htmlUnescape) "level" .Level) }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $out }}

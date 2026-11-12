@@ -1,0 +1,26 @@
+{{/* The docs' page: the nav, the article (dict "page" "body" "toc"), and
+on this page. */}}
+{{ $p := .page }}
+<div class="mx-auto flex max-w-[1440px] items-start">
+  <aside class="sticky top-[57px] hidden h-[calc(100vh-57px)] w-[260px] shrink-0 overflow-y-auto border-r border-line bg-side px-4 py-7 lg:block">
+    {{ partial "layout/docs-nav.html" $p }}
+  </aside>
+  <main id="content" class="min-w-0 flex-1 px-4 pb-10 pt-8 sm:px-8 lg:px-12 lg:pt-10">
+    <details class="mb-6 rounded-lg border border-line bg-side lg:hidden">
+      <summary class="cursor-pointer px-4 py-2.5 text-sm font-semibold">Docs menu</summary>
+      <div class="border-t border-line px-2 py-4">{{ partial "layout/docs-nav.html" $p }}</div>
+    </details>
+    <article class="mx-auto max-w-[800px]">
+      <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted">
+        <a href="{{ "/docs/" | relURL }}" class="text-muted no-underline hover:text-fg">Docs</a>
+        {{ with $p.Params.group }}<span aria-hidden="true" class="mx-1">/</span>{{ . }}{{ end }}
+      </nav>
+      <h1 class="m-0 mb-8 text-4xl font-bold leading-[1.1] tracking-[-0.02em] sm:text-[42px]"><span class="md-mark" aria-hidden="true">#</span>{{ $p.Title }}</h1>
+      <div class="prose">{{ .body }}</div>
+      {{ partial "layout/page-foot.html" $p }}
+    </article>
+  </main>
+  <aside class="sticky top-[57px] hidden max-h-[calc(100vh-57px)] w-[230px] shrink-0 overflow-y-auto px-6 py-10 xl:block">
+    {{ partial "layout/toc.html" .toc }}
+  </aside>
+</div>

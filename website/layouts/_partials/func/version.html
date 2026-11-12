@@ -1,0 +1,6 @@
+{{/* The latest released version: the first ## [x.y.z] heading of CHANGELOG.md. */}}
+{{ $v := "" }}
+{{ with resources.Get "repo/CHANGELOG.md" }}
+  {{ with findRESubmatch `(?m)^## \[(\d+\.\d+\.\d+)\]` .Content 1 }}{{ $v = index (index . 0) 1 }}{{ end }}
+{{ end }}
+{{ return $v }}

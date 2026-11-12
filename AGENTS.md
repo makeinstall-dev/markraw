@@ -9,7 +9,7 @@ This file says how the code is **now** and the rules to follow. The reasons live
 - **A significant change comes with a decision record in the same commit**: a security boundary, a platform requirement, a dependency, a persistence format, a cross-cutting pattern. `make decision TITLE="…"` creates it and its index row. An accepted record is never edited; a change of mind is a new record that supersedes it.
 - **Plans** (`docs/plans/`) hold designed but unfinished work, each with a `**Status:**` line (`proposed`, `in progress`, `blocked`) and a row in `docs/plans/README.md`. A finished plan is deleted; its decisions move into records.
 - `scripts/check-docs.sh` (`make check-docs`, also the first step of `make test`, so of the pre-push hook) checks record numbering, headings, status/date lines, the records index, and every plan's Status and README row.
-- **User-facing docs** go in the matching `docs/guide/*.md` page, not `docs/USER_GUIDE.md` (a short index). When a new kind of content becomes renderable, update `samples/` and `docs/guide/rendering.md` together. Guide pages use repo-relative links with GitHub-style anchors (the website mounts `docs/guide/`).
+- **User-facing docs** go in the matching `docs/guide/*.md` page, not `docs/USER_GUIDE.md` (a short index). When a new kind of content becomes renderable, update `samples/` and `docs/guide/rendering.md` together. Guide pages are the website's source ([0014](docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)): repo-relative links (a `.md` link with no site page fails `make website`), GitHub-style anchors, no front matter (the `# heading` is the page title, the first paragraph its description), and a dollar sign in prose written `\$` (the site renders `$…$` as math). A new guide page or sample also goes in `website/data/docs.toml` or `website/data/gallery.toml`.
 - Keep this file describing the current state; put the "why" in a record and link it.
 
 ## Build & Run
@@ -40,6 +40,11 @@ make decision TITLE="…"  # Next decision record + index row
 make icon              # Regenerate the app icon from scripts/generate-icon.swift
 make icon-cache-clear  # Force macOS to refresh the cached icon (needs sudo)
 make vendor            # Re-download pinned Mermaid + KaTeX (sha256-checked)
+
+# Website (website/; needs hugo + Tailwind's standalone tailwindcss; never part of `make test`)
+make website           # Build into website/public (SITE_URL=… where it's served)
+make website-serve     # Serve at localhost:1313, rebuilt on change (SITE_PORT=…)
+make website-check     # Build failing on any warning; skipped without the tools
 
 # Version & release (see "Version & Release")
 make version / bump-patch / bump-minor / bump-major
@@ -151,6 +156,9 @@ docs/
 
 samples/                             # Feature tour, one kind of content per file (+ assets/); for screenshots and trying
                                      # features, not test fixtures. Update it when a new kind of content becomes renderable
+website/                             # Hugo site built from docs/guide, samples, CHANGELOG, screenshots, the icon and the vendored
+                                     # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
+                                     # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
 scripts/                             # changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh, icon + DMG background generators
 ```
 

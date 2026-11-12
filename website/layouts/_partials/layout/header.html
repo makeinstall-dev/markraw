@@ -1,0 +1,21 @@
+{{ $links := slice
+  (dict "t" "Docs" "u" "/docs/" "s" "docs")
+  (dict "t" "Gallery" "u" "/gallery/" "s" "gallery")
+  (dict "t" "Shortcuts" "u" "/shortcuts/" "s" "")
+  (dict "t" "Changelog" "u" "/changelog/" "s" "changelog")
+}}
+<header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+  <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 sm:px-6">
+    <a href="{{ "/" | relURL }}" class="flex items-center gap-2 text-[17px] font-semibold text-fg no-underline hover:text-fg" aria-label="Markraw, home">
+      {{ with resources.Get "icon/icon_512.png" }}<img src="{{ (.Resize "64x64 png").RelPermalink }}" alt="" width="28" height="28" class="h-7 w-7">{{ end }}
+      Markraw
+    </a>
+    <nav aria-label="Site" class="order-last -mx-2 flex w-full items-center gap-0.5 overflow-x-auto text-[15px] sm:order-none sm:mx-0 sm:w-auto">
+      {{ range $links }}
+        {{ $cur := or (and .s (eq $.Section .s)) (and (eq .u "/shortcuts/") (eq $.RelPermalink ("/docs/keyboard-shortcuts/" | relURL))) }}
+        <a href="{{ .u | relURL }}" class="shrink-0 rounded-md px-2 py-1 no-underline {{ if $cur }}font-semibold text-fg{{ else }}text-soft hover:text-fg{{ end }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .t }}</a>
+      {{ end }}
+    </nav>
+    <a href="{{ "/download/" | relURL }}" class="ml-auto rounded-lg bg-accent px-3.5 py-1.5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent">Download</a>
+  </div>
+</header>

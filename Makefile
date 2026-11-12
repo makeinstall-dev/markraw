@@ -59,6 +59,11 @@
 #   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
 #   make check-docs     Check decision records and plans (also run by make test)
 #
+# WEBSITE (website/; needs hugo and Tailwind's standalone tailwindcss):
+#   make website        Build the site into website/public (SITE_URL=... where it's served)
+#   make website-serve  Serve it at http://localhost:1313, rebuilt as you change it
+#   make website-check  Build it failing on any warning; skipped without the tools
+#
 # VENDORED LIBRARIES:
 #   make vendor         Re-download pinned Mermaid + KaTeX (sha256-checked)
 #
@@ -106,6 +111,33 @@ test: check-docs ## Run the docs checks, then the unit tests
 
 check-docs: ## Check decision records and plans (numbering, status lines, indexes)
 	@scripts/check-docs.sh
+
+# --- Website ---
+# website/: Hugo, its CSS from Tailwind's standalone CLI (not npm). Optional
+# for contributors: make test and the pre-push hook don't build it. See
+# website/README.md.
+SITE_URL ?= http://localhost:1313/
+SITE_PORT ?= 1313
+TAILWIND = cd website && tailwindcss -i assets/css/main.css -o assets/css/tailwind.css
+WEBSITE_TOOLS_MISSING = $(if $(shell command -v hugo),,hugo )$(if $(shell command -v tailwindcss),,tailwindcss)
+WEBSITE_TOOLS_HINT = needs hugo (brew install hugo) and Tailwind's standalone tailwindcss on PATH (github.com/tailwindlabs/tailwindcss/releases); see website/README.md
+
+website: ## Build the website into website/public (SITE_URL=... where it's served)
+	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
+	$(TAILWIND) --minify
+	cd website && hugo --gc --minify --baseURL $(SITE_URL)
+
+website-serve: ## Serve the website, rebuilt as you change it (SITE_PORT=...)
+	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
+	$(TAILWIND)
+	$(TAILWIND) --watch=always & trap 'kill $$!' EXIT INT TERM; cd website && hugo server --port $(SITE_PORT) --baseURL http://localhost:$(SITE_PORT)/
+
+# A warning (a broken link fails the build anyway) fails it. Built into a
+# temporary folder, so website/public is left alone.
+website-check: ## Build the website failing on any warning (skipped without hugo/tailwindcss)
+	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website-check: skipped, missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)"; exit 0; fi; \
+	out=$$(mktemp -d) && trap 'rm -rf "$$out"' EXIT && \
+	( $(TAILWIND) --minify ) && cd website && hugo --gc --minify --panicOnWarning --destination "$$out" && echo "website-check: ok"
 
 # --- Run ---
 
@@ -332,5 +364,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

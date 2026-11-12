@@ -1,0 +1,4 @@
+{{- $href := partial "func/resolve.html" (dict "page" .Page "dest" .Destination) -}}
+{{- $ext := and (strings.HasPrefix $href "http") (not (strings.HasPrefix $href site.BaseURL)) -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $ext }} rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- /**/ -}}

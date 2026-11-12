@@ -36,3 +36,8 @@ Package.resolved
 
 # Claude
 .claude
+# Website build output (make website / website-serve)
+website/public/
+website/resources/
+website/.hugo_build.lock
+website/assets/css/tailwind.css

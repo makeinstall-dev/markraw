@@ -1,0 +1,12 @@
+{{/* A screenshot from docs/screenshots: dict "name" (without -light/-dark),
+"dark" (a -dark.png exists: shown when the system is dark), "alt",
+"eager" (the hero: loaded first). 1280x800, 1x. */}}
+{{ $light := printf "screenshots/%s-light.png" .name }}
+{{ if not (resources.Get $light) }}{{ errorf "website: no docs/screenshots/%s-light.png" .name }}{{ end }}
+<picture>
+  {{ if .dark }}
+    {{ if not (resources.Get (printf "screenshots/%s-dark.png" .name)) }}{{ errorf "website: no docs/screenshots/%s-dark.png" .name }}{{ end }}
+    <source srcset="{{ printf "screenshots/%s-dark.png" .name | relURL }}" media="(prefers-color-scheme: dark)">
+  {{ end }}
+  <img class="shot" src="{{ $light | relURL }}" alt="{{ .alt }}" width="1280" height="800"{{ if .eager }} fetchpriority="high"{{ else }} loading="lazy"{{ end }}>
+</picture>

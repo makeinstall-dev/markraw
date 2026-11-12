@@ -1,0 +1,24 @@
+{{/* Under a docs page: previous and next, in data/docs.toml's order, and
+where to edit it. */}}
+{{ $order := slice }}
+{{ range hugo.Data.docs.group }}{{ range .page }}{{ with site.GetPage (printf "/docs/%s" .path) }}{{ $order = $order | append . }}{{ end }}{{ end }}{{ end }}
+{{ $prev := false }}{{ $next := false }}
+{{ range $i, $p := $order }}
+  {{ if eq $p.RelPermalink $.RelPermalink }}
+    {{ if gt $i 0 }}{{ $prev = index $order (sub $i 1) }}{{ end }}
+    {{ if lt (add $i 1) (len $order) }}{{ $next = index $order (add $i 1) }}{{ end }}
+  {{ end }}
+{{ end }}
+<footer class="mt-14 border-t border-line pt-6">
+  <nav aria-label="Previous and next" class="grid gap-3 sm:grid-cols-2">
+    {{ with $prev }}
+      <a href="{{ .RelPermalink }}" class="rounded-lg border border-line px-4 py-3 no-underline hover:border-muted"><span class="block text-xs text-muted">Previous</span><span class="font-semibold">← {{ .Title }}</span></a>
+    {{ else }}<span></span>{{ end }}
+    {{ with $next }}
+      <a href="{{ .RelPermalink }}" class="rounded-lg border border-line px-4 py-3 text-right no-underline hover:border-muted"><span class="block text-xs text-muted">Next</span><span class="font-semibold">{{ .Title }} →</span></a>
+    {{ end }}
+  </nav>
+  {{ with .Params.source }}
+    <p class="mt-6 text-sm"><a href="{{ printf "%s/blob/%s/%s" site.Params.repo site.Params.branch . }}" class="text-muted hover:text-fg" rel="noopener">This page is {{ . }} in the repo</a></p>
+  {{ end }}
+</footer>

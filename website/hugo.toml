@@ -1,0 +1,85 @@
+# Markraw's website: built from the repo's user guide, samples, changelog,
+# screenshots, app icon and vendored KaTeX/Mermaid, mounted below (nothing
+# copied). make website builds it; make website SITE_URL=... sets where it's
+# hosted. See website/README.md.
+baseURL         = "http://localhost:1313/" # where it is: make website SITE_URL=...
+locale          = "en"
+title           = "Markraw"
+enableRobotsTXT = true
+disableKinds    = ["taxonomy", "term", "rss"]
+
+[params]
+description = "A native Markdown workspace for your repos and docs folders, on macOS: open several folders in a window, find anything, and read, edit or split with a preview that renders like GitHub."
+repo        = "https://github.com/carlosrberto/markraw-app"
+branch      = "main"
+minMacOS    = "13.3"
+
+[markup.goldmark.parser]
+autoHeadingIDType = "github" # anchors as GitHub makes them: the guide links to them
+[markup.goldmark.renderer]
+unsafe = true # for samples/README.md (the gallery intro): its <kbd> keys. The guide has no raw HTML
+[markup.goldmark.extensions.passthrough]
+enable = true
+[markup.goldmark.extensions.passthrough.delimiters]
+block  = [["$$", "$$"]]
+inline = [["$", "$"]] # not GitHub's rules: a dollar sign in prose is written \$ (website/README.md)
+[markup.highlight]
+noClasses = false # colors from assets/css/chroma.css, light and dark
+[markup.tableOfContents]
+startLevel = 2
+endLevel   = 3
+
+[sitemap]
+changeFreq = "weekly"
+
+# The repo's files, under assets/repo/<their path in the repo>; contributor
+# docs (AGENTS.md, CONTRIBUTING.md, docs/decisions, docs/plans) stay out.
+[module]
+[[module.mounts]]
+source = "../docs/guide"
+target = "assets/repo/docs/guide"
+files  = ["*.md"]
+[[module.mounts]]
+source = "../CHANGELOG.md"
+target = "assets/repo/CHANGELOG.md"
+[[module.mounts]]
+source = "../samples"
+target = "assets/repo/samples"
+files  = ["*.md"]
+[[module.mounts]]
+source = "../docs/screenshots"
+target = "assets/screenshots"
+files  = ["*.png"]
+[[module.mounts]]
+source = "../docs/screenshots"
+target = "static/screenshots"
+files  = ["*.png"]
+# The app's vendored libraries (make vendor keeps them pinned and checked):
+# KaTeX's CSS and fonts for the math Hugo renders at build time, Mermaid
+# for diagrams, drawn in the browser.
+[[module.mounts]]
+source = "../Markraw/Resources/vendor/katex"
+target = "static/vendor/katex"
+files  = ["katex.min.css", "fonts/*.woff2"]
+[[module.mounts]]
+source = "../Markraw/Resources/vendor/mermaid.min.js"
+target = "static/vendor/mermaid.min.js"
+[[module.mounts]]
+source = "../Markraw/Assets.xcassets/AppIcon.appiconset"
+target = "assets/icon"
+files  = ["icon_512.png"]
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "data"
+target = "data"
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "static"
+target = "static"

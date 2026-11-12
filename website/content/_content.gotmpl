@@ -1,0 +1,21 @@
+{{/* Pages made from single repo files: the changelog (CHANGELOG.md, at
+/changelog/) and the gallery (samples/README.md as its intro, at /gallery/;
+the samples themselves, from data/gallery.toml, are shown as source by
+layouts/gallery/). Sections, so each has its own layout folder. The docs
+pages are content/docs/_content.gotmpl's. */}}
+{{ $log := partial "func/doc.html" "CHANGELOG.md" }}
+{{ $.AddPage (dict
+  "kind" "section"
+  "path" "changelog"
+  "title" $log.title
+  "content" (dict "mediaType" "text/markdown" "value" $log.body)
+  "params" (dict "source" "CHANGELOG.md" "description" "What changed in each Markraw release.")
+) }}
+{{ $intro := partial "func/doc.html" "samples/README.md" }}
+{{ $.AddPage (dict
+  "kind" "section"
+  "path" "gallery"
+  "title" "Gallery"
+  "content" (dict "mediaType" "text/markdown" "value" $intro.body)
+  "params" (dict "source" "samples/README.md" "description" "Markraw's sample documents as Markdown source, each next to a screenshot of Markraw rendering it: code, tables, images, Mermaid diagrams, math, GitHub alerts and front matter.")
+) }}

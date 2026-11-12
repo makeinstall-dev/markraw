@@ -1,0 +1,8 @@
+{{/* tailwind.css: what make website has Tailwind build from main.css. */}}
+{{ with resources.Get "css/tailwind.css" }}
+  {{ with . | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{ end }}
+{{ else }}
+  {{ errorf "website: no assets/css/tailwind.css - build the site with make website (or make website-serve)" }}
+{{ end }}

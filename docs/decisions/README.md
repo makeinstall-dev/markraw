@@ -69,3 +69,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0011](0011-plural-strings-with-extra-arguments-use-positional-specifiers.md) | Plural strings with extra arguments use positional specifiers |
 | [0012](0012-agents-md-for-the-current-state-records-for-the-reasons.md) | AGENTS.md for the current state, records for the reasons |
 | [0013](0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md) | UI tests run Markraw isolated, under its own bundle id |
+| [0014](0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md) | The website is built from the repo's docs with Hugo |

@@ -1,0 +1,16 @@
+{{/* The docs pages: a page per data/docs.toml entry, from the mounted guide file. */}}
+{{ $w := 0 }}
+{{ range $g := hugo.Data.docs.group }}
+  {{ range $d := $g.page }}
+    {{ $w = add $w 1 }}
+    {{ $doc := partial "func/doc.html" $d.file }}
+    {{ $.AddPage (dict
+      "path" $d.path
+      "title" $doc.title
+      "weight" $w
+      "content" (dict "mediaType" "text/markdown" "value" $doc.body)
+      "params" (dict "group" $g.title "source" $d.file "description" ($d.description | default $doc.description))
+      "aliases" ($d.aliases | default slice)
+    ) }}
+  {{ end }}
+{{ end }}

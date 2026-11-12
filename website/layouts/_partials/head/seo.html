@@ -1,0 +1,38 @@
+{{/* Title, description, canonical URL, Open Graph and Twitter cards, and
+the home page's SoftwareApplication. */}}
+{{ $title := cond .IsHome (printf "%s: a native Markdown workspace for macOS" site.Title) (printf "%s · %s" .Title site.Title) }}
+{{ $desc := .Params.description | default .Description | default site.Params.description }}
+{{ $og := partial "func/og-image.html" . }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:type" content="{{ cond .IsHome "website" "article" }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ $og.Permalink }}">
+<meta property="og:image:width" content="{{ $og.Width }}">
+<meta property="og:image:height" content="{{ $og.Height }}">
+<meta property="og:image:alt" content="Markraw showing a Markdown file rendered, with a folder of files in the sidebar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+<meta name="twitter:image" content="{{ $og.Permalink }}">
+{{ if .IsHome }}
+<script type="application/ld+json">
+{{ dict
+  "@context" "https://schema.org"
+  "@type" "SoftwareApplication"
+  "name" site.Title
+  "description" site.Params.description
+  "url" site.Home.Permalink
+  "applicationCategory" "DeveloperApplication"
+  "operatingSystem" (printf "macOS %s or later" site.Params.minMacOS)
+  "softwareVersion" (partial "func/version.html" .)
+  "screenshot" (absURL "screenshots/preview-basics-light.png")
+  "license" "https://www.gnu.org/licenses/gpl-3.0.html"
+  "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
+  | jsonify | safeJS }}
+</script>
+{{ end }}

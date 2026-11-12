@@ -1,0 +1,12 @@
+{{- /* Math, rendered to HTML at build time with KaTeX (no math script in the
+browser); pages with math load the app's vendored katex.min.css. */ -}}
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") "throwOnError" false -}}
+{{- with try (transform.ToMath .Inner $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "website: %s: math that KaTeX can't render: %q (%s)" $.Page.Params.source $.Inner . -}}
+  {{- else -}}
+    {{- .Value -}}
+    {{- $.Page.Store.Set "hasMath" true -}}
+  {{- end -}}
+{{- end -}}
+{{- /**/ -}}
