@@ -261,6 +261,7 @@
 		84DF6EB480909C01F5C46EE6 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		8536E88A048FE1A7B63C5898 /* rendering.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = rendering.md; sourceTree = "<group>"; };
 		86128F0CE4867EA0DE7615E8 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		871D95647A218F1ED9E7618F /* 0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md"; sourceTree = "<group>"; };
 		8CD666CB345B53CDCCDC5305 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		8E577AF137727B9B6AA0E27E /* AlertRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertRenderTests.swift; sourceTree = "<group>"; };
 		916908A1052F954A99B27AEA /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
@@ -365,6 +366,7 @@
 				4DCA17ADE25BFD10B0028EAB /* 0011-plural-strings-with-extra-arguments-use-positional-specifiers.md */,
 				3B40221C016811F4A993F33C /* 0012-agents-md-for-the-current-state-records-for-the-reasons.md */,
 				06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */,
+				871D95647A218F1ED9E7618F /* 0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
