@@ -6,7 +6,7 @@ This guide explains how to install Markraw, read and edit Markdown files with it
 |---|---|
 | [Installation](guide/installation.md) | What you need, downloading Markraw and opening it the first time |
 | [Workspace and windows](guide/workspace.md) | Opening files and folders, tabs, windows, the sidebar and favorites |
-| [Editing](guide/editing.md) | Switching between preview, edit and split views, and saving |
+| [Editing](guide/editing.md) | Switching between preview, edit and split views, saving, and files changed by other apps |
 | [Search](guide/search.md) | Finding a file by name, and finding text in one file or in all of them |
 | [Rendering](guide/rendering.md) | How diagrams, math, alerts, front matter and images are shown |
 | [Export](guide/export.md) | Saving a document as a PDF or a web page |

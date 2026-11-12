@@ -8,6 +8,8 @@ Each Markraw window shows the folders and files you've opened in a sidebar, with
 - **In Finder:** right-click a Markdown file and choose **Open With > Markraw**.
 - **From Terminal:** see [Command line](command-line.md).
 
+A file you open on its own, outside the folders in the sidebar, is listed in a **Files** section at the top of the sidebar. To take it off that list, right-click it and choose **Remove**; the file stays on your disk. Closing its tab also takes it off the list.
+
 ## Opening Folders
 
 - Choose **File > Open Folder...** (`Cmd + Shift + O`) and select a folder.
@@ -59,7 +61,7 @@ Click an icon to show its panel. Click the icon of the panel that's already show
 - **Sort:** click the sort button next to the filter field and choose **Name (A → Z)**, **Name (Z → A)**, **Date (Newest)** or **Date (Oldest)**.
 - **Show all files:** the sidebar lists only Markdown files at first. To list every file, click **Markdown files only** at the bottom of the Explorer (it changes to **Showing all files**), choose **View > Show All Files**, or press `Cmd + Shift + .`.
 - **File counts:** each subfolder shows how many Markdown files it contains, including those in its own subfolders.
-- **Updates:** when you switch back to Markraw from another app, the sidebar picks up files that were added, renamed or deleted in your open folders.
+- **Updates:** while Markraw is open, the sidebar picks up files that are added, renamed or deleted in your open folders, including changes made in other apps, usually within a second. It also checks again when you switch back to Markraw from another app. Open tabs are updated too; see [When a file changes on disk](editing.md#when-a-file-changes-on-disk).
 - **Drag and drop:** drop files or folders onto the sidebar to add them.
 - **Expand and collapse:** click a folder's name or icon to open or close it.
 - **Reorder folders:** right-click a folder you opened and choose **Move Up** or **Move Down**, or **Reorder Folders...** to drag your folders into any order in a dialog. This works for the folders you opened, not for subfolders or files, which always follow the sort order.
@@ -73,7 +75,7 @@ Click an icon to show its panel. Click the icon of the panel that's already show
   - **Close Folder** removes the folder from the sidebar and leaves its files alone.
 
   **Move Up**, **Move Down**, **Reorder Folders...**, **Refresh** and **Close Folder** appear only for the folders you opened, not for their subfolders.
-- **File menu:** right-click a file to add it to or remove it from Favorites, **Rename...** it on disk (its tab follows the new name), or **Delete...** it from your disk (its tab closes).
+- **File menu:** right-click a Markdown file to add it to or remove it from Favorites, **Rename...** it on disk (its tab follows the new name), **Reveal in Finder** to show it in a Finder window, or **Delete...** it from your disk (its tab closes). Files in the **Files** section also have **Remove** (see [Opening Files](#opening-files)).
 
 Folders that the sidebar skips, such as `node_modules`, are listed in [Settings > General > Ignored Folders](settings.md#general).
 

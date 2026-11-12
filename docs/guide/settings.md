@@ -21,6 +21,8 @@ To open Settings, choose **Markraw > Settings...** or press `Cmd + ,`. The setti
 | **Content Width > Max width** | Full width up to 1400 pixels | How wide the formatted document can get (980 pixels at first) |
 | **Content Width > Image max width** | 10% to 100% | How wide an image can get, as a share of the document's width (100% at first) |
 
+Each section has a **Reset** button. In **Font Size** it puts both the editor and the preview back to their starting sizes; under **Max width** and **Image max width** it puts that slider back to 980 pixels or 100%.
+
 You can also change the text size while you read or write: `Cmd + +` or `Cmd + =` makes it bigger, `Cmd + -` smaller, and `Cmd + 0` puts it back to the default. These change the editor in **Edit** and **Split** views and the preview in **Preview**. The same commands are in the **View** menu.
 
 ## General
@@ -29,7 +31,7 @@ You can also change the text size while you read or write: `Cmd + +` or `Cmd + =
 |---|---|---|
 | **Language** | System Default, or one of 15 languages | The language of Markraw's menus and windows. **System Default** uses your Mac's language. Markraw needs to restart for a change to take effect, and offers to do it. |
 | **Startup > Reopen windows and documents at launch** | On (at first) or off | When on, Markraw reopens the windows, folders and tabs you had open when you quit ([details](workspace.md#reopening-windows-at-launch)). When off, it always opens with one empty window. |
-| **Ignored Folders** | A list of folder names | Folders with these names, such as `node_modules` or `.git`, are skipped when Markraw lists the files in your folders |
+| **Ignored Folders** | A list of folder names | Folders with these names, such as `node_modules` or `.git`, are skipped when Markraw lists the files in your folders. **Reset** puts back the list Markraw starts with. |
 | **Command Line Tool** | Install or Uninstall | Shows whether the [`markraw` command](command-line.md#command-line-tool-markraw) is installed, and installs or removes it |
 
 Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, Traditional Chinese and Japanese. It uses your Mac's language unless you choose another one in **Language**.

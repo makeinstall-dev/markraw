@@ -34,7 +34,7 @@ Search in file works in all three views. In **Edit** and **Split** it highlights
 
 ## Searching Across Files
 
-Click the magnifying glass in the activity bar, or press `Cmd + Shift + F` (or choose **Edit > Find in All Files...**), to search the text of every Markdown file in your open folders:
+Click the magnifying glass in the activity bar, or press `Cmd + Shift + F` (or choose **Edit > Find in All Files...**), to search the text of every Markdown file in your open folders and in the **Files** section of the sidebar (files you opened on their own):
 
 - Results appear as you type.
 - They're grouped by file, and each matching line is shown with its line number and the match highlighted.
