@@ -1,0 +1,30 @@
+{{/* Copy buttons: every highlighted code block (div.highlight, from the
+guide's code fences and the gallery's Markdown source) gets a Copy button
+in its top-right corner, on the block rather than in the scrolling pre.
+Added by the script, so a page without scripts or without the Clipboard
+API (a site not served over HTTPS) shows none. */}}
+<script>
+(() => {
+  if (!navigator.clipboard) return;
+  for (const block of document.querySelectorAll(".highlight")) {
+    const code = block.querySelector("pre code");
+    if (!code) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-code";
+    button.textContent = "Copy";
+    let timer;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent.replace(/\n$/, ""));
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Couldn't copy";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = "Copy"; }, 1500);
+    });
+    block.append(button);
+  }
+})();
+</script>
