@@ -1,6 +1,6 @@
 {{/* A screenshot from docs/screenshots: dict "name" (without -light/-dark),
 "dark" (a -dark.png exists: shown when the system is dark), "alt",
-"eager" (the hero: loaded first). 1280x800, 1x. */}}
+"eager" (the hero: loaded first). Shown at 1280x800; the files are 2x. */}}
 {{ $light := printf "screenshots/%s-light.png" .name }}
 {{ if not (resources.Get $light) }}{{ errorf "website: no docs/screenshots/%s-light.png" .name }}{{ end }}
 <picture>

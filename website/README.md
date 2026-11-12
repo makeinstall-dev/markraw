@@ -125,7 +125,8 @@ dark). To regenerate it, from `website/`:
 
 ## Screenshots
 
-The screenshots are 1× (1280×800): `make screenshots` ran on a non-Retina
-display. Re-running it on a Retina Mac would sharpen the home page's hero
-and the Open Graph image; the site picks up the new files with no change
-here.
+The screenshots are 2× (2560×1600 pixels for a 1280×800-point window),
+taken by `make screenshots` on a Retina display. The pages show them at
+1280×800 (`components/shot.html` sets the `<img>` size), and the Open Graph
+image is scaled from `preview-basics-light.png`, so a run at another scale
+needs no change here.
