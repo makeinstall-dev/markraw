@@ -56,12 +56,12 @@ Image paths are relative to the Markdown file, just like on GitHub:
 
 - **Same folder's `assets` subfolder:** `assets/landscape.png`
 - **Deeper subfolder:** `assets/photos/landscape.jpg`
-- **Parent folder:** `../docs/screenshots/welcome-light.png`, shown below
+- **Parent folder:** `../Markraw/Assets.xcassets/AppIcon.appiconset/icon_256.png`, shown below
 
-<img src="../docs/screenshots/welcome-light.png" alt="Markraw's welcome screen, loaded from the parent folder" width="480">
+<img src="../Markraw/Assets.xcassets/AppIcon.appiconset/icon_256.png" alt="Markraw's app icon, loaded from the parent folder" width="128">
 
 > [!NOTE]
-> Markraw only loads images from inside the folder you opened. If you opened the whole repository, the screenshot above loads. If you opened only the `samples` folder, it's outside that folder, so it's blocked and only its alt text shows. This keeps a document from reading files you didn't open.
+> Markraw only loads images from inside the folder you opened. If you opened the whole repository, the icon above loads. If you opened only the `samples` folder, it's outside that folder, so it's blocked and only its alt text shows. This keeps a document from reading files you didn't open.
 
 ## A missing image
 
