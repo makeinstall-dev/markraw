@@ -41,7 +41,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 |---|---|
 | `project.yml` | Xcode project definition (used by xcodegen) |
 | `MarkrawApp.swift` | App entry point + `AppDelegate` (file/folder open events), `MarkrawCommands` menu commands and keyboard shortcuts |
-| `WindowManager.swift` | App-level registry mapping windows ↔ per-window `AppState`, active (key) window tracking, and queued file-opens |
+| `WindowManager.swift` | App-level registry mapping windows ↔ per-window `AppState`, active (key) window tracking, queued file-opens, and session save/restore |
 | `AppState.swift` | **Per-window coordinator** `ObservableObject`: owns the stores/services (Settings/Workspace/Tab + FileSystem/Dialog/FileWatcher seams), re-publishes their changes, and holds cross-cutting UI state + the unsaved-changes guard. Most methods are thin delegations. |
 | `MainView.swift` | Always renders `BrowserView` (activity bar + sidebar + toolbar are always present); the welcome content shows in the detail area when no file is open. Hosts the Quick Open overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
@@ -65,7 +65,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `MarkdownPreviewView.swift` | Wrapper around `MarkdownWebView` with TOC scroll anchor binding |
 | `FolderTreeView.swift` | `DisclosureGroup`-based folder/subfolder trees with recursive file counts and context menus |
 | `WelcomeView.swift` | Welcome screen with Open File/Folder cards and drag-drop zone |
-| `FolderReorderView.swift` | Sheet for reordering the root folders (**Reorder Folders…** in a folder's context menu) |
+| `FolderReorderView.swift` | Sheet for reordering the root folders (**Reorder Folders...** in a folder's context menu) |
 | `TOCView.swift` | Table of contents panel (right sidebar) |
 | `SearchInFileField.swift` | Toolbar search field for in-file text search, with prev/next chevron buttons, Enter/Shift+Enter navigation, and a `x / N` match counter |
 
@@ -145,7 +145,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 3. Files are displayed in a tree-structured sidebar (`DisclosureGroup`-based)
 4. When a file is selected, `TabStore` opens it in a tab (`TabState`). If a tab for that file already exists, it is selected instead of creating a new one.
 5. `TabState` reads the file content and extracts the table of contents
-6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
+6. `MarkdownWebView` builds the page with `HTMLRenderer`: `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
 7. The page is served from memory by `PreviewSchemeHandler` on the `markraw-preview:` scheme, at a URL that mirrors the file's path, so relative image paths resolve while nothing is written to disk ([0003](docs/decisions/0003-previews-are-served-from-memory-never-written-to-disk.md))
 8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
 9. In-file search runs in the page: Swift calls `requestSearch(q)` through `callAsyncJavaScript`, which waits for the render to finish, then walks the DOM text nodes and wraps matches in `<mark>` elements
@@ -183,7 +183,7 @@ The sidebar views are in `Views/SidebarView.swift`:
 Favorites are surfaced separately in `Views/FavoritesPanelView.swift` (`FavoritesPanelView` + `FavoritePanelRow`), the Favorites activity-bar panel. Add a favorite by right-clicking a file row (folder tree / Files list), right-clicking a tab, or pressing `Cmd + D`; persistence is in `Models/FavoritesStore.swift`.
 
 Folder tree views are in `Views/FolderTreeView.swift`:
-- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Move Up, Move Down, Reorder Folders…, Refresh and Remove (only root folders reorder)
+- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Move Up, Move Down, Reorder Folders..., Refresh and Remove (only root folders reorder)
 - `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click a file for Add/Remove from Favorites and Reveal in Finder
 - `FileTreeNode` (in `Models/FileTreeNode.swift`) — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
@@ -249,7 +249,7 @@ The project builds with `SWIFT_STRICT_CONCURRENCY: targeted` (set in `project.ym
 
 ### Rendered-HTML security (CSP)
 
-Both pages carry a `<meta http-equiv="Content-Security-Policy">` tag: the app's, built by `Helpers/HTMLRenderer.swift`, and QuickLook's, built by `Helpers/QuickLookHTML.swift` ([0006](docs/decisions/0006-csp-inline-scripts-and-the-assets-host-never-unsafe-eval.md)) (`connect-src 'none'`, `base-uri 'none'`, no remote script sources). The two CSPs are deliberately different: the app allows `img-src https:` (remote images are a feature; plaintext `http:` is blocked), while the QuickLook extension allows only `img-src file: data:` — a Finder preview must never phone home (tracking pixels). The extension still needs the `network.client` entitlement, because a sandboxed `WKWebView` can't launch its web content process without it (previews render blank); the CSP is what keeps it offline, so don't loosen it. If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
+Both pages carry a `<meta http-equiv="Content-Security-Policy">` tag with `connect-src 'none'`, `base-uri 'none'` and no remote script sources: the app's, built by `Helpers/HTMLRenderer.swift`, and QuickLook's, built by `Helpers/QuickLookHTML.swift` ([0006](docs/decisions/0006-csp-inline-scripts-and-the-assets-host-never-unsafe-eval.md)). The two CSPs are deliberately different: the app allows `img-src https:` (remote images are a feature; plaintext `http:` is blocked), while the QuickLook extension allows only `img-src file: data:`, so a Finder preview makes no network request (no tracking pixels). The extension still needs the `network.client` entitlement, because a sandboxed `WKWebView` can't launch its web content process without it (previews render blank); the CSP is what keeps it offline, so don't loosen it. If you change the bundled JS/CSS loading strategy, update the CSP `script-src`/`style-src`/`img-src`/`font-src` directives in both files to match. The `markraw` CLI installer (`Helpers/CLIInstaller.swift`) shell-quotes every path it passes into the privileged `do shell script` via `shellQuote()` — keep paths quoted when editing the install/uninstall commands.
 
 **Every string interpolated into JavaScript must go through `Helpers/JSEscape.swift`** (shared with the QuickLook extension). Use `JSEscape.templateLiteral(_:)` for text placed inside a `` `...` `` template literal in the generated page (markdown content, file directory paths) and `JSEscape.singleQuoted(_:)` for `'...'` string arguments passed to `evaluateJavaScript` (search queries, anchor ids, scroll targets). Raw interpolation is script injection — a folder named `` doc`+alert(1)+`s `` would execute.
 
@@ -402,8 +402,8 @@ When distributing the app, it helps to verify the install experience as a new us
 The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and go through the full install:
 
 1. Build the release zip: `make dist`
-2. Send `Markraw.zip` to the other Mac
-3. Verify: unzip, right-click > Open (Gatekeeper prompt), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
+2. Send `Markraw-<version>.zip` to the other Mac
+3. Verify: unzip, open the app past Gatekeeper as [macOS blocks the app](docs/guide/troubleshooting.md#macos-blocks-the-app) describes, app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
 
 The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
 
@@ -433,7 +433,7 @@ For a truly clean environment:
 
 **Verification checklist:**
 
-- [ ] App opens after right-click > Open (Gatekeeper approval)
+- [ ] App opens after System Settings > Privacy & Security > Open Anyway (Gatekeeper approval)
 - [ ] App icon shows correctly in Dock and Finder
 - [ ] Opening a `.md` file works (drag and drop or File > Open)
 - [ ] Opening a folder shows the sidebar tree
