@@ -57,11 +57,38 @@ extension MarkdownPreviewView {
     /// of an invisible accessibility element, `preview-render-state`, that the
     /// test waits on before taking a screenshot.
     var renderStateElement: some View {
-        Color.clear
+        RenderStateAccessibilityView(state: renderState)
             .frame(width: 1, height: 1)
             .allowsHitTesting(false)
-            .accessibilityElement()
-            .accessibilityIdentifier("preview-render-state")
-            .accessibilityValue(Text(verbatim: renderState))
+    }
+}
+
+/// An AppKit view so the state is a real `AXValue`: SwiftUI's
+/// `.accessibilityValue` on a plain element isn't exposed to XCUITest
+/// (the first screenshot run saw the element with no value at all).
+struct RenderStateAccessibilityView: NSViewRepresentable {
+    let state: String
+
+    final class ElementView: NSView {
+        var state = "" {
+            didSet {
+                guard state != oldValue else { return }
+                NSAccessibility.post(element: self, notification: .valueChanged)
+            }
+        }
+        override func isAccessibilityElement() -> Bool { true }
+        override func accessibilityRole() -> NSAccessibility.Role? { .staticText }
+        override func accessibilityValue() -> Any? { state }
+        override func accessibilityIdentifier() -> String { "preview-render-state" }
+    }
+
+    func makeNSView(context: Context) -> ElementView {
+        let view = ElementView()
+        view.state = state
+        return view
+    }
+
+    func updateNSView(_ view: ElementView, context: Context) {
+        view.state = state
     }
 }

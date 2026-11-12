@@ -307,6 +307,7 @@ screenshots-clean: ## Unregister a killed screenshots run's app + QuickLook exte
 		/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$$app" 2>/dev/null || true; \
 	done
 	@defaults delete com.carlosroberto.markraw.uitest >/dev/null 2>&1 || true
+	@rm -f "$(HOME)/Library/Preferences/com.carlosroberto.markraw.uitest.plist"
 	@echo "Done."
 
 # --- Docs ---

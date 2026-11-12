@@ -188,5 +188,8 @@ enum UITestScene {
         sizedWindow = true
         window.setContentSize(size)
         window.center()
+        // No focused field: a blinking caret (the sidebar filter takes focus
+        // at launch) would differ between screenshot runs.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { window.makeFirstResponder(nil) }
     }
 }
