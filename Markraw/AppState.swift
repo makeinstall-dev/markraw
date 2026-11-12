@@ -959,10 +959,13 @@ class AppState: ObservableObject {
         return dirty.map { $0.fileURL.lastPathComponent }
     }
 
+    /// The Files section's Remove: closes the file's tab and takes it off the
+    /// list. With unsaved edits it asks first (the close-tab prompt); Cancel
+    /// keeps both the tab and the entry.
     func removeStandaloneFile(_ file: MarkdownFileItem) {
-        workspace.removeStandaloneFile(file)
-        if selectedFileURL == file.url {
-            activeTabID = nil
+        let open = tabs.filter { $0.fileURL == file.url }
+        closeTabsWithCheck(open) { [weak self] in
+            self?.workspace.removeStandaloneFile(file)
         }
     }
 

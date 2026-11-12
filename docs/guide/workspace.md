@@ -8,7 +8,7 @@ Each Markraw window shows the folders and files you've opened in a sidebar, with
 - **In Finder:** right-click a Markdown file and choose **Open With > Markraw**.
 - **From Terminal:** see [Command line](command-line.md).
 
-A file you open on its own, outside the folders in the sidebar, is listed in a **Files** section at the top of the sidebar. To take it off that list, right-click it and choose **Remove**; the file stays on your disk. Closing its tab also takes it off the list.
+A file you open on its own, outside the folders in the sidebar, is listed in a **Files** section at the top of the sidebar. To take it off that list, right-click it and choose **Remove**: its tab closes too, and the file stays on your disk. If the file has changes you haven't saved, Markraw asks first whether to save them. Closing its tab also takes it off the list.
 
 ## Opening Folders
 

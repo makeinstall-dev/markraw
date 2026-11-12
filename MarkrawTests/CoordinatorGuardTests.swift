@@ -234,6 +234,77 @@ final class CoordinatorGuardTests: XCTestCase {
         XCTAssertTrue(app.tabs.isEmpty)
     }
 
+    // MARK: - Removing a file from the Files section
+
+    private func item(_ url: URL) -> MarkdownFileItem {
+        MarkdownFileItem(url: url, relativePath: url.lastPathComponent)
+    }
+
+    func testRemoveClosesTheFilesTabAndTakesItOffTheList() {
+        let app = makeApp()
+        app.openFile(a)
+        app.openFile(b)
+
+        app.removeStandaloneFile(item(b))
+
+        XCTAssertFalse(app.showCloseTabAlert)
+        XCTAssertEqual(app.tabs.map(\.fileURL), [a])
+        XCTAssertEqual(app.standaloneFiles.map(\.url), [a])
+    }
+
+    func testRemoveOfABackgroundFileKeepsTheActiveTab() {
+        let app = makeApp()
+        app.openFile(a)
+        app.openFile(b) // active
+
+        app.removeStandaloneFile(item(a))
+
+        XCTAssertEqual(app.tabs.map(\.fileURL), [b])
+        XCTAssertEqual(app.selectedFileURL, b)
+        XCTAssertEqual(app.standaloneFiles.map(\.url), [b])
+    }
+
+    func testRemoveWithUnsavedEditsAsksThenDiscardRemovesBoth() {
+        let app = makeApp()
+        app.openFile(a)
+        app.selectedContent = "# Edited"
+
+        app.removeStandaloneFile(item(a))
+
+        XCTAssertTrue(app.showCloseTabAlert)
+        XCTAssertEqual(app.tabs.count, 1, "Nothing closes while the prompt is pending")
+        XCTAssertEqual(app.standaloneFiles.map(\.url), [a])
+
+        app.discardPendingTabsAndClose()
+
+        XCTAssertTrue(app.tabs.isEmpty)
+        XCTAssertTrue(app.standaloneFiles.isEmpty)
+    }
+
+    func testRemoveWithUnsavedEditsCancelKeepsTheTabAndTheEntry() {
+        let app = makeApp()
+        app.openFile(a)
+        app.selectedContent = "# Edited"
+
+        app.removeStandaloneFile(item(a))
+        app.cancelPendingClose()
+
+        XCTAssertEqual(app.tabs.map(\.fileURL), [a])
+        XCTAssertEqual(app.selectedContent, "# Edited")
+        XCTAssertEqual(app.standaloneFiles.map(\.url), [a])
+    }
+
+    func testRemoveOfAFileWithNoTabTakesItOffTheList() {
+        let app = makeApp()
+        app.openFile(a)
+        app.closeTabWithCheck(app.activeTab!) // closing also drops the entry
+        app.workspace.addStandaloneFile(b)    // listed, no tab
+
+        app.removeStandaloneFile(item(b))
+
+        XCTAssertTrue(app.standaloneFiles.isEmpty)
+    }
+
     // MARK: - Opening a favorite
 
     func testOpeningFavoriteWithUnsavedEditsInEditModeOpensItAndKeepsTheEdits() {
