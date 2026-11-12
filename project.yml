@@ -18,10 +18,14 @@ fileGroups:
   - project.yml
   - LICENSE
   - README.md
+  - AGENTS.md
   - CONTRIBUTING.md
   - docs/USER_GUIDE.md
   - docs/guide
   - docs/decisions
+  - docs/plans
+  - docs/screenshots.md
+  - website/README.md
   - CHANGELOG.md
   - scripts
 
