@@ -28,6 +28,9 @@ struct MarkdownWebView: NSViewRepresentable {
     var onWebViewReady: ((WKWebView) -> Void)?
     var onScrollConsumed: (() -> Void)?
     var onMatchUpdate: ((Int, Int) -> Void)?
+    /// The page's `body[data-render-state]` ("pending"/"done"), relayed by the
+    /// `renderState` message handler; "loading" while a new page loads.
+    var onRenderState: ((String) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -36,6 +39,7 @@ struct MarkdownWebView: NSViewRepresentable {
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "linkClick")
+        config.userContentController.add(context.coordinator, name: "renderState")
         config.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: PreviewSchemeHandler.scheme)
 
         let webView = WKWebView(frame: .zero, configuration: config)
@@ -101,6 +105,7 @@ struct MarkdownWebView: NSViewRepresentable {
                 pagePath: currentFileURL?.path ?? "/markraw-preview.html",
                 readableRoot: readableRoot ?? currentFileURL?.deletingLastPathComponent())
             webView.load(URLRequest(url: pageURL))
+            if let onRenderState { DispatchQueue.main.async { onRenderState("loading") } }
             coordinator.currentFontSize = fontSize
             coordinator.pendingSearch = searchQuery
             coordinator.pendingScroll = scrollToText ?? ""
@@ -158,6 +163,10 @@ struct MarkdownWebView: NSViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "renderState" {
+                if let state = message.body as? String { parent.onRenderState?(state) }
+                return
+            }
             guard message.name == "linkClick",
                   let body = message.body as? [String: Any],
                   let resolved = body["resolved"] as? String,

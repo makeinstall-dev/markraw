@@ -38,7 +38,7 @@ final class SessionStore {
     nonisolated static let key = "sessionSnapshot"
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = LaunchMode.defaults) {
         self.defaults = defaults
     }
 

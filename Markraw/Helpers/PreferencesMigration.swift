@@ -42,8 +42,9 @@ enum PreferencesMigration {
     }
 
     /// At launch, before anything reads preferences. Skipped when the bundle
-    /// has no identifier (`.standard` would *be* the legacy domain) and in the
-    /// unit-test host, which must not touch the user's real domains.
+    /// has no identifier (`.standard` would *be* the legacy domain), in the
+    /// unit-test host, which must not touch the user's real domains, and in a
+    /// UI test (`MARKRAW_UI_TEST`), whose preferences are a throwaway suite.
     /// The parameters are seams for tests (which must never use the real
     /// domains); the app calls it with the defaults.
     static func runAtLaunch(bundle: Bundle = .main,
@@ -51,6 +52,7 @@ enum PreferencesMigration {
                             legacyDomain: String = legacyDomain,
                             into target: UserDefaults = .standard) {
         guard environment["XCTestConfigurationFilePath"] == nil,
+              !LaunchMode.isUITest(environment: environment),
               let id = bundle.bundleIdentifier, id != Self.legacyDomain else { return }
         migrate(legacyDomain: legacyDomain, into: target)
     }

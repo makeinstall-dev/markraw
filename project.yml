@@ -1,4 +1,10 @@
 name: Markraw
+# Screenshots: Debug under separate bundle ids (`make screenshots`), so UI
+# tests never run as com.carlosroberto.markraw. See docs/decisions/0013.
+configs:
+  Debug: debug
+  Release: release
+  Screenshots: debug
 options:
   bundleIdPrefix: com.carlosroberto
   deploymentTarget:
@@ -54,6 +60,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
         SWIFT_STRICT_CONCURRENCY: targeted
+      configs:
+        Screenshots:
+          PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.screenshots
 
   QuickLookExtension:
     type: app-extension
@@ -87,6 +96,10 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         SKIP_INSTALL: true
         SWIFT_STRICT_CONCURRENCY: targeted
+      configs:
+        # Must stay prefixed by the app's id.
+        Screenshots:
+          PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.screenshots.quicklook
 
   MarkrawTests:
     type: bundle.unit-test
@@ -103,6 +116,28 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         SWIFT_STRICT_CONCURRENCY: targeted
 
+  # UI tests that take the screenshots in docs/screenshots (`make
+  # screenshots`). Its own scheme: never part of `make test`.
+  MarkrawScreenshots:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: MarkrawScreenshots
+    dependencies:
+      - target: Markraw
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.uitests
+        TEST_TARGET_NAME: Markraw
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "13.3"
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_STRICT_CONCURRENCY: targeted
+      configs:
+        Screenshots:
+          PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.screenshots.uitests
+
 schemes:
   Markraw:
     build:
@@ -116,3 +151,14 @@ schemes:
     test:
       targets:
         - MarkrawTests
+
+  MarkrawScreenshots:
+    build:
+      targets:
+        Markraw: [test]
+        QuickLookExtension: [test]
+        MarkrawScreenshots: [test]
+    test:
+      config: Screenshots
+      targets:
+        - MarkrawScreenshots

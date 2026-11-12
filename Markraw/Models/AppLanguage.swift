@@ -69,7 +69,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     // MARK: - Persistence
 
     /// The currently selected language, read from our own override key.
-    static func current(defaults: UserDefaults = .standard) -> AppLanguage {
+    static func current(defaults: UserDefaults = LaunchMode.defaults) -> AppLanguage {
         guard let raw = defaults.string(forKey: Key.override),
               let language = AppLanguage(rawValue: raw) else { return .system }
         return language
@@ -77,7 +77,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     /// Persist this selection and update `AppleLanguages` so the next launch
     /// uses it. `.system` clears the override so the app follows the system.
-    func apply(defaults: UserDefaults = .standard) {
+    func apply(defaults: UserDefaults = LaunchMode.defaults) {
         defaults.set(rawValue, forKey: Key.override)
         if let code = languageCode {
             defaults.set([code], forKey: Key.appleLanguages)

@@ -1,0 +1,99 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Regenerate docs/screenshots/ from the running app (`make screenshots`).
+#
+# Builds the MarkrawScreenshots UI tests in the Screenshots configuration
+# (separate bundle ids), checks the built app's id BEFORE running anything,
+# runs the tests, exports their attachments and copies each expected shot to
+# docs/screenshots/<name>.png. Everything else lives in build/screenshots/
+# (gitignored, its own DerivedData). On exit, success or not, the built app,
+# its QuickLook extension and the test runner are unregistered from Launch
+# Services / pluginkit, so Finder never picks the screenshot build's
+# extension for .md previews.
+#
+# See docs/decisions/0013 for the isolation rules.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+EXPECTED_ID=com.carlosroberto.markraw.screenshots
+OUT_DIR=build/screenshots
+DD="$OUT_DIR/dd"
+PRODUCTS="$DD/Build/Products/Screenshots"
+APP="$PRODUCTS/Markraw.app"
+APPEX="$APP/Contents/PlugIns/QuickLookExtension.appex"
+RUNNER="$PRODUCTS/MarkrawScreenshots-Runner.app"
+RESULT="$OUT_DIR/run.xcresult"
+EXPORT="$OUT_DIR/attachments"
+DEST=docs/screenshots
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+
+# One per test in MarkrawScreenshots/ScreenshotTests.swift. A shot missing
+# from the run fails the script, so a skipped test can't leave a stale image.
+SHOTS=(
+    preview-basics-light
+)
+
+# Widest image kept; wider ones are resampled (2x Retina pixels otherwise).
+MAX_WIDTH=2560
+
+command -v jq >/dev/null || { echo "screenshots: jq not found (brew install jq)" >&2; exit 1; }
+
+xcb() {
+    xcodebuild -project Markraw.xcodeproj -scheme MarkrawScreenshots \
+        -configuration Screenshots -destination 'platform=macOS' \
+        -derivedDataPath "$DD" "$@"
+}
+
+unregister() {
+    if [ -d "$APPEX" ]; then pluginkit -r "$APPEX" 2>/dev/null || true; fi
+    for bundle in "$APP" "$RUNNER"; do
+        if [ -d "$bundle" ]; then "$LSREGISTER" -u "$bundle" 2>/dev/null || true; fi
+    done
+}
+trap unregister EXIT
+
+rm -rf "$RESULT" "$EXPORT"
+
+echo "==> Building the UI tests (Screenshots configuration)"
+xcb build-for-testing
+
+echo "==> Checking the built app's bundle id"
+ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")
+if [ "$ID" != "$EXPECTED_ID" ]; then
+    echo "screenshots: built app is '$ID', expected '$EXPECTED_ID'; not running it." >&2
+    exit 1
+fi
+
+echo "==> Running the UI tests"
+xcb test-without-building -resultBundlePath "$RESULT"
+
+echo "==> Exporting attachments"
+xcrun xcresulttool export attachments --path "$RESULT" --output-path "$EXPORT"
+
+# manifest.json maps the exported (generated) file names back to the
+# attachment names: "preview-basics-light_0_<UUID>.png" → preview-basics-light.
+mkdir -p "$DEST"
+missing=0
+for shot in "${SHOTS[@]}"; do
+    file=$(jq -r --arg shot "$shot" '
+        [.[].attachments[]
+         | select((.suggestedHumanReadableName // "")
+                  | sub("(_[0-9]+_[0-9A-Fa-f-]{36})?\\.[A-Za-z]+$"; "") == $shot)
+         | .exportedFileName][0] // empty' "$EXPORT/manifest.json")
+    if [ -z "$file" ]; then
+        echo "screenshots: no attachment named '$shot' in the run" >&2
+        missing=1
+        continue
+    fi
+    target="$DEST/$shot.png"
+    sips -s format png "$EXPORT/$file" --out "$target" >/dev/null
+    width=$(sips -g pixelWidth "$target" | awk '/pixelWidth/ {print $2}')
+    if [ "$width" -gt "$MAX_WIDTH" ]; then
+        sips --resampleWidth "$MAX_WIDTH" "$target" >/dev/null
+    fi
+    echo "  $target ($(sips -g pixelWidth -g pixelHeight "$target" | awk '/pixel/ {printf "%s ", $2}'| sed 's/ $//; s/ /x/'))"
+done
+[ "$missing" -eq 0 ] || exit 1
+echo "==> Done: ${#SHOTS[@]} screenshots in $DEST"

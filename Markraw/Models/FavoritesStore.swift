@@ -17,7 +17,7 @@ final class FavoritesStore: ObservableObject {
         didSet { defaults.set(favoritePaths, forKey: Self.key) }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = LaunchMode.defaults) {
         self.defaults = defaults
         if let array = defaults.stringArray(forKey: Self.key) {
             favoritePaths = array

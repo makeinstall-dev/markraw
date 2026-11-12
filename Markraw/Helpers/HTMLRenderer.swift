@@ -150,6 +150,23 @@ enum HTMLRenderer {
                         });
                     } catch (err) {}
                 });
+
+                // Relay body[data-render-state] to Swift (the renderState
+                // handler) so a UI test can wait for a finished render: it
+                // can't read the DOM, only the accessibility element the
+                // preview publishes. No handler (PDF export) = no-op.
+                (function() {
+                    var handlers = window.webkit && window.webkit.messageHandlers;
+                    var handler = handlers && handlers.renderState;
+                    if (!handler) return;
+                    var last = null;
+                    new MutationObserver(function() {
+                        var state = document.body.dataset.renderState || '';
+                        if (state === last) return;
+                        last = state;
+                        try { handler.postMessage(state); } catch (err) {}
+                    }).observe(document.body, { attributes: true, attributeFilter: ['data-render-state'] });
+                })();
         """
 
         return """

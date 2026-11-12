@@ -20,7 +20,7 @@ enum AboutWindow {
         window.center()
         window.isReleasedWhenClosed = false
 
-        let appTheme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "auto") ?? .auto
+        let appTheme = AppTheme(rawValue: LaunchMode.defaults.string(forKey: "appTheme") ?? "auto") ?? .auto
         let view = NSHostingView(rootView: AboutView(version: version, build: build).preferredColorScheme(appTheme.colorScheme))
         window.contentView = view
         window.makeKeyAndOrderFront(nil)

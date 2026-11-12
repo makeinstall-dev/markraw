@@ -2,7 +2,7 @@
 
 `make screenshots` regenerates `docs/screenshots/` from the running app, so the README, the guide and the website ([website.md](website.md)) never show an old version of Markraw. This is task D of the [roadmap](roadmap-to-public-release.md).
 
-**Status:** proposed. Nothing blocks it; it's a code change, so it gets a review before it's integrated.
+**Status:** blocked: the first UI test run needs Automation Mode authentication on the maintainer's Mac. Steps 1–4 are on `feat/screenshot-automation` ([0013](../decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)); the one-shot run stopped at the runner's authentication request (`Authentication canceled. System authentication is running.`), before the app was launched.
 
 ## What's already decided
 

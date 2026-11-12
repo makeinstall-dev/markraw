@@ -16,7 +16,7 @@ enum HelpWindow {
         window.title = String(localized: "Keyboard Shortcuts", comment: "Title of the keyboard shortcuts window")
         window.center()
         window.isReleasedWhenClosed = false
-        let appTheme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "auto") ?? .auto
+        let appTheme = AppTheme(rawValue: LaunchMode.defaults.string(forKey: "appTheme") ?? "auto") ?? .auto
         window.contentView = NSHostingView(rootView: ShortcutsView().preferredColorScheme(appTheme.colorScheme))
         window.makeKeyAndOrderFront(nil)
     }

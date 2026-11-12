@@ -6,10 +6,11 @@ import SwiftUI
 struct MarkrawApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     // Shared across all windows so favorites stay in sync everywhere.
-    @StateObject private var favoritesStore = FavoritesStore()
+    @StateObject private var favoritesStore = FavoritesStore(defaults: LaunchMode.defaults)
 
     init() {
-        // Before any store/@AppStorage reads preferences.
+        // Before any store/@AppStorage reads preferences. (Not in a UI test:
+        // see LaunchMode.)
         PreferencesMigration.runAtLaunch()
     }
 
@@ -34,6 +35,7 @@ struct MarkrawApp: App {
 
         Settings {
             SettingsView()
+                .defaultAppStorage(LaunchMode.defaults)
         }
     }
 }
@@ -54,7 +56,10 @@ struct WindowRootView: View {
     init(favoritesStore: FavoritesStore, isRestoreWindow: Bool = false) {
         self.favoritesStore = favoritesStore
         self.isRestoreWindow = isRestoreWindow
-        _appState = StateObject(wrappedValue: AppState(favorites: favoritesStore))
+        _appState = StateObject(wrappedValue: AppState(
+            dialogs: LiveDialogService(defaults: LaunchMode.defaults),
+            settings: SettingsStore(defaults: LaunchMode.defaults),
+            favorites: favoritesStore))
     }
 
     var body: some View {
@@ -62,19 +67,25 @@ struct WindowRootView: View {
             .environmentObject(appState)
             .environmentObject(favoritesStore)
             .focusedSceneObject(appState)
+            .defaultAppStorage(LaunchMode.defaults)
             .background(WindowActivationObserver(
                 onActivate: { WindowManager.shared.setActive(appState) },
                 onAttach: { window in
                     // Markraw restores its own session; keep macOS's window
                     // restoration from reopening the same windows again.
-                    if WindowManager.shared.restoresSession { window.isRestorable = false }
+                    // A UI test never leaves window state behind either.
+                    if WindowManager.shared.restoresSession || LaunchMode.isUITest {
+                        window.isRestorable = false
+                    }
                     appState.hostWindow = window
+                    if LaunchMode.isUITest { UITestScene.attach(window, state: appState) }
                     if appState.closeWindowRequested { window.close() }
                 }))
             .onAppear {
                 // Restoring the last session opens its other windows from here.
                 WindowManager.shared.openWindow = { openWindow(id: "restore") }
                 WindowManager.shared.register(appState, requested: isRestoreWindow)
+                if LaunchMode.isUITest { UITestScene.apply(to: appState) }
                 appState.startWatching()
             }
             .onDisappear {
@@ -201,8 +212,8 @@ struct MarkrawCommands: Commands {
             .disabled(appState == nil)
 
             Button("Toggle Table of Contents") {
-                UserDefaults.standard.set(
-                    !UserDefaults.standard.bool(forKey: "showTOC"),
+                LaunchMode.defaults.set(
+                    !LaunchMode.defaults.bool(forKey: "showTOC"),
                     forKey: "showTOC"
                 )
             }
@@ -264,7 +275,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // when quitting an application" is off, or from a version without
         // this setting), so those windows aren't reopened twice. Registered,
         // not persisted: with the setting off, launches behave as before.
-        if WindowManager.shared.restoresSession {
+        // A UI test never restores macOS's window state either.
+        if WindowManager.shared.restoresSession || LaunchMode.isUITest {
             UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
         }
     }

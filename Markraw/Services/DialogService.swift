@@ -63,7 +63,7 @@ struct LiveDialogService: DialogService {
 
     private let memory: PanelDirectoryMemory
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = LaunchMode.defaults) {
         self.memory = PanelDirectoryMemory(defaults: defaults)
     }
 

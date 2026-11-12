@@ -17,9 +17,9 @@ import Combine
 @MainActor
 final class WindowManager: ObservableObject {
     static let shared: WindowManager = {
-        // The unit tests run inside the app (as its test host): that app's
-        // windows must neither restore nor overwrite the user's session.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+        // The unit tests run inside the app (as its test host), and UI tests
+        // launch it: neither may restore nor overwrite the user's session.
+        guard LaunchMode.persistsSession(environment: ProcessInfo.processInfo.environment) else {
             return WindowManager()
         }
         return WindowManager(session: SessionStore(), settings: SettingsStore())

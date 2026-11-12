@@ -49,6 +49,11 @@
 #   make icon           Regenerate app icon from scripts/generate-icon.swift
 #   make icon-cache-clear  Force macOS to refresh the cached icon (needs sudo)
 #
+# SCREENSHOTS:
+#   make screenshots    Regenerate docs/screenshots from the app (UI tests
+#                       under separate bundle ids; first run asks to enable
+#                       Automation Mode)
+#
 # DOCS:
 #   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
 #   make check-docs     Check decision records and plans (also run by make test)
@@ -270,9 +275,9 @@ ql-reset: ## Reset QuickLook daemon
 	@echo "QuickLook cache reset."
 
 ql-clean: ## Unregister stale QuickLook extensions from old dev builds
-	@echo "Looking for QuickLook extensions registered from DerivedData..."
+	@echo "Looking for QuickLook extensions registered from DerivedData or build/screenshots..."
 	@pluginkit -mvA 2>/dev/null \
-		| awk -F '\t' '/com\.carlosroberto\..*\.quicklook/ && /DerivedData/ {print $$NF}' \
+		| awk -F '\t' '/com\.carlosroberto\..*\.quicklook/ && (/DerivedData/ || /\/build\/screenshots\//) {print $$NF}' \
 		| sort -u \
 		| while IFS= read -r appex; do \
 			[ -z "$$appex" ] && continue; \
@@ -283,6 +288,11 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 		done
 	@qlmanage -r >/dev/null 2>&1 || true
 	@echo "Done. The current extension re-registers next time you 'make run'."
+
+# --- Screenshots ---
+
+screenshots: ## Regenerate docs/screenshots from the app (UI tests, isolated bundle id)
+	scripts/screenshots.sh
 
 # --- Docs ---
 
@@ -306,5 +316,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: screenshots vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help
