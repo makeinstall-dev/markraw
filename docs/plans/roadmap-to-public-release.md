@@ -2,7 +2,7 @@
 
 Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, session restore), but it isn't public yet: the repo is private, the app isn't signed or notarized, and there's no website. This plan splits the remaining work into tasks that separate agent sessions can run in parallel, in waves ordered by their dependencies.
 
-**Status:** proposed. Nothing started yet, except task F, which has a branch.
+**Status:** in progress. Wave 1 (A, C) started on 2026-11-11, integrated on `chore/roadmap-integration`; task F has its own branch and stays blocked.
 
 ## Tasks
 
