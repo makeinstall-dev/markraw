@@ -105,7 +105,7 @@ struct LiveDialogService: DialogService {
 
     func choosePDFSaveURL(suggestedName: String) -> URL? {
         let panel = NSSavePanel()
-        panel.title = String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF")
+        panel.title = String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF; also the Export as PDF line in the Keyboard Shortcuts window")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.pdf]
         if let dir = memory.directory(for: .save) { panel.directoryURL = dir }

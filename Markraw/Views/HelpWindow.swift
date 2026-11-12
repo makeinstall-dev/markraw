@@ -36,10 +36,12 @@ struct ShortcutsView: View {
     private let leftColumn: [Group] = [
         Group(title: String(localized: "Files", comment: "Keyboard-shortcut section header: file commands"), items: [
             ("⌘N", String(localized: "New file", comment: "Shortcut description")),
+            ("⌘⇧N", String(localized: "New window", comment: "Shortcut description")),
             ("⌘O", String(localized: "Open file", comment: "Shortcut description")),
             ("⌘⇧O", String(localized: "Open folder", comment: "Shortcut description")),
             ("⌘S", String(localized: "Save file", comment: "Shortcut description")),
             ("⌘⇧S", String(localized: "Save as", comment: "Shortcut description")),
+            ("⌘⌥P", String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF; also the Export as PDF line in the Keyboard Shortcuts window")),
             ("⌘D", String(localized: "Toggle favorite", comment: "Shortcut description")),
             ("⌘W", String(localized: "Close tab", comment: "Shortcut description")),
         ]),
