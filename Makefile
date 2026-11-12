@@ -49,6 +49,10 @@
 #   make icon           Regenerate app icon from scripts/generate-icon.swift
 #   make icon-cache-clear  Force macOS to refresh the cached icon (needs sudo)
 #
+# DOCS:
+#   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
+#   make check-docs     Check decision records and plans (also run by make test)
+#
 # VENDORED LIBRARIES:
 #   make vendor         Re-download pinned Mermaid + KaTeX (sha256-checked)
 #
@@ -91,8 +95,11 @@ clean: ## Clean build cache (DerivedData) and kill running app
 
 clean-build: clean build ## Clean and rebuild
 
-test: ## Run unit tests
+test: check-docs ## Run the docs checks, then the unit tests
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' test
+
+check-docs: ## Check decision records and plans (numbering, status lines, indexes)
+	@scripts/check-docs.sh
 
 # --- Run ---
 
@@ -277,10 +284,23 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 	@qlmanage -r >/dev/null 2>&1 || true
 	@echo "Done. The current extension re-registers next time you 'make run'."
 
+# --- Docs ---
+
+decision: ## New decision record: make decision TITLE="What was decided" (docs/decisions)
+	@[ -n "$$TITLE" ] || { echo 'Usage: make decision TITLE="What was decided"' >&2; exit 1; }
+	@LAST=$$(ls docs/decisions | sed -n -E 's/^([0-9]{4})-.*\.md$$/\1/p' | sort | tail -1); \
+	N=$$(printf '%04d' $$(( 10#$${LAST:-0} + 1 ))); \
+	SLUG=$$(printf '%s' "$$TITLE" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -E 's/^-+//; s/-+$$//'); \
+	F=docs/decisions/$$N-$$SLUG.md; \
+	printf '# %s. %s\n\n- Status: accepted\n- Date: %s\n\n## Context\n\n## Decision\n\n## Alternatives\n\n## Consequences\n' \
+	  "$$N" "$$TITLE" "$$(date +%Y-%m-%d)" > "$$F" && \
+	printf '| [%s](%s) | %s |\n' "$$N" "$$N-$$SLUG.md" "$$TITLE" >> docs/decisions/README.md && \
+	echo "Created $$F and added it to the index in docs/decisions/README.md. Commit it with the change it records."
+
 # --- Help ---
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: vendor generate build build-release clean clean-build test open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: vendor generate build build-release clean clean-build test check-docs decisionopen run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

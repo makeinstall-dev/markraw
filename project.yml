@@ -15,6 +15,7 @@ fileGroups:
   - CONTRIBUTING.md
   - docs/USER_GUIDE.md
   - docs/guide
+  - docs/decisions
   - CHANGELOG.md
   - scripts
 
