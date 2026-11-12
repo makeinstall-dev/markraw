@@ -87,6 +87,14 @@ Not decided here; it needs the maintainer's accounts. The options:
 
 A site published while the repo is private links downloads to `releases/latest`, which only signed-in collaborators can open. So publishing before going public only makes sense if downloads are hosted publicly too. The [signing plan](signing-and-updates.md#hosting) faces the same choice for the update feed; decide both together. A custom domain is another open question for the maintainer.
 
+### Which commit the site is built from
+
+The site stays in this repo ([0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)): it's built from the guide, samples, changelog and screenshots, which change in the same commits as the features they describe. So a site built from `main` documents features the latest release doesn't have yet. Whichever hosting is chosen:
+
+- [ ] **Publish on release, from the release tag:** the deploy runs when `make release` pushes `v<version>` (a GitHub Actions workflow on tag push, or the host's "deploy on tag" setting), building that tag, not `main`.
+- [ ] **A site-only fix between releases** (a typo, the home page wording) is published by hand with a manually triggered deploy (`workflow_dispatch`, or the host's redeploy button) of `main`, when `main` has no docs for unreleased features; otherwise it waits for the next release.
+- [ ] Record the hosting and this deploy rule in one decision record (0014 left hosting open).
+
 ## Open questions
 
 - The repo's public name (`markraw-app` or `markraw`).
