@@ -2,7 +2,7 @@
 # screenshots, app icon and vendored KaTeX/Mermaid, mounted below (nothing
 # copied). make website builds it; make website SITE_URL=... sets where it's
 # hosted. See website/README.md.
-baseURL         = "http://localhost:1313/" # where it is: make website SITE_URL=...
+baseURL         = "http://localhost:1414/" # where it is: make website SITE_URL=...
 locale          = "en"
 title           = "Markraw"
 enableRobotsTXT = true

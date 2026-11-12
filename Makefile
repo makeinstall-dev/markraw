@@ -61,7 +61,7 @@
 #
 # WEBSITE (website/; needs hugo and Tailwind's standalone tailwindcss):
 #   make website        Build the site into website/public (SITE_URL=... where it's served)
-#   make website-serve  Serve it at http://localhost:1313, rebuilt as you change it
+#   make website-serve  Serve it at http://localhost:1414, rebuilt as you change it
 #   make website-check  Build it failing on any warning; skipped without the tools
 #
 # VENDORED LIBRARIES:
@@ -116,8 +116,8 @@ check-docs: ## Check decision records and plans (numbering, status lines, indexe
 # website/: Hugo, its CSS from Tailwind's standalone CLI (not npm). Optional
 # for contributors: make test and the pre-push hook don't build it. See
 # website/README.md.
-SITE_URL ?= http://localhost:1313/
-SITE_PORT ?= 1313
+SITE_URL ?= http://localhost:1414/
+SITE_PORT ?= 1414
 TAILWIND = cd website && tailwindcss -i assets/css/main.css -o assets/css/tailwind.css
 WEBSITE_TOOLS_MISSING = $(if $(shell command -v hugo),,hugo )$(if $(shell command -v tailwindcss),,tailwindcss)
 WEBSITE_TOOLS_HINT = needs hugo (brew install hugo) and Tailwind's standalone tailwindcss on PATH (github.com/tailwindlabs/tailwindcss/releases); see website/README.md

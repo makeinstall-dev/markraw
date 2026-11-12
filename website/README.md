@@ -17,7 +17,7 @@ releases](https://github.com/tailwindlabs/tailwindcss/releases), not
 npm's. `make website` stops and says so when either is missing.
 
 ```sh
-make website-serve                  # http://localhost:1313, rebuilt as you change it (SITE_PORT=...)
+make website-serve                  # http://localhost:1414, rebuilt as you change it (SITE_PORT=...)
 make website                        # website/public (SITE_URL=https://... where it's served)
 make website-check                  # a build that fails on any warning; skipped without the tools
 ```
