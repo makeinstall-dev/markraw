@@ -175,27 +175,26 @@ struct BrowserView: View {
             }
             .alert("Unsaved Changes", isPresented: $appState.showCloseTabAlert) {
                 Button("Save and Close", role: nil) {
-                    appState.saveCurrentFile()
-                    if let tab = appState.pendingCloseTab {
-                        appState.pendingCloseTab = nil
-                        appState.closeTab(tab)
-                    }
+                    appState.savePendingTabsAndClose()
                 }
                 Button("Discard", role: .destructive) {
-                    // Reset content to disk version so hasUnsavedChanges becomes false
-                    if let tab = appState.activeTab {
-                        tab.content = tab.contentOnDisk
-                    }
-                    if let tab = appState.pendingCloseTab {
-                        appState.pendingCloseTab = nil
-                        appState.closeTab(tab)
-                    }
+                    appState.discardPendingTabsAndClose()
                 }
                 Button("Cancel", role: .cancel) {
-                    appState.pendingCloseTab = nil
+                    appState.cancelPendingClose()
                 }
             } message: {
-                Text("This file has unsaved changes. Do you want to save before closing?")
+                // One tab: the original wording. Several (Close Others/All):
+                // the quit guard's count + file names, naming the unsaved ones.
+                let unsaved = appState.pendingUnsavedCloseTabs
+                if appState.pendingCloseTabs.count <= 1 {
+                    Text("This file has unsaved changes. Do you want to save before closing?")
+                } else {
+                    Text(verbatim: AppDelegate.unsavedChangesMessage(
+                        count: unsaved.count,
+                        fileNames: unsaved.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
+                    ))
+                }
             }
             .alert("Unsaved Changes", isPresented: $appState.showRenameAlert) {
                 Button("Save and Rename") {

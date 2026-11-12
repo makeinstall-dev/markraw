@@ -154,12 +154,13 @@ class AppState: ObservableObject {
     @Published var showRenameAlert = false
 
     var pendingRenameURL: URL?
-    var pendingCloseTab: TabState?
+    /// Tabs waiting on the close prompt (`showCloseTabAlert`). The prompt's
+    /// buttons act on these, never on whichever tab is active.
+    private(set) var pendingCloseTabs: [TabState] = []
 
-    /// Per-tab unsaved state: compares active tab's content with what's on disk
+    /// The active tab's unsaved state.
     var hasUnsavedChanges: Bool {
-        guard let tab = activeTab else { return false }
-        return tab.content != tab.contentOnDisk
+        activeTab?.hasUnsavedChanges ?? false
     }
 
     // MARK: - Tab Management (delegated to tabStore)
@@ -278,14 +279,54 @@ class AppState: ObservableObject {
         tabStore.openInTab(url)
     }
 
-    /// Close tab with unsaved changes check
+    /// Close one tab (its X, the context menu's Close, ⌘W), asking first if it
+    /// has unsaved edits, whichever tab is active and whatever the view mode.
     func closeTabWithCheck(_ tab: TabState) {
-        if hasUnsavedChanges && tab.id == activeTabID && viewMode != .preview {
-            pendingCloseTab = tab
+        closeTabsWithCheck([tab])
+    }
+
+    /// Close `toClose`. If any has unsaved edits, nothing closes yet: one
+    /// prompt covers the whole batch (like the quit guard), and its answer is
+    /// applied by `savePendingTabsAndClose()`, `discardPendingTabsAndClose()`
+    /// or `cancelPendingClose()`.
+    func closeTabsWithCheck(_ toClose: [TabState]) {
+        guard !toClose.isEmpty else { return }
+        if toClose.contains(where: \.hasUnsavedChanges) {
+            pendingCloseTabs = toClose
             showCloseTabAlert = true
         } else {
+            toClose.forEach(closeTab)
+        }
+    }
+
+    /// The pending tabs with unsaved edits; the close prompt names them.
+    var pendingUnsavedCloseTabs: [TabState] {
+        pendingCloseTabs.filter(\.hasUnsavedChanges)
+    }
+
+    /// Save and Close: saves each pending tab with unsaved edits, then closes
+    /// the batch. A tab whose save fails stays open (the error is shown).
+    func savePendingTabsAndClose() {
+        let toClose = pendingCloseTabs
+        pendingCloseTabs = []
+        for tab in toClose {
+            if tab.hasUnsavedChanges && !save(tab) { continue }
             closeTab(tab)
         }
+    }
+
+    /// Discard: closes the pending tabs, dropping their unsaved edits.
+    func discardPendingTabsAndClose() {
+        let toClose = pendingCloseTabs
+        pendingCloseTabs = []
+        for tab in toClose {
+            tab.content = tab.contentOnDisk
+            closeTab(tab)
+        }
+    }
+
+    func cancelPendingClose() {
+        pendingCloseTabs = []
     }
 
     func closeTab(_ tab: TabState) {
@@ -297,12 +338,14 @@ class AppState: ObservableObject {
         tabStore.closeTab(tab)
     }
 
+    /// The tab context menu's Close Others; asks first if any has unsaved edits.
     func closeOtherTabs(_ tab: TabState) {
-        tabStore.closeOtherTabs(tab)
+        closeTabsWithCheck(tabs.filter { $0.id != tab.id })
     }
 
+    /// The tab context menu's Close All; asks first if any has unsaved edits.
     func closeAllTabs() {
-        tabStore.closeAllTabs()
+        closeTabsWithCheck(tabs)
     }
 
     func selectTab(_ tab: TabState) {
@@ -460,14 +503,23 @@ class AppState: ObservableObject {
         objectWillChange.send()
     }
 
-    /// Write the current selectedContent back to the selected file URL
+    /// Write the active tab's content to its file.
     func saveCurrentFile() {
-        guard let url = selectedFileURL else { return }
+        guard let tab = activeTab else { return }
+        save(tab)
+    }
+
+    /// Write `tab`'s content to its file; on failure shows the error and
+    /// returns false.
+    @discardableResult
+    func save(_ tab: TabState) -> Bool {
         do {
-            try fs.write(selectedContent, to: url)
-            activeTab?.contentOnDisk = selectedContent
+            try fs.write(tab.content, to: tab.fileURL)
+            tab.contentOnDisk = tab.content
+            return true
         } catch {
             dialogs.presentError(title: String(localized: "Save Failed", comment: "Error alert title when writing a file to disk fails"), message: error.localizedDescription)
+            return false
         }
     }
 

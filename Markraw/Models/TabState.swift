@@ -12,6 +12,9 @@ class TabState: ObservableObject, Identifiable, Hashable {
     @Published var content: String = ""
     /// Content as it was last read from (or saved to) disk
     @Published var contentOnDisk: String = ""
+
+    /// Edits not yet saved: the content differs from what's on disk.
+    var hasUnsavedChanges: Bool { content != contentOnDisk }
     @Published var scrollToAnchor: String?
     /// A line of text to scroll to (and briefly flash) in the rendered preview
     /// once it finishes loading — set when a global-search result is clicked.
