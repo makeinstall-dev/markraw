@@ -53,7 +53,7 @@
 #   make screenshots    Regenerate docs/screenshots from the app (UI tests
 #                       under separate bundle ids; first run asks to enable
 #                       Automation Mode)
-#   make screenshots-clean  Unregister the screenshot build after a killed run
+#   make screenshots-clean  Unregister Screenshots builds (killed run, or Xcode)
 #
 # DOCS:
 #   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
@@ -330,8 +330,14 @@ screenshots: ## Regenerate docs/screenshots from the app (UI tests, isolated bun
 
 # The exit trap of scripts/screenshots.sh does this; a killed run (SIGKILL)
 # leaves the screenshot app registered, and it claims .md (LSHandlerRank Owner).
-screenshots-clean: ## Unregister a killed screenshots run's app + QuickLook extension
-	@for app in build/screenshots/dd/Build/Products/Screenshots/*.app; do \
+# Running the MarkrawScreenshots scheme from Xcode leaves the same registration
+# behind for a Screenshots build in Xcode's DerivedData (default location, or
+# the custom absolute one set in Xcode), so those are unregistered too.
+screenshots-clean: ## Unregister Screenshots builds (make screenshots, or Xcode's DerivedData) + QuickLook extension
+	@CUSTOM=$$(defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null || true); \
+	set -- build/screenshots/dd/Build/Products/Screenshots/*.app "$(HOME)/Library/Developer/Xcode/DerivedData"/Markraw-*/Build/Products/Screenshots/*.app; \
+	case "$$CUSTOM" in /*) set -- "$$@" "$$CUSTOM"/Markraw-*/Build/Products/Screenshots/*.app;; esac; \
+	for app in "$$@"; do \
 		[ -d "$$app" ] || continue; \
 		for appex in "$$app"/Contents/PlugIns/*.appex; do \
 			[ -d "$$appex" ] && { echo "  pluginkit -r $$appex"; pluginkit -r "$$appex" 2>/dev/null || true; }; \
