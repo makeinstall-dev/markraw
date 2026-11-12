@@ -68,9 +68,23 @@ Open Graph image (1200×630) is cut from the top of
   everywhere outside code. It doesn't follow GitHub's rules for prices
   ([0007](../docs/decisions/0007-inline-math-follows-github-s-dollar-rules.md)),
   so a dollar sign in prose is written `\$`, which GitHub and Markraw also
-  show as a plain `$`. Today every `$` in the mounted pages is inside code.
+  show as a plain `$`. The build fails on a `$` outside code (fenced
+  blocks and inline code are skipped) in any file it renders: the guide,
+  `CHANGELOG.md` (generated from commit subjects, so a `$` in a subject
+  stops the site until it's escaped there) and `samples/README.md`. The
+  other samples are shown as source, so their `$` math is fine. A guide
+  page that wants real math needs that check (`func/doc.html`) changed
+  first.
 - **Raw HTML** is on (`unsafe = true`) for the `<kbd>` keys in
-  `samples/README.md`, the gallery's intro. The guide has none.
+  `samples/README.md`, the gallery's intro; the guide has none. Hugo
+  passes HTML through as it is, so a `<script>`, an event handler or a
+  `javascript:` link in a guide page, a sample's README or
+  `CHANGELOG.md` would run on the site: review HTML in those files like
+  code ([0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)).
+- **Alerts** follow GitHub's and Markraw's rules (`render-blockquote.html`):
+  only a top-level `> [!NOTE]`/`[!TIP]`/`[!IMPORTANT]`/`[!WARNING]`/`[!CAUTION]`
+  with the marker alone on its line and a body. A custom title, an unknown
+  type or a nested blockquote stays a plain blockquote, marker included.
 - **The look** is in `layouts/` and `assets/css/main.css`. Check it in
   light and dark (the site follows the system's appearance, like the app)
   and at phone width.

@@ -17,7 +17,7 @@ minMacOS    = "13.3"
 [markup.goldmark.parser]
 autoHeadingIDType = "github" # anchors as GitHub makes them: the guide links to them
 [markup.goldmark.renderer]
-unsafe = true # for samples/README.md (the gallery intro): its <kbd> keys. The guide has no raw HTML
+unsafe = true # for samples/README.md's <kbd> keys (the gallery intro); HTML in mounted docs ships as is, so review it (decision 0014)
 [markup.goldmark.extensions.passthrough]
 enable = true
 [markup.goldmark.extensions.passthrough.delimiters]

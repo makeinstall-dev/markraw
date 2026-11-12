@@ -8,6 +8,19 @@ Takes the file's path in the repo. */}}
 {{ if not $m }}{{ errorf "website: %s has no # heading" . }}{{ end }}
 {{ $title := index (index $m 0) 1 }}
 {{ $body := replaceRE `^\s*# .+\n` "" $raw 1 }}
+{{/* A dollar sign outside code: the site renders $…$ as math (passthrough),
+without GitHub's rules for prices (decision 0007), so "costs $5 and $10"
+would silently become a formula. Written \$ it's a plain $ on GitHub, in
+Markraw and here. CHANGELOG.md is generated from commit subjects, so this
+check is what protects it. Code (fenced blocks, inline spans) is skipped. */}}
+{{ $prose := replaceRE "(?ms)^ {0,3}(\x60{4,}|~{4,}).*?^ {0,3}(\x60{4,}|~{4,})[ \t]*$" "" $raw }}
+{{ $prose = replaceRE "(?ms)^ {0,3}(\x60{3}|~{3}).*?^ {0,3}(\x60{3,}|~{3,})[ \t]*$" "" $prose }}
+{{ $prose = replaceRE "(?s)\x60\x60.+?\x60\x60" "" $prose }}
+{{ $prose = replaceRE "\x60[^\x60\n]+\x60" "" $prose }}
+{{ $prose = replaceRE `\\\$` "" $prose }}
+{{ with findRE `(?m)^.*\$.*$` $prose 1 }}
+  {{ errorf "website: %s has a $ outside code, which the site would render as math: %q. Write it \\$ (a plain $ on GitHub and in Markraw too), or put it in code" $ (trim (index . 0) " ") }}
+{{ end }}
 {{ $desc := "" }}
 {{ range split $body "\n\n" }}
   {{ $p := trim . " \n" }}

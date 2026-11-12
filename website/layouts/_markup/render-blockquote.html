@@ -1,7 +1,13 @@
 {{- /* GitHub alerts (> [!NOTE] …) in GitHub's markup, with its Octicons
-(MIT, GitHub Inc., as in Markraw/Resources/markraw-render.js); any other
-blockquote stays plain. */ -}}
-{{- if eq .Type "alert" -}}
+(MIT, GitHub Inc., as in Markraw/Resources/markraw-render.js). GitHub's and
+the app's rules: a known type (case-insensitive), the marker alone on its
+line, a body, and only a top-level blockquote. Hugo also takes custom
+titles, unknown types, "-"/"+" signs and nested blockquotes as alerts and
+strips their marker, so those become a plain blockquote here with the
+marker line put back as text. Nesting comes from the source line (the
+mounted file's, func/doc.html): anything but spaces before the ">" (another
+">", a list marker) is nested; 1-3 spaces are nested when the line belongs
+to a list item above it. */ -}}
 {{- $icons := dict
   "note" (dict "title" "Note" "path" "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z")
   "tip" (dict "title" "Tip" "path" "M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z")
@@ -9,13 +15,58 @@ blockquote stays plain. */ -}}
   "warning" (dict "title" "Warning" "path" "M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z")
   "caution" (dict "title" "Caution" "path" "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z")
 -}}
-{{- $t := lower .AlertType -}}
-{{- with index $icons $t -}}
-<div class="markdown-alert markdown-alert-{{ $t }}"><p class="markdown-alert-title"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="{{ .path }}"></path></svg>{{ .title }}</p>
-{{ $.Text }}</div>
+{{- $text := string .Text -}}
+{{- if eq .Type "alert" -}}
+  {{- /* The blockquote's first source line, and what precedes its ">". */ -}}
+  {{- $line := "" -}}{{- $lines := slice -}}{{- $prefix := "" -}}
+  {{- $n := .Position.LineNumber -}}
+  {{- with .Page.Params.source -}}
+    {{- $lines = split (partialCached "func/doc.html" . .).body "\n" -}}
+    {{- if and (ge $n 1) (le $n (len $lines)) -}}
+      {{- $line = index $lines (sub $n 1) -}}
+      {{- $prefix = substr $line 0 (sub $.Position.ColumnNumber 1) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $nested := false -}}
+  {{- if ne (trim $prefix " ") "" -}}
+    {{- $nested = true -}}
+  {{- else if ge (len $prefix) 4 -}}
+    {{- $nested = true -}}
+  {{- else if gt (len $prefix) 0 -}}
+    {{- /* Indented 1-3 spaces: inside a list when the nearest line above
+    that starts at column 1 is a list item. */ -}}
+    {{- $done := false -}}
+    {{- range $i := seq (sub $n 1) -1 1 -}}
+      {{- if not $done -}}
+        {{- $l := index $lines (sub $i 1) -}}
+        {{- if and (ne (trim $l " ") "") (not (hasPrefix $l " ")) -}}
+          {{- $done = true -}}
+          {{- if findRE `^([-*+]|\d+[.)])\s` $l -}}{{- $nested = true -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $t := lower .AlertType -}}
+  {{- $icon := index $icons $t -}}
+  {{- if and $icon (not .AlertTitle) (not .AlertSign) (ne (trim $text " \n") "") (not $nested) -}}
+<div class="markdown-alert markdown-alert-{{ $t }}"><p class="markdown-alert-title"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="{{ $icon.path }}"></path></svg>{{ $icon.title }}</p>
+{{ $text | safeHTML }}</div>
+  {{- else -}}
+    {{- /* Not an alert: the marker line back as the start of the first paragraph. */ -}}
+    {{- $marker := replaceRE `^\s*>\s?` "" (substr $line (sub .Position.ColumnNumber 1)) -}}
+    {{- if not $marker -}}{{- $marker = printf "[!%s]%s %s" (upper .AlertType) .AlertSign .AlertTitle -}}{{- end -}}
+    {{- $m := string (.Page.RenderString (trim $marker " ")) -}}
+    {{- if hasPrefix $text "<p>" -}}
+<blockquote>
+<p>{{ $m | safeHTML }}
+{{ strings.TrimPrefix "<p>" $text | safeHTML }}</blockquote>
+    {{- else -}}
+<blockquote>
+<p>{{ $m | safeHTML }}</p>
+{{ $text | safeHTML }}</blockquote>
+    {{- end -}}
+  {{- end -}}
 {{- else -}}
-<blockquote>{{ .Text }}</blockquote>
-{{- end -}}
-{{- else -}}
-<blockquote>{{ .Text }}</blockquote>
+<blockquote>
+{{ $text | safeHTML }}</blockquote>
 {{- end -}}

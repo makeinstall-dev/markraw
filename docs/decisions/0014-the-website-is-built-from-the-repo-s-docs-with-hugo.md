@@ -44,10 +44,24 @@ Mermaid ([0005](0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md)).
   app's vendored `katex.min.css`. Hugo doesn't apply GitHub's dollar rules
   ([0007](0007-inline-math-follows-github-s-dollar-rules.md)), so a dollar
   sign in mounted prose is written `\$`, which GitHub and Markraw also show
-  as `$`.
+  as `$`. The build **fails on a `$` outside code** in any mounted file it
+  renders (the guide, `CHANGELOG.md`, `samples/README.md`) unless it's
+  `\$`. `CHANGELOG.md` is generated from commit subjects, so no writing
+  rule can cover it; the check does.
 - **Mermaid in the browser**, from the app's vendored `mermaid.min.js`,
   only on pages with a diagram, with `securityLevel: 'strict'` as in the
-  app. GitHub alerts get GitHub's markup from a blockquote render hook.
+  app.
+- **GitHub alerts follow GitHub's and the app's rules:** a blockquote
+  render hook gives GitHub's markup only to a known type with the marker
+  alone on its line, a body, and a top-level blockquote. A custom title,
+  an unknown type or a nested blockquote (Hugo takes all of these as
+  alerts) is a plain blockquote with the marker kept as text.
+- **Raw HTML is on** (Goldmark `unsafe = true`), on purpose: the
+  `<kbd>` keys in `samples/README.md`, the gallery's intro, need it, as
+  they do on GitHub and in Markraw. It's acceptable because only
+  maintainer-reviewed repo content is mounted (no user input, no
+  third-party content), and the site loads nothing from anyone else (no
+  CDN, fonts or analytics) that injected markup could reach.
 - **The gallery shows source:** each sample's Markdown, highlighted as
   text, next to Markraw's screenshot of it, not the sample rendered by
   Hugo. The point is "this Markdown, this is what Markraw shows"; Hugo's
@@ -72,6 +86,10 @@ Hosting is a separate decision, not made here.
 - **Rendering the samples on the site:** shows Hugo's rendering instead of
   Markraw's, and differs from the app in exactly what the gallery is
   about (math rules, front matter, alerts).
+- **Raw HTML off:** safer by default, but Goldmark drops the `<kbd>` keys
+  in `samples/README.md`, so the gallery's intro reads differently from
+  GitHub and Markraw. Rewriting that README for the site would put the
+  site's needs into a file that's meant to read well everywhere.
 - **Pinning the tools with `mise`:** a version manager added to the repo
   just for an optional build; `website/README.md` names the versions
   instead.
@@ -81,8 +99,16 @@ Hosting is a separate decision, not made here.
 - A guide edit changes the site with no other step. Guide pages keep
   repo-relative links, GitHub anchors and no front matter, and a broken
   `.md` link fails `make website`.
-- Writing `$` in a guide page as prose needs `\$`; `website/README.md`
-  says so.
+- Writing `$` in a guide page as prose needs `\$`, and the build says so
+  when it's missing. A guide page that wants real math has to change that
+  check first.
+- **Raw HTML in mounted docs needs review.** Hugo passes it through: a
+  `<script>`, an event handler (`onclick=…`) or a `javascript:` link (the
+  link hook passes destinations through `safeURL`) in a guide page, a
+  sample's README or `CHANGELOG.md` (from commit subjects) would ship on
+  the site and run in visitors' browsers. Treat HTML in those files like
+  code in review; turning `unsafe` off again needs the `<kbd>` keys gone
+  first.
 - Upgrading KaTeX with `make vendor` or Hugo (whose built-in KaTeX
   renders the math) can make the HTML and the CSS disagree; check the
   math in a browser after either.
