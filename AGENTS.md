@@ -28,7 +28,7 @@ make hooks          # Install git hooks only (sets core.hooksPath to .githooks; 
 make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
 make build          # Build debug
 make build-release  # Build universal (arm64 + x86_64) release
-make clean          # Quit running dev builds, unregister every Markraw build but /Applications' (scripts/unregister-builds.sh), wipe this checkout's DerivedData
+make clean          # Quit this checkout's running build, unregister every Markraw build but installed copies (/Applications, ~/Applications, a mounted DMG; scripts/unregister-builds.sh), wipe this checkout's DerivedData
 make clean-build    # clean + build (fixes stale caches)
 make test           # check-docs, then the unit tests (scripts/test.sh: one line per test class, failures, total; full log in build/test.log; VERBOSE=1 for xcodebuild's output)
 make check-docs     # Decision records + plans checks only
@@ -263,5 +263,5 @@ Use **Conventional Commits** for branch names and commit messages, and keep hist
 - **Branches:** `<type>/<short-description>` in kebab-case (no ticket prefix). Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`. E.g. `feat/file-auto-refresh`, `fix/quicklook-raw-text`.
 - **Messages:** `<type>(<scope>): <subject>`, imperative, lowercase, no trailing period. Scopes: `webview`, `editor`, `sidebar`, `tabs`, `workspace`, `scanner`, `search`, `settings`, `quicklook`, `cli`, `make` (or none for repo-wide). E.g. `fix(scanner): skip excluded files without dropping sibling folders`.
 - **Hooks** (`.githooks/`, installed by `make hooks`; `core.hooksPath` stays the relative `.githooks`, so each worktree runs its own copy):
-  - `commit-msg` rejects a subject that isn't `<type>(<scope>): <subject>` (types `feat`, `fix`, `perf`, `refactor`, `chore`, `docs`, `test`, `style`, `build`, `ci`, `revert`; lowercase scope), one that starts with a capital or ends with a period, and AI-attribution lines. `fixup!`/`squash!`/`amend!` subjects pass.
+  - `commit-msg` rejects a subject that isn't `<type>(<scope>): <subject>` (types `feat`, `fix`, `perf`, `refactor`, `chore`, `docs`, `test`, `style`, `build`, `ci`, `revert`; lowercase scope), one that starts with a capital or ends with a period, and AI-attribution lines. `fixup!`/`squash!`/`amend!` and `git revert`'s `Revert "…"` subjects pass; prose that mentions CLAUDE.md does too (only whole attribution lines are rejected).
   - `pre-push` checks only commits the remote doesn't have: none (a deletion, a tag on a pushed commit) → nothing; only Markdown, `docs/`, `website/` or `samples/` → `make check-docs`; anything else → `make test`. When the guide, samples, changelog, screenshots, website or a file the website mounts changed, it also runs `make website-check`. The checks run on the working tree, so it stops unless the pushed commit is `HEAD` and tracked files have no uncommitted changes.

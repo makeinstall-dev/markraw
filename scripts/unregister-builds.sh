@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Unregisters every Markraw build from Launch Services and its QuickLook
-# extension from PlugInKit, except the installed app in /Applications and a
-# mounted disk image in /Volumes. Building registers each app (and the
+# extension from PlugInKit, except installed copies: in /Applications or
+# ~/Applications, or at the top of a mounted disk image (/Volumes/<name>/).
+# A checkout on an external disk (/Volumes/<disk>/…/DerivedData) is a build,
+# so it's unregistered. Building registers each app (and the
 # Sparkle Updater.app inside it); deleting the build doesn't unregister it,
 # so old builds pile up and can claim .md files or Finder's spacebar
 # preview. Run by `make clean` before it deletes DerivedData.
@@ -17,15 +19,20 @@ DRY_RUN=0
 [ "${1:-}" = "-n" ] && DRY_RUN=1
 
 kept() {
-    case "$1" in /Applications/*|/Volumes/*) return 0;; esac
-    return 1
+    case "$1" in /Applications/*|"$HOME"/Applications/*) return 0;; esac
+    [[ "$1" =~ ^/Volumes/[^/]+/[^/]+\.app(/|$) ]]
 }
+
+# A failing lsregister or pluginkit skips that part with a warning; make
+# clean still goes on to delete DerivedData.
+dump=$("$LSREGISTER" -dump 2>/dev/null) || { echo "unregister-builds: lsregister -dump failed; Launch Services left as is" >&2; dump=""; }
+plugins=$(pluginkit -mvA 2>/dev/null) || { echo "unregister-builds: pluginkit -mvA failed; QuickLook extensions left as is" >&2; plugins=""; }
 
 # Every registered bundle whose identifier is Markraw's (the app, the
 # Screenshots builds, the UI-test runner), plus anything registered inside
 # one of them (Sparkle's Updater.app, the QuickLook extension). The dump's
 # records are separated by lines of dashes; a path line ends in " (0x…)".
-apps=$("$LSREGISTER" -dump 2>/dev/null | awk '
+apps=$(printf '%s\n' "$dump" | awk '
     /^-{20,}/ { flush(); next }
     /^path:/ { p = $0; sub(/^path:[ \t]+/, "", p); sub(/ \(0x[0-9a-f]+\)$/, "", p); next }
     /^identifier:/ { id = $2; next }
@@ -43,7 +50,7 @@ apps=$("$LSREGISTER" -dump 2>/dev/null | awk '
 
 # QuickLook extensions PlugInKit still lists (they can outlive the app's
 # Launch Services record).
-appexes=$(pluginkit -mvA 2>/dev/null | awk -F '\t' '/com\.carlosroberto\.markraw.*\.quicklook/ { print $NF }' | sort -u)
+appexes=$(printf '%s\n' "$plugins" | awk -F '\t' '/com\.carlosroberto\.markraw.*\.quicklook/ { print $NF }' | sort -u)
 
 count=0
 while IFS= read -r appex; do

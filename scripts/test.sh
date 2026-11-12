@@ -32,7 +32,9 @@ fi
 
 echo "${dim}Building and running the unit tests (full output: $log)${reset}"
 
-"${cmd[@]}" 2>&1 | tee "$log" | awk \
+# LC_ALL=C: one invalid UTF-8 sequence in the output (WebKit's log) would
+# otherwise stop awk, and with it tee and xcodebuild. Suite names are ASCII.
+"${cmd[@]}" 2>&1 | tee "$log" | LC_ALL=C awk \
     -v root="$PWD" -v q="'" -v green="$green" -v red="$red" -v yellow="$yellow" -v dim="$dim" -v bold="$bold" -v reset="$reset" '
     # A compiler error or warning: /path/File.swift:12:5: error: message
     /^\/.*:[0-9]+:[0-9]+: (error|warning): / {
@@ -42,12 +44,20 @@ echo "${dim}Building and running the unit tests (full output: $log)${reset}"
         next
     }
     # A failed assertion: /path/File.swift:12: error: -[Target.Class testName] : message
-    /^\/.*:[0-9]+: error: -\[/ {
+    # (<unknown>:0 for a thrown error, a timeout or a crash)
+    /^(\/.*|<unknown>):[0-9]+: error: -\[/ {
         line = $0
         loc = line; sub(/: error: .*/, "", loc); sub(/^.*\//, "", loc)
         name = line; sub(/^[^[]*\[[^ ]* /, "", name); sub(/\].*/, "", name)
         msg = line; sub(/^[^]]*\] : /, "", msg)
         failures[++nfail] = "    " red "✗ " name reset "  " dim loc reset "\n      " msg
+        reported[name] = 1
+        next
+    }
+    # A failed test with no error line above it: name it anyway.
+    /^Test Case .-\[[^ ]+ [^]]+\]. failed/ {
+        name = $0; sub(/^Test Case .-\[[^ ]+ /, "", name); sub(/\].*/, "", name)
+        if (!(name in reported)) failures[++nfail] = "    " red "✗ " name reset "  " dim "(no message; see the log)" reset
         next
     }
     /^Test Suite .All tests. started/ { testing = 1 }
@@ -58,20 +68,24 @@ echo "${dim}Building and running the unit tests (full output: $log)${reset}"
         want_counts = 1
         next
     }
-    want_counts && /Executed [0-9]+ tests?, with [0-9]+ failures?/ {
+    # "Executed 5 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds",
+    # or "…, with 1 test skipped and 0 failures …"
+    want_counts && /Executed [0-9]+ tests?, with ([0-9]+ tests? skipped and )?[0-9]+ failures?/ {
         want_counts = 0
-        match($0, /Executed [0-9]+/); n = substr($0, RSTART + 9, RLENGTH - 9)
-        match($0, /with [0-9]+/); f = substr($0, RSTART + 5, RLENGTH - 5)
+        match($0, /Executed [0-9]+/); n = substr($0, RSTART + 9, RLENGTH - 9) + 0
+        match($0, /[0-9]+ failures?/); f = substr($0, RSTART, RLENGTH) + 0
+        sk = 0; if (match($0, /[0-9]+ tests? skipped/)) sk = substr($0, RSTART, RLENGTH) + 0
         match($0, /in [0-9.]+ /); t = substr($0, RSTART + 3, RLENGTH - 4)
-        if (suite == "All tests") { total = n; totalf = f; totalt = t; next }
+        if (suite == "All tests") { total = n; totalf = f; totalsk = sk; totalt = t; next }
         if (suite ~ /\.xctest$/) next
+        skipped = sk ? sprintf(", %d skipped", sk) : ""
         if (status == "failed") {
-            printf "  %s✗ %-34s%s %3d tests, %d failed\n", red, suite, reset, n, f
+            printf "  %s✗ %-34s%s %3d tests, %d failed%s\n", red, suite, reset, n, f, skipped
             for (i = 1; i <= nfail; i++) print failures[i]
         } else {
-            printf "  %s✓%s %-34s %s%3d tests  %5.2fs%s\n", green, reset, suite, dim, n, t, reset
+            printf "  %s✓%s %-34s %s%3d tests  %5.2fs%s%s\n", green, reset, suite, dim, n, t, skipped, reset
         }
-        nfail = 0
+        nfail = 0; split("", reported)
         next
     }
     /^\*\* (TEST|BUILD) (SUCCEEDED|FAILED) \*\*/ { result = $0 }
@@ -79,7 +93,7 @@ echo "${dim}Building and running the unit tests (full output: $log)${reset}"
         # Failures outside any finished class (a crash mid-suite).
         for (i = 1; i <= nfail; i++) print failures[i]
         if (total != "") {
-            if (totalf + 0 == 0) printf "\n%s%s✓ %d tests passed%s in %.1fs\n", bold, green, total, reset, totalt
+            if (totalf + 0 == 0) printf "\n%s%s✓ %d tests passed%s%s in %.1fs\n", bold, green, total - totalsk, reset, (totalsk ? sprintf(", %d skipped,", totalsk) : ""), totalt
             else printf "\n%s%s✗ %d of %d tests failed%s\n", bold, red, totalf, total, reset
         } else if (!testing) {
             printf "\n%s%s✗ The build failed before any test ran%s\n", bold, red, reset
@@ -93,9 +107,9 @@ if [ "$status" -ne 0 ]; then
     echo "${dim}xcodebuild exited with $status; the full output is in $log${reset}"
     # A failure the report can't explain (a crash, a signing or destination
     # error): show the end of the log.
-    if ! grep -qE '^/.*: error: |Executed [0-9]+ tests?, with [1-9]' "$log"; then
+    if ! LC_ALL=C grep -aqE '^(/.*|<unknown>):[0-9]+: error: | [1-9][0-9]* failures? \(' "$log"; then
         echo "${dim}Last lines of $log:${reset}"
-        grep -vE '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' "$log" | tail -20
+        LC_ALL=C grep -avE '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' "$log" | tail -20
     fi
 fi
 exit "$status"

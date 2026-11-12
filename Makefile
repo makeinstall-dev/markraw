@@ -68,7 +68,7 @@
 #   make clean          Fix stale build artifacts, phantom errors, old icons
 #   make ql-reset       Fix QuickLook spacebar preview not working
 #   make ql-clean       Fix a QuickLook preview (or .md opening) coming from an
-#                       old dev build: unregisters them all but /Applications'
+#                       old dev build: unregisters all but installed copies
 #                       and resets QuickLook, without deleting any build
 #   make icon-cache-clear  Fix Dock showing old icon after rebuild
 #
@@ -112,17 +112,21 @@ build: ## Build debug version
 build-release: ## Build universal release (ARM + Intel)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
 
-# Stops dev builds only: the installed app in /Applications keeps running.
-# Unregisters every Markraw build (all worktrees'), then deletes this
-# checkout's DerivedData; other worktrees keep their build caches.
-clean: ## Quit running dev builds, unregister every Markraw build but /Applications', delete this checkout's DerivedData
-	@for pid in $$(pgrep -x $(APP_NAME)); do \
-		case "$$(ps -o comm= -p $$pid)" in /Applications/*) ;; *) kill $$pid 2>/dev/null || true;; esac; \
-	done
+# Quits only builds running from this checkout's DerivedData (an installed
+# copy keeps running), unregisters every Markraw build (all worktrees'), then
+# deletes this checkout's DerivedData; other worktrees keep their caches.
+# Without a generated project there's nothing of this checkout's to delete.
+clean: ## Quit this checkout's running builds, unregister every Markraw build but installed ones, delete this checkout's DerivedData
+	@DD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${DD%/Build/Products}; \
+	case "$$DD" in */$(APP_NAME)-*) \
+		for pid in $$(pgrep -x $(APP_NAME)); do \
+			case "$$(ps -o comm= -p $$pid)" in "$$DD"/*) kill $$pid 2>/dev/null || true;; esac; \
+		done;; \
+	esac
 	@scripts/unregister-builds.sh
 	@DD="$(call build_setting,Debug,BUILD_DIR)"; DD=$${DD%/Build/Products}; \
-	case "$$DD" in */DerivedData/$(APP_NAME)-*) echo "rm -rf $$DD"; rm -rf "$$DD";; \
-		*) echo "clean: couldn't find this checkout's DerivedData (got '$$DD'); nothing deleted" >&2; exit 1;; esac
+	case "$$DD" in */$(APP_NAME)-*) echo "rm -rf $$DD"; rm -rf "$$DD";; \
+		*) echo "clean: no DerivedData for this checkout (project not generated?); nothing deleted";; esac
 
 clean-build: clean build ## Clean and rebuild
 
@@ -264,7 +268,7 @@ release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push
 		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
-	{ git push --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); deleted the local tag v$(CUR_VERSION), so make release can run again." >&2; exit 1; }; } && \
+	{ git push --atomic --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); nothing was pushed (--atomic) and the local tag v$(CUR_VERSION) is deleted, so make release can run again." >&2; exit 1; }; } && \
 	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
@@ -393,7 +397,7 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 # --- Help ---
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: website website-serve website-check screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

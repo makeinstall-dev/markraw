@@ -24,6 +24,9 @@
 set -uo pipefail
 
 remote="$1"
+# The remote-tracking refs to compare against: the remote's, or every
+# remote's when pushing to a URL (then more may count as new; still safe).
+if git remote | grep -qxF -- "$remote"; then remotes=(--remotes="$remote"); else remotes=(--remotes); fi
 zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
 head=$(git rev-parse HEAD)
 
@@ -41,13 +44,14 @@ while read -r local_ref local_sha _remote_ref remote_sha; do
     if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
         range=("$remote_sha..$commit")
     else
-        range=("$commit" --not --remotes="$remote")
+        range=("$commit" --not "${remotes[@]}")
     fi
     [ -n "$(git rev-list -n 1 "${range[@]}")" ] || continue      # nothing new
     if [ "$commit" != "$head" ]; then
         fail "Pushing ${local_ref#refs/*/} ($(git rev-parse --short "$commit")), but HEAD is $(git rev-parse --short HEAD): the checks run on the working tree, so they wouldn't test what you push. Check it out first."
     fi
-    changed+=$(git log --format= --name-only "${range[@]}")$'\n'
+    # quotePath=false: a non-ASCII path comes out as is, not "caf\303\251.png".
+    changed+=$(git -c core.quotePath=false log --format= --name-only "${range[@]}")$'\n'
 done
 
 [ -n "${changed//$'\n'/}" ] || exit 0
