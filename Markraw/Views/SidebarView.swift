@@ -11,8 +11,9 @@ struct SidebarView: View {
     @State private var searchText = ""
     @FocusState private var isFileSearchFocused: Bool
 
-    /// Custom binding so selectFile is called BEFORE selectedFileURL changes,
-    /// allowing navigation history to capture the previous file.
+    /// Custom binding instead of `onChange`: a click on a file opens it in a
+    /// tab via `selectFile`, while folder rows and a cleared selection (nil)
+    /// are ignored.
     private var selectionBinding: Binding<URL?> {
         Binding(
             get: { appState.selectedFileURL },
