@@ -130,7 +130,8 @@ website: ## Build the website into website/public (SITE_URL=... where it's serve
 website-serve: ## Serve the website, rebuilt as you change it (SITE_PORT=...)
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
 	$(TAILWIND)
-	$(TAILWIND) --watch=always & trap 'kill $$!' EXIT INT TERM; cd website && hugo server --port $(SITE_PORT) --baseURL http://localhost:$(SITE_PORT)/
+	@# exec: $$! is tailwindcss itself, not a subshell, so the trap stops it on Ctrl-C
+	(cd website && exec tailwindcss -i assets/css/main.css -o assets/css/tailwind.css --watch=always) & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; cd website && hugo server --port $(SITE_PORT) --baseURL http://localhost:$(SITE_PORT)/
 
 # A warning (a broken link fails the build anyway) fails it. Built into a
 # temporary folder, so website/public is left alone.
