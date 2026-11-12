@@ -1,0 +1,101 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs the unit tests (the Markraw scheme's MarkrawTests) and prints a short
+# report: one line per test class, each failure with its file, line and
+# message, compiler errors and warnings, and a total. xcodebuild's full
+# output, mostly WebKit's system log from the web-view suites, goes to
+# build/test.log. Run by `make test` after the docs checks.
+#
+# Usage: scripts/test.sh        VERBOSE=1 scripts/test.sh  (xcodebuild's output as is)
+
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+
+# Only this Mac's architecture: platform=macOS alone matches arm64 and
+# x86_64 ("Using the first of multiple matching destinations").
+cmd=(xcodebuild -project Markraw.xcodeproj -scheme Markraw -destination "platform=macOS,arch=$(uname -m)" test)
+
+if [ "${VERBOSE:-0}" = 1 ]; then
+    exec "${cmd[@]}"
+fi
+
+mkdir -p build
+log=build/test.log
+
+if [ -t 1 ]; then
+    green=$'\e[32m' red=$'\e[31m' yellow=$'\e[33m' dim=$'\e[2m' bold=$'\e[1m' reset=$'\e[0m'
+else
+    green='' red='' yellow='' dim='' bold='' reset=''
+fi
+
+echo "${dim}Building and running the unit tests (full output: $log)${reset}"
+
+"${cmd[@]}" 2>&1 | tee "$log" | awk \
+    -v root="$PWD" -v q="'" -v green="$green" -v red="$red" -v yellow="$yellow" -v dim="$dim" -v bold="$bold" -v reset="$reset" '
+    # A compiler error or warning: /path/File.swift:12:5: error: message
+    /^\/.*:[0-9]+:[0-9]+: (error|warning): / {
+        if (seen[$0]++) next
+        if (index($0, root "/") == 1) $0 = substr($0, length(root) + 2)
+        print (($0 ~ /: error: /) ? red : yellow) $0 reset
+        next
+    }
+    # A failed assertion: /path/File.swift:12: error: -[Target.Class testName] : message
+    /^\/.*:[0-9]+: error: -\[/ {
+        line = $0
+        loc = line; sub(/: error: .*/, "", loc); sub(/^.*\//, "", loc)
+        name = line; sub(/^[^[]*\[[^ ]* /, "", name); sub(/\].*/, "", name)
+        msg = line; sub(/^[^]]*\] : /, "", msg)
+        failures[++nfail] = "    " red "✗ " name reset "  " dim loc reset "\n      " msg
+        next
+    }
+    /^Test Suite .All tests. started/ { testing = 1 }
+    # A test class finished; the next line has its counts.
+    /^Test Suite .* (passed|failed) at / {
+        suite = $0; sub("^Test Suite " q, "", suite); sub(q " (passed|failed) at .*", "", suite)
+        status = ($0 ~ / failed at /) ? "failed" : "passed"
+        want_counts = 1
+        next
+    }
+    want_counts && /Executed [0-9]+ tests?, with [0-9]+ failures?/ {
+        want_counts = 0
+        match($0, /Executed [0-9]+/); n = substr($0, RSTART + 9, RLENGTH - 9)
+        match($0, /with [0-9]+/); f = substr($0, RSTART + 5, RLENGTH - 5)
+        match($0, /in [0-9.]+ /); t = substr($0, RSTART + 3, RLENGTH - 4)
+        if (suite == "All tests") { total = n; totalf = f; totalt = t; next }
+        if (suite ~ /\.xctest$/) next
+        if (status == "failed") {
+            printf "  %s✗ %-34s%s %3d tests, %d failed\n", red, suite, reset, n, f
+            for (i = 1; i <= nfail; i++) print failures[i]
+        } else {
+            printf "  %s✓%s %-34s %s%3d tests  %5.2fs%s\n", green, reset, suite, dim, n, t, reset
+        }
+        nfail = 0
+        next
+    }
+    /^\*\* (TEST|BUILD) (SUCCEEDED|FAILED) \*\*/ { result = $0 }
+    END {
+        # Failures outside any finished class (a crash mid-suite).
+        for (i = 1; i <= nfail; i++) print failures[i]
+        if (total != "") {
+            if (totalf + 0 == 0) printf "\n%s%s✓ %d tests passed%s in %.1fs\n", bold, green, total, reset, totalt
+            else printf "\n%s%s✗ %d of %d tests failed%s\n", bold, red, totalf, total, reset
+        } else if (!testing) {
+            printf "\n%s%s✗ The build failed before any test ran%s\n", bold, red, reset
+        }
+        if (result != "" && result !~ /SUCCEEDED/ && totalf + 0 == 0 && total != "")
+            printf "%s%s%s\n", red, result, reset
+    }'
+status=${PIPESTATUS[0]}
+
+if [ "$status" -ne 0 ]; then
+    echo "${dim}xcodebuild exited with $status; the full output is in $log${reset}"
+    # A failure the report can't explain (a crash, a signing or destination
+    # error): show the end of the log.
+    if ! grep -qE '^/.*: error: |Executed [0-9]+ tests?, with [1-9]' "$log"; then
+        echo "${dim}Last lines of $log:${reset}"
+        grep -vE '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' "$log" | tail -20
+    fi
+fi
+exit "$status"

@@ -143,7 +143,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite (the count drifts; `make test` output is authoritative), covering:
+This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite through `scripts/test.sh`, which prints one line per test class, each failure with its file, line and message, and the total (the count drifts; `make test` output is authoritative). xcodebuild's full output goes to `build/test.log`; `make test VERBOSE=1` prints it instead. It covers:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -307,7 +307,7 @@ make setup          # First time: install xcodegen + create-dmg, set git hooks, 
 make open           # Open in Xcode
 make run            # Build and launch from the terminal
 make build          # Build without launching
-make test           # Run unit tests
+make test           # Check the docs, then run the unit tests (VERBOSE=1 for xcodebuild's output)
 make clean          # Unregister old builds from macOS (all but /Applications), wipe this checkout's build cache (DerivedData)
 make clean-build    # Clean + rebuild
 ```

@@ -123,8 +123,8 @@ clean: ## Quit running dev builds, unregister every Markraw build but /Applicati
 
 clean-build: clean build ## Clean and rebuild
 
-test: check-docs ## Run the docs checks, then the unit tests
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' test
+test: check-docs ## Run the docs checks, then the unit tests (short report; VERBOSE=1 for xcodebuild's output)
+	@scripts/test.sh
 
 check-docs: ## Check decision records and plans (numbering, status lines, indexes)
 	@scripts/check-docs.sh
@@ -329,9 +329,9 @@ setup: hooks ## Install dependencies (xcodegen, create-dmg), git hooks, and gene
 	xcodegen generate
 	@echo "Ready. Run 'make open' to open in Xcode."
 
-hooks: ## Install git hooks (pre-push runs the test suite)
+hooks: ## Install git hooks (commit-msg checks the message; pre-push tests what you push)
 	@git config core.hooksPath .githooks
-	@echo "Git hooks installed (core.hooksPath = .githooks). Pre-push runs 'make test'."
+	@echo "Git hooks installed (core.hooksPath = .githooks): commit-msg checks the message format, pre-push runs the checks for what you push."
 
 ql-reset: ## Reset QuickLook daemon
 	qlmanage -r
