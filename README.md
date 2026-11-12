@@ -34,9 +34,9 @@ _See the [User Guide](docs/USER_GUIDE.md) for the full feature tour._
 
 **[⬇ Download the latest release](https://github.com/carlosrberto/markraw-app/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw-app/releases).
 
-> **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (_"Apple could not verify…"_). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](docs/USER_GUIDE.md#macos-blocks-the-app).
+> **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (_"Apple could not verify…"_). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app).
 
-See the [User Guide](docs/USER_GUIDE.md) for installation instructions and troubleshooting.
+See [Installation](docs/guide/installation.md) and [Troubleshooting](docs/guide/troubleshooting.md) in the User Guide.
 
 ## Documentation
 
@@ -48,11 +48,11 @@ See the [User Guide](docs/USER_GUIDE.md) for installation instructions and troub
 
 ## Keyboard Shortcuts
 
-Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, `Cmd + D` toggle favorite, plus `Cmd + F` / `Cmd + Shift + F` / `Cmd + Option + F` for the three search fields, and more). See the full table in [Keyboard Shortcuts](docs/USER_GUIDE.md#keyboard-shortcuts).
+Markraw uses familiar macOS shortcuts (`Cmd + O` open, `Cmd + P` go to file, `Cmd + E` toggle edit mode, `Cmd + S` save, `Cmd + D` toggle favorite, plus `Cmd + F` / `Cmd + Shift + F` / `Cmd + Option + F` for the three search fields, and more). See the full table in [Keyboard Shortcuts](docs/guide/keyboard-shortcuts.md).
 
 ## Command Line Tool
 
-Markraw includes an optional `markraw` command line tool (`markraw README.md`, `markraw docs/`) — install it from **Markraw > Install Command Line Tool...**. See [Command Line Tool](docs/USER_GUIDE.md#command-line-tool-markraw) for installation, usage, and uninstall.
+Markraw includes an optional `markraw` command line tool (`markraw README.md`, `markraw docs/`) — install it from **Markraw > Install Command Line Tool...**. See [Command Line Tool](docs/guide/command-line.md#command-line-tool-markraw) for installation, usage, and uninstall.
 
 ## Tech Stack
 
