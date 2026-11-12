@@ -131,9 +131,9 @@ build whose bundle id isn't `com.carlosroberto.markraw`.
 - **Reading the themes straight from the argument domain.** The app
   would then read a theme from two places (the scene and the suite);
   writing the scene into the suite keeps one.
-- **A `screencapture` script, or fastlane.** Decided against in the
-  roadmap: fragile and needs Screen Recording for the terminal, or adds
-  Ruby for App Store features Markraw doesn't use.
+- **A `screencapture` script, or fastlane.** A `screencapture` script is
+  fragile and needs Screen Recording for the terminal; fastlane adds Ruby
+  for App Store features Markraw doesn't use.
 
 ## Consequences
 

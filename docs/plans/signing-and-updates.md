@@ -25,7 +25,7 @@ The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github
 
 ## Already done
 
-On branch `feat/auto-updates`, rebased onto main and passing `make test` (441 tests at the time):
+On branch `feat/auto-updates`, passing `make test` (441 tests) when it was last rebased, before the docs, screenshot and website work landed on main:
 
 - Sparkle 2.10.1 as a Swift package; the "Check for Updates…" menu item and an Updates section in Settings → General.
 - `UpdateService.Configuration` gate: the updater is on only in release builds with an https feed and a non-empty public key. It's off by default, so builds and releases behave as before until the key is set.

@@ -1,6 +1,6 @@
 # Plan: going public
 
-Make the Markraw repository public and ship the first public release: a repo that explains itself, a Homebrew cask, the website as the landing page, and upgrade notes for people coming from the private builds. It's the last step of the [roadmap](roadmap-to-public-release.md), after signing ([signing-and-updates.md](signing-and-updates.md)) and the website ([website.md](website.md)).
+Make the Markraw repository public and ship the first public release: a repo that explains itself, a Homebrew cask, the website as the landing page, and upgrade notes for people coming from the private builds. It's the last step of the [roadmap](roadmap-to-public-release.md), after signing ([signing-and-updates.md](signing-and-updates.md)) and the website (built in `website/`, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md); not published yet).
 
 **Status:** blocked on signing and notarization ([signing-and-updates.md](signing-and-updates.md)), which is blocked on a paid Apple Developer account. Parts marked *can start now* don't depend on it.
 
@@ -19,7 +19,7 @@ Only the account owner can do these:
 - [ ] **Flip the visibility:** `gh repo edit carlosrberto/markraw-app --visibility public --accept-visibility-change-consequences` (with the personal account, as `make release` uses it), once everything in [Before the switch](#before-the-switch) is checked.
 - [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Use the website's `og.png` (1200×630).
 - [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
-- [ ] **Decide hosting** for the website and, if the repo stays private longer, for downloads ([website.md](website.md#hosting)).
+- [ ] **Decide hosting** for the website and, if the repo stays private longer, for downloads ([Website hosting](#website-hosting)).
 
 ## Steps
 
@@ -36,7 +36,7 @@ Only the account owner can do these:
 
 - [ ] *Can start now (drafting).* Set with `gh repo edit` when the repo goes public:
   - **Description:** "A native macOS Markdown workspace for your repos and docs folders: GitHub-style rendering (Mermaid, math, alerts), offline, private by design." (under 350 characters; adjust to taste)
-  - **Website:** the published site's URL (from [website.md](website.md)).
+  - **Website:** the published site's URL.
   - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `mermaid`, `katex`, `github-flavored-markdown`.
 
 ### Homebrew cask
@@ -57,7 +57,7 @@ Only the account owner can do these:
 
 ### Landing page
 
-- [ ] The website ([website.md](website.md)) is published and is the repo's homepage. The README links to it near the top; the site links back to the repo.
+- [ ] The website (`website/`, see [Website hosting](#website-hosting)) is published and is the repo's homepage. The README links to it near the top; the site links back to the repo.
 
 ### Upgrade notes for the first public release
 
@@ -76,9 +76,21 @@ The first public release is the first signed one, so its notes are read by two g
 - [ ] Update the [signing plan](signing-and-updates.md)'s Hosting section if the public repo is what made the feed reachable.
 - [ ] Delete this plan and its README row; record the hosting and cask decisions in `docs/decisions/` if they weren't recorded when made.
 
+## Website hosting
+
+Not decided here; it needs the maintainer's accounts. The options:
+
+| Option | When | Needs |
+|---|---|---|
+| GitHub Pages | after the repo is public | an Actions workflow running `make website`; free |
+| Cloudflare Pages or Netlify | now, with the repo private | an account connected to the private repo; free tiers; build command `make website SITE_URL=…` with both tools installed in the build image |
+
+A site published while the repo is private links downloads to `releases/latest`, which only signed-in collaborators can open. So publishing before going public only makes sense if downloads are hosted publicly too. The [signing plan](signing-and-updates.md#hosting) faces the same choice for the update feed; decide both together. A custom domain is another open question for the maintainer.
+
 ## Open questions
 
 - The repo's public name (`markraw-app` or `markraw`).
 - The first public version number: the next minor after 1.10, or 2.0 to mark signing, auto-updates and going public. It changes nothing in the steps.
 - Submitting to `homebrew/cask` (needs notability: stars, forks, watchers; check Homebrew's current rules).
 - A custom domain for the website.
+- Website search: a client-side search index for the ~12 guide pages. Left out for now; adding it later is self-contained.

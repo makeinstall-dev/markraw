@@ -120,7 +120,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | Directory | Purpose |
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension with independent HTML generation |
-| `MarkrawTests/` | 305 unit tests: pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
+| `MarkrawTests/` | Unit tests (`make test` output is the source of truth for the count): pure logic (TOCItem/slug, FileTreeNode, FuzzyMatch, FileScanner, ExportTheme, ImageInliner) + the stores/seams (SettingsStore, WorkspaceStore, TabStore, FileSystemClient, PDFRenderer) + AppState behavior/dialog/delete/rename/guard/PDF+HTML-export and WindowManager/AppLanguage coverage via fakes |
 | `scripts/` | Icon generator (`generate-icon.swift`), DMG background generator (`generate-dmg-background.swift`), and changelog generator (`changelog.sh`) |
 
 ## How It Works
@@ -131,11 +131,11 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 4. When a file is selected, `TabStore` opens it in a tab (`TabState`). If a tab for that file already exists, it is selected instead of creating a new one.
 5. `TabState` reads the file content and extracts the table of contents
 6. `MarkdownWebView` builds an HTML page with `marked.js` (Markdown parser) + `highlight.js` (syntax highlighting) + GitHub CSS
-7. The HTML is written to a temp file next to the markdown file and loaded via `loadFileURL` (this allows relative image paths to resolve correctly)
+7. The page is served from memory by `PreviewSchemeHandler` on the `markraw-preview:` scheme, at a URL that mirrors the file's path, so relative image paths resolve while nothing is written to disk ([0003](docs/decisions/0003-previews-are-served-from-memory-never-written-to-disk.md))
 8. A JavaScript click handler in the page intercepts link clicks: in-page anchors scroll within the page, and every other link is posted to the `linkClick` `WKScriptMessageHandler`. The `Coordinator.routeLinkClick` then routes it — local `.md` files open in the app (resolved against the page's base URL, preserving subdirectories), and other local files plus web/mail/tel links open in the default app via `NSWorkspace`. The `WKNavigationDelegate` reuses the same routing as a fallback.
 9. In-file search is handled by injecting JavaScript (`searchInPage`/`clearSearch`) that walks the DOM text nodes and wraps matches in `<mark>` elements
 10. When the app regains focus (`didBecomeActiveNotification`), `AppState.rescanAllFolders()` updates the sidebar with any filesystem changes
-11. Session persistence is intentionally not implemented, so the app starts with no tabs each launch.
+11. Windows, folders and tabs are restored at launch when **Reopen windows and documents at launch** is on (the default); see [0010](docs/decisions/0010-session-restore-on-by-default-in-a-separate-restore-window-group.md).
 
 ## Running Tests
 
@@ -143,7 +143,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs the full XCTest suite (~305 tests; the count drifts, `make test` output is authoritative) covering:
+This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite (the count drifts; `make test` output is authoritative), covering:
 - `TOCItemTests` — heading extraction, fenced code block skipping, slug generation
 - `FileTreeNodeTests` — tree building from flat file lists, file counts
 - `AppStateTests` — file opening, folder management, navigation, link-target resolution
@@ -252,7 +252,7 @@ Link interception lives in `MarkdownWebView.Coordinator`:
 
 ### Concurrency
 
-The project builds with `SWIFT_STRICT_CONCURRENCY: targeted` (set in `project.yml` for all three targets). Every `ObservableObject` that feeds SwiftUI is annotated `@MainActor`; pure helpers (`FileScanner`, `HTMLRenderer`, `JSEscape`, …) stay nonisolated so background work — the detached folder rescans in `WorkspaceStore` and the search engine in `FileSearchService` — remains legal. New code rule: annotate any new SwiftUI-facing store/service `@MainActor`, keep blocking work in `Task.detached` over value-type snapshots, and keep the build warning-free under targeted checking.
+The project builds with `SWIFT_STRICT_CONCURRENCY: targeted` (set in `project.yml` for every target). Every `ObservableObject` that feeds SwiftUI is annotated `@MainActor`; pure helpers (`FileScanner`, `HTMLRenderer`, `JSEscape`, …) stay nonisolated so background work — the detached folder rescans in `WorkspaceStore` and the search engine in `FileSearchService` — remains legal. New code rule: annotate any new SwiftUI-facing store/service `@MainActor`, keep blocking work in `Task.detached` over value-type snapshots, and keep the build warning-free under targeted checking.
 
 ### Rendered-HTML security (CSP)
 
