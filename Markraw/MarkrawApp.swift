@@ -81,6 +81,13 @@ struct WindowRootView: View {
                         window.isRestorable = false
                     }
                     appState.hostWindow = window
+                    // Ask before a window with unsaved tabs closes (0015).
+                    WindowCloseGuard.install(on: window) { [weak appState, weak window] in
+                        appState?.windowShouldClose(
+                            isTerminating: WindowManager.shared.isTerminating,
+                            closeWindow: { window?.close() }
+                        ) ?? true
+                    }
                     if LaunchMode.isUITest { UITestScene.attach(window, state: appState) }
                     if appState.closeWindowRequested { window.close() }
                 }))

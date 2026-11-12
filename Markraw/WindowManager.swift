@@ -194,7 +194,8 @@ final class WindowManager: ObservableObject {
 
     private var stateObservers: [ObjectIdentifier: AnyCancellable] = [:]
     private var pendingSave: DispatchWorkItem?
-    private var isTerminating = false
+    /// Set by `prepareForTermination()`: quitting is certain.
+    private(set) var isTerminating = false
     /// Debounce for saving after changes, so a crash loses at most this much.
     var saveDelay: TimeInterval = 1
 

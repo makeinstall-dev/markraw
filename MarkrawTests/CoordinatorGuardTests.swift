@@ -3,8 +3,8 @@
 import XCTest
 @testable import Markraw
 
-/// Reads from a seed; every write fails.
-private final class ReadOnlyFileSystem: FileSystemClient {
+/// Reads from a seed; every write fails. Shared with WindowCloseGuardTests.
+final class ReadOnlyFileSystem: FileSystemClient {
     private let seed: [String: String]
     init(seed: [URL: String]) {
         self.seed = Dictionary(uniqueKeysWithValues: seed.map { ($0.key.path, $0.value) })
@@ -23,7 +23,7 @@ private final class ReadOnlyFileSystem: FileSystemClient {
 }
 
 /// Counts presented errors; every other dialog is declined.
-private final class ErrorRecordingDialogs: DialogService {
+final class ErrorRecordingDialogs: DialogService {
     private(set) var errorCount = 0
     func chooseOpenFiles() -> [URL] { [] }
     func chooseOpenFolders() -> [URL] { [] }

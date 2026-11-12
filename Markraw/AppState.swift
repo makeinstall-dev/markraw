@@ -288,15 +288,41 @@ class AppState: ObservableObject {
     /// Close `toClose`. If any has unsaved edits, nothing closes yet: one
     /// prompt covers the whole batch (like the quit guard), and its answer is
     /// applied by `savePendingTabsAndClose()`, `discardPendingTabsAndClose()`
-    /// or `cancelPendingClose()`.
-    func closeTabsWithCheck(_ toClose: [TabState]) {
-        guard !toClose.isEmpty else { return }
+    /// or `cancelPendingClose()`. `then` runs once every tab in the batch has
+    /// closed (never after Cancel, nor while a tab whose save failed is open).
+    func closeTabsWithCheck(_ toClose: [TabState], then: (() -> Void)? = nil) {
+        afterPendingClose = nil
+        guard !toClose.isEmpty else { then?(); return }
         if toClose.contains(where: \.hasUnsavedChanges) {
             pendingCloseTabs = toClose
+            afterPendingClose = then
             showCloseTabAlert = true
         } else {
             toClose.forEach(closeTab)
+            then?()
         }
+    }
+
+    /// Runs after the pending batch has closed; set by `closeTabsWithCheck`.
+    private var afterPendingClose: (() -> Void)?
+
+    private func finishPendingClose(_ closed: [TabState]) {
+        let next = afterPendingClose
+        afterPendingClose = nil
+        if !closed.contains(where: { tab in tabs.contains { $0.id == tab.id } }) { next?() }
+    }
+
+    /// The window is closing (its close button, File > Close). True lets it
+    /// close now. With unsaved tabs it returns false and raises the close
+    /// prompt for them; `closeWindow` runs once they're all saved or
+    /// discarded, and Cancel keeps the window. Never prompts while quitting
+    /// (the quit guard has already asked) or for a surplus restore window.
+    func windowShouldClose(isTerminating: Bool, closeWindow: @escaping () -> Void) -> Bool {
+        if isTerminating || closeWindowRequested { return true }
+        let unsaved = tabs.filter(\.hasUnsavedChanges)
+        guard !unsaved.isEmpty else { return true }
+        closeTabsWithCheck(unsaved, then: closeWindow)
+        return false
     }
 
     /// The pending tabs with unsaved edits; the close prompt names them.
@@ -313,6 +339,7 @@ class AppState: ObservableObject {
             if tab.hasUnsavedChanges && !save(tab) { continue }
             closeTab(tab)
         }
+        finishPendingClose(toClose)
     }
 
     /// Discard: closes the pending tabs, dropping their unsaved edits.
@@ -323,10 +350,12 @@ class AppState: ObservableObject {
             tab.content = tab.contentOnDisk
             closeTab(tab)
         }
+        finishPendingClose(toClose)
     }
 
     func cancelPendingClose() {
         pendingCloseTabs = []
+        afterPendingClose = nil
     }
 
     func closeTab(_ tab: TabState) {
