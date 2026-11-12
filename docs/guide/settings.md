@@ -1,37 +1,35 @@
 # Settings
 
-Open Settings with `Cmd + ,` or **Markraw > Settings...**
-
-Settings are organized into three tabs:
+To open Settings, choose **Markraw > Settings...** or press `Cmd + ,`. The settings are on three tabs: **Appearance**, **Content** and **General**.
 
 ## Appearance
 
-| Setting | Options | Description |
+| Setting | Choices | What it changes |
 |---|---|---|
-| **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
-| **Export Theme** | Match Selected, or a fixed theme | Theme used for [PDF and HTML export](export.md) — either follow the active Markdown theme or pin a specific one |
-| **Markdown Theme** | Auto + 23 themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin (Latte/Frappé/Macchiato/Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light/Dark), Everforest (Light/Dark), Kanagawa, Ayu (Mirage/Light) |
+| **App Theme** | Auto, Light, Dark | The colors of the window, sidebar and toolbar |
+| **Export Theme** | **Match selected theme**, or one of the Markdown themes | The colors used when you [export to PDF or HTML](export.md): either the Markdown theme you're using, or always the one you pick |
+| **Markdown Theme** | Auto and 23 themes | The colors of the formatted document: GitHub (Light, Dark, Dimmed), Solarized (Light, Dark), Dracula, Nord, One Dark, One Light, Monokai, Catppuccin (Latte, Frappé, Macchiato, Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light, Dark), Everforest (Light, Dark), Kanagawa, Ayu (Mirage, Light) |
 
-The **Auto** option for both the app and Markdown theme follows your macOS system appearance.
+**Auto**, for both the app theme and the Markdown theme, follows your Mac's light or dark appearance.
 
 ## Content
 
-| Setting | Options | Description |
+| Setting | Range | What it changes |
 |---|---|---|
-| **Editor Font Size** | Slider (9–32 pt) | Base font size for edit mode (default: 13pt) |
-| **Preview Font Size** | Slider (11–32 pt) | Base font size for the rendered preview (default: 16pt) |
-| **Content Width** | Slider (full width to 1400px) | Maximum width of the rendered Markdown content (default: 980px) |
-| **Image Max Width** | Slider (10% to 100%) | Maximum width of images relative to the content area (default: 100%) |
+| **Font Size > Editor** | 9 to 32 points | The text size in the editor (13 points at first) |
+| **Font Size > Preview** | 11 to 32 points | The text size of the formatted document (16 points at first) |
+| **Content Width > Max width** | Full width up to 1400 pixels | How wide the formatted document can get (980 pixels at first) |
+| **Content Width > Image max width** | 10% to 100% | How wide an image can get, as a share of the document's width (100% at first) |
 
-Font sizes can also be changed on the fly with `Cmd + +` / `Cmd + =` (increase), `Cmd + -` (decrease), and `Cmd + 0` (reset). These adjust the **editor** in edit/split modes and the **preview** in preview mode, and are also in the **View** menu.
+You can also change the text size while you read or write: `Cmd + +` or `Cmd + =` makes it bigger, `Cmd + -` smaller, and `Cmd + 0` puts it back to the default. These change the editor in **Edit** and **Split** views and the preview in **Preview**. The same commands are in the **View** menu.
 
 ## General
 
-| Setting | Options | Description |
+| Setting | Choices | What it changes |
 |---|---|---|
-| **Language** | System Default + 15 languages | The app interface language. Defaults to your macOS system language; pick a specific language to override it. Changing it prompts a restart to take effect. |
-| **Reopen windows and documents at launch** | On / Off (default On) | Reopens the windows, folders, and tabs that were open when you quit ([details](workspace.md#reopening-windows-at-launch)). Off: every launch starts with one empty window. |
-| **Ignored Folders** | Configurable list | Folder names to skip when scanning (e.g., `node_modules`, `.git`) |
-| **Command Line Tool** | Install / Uninstall | Shows whether [`markraw`](command-line.md#command-line-tool-markraw) is installed and lets you install or remove it |
+| **Language** | System Default, or one of 15 languages | The language of Markraw's menus and windows. **System Default** uses your Mac's language. Markraw needs to restart for a change to take effect, and offers to do it. |
+| **Startup > Reopen windows and documents at launch** | On (at first) or off | When on, Markraw reopens the windows, folders and tabs you had open when you quit ([details](workspace.md#reopening-windows-at-launch)). When off, it always opens with one empty window. |
+| **Ignored Folders** | A list of folder names | Folders with these names, such as `node_modules` or `.git`, are skipped when Markraw lists the files in your folders |
+| **Command Line Tool** | Install or Uninstall | Shows whether the [`markraw` command](command-line.md#command-line-tool-markraw) is installed, and installs or removes it |
 
-Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, Traditional Chinese, and Japanese. By default it follows your macOS system language; the **Language** setting lets you choose a specific one.
+Markraw is available in English, Portuguese (Brazil), Portuguese (Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Simplified Chinese, Traditional Chinese and Japanese. It uses your Mac's language unless you choose another one in **Language**.

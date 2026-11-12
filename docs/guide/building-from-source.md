@@ -1,81 +1,83 @@
 # Building from source
 
+This page is for people who want to build Markraw themselves. You'll need a Mac with Xcode and a few command line tools.
+
 ## Prerequisites
 
-- **macOS 13.3+** (Ventura 13.3 or later)
-- **Xcode 15+** — install from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
-- **xcodegen** — install via Homebrew:
+- **macOS 13.3** (Ventura) or later
+- **Xcode 15** or later, from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
+- **xcodegen**, which creates the Xcode project from `project.yml`. Install it with [Homebrew](https://brew.sh):
   ```bash
   brew install xcodegen
   ```
 
-  If you don't have Homebrew, install it first:
+  If you don't have Homebrew, this installs it:
   ```bash
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   ```
 
 ## Clone and Build
 
-The simplest path is the project's `Makefile` (run `make help` to list every target):
+The project's `Makefile` runs the usual steps for you (`make help` lists them all):
 
 ```bash
-# Clone the repository
+# Get the code
 git clone https://github.com/carlosrberto/markraw-app.git
 cd markraw-app
 
-# First-time setup: installs xcodegen, git hooks, and generates the Xcode project
+# First time only: installs xcodegen, sets up the git hooks and creates the Xcode project
 make setup
 
-# Build and run from the terminal
+# Build and open the app, with its log in the terminal
 make run
 
-# ...or open in Xcode (then Cmd+R)
+# ...or open the project in Xcode
 make open
 ```
 
-In Xcode, make sure the **Markraw** scheme is selected (top center, next to the play button), then press `Cmd + R` to build and run.
+In Xcode, choose the **Markraw** scheme (at the top of the window, next to the Run button) and press `Cmd + R` to build and run.
 
 ## Build via Command Line
 
-If you prefer not to use the Xcode GUI, the `Makefile` wraps the common tasks:
+To build without opening Xcode:
 
 ```bash
-make build          # Build debug
-make build-release  # Build universal (arm64 + x86_64) release
-make run            # Build + launch from the terminal
-make test           # Run the unit test suite
-make generate       # Regenerate the Xcode project after editing project.yml
+make build          # Debug build
+make build-release  # Release build for both Apple silicon and Intel Macs
+make run            # Build and open the app from the terminal
+make test           # Check the docs, then run the unit tests
+make generate       # Create the Xcode project again after editing project.yml
 ```
 
-Run `make help` to see all targets (versioning, packaging, icon, QuickLook, etc.).
+`make help` lists the other targets: version numbers, packaging, the icon, QuickLook and more.
 
 ## Installing the Built App
 
-Copy a release build straight into `/Applications`:
+To build a release copy and put it in `/Applications`:
 
 ```bash
 make install
 ```
 
-Or build a distributable archive / installer:
+To build files you can give to someone else:
 
 ```bash
 make dist   # Markraw-<version>.zip
-make dmg    # drag-to-Applications Markraw-<version>.dmg
+make dmg    # Markraw-<version>.dmg, a disk image to drag into Applications
 ```
 
 ## Regenerating the Screenshots
 
-The images in [`docs/screenshots/`](../screenshots/) come from the app itself:
+The pictures in [`docs/screenshots/`](../screenshots/) are taken from the app itself:
 
 ```bash
 make screenshots
 ```
 
-It needs Xcode 16 or later (for `xcresulttool export attachments`). It runs the `MarkrawScreenshots` UI tests, one per screenshot, against the documents in [`samples/`](../../samples/), and copies the results into `docs/screenshots/`. It takes about three minutes; leave the Mac alone while it runs, since the tests drive real windows.
+This needs Xcode 16 or later (for `xcresulttool export attachments`). It runs the `MarkrawScreenshots` UI tests, one per screenshot, on the documents in [`samples/`](../../samples/), and copies the pictures into `docs/screenshots/`. It takes about three minutes. Don't use the Mac while it runs, because the tests control real windows.
 
-- **Your own Markraw is never touched.** The tests run a separate build (bundle id `com.carlosroberto.markraw.screenshots`) with throwaway preferences, no session restore, and nothing left registered with Finder or QuickLook afterwards. If a run is killed, `make screenshots-clean` unregisters that build.
-- **Automation Mode.** UI tests need macOS Automation Mode. On a Mac where enabling it requires authentication, the first run asks for Touch ID or your password; approve it with the Mac unlocked and nothing else asking for authentication, or the request is cancelled and the run fails with *"Authentication canceled. System authentication is running."* To allow it without asking, `sudo automationmodetool enable-automationmode-without-authentication` (your call).
-- **Resolution.** Shots are taken at the window's display scale: 2560 × 1600 pixels on a Retina display, 1280 × 800 on a 1× display.
-- **Run to run,** the shots look the same, but aren't byte-identical: the window's rounded corners, its edge and the translucent title bar show whatever is behind the window, and editor text antialiasing can vary slightly.
-- **Adding a screenshot:** add a test to `MarkrawScreenshots/ScreenshotTests.swift` and its name to `SHOTS` in `scripts/screenshots.sh`; the run fails if a listed shot is missing.
+- **Your own copy of Markraw isn't affected.** The tests run a separate build (bundle id `com.carlosroberto.markraw.screenshots`) with its own temporary settings and no session restore, and nothing stays registered with Finder or QuickLook afterwards. If a run is stopped partway, `make screenshots-clean` unregisters that build.
+- **Automation Mode.** UI tests need macOS Automation Mode. If your Mac asks for authentication to turn it on, the first run asks for Touch ID or your password. Approve it while the Mac is unlocked and nothing else is asking for authentication; otherwise the request is cancelled and the run fails with *"Authentication canceled. System authentication is running."* To allow it without being asked, you can run `sudo automationmodetool enable-automationmode-without-authentication`; whether to do so is up to you.
+- **Size.** Screenshots are taken at the display's scale: 2560 × 1600 pixels on a Retina display, 1280 × 800 on a standard one.
+- **From one run to the next,** the screenshots look the same but aren't identical byte for byte: the window's rounded corners, its edge and the translucent title bar show whatever is behind the window, and the smoothing of the editor's text can differ slightly.
+- **To add a screenshot,** add a test to `MarkrawScreenshots/ScreenshotTests.swift` and its name to `SHOTS` in `scripts/screenshots.sh`. The run fails if a listed screenshot is missing.

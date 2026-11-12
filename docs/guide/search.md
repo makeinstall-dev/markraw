@@ -1,45 +1,41 @@
 # Search
 
-Markraw has three search fields, each with its own shortcut:
+Markraw has four search fields: one finds a file by name, one finds text in the file you're viewing, one finds text in every file, and one filters the sidebar.
 
-| Shortcut | Field | Searches |
+| Shortcut | Field | What it searches |
 |---|---|---|
-| `Cmd + P` | [Command palette](#command-palette) | File names across all open folders |
-| `Cmd + F` | [Search in file](#searching-within-a-file) | The text of the active file |
-| `Cmd + Shift + F` | [Search in all files](#searching-across-files) | The contents of every file in the open folders |
-| `Cmd + Option + F` | [Filter files](workspace.md#sidebar-features) | File names in the sidebar |
+| `Cmd + P` | [Go to File](#command-palette) | The names of the files in your open folders |
+| `Cmd + F` | [Search in file](#searching-within-a-file) | The text of the file you're viewing |
+| `Cmd + Shift + F` | [Search in all files](#searching-across-files) | The text of every file in your open folders |
+| `Cmd + Option + F` | [Filter files](workspace.md#sidebar-features) | The names of the files in the sidebar |
 
-Matching ignores case **and accents** — searching `volatil` finds `volátil` and vice versa. This applies to every search in the app: in-file, across files, the sidebar filter, and Quick Open.
+Every search ignores upper and lower case and accents: searching for `volatil` finds `volátil`, and the other way around.
 
 ## Command Palette
 
-Press `Cmd + P` to open the command palette — a quick file search overlay that lets you jump to any file across all open folders:
+Press `Cmd + P` (or choose **Edit > Go to File...**) to open a search box over the window and jump to any file in your open folders:
 
-- Type to filter files using fuzzy matching (split your query into words — all must match)
-- Use **Up/Down arrows** to navigate the results
-- Press **Enter** to open the selected file
-- Press **Escape** to dismiss
+- Type part of a file's name. You can type several words; a file matches when it contains all of them.
+- Press the **Up** and **Down** arrow keys to move through the results.
+- Press **Return** to open the selected file.
+- Press **Escape** to close the box.
 
 ## Searching Within a File
 
-The toolbar includes a **Search in file** field on the right side (placeholder: `Search in file (⌘ F)`). Press `Cmd + F` to focus it, then type a query to highlight all matches:
+The **Search in file** field is on the right side of the toolbar. Press `Cmd + F` (or choose **Edit > Find in File...**) to move the cursor there (the field's placeholder text shows the shortcut), then type what you're looking for:
 
-- Matches are highlighted in **yellow**
-- The active match is highlighted in **orange** and scrolled into view
-- A `x / N` counter shows the current position and total matches
-- Press **Enter** to jump to the next match, **Shift + Enter** for the previous, or use the chevron-up/down buttons
-- Clear the field (click the X button) or press Escape to remove highlights
+- Every match is highlighted in yellow.
+- The current match is highlighted in orange, and the document scrolls to it.
+- A counter such as `2 / 5` shows which match is current and how many there are.
+- Press **Return** for the next match and **Shift + Return** for the previous one, or click the up and down arrows in the field.
+- To clear the search and its highlights, click the X in the field or press **Escape**.
 
-`Cmd + F` works in all view modes (preview, edit, and split). In edit and split the search highlights the raw Markdown in the editor; in preview and the preview half of split it highlights the rendered HTML.
-
-In the preview, search finds words inside math formulas once and skips text inside diagrams (see [Rendering](rendering.md#diagrams-and-math)).
+Search in file works in all three views. In **Edit** and **Split** it highlights the Markdown text in the editor; in **Preview**, and in the preview half of **Split**, it highlights the formatted document. In the preview it finds words inside math formulas once and doesn't search the text inside diagrams (see [Rendering](rendering.md#diagrams-and-math)).
 
 ## Searching Across Files
 
-Click the **Search** icon in the activity bar (or press `Cmd + Shift + F`, which opens the Search panel and focuses its field) to search file contents across all open folders:
+Click the magnifying glass in the activity bar, or press `Cmd + Shift + F` (or choose **Edit > Find in All Files...**), to search the text of every Markdown file in your open folders:
 
-- Type your query to search across all Markdown files
-- Results are grouped by file, with matching lines shown as previews
-- Each match shows the line number and highlights the matched text
-- Click a result to open that file
-- Search runs asynchronously with a 300ms debounce, so it responds as you type
+- Results appear as you type.
+- They're grouped by file, and each matching line is shown with its line number and the match highlighted.
+- Click a result to open that file.

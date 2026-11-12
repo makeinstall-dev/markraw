@@ -1,19 +1,19 @@
 # Editing
 
+You can read a file as formatted text, edit its Markdown, or do both side by side.
+
 ## View Modes
 
-Press `Cmd + E` to cycle through view modes:
+Press `Cmd + E` (or choose **Edit > Toggle Edit Mode**) to switch between three views:
 
-1. **Preview** — rendered Markdown (default)
-2. **Edit** — raw Markdown editor with syntax highlighting
-3. **Split** — side-by-side editor and live preview
+1. **Preview** shows the formatted document. Files open in this view.
+2. **Edit** shows the Markdown text, with headings, bold and italic text, code, links, lists and quotes in different colors.
+3. **Split** shows the editor and the preview side by side. The preview changes as you type.
 
-The editor uses a monospaced font with regex-based syntax highlighting for headings, bold, italic, code, links, lists, and blockquotes. The preview updates live as you type in split mode.
-
-The editor and preview font sizes are set separately — see [Settings → Content](settings.md#content).
+The editor uses a monospaced font. You can set the editor and preview text sizes separately in [Settings > Content](settings.md#content).
 
 ## Saving Files
 
-- Press `Cmd + S` to save the current file (`Cmd + Shift + S` for Save As)
-- An **unsaved changes indicator** (orange dot) appears in the toolbar when the file has been modified
-- When navigating away from an unsaved file, a **confirmation dialog** asks whether to Save, Discard, or Cancel
+- Choose **File > Save** (`Cmd + S`) to save the file, or **File > Save As...** (`Cmd + Shift + S`) to save it under a new name.
+- An orange dot on the Save button in the toolbar means the file has changes you haven't saved.
+- If you close a tab that has unsaved changes, Markraw asks whether to save them: **Save and Close**, **Discard** or **Cancel**.

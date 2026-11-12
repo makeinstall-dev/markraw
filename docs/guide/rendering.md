@@ -1,12 +1,14 @@
 # Rendering
 
-Markraw renders GitHub Flavored Markdown plus the extras GitHub supports: diagrams, math, alerts and front matter. The [`samples/`](../../samples/) folder has a document for each kind of content.
+Markraw formats Markdown the way GitHub does, including diagrams, math, alerts and front matter. The [`samples/`](../../samples/) folder has an example document for each of them.
+
+All of this works in the preview, in split view, in PDF and HTML exports, and in Finder's QuickLook preview. Markraw includes everything it needs, so it works without an internet connection.
 
 ## Diagrams and Math
 
-Markraw renders [Mermaid](https://mermaid.js.org) diagrams and LaTeX math with the same syntax as GitHub — in the preview, split mode, PDF and HTML export, and QuickLook. Everything is bundled, so it works offline.
+Markraw draws [Mermaid](https://mermaid.js.org) diagrams and shows math written in LaTeX, a common notation for formulas, using the same syntax as GitHub.
 
-**Diagrams** — a fenced code block with the `mermaid` language:
+**Diagrams:** write the diagram in a code block marked `mermaid`:
 
 ````markdown
 ```mermaid
@@ -16,22 +18,24 @@ graph TD
 ```
 ````
 
-A diagram with a syntax error shows an inline error box with Mermaid's message. Diagrams follow the light/dark Markdown theme.
+If a diagram has a mistake in it, Markraw shows a box with Mermaid's error message in its place. Diagrams switch between light and dark colors with the Markdown theme.
 
-**Math** (rendered with [KaTeX](https://katex.org)):
+**Math:**
 
-| Syntax | Renders as |
+| You write | You see |
 |---|---|
-| `$E = mc^2$` | inline math |
-| `` $`a $ b`$ `` | inline math whose TeX contains a `$` |
-| `$$` on its own lines around TeX | a display (centered) equation |
-| a ` ```math ` fenced block | a display equation |
+| `$E = mc^2$` | a formula inside the line of text |
+| `` $`a $ b`$ `` | a formula inside the line that itself contains a `$` |
+| `$$` on the lines before and after the formula | a formula centered on its own line |
+| a code block marked `math` | a formula centered on its own line |
 
-So that prices stay text, inline `$…$` follows GitHub's rules: the opening `$` can't be followed by a space, and the closing `$` can't be preceded by a space or followed by a digit. `costs $5 and $10` renders as plain text, and `\$` is always a literal dollar sign. In-file search finds words inside formulas once and skips text inside diagrams.
+So that prices aren't read as math, a formula inside a line follows GitHub's rules: there can't be a space right after the opening `$`, and there can't be a space right before the closing `$` or a digit right after it. So `costs $5 and $10` stays plain text. A dollar sign written as `\$` is always shown as a dollar sign.
+
+When you search a file, a word inside a formula is found once, and text inside a diagram isn't searched.
 
 ## Alerts
 
-GitHub's alert blockquotes render as colored callouts with an icon and a title — in the preview, split mode, PDF and HTML export, and QuickLook:
+Alerts are GitHub's colored notes. Each one is a quote (lines starting with `>`) whose first line is a marker such as `[!NOTE]`, and it's shown with an icon and a title:
 
 ```markdown
 > [!NOTE]
@@ -50,11 +54,18 @@ GitHub's alert blockquotes render as colored callouts with an icon and a title �
 > Advises about risks or negative outcomes of certain actions.
 ```
 
-The rules match GitHub's: the marker must be alone on the first line of the blockquote, its type is case-insensitive (`[!note]` works), and the alert needs some content after it. An unknown type, text after the marker on the same line, or an alert nested inside another blockquote or a list stays a plain blockquote. Titles are shown in English ("Note", "Tip", …), as on GitHub, and the colors follow the light/dark Markdown theme.
+The rules are GitHub's:
+
+- The marker must be alone on the first line of the quote.
+- Upper or lower case doesn't matter (`[!note]` works).
+- The alert needs some text after the marker.
+- An unknown type, text after the marker on the same line, or an alert inside another quote or a list is shown as an ordinary quote.
+
+Titles are in English ("Note", "Tip" and so on), as on GitHub, and the colors follow the light or dark Markdown theme.
 
 ## Front Matter
 
-A YAML block at the very top of a file, between two `---` lines, is shown as a metadata table above the document instead of as raw text:
+Front matter is a block of settings at the very top of a file, between two `---` lines. Website builders and note-taking apps use it to store details such as a title, an author or tags. Markraw shows it as a table above the document:
 
 ```markdown
 ---
@@ -63,10 +74,17 @@ tags: [swift, macos]
 ---
 ```
 
-Markraw understands a small subset of YAML: `key: value` pairs, inline lists (`[a, b]`), block lists (one `- item` per line), and folded (`>`) and literal (`|`) blocks of text. More structured YAML, such as nested maps, is shown as-is. The block can also end with `...` instead of `---`. Headings inside front matter don't appear in the table of contents.
+The block is written in YAML, a format for settings. Markraw shows these kinds of YAML as a table:
+
+- `key: value` lines
+- lists on one line, such as `[a, b]`
+- lists with one `- item` per line
+- longer text after `>` or `|`
+
+More complex YAML, such as settings nested inside other settings, is shown as written. The block can also end with a `...` line instead of `---`. Headings inside front matter don't appear in the table of contents.
 
 ## Images
 
-- **Local images** — relative paths resolve against the document's folder, as on GitHub. An image may live anywhere inside the folder you opened in the sidebar (for example `../../docs/img.png` from a README deep in a repo); a file opened on its own can use images from its own folder.
-- **Remote images** embedded in a document load over `https://` only — plaintext `http://` images are blocked and show a placeholder.
-- In [QuickLook](quicklook.md), remote images are never loaded.
+- **Images on your Mac:** an image path is read relative to the document's folder, as on GitHub. A document can show any image inside a folder you've opened in the sidebar, even one in a folder above the document's own. A file you opened on its own can show the images in its own folder.
+- **Images from the web** load only from secure (`https://`) addresses. Images from `http://` addresses are blocked and show a placeholder.
+- In the [QuickLook preview](quicklook.md), images from the web never load.

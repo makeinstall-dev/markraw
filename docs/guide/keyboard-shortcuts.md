@@ -1,29 +1,31 @@
 # Keyboard shortcuts
 
+This table lists every keyboard shortcut in Markraw. `Cmd` is the Command (⌘) key, `Option` is Option (⌥), `Ctrl` is Control (⌃) and `Shift` is Shift (⇧).
+
 | Shortcut | Action |
 |---|---|
 | `Cmd + N` | New file |
 | `Cmd + Shift + N` | New window |
 | `Cmd + O` | Open file |
 | `Cmd + Shift + O` | Open folder |
-| `Cmd + S` | Save file |
+| `Cmd + S` | Save |
 | `Cmd + Shift + S` | Save as |
 | `Cmd + Option + P` | Export as PDF |
-| `Cmd + D` | Toggle favorite (active file) |
+| `Cmd + D` | Add the file you're viewing to Favorites, or remove it |
 | `Cmd + W` | Close tab |
 | `Ctrl + Tab` | Next tab |
 | `Ctrl + Shift + Tab` | Previous tab |
-| `Cmd + E` | Toggle edit mode (preview → edit → split) |
-| `Cmd + P` | Go to file (command palette) |
-| `Cmd + F` | Find in file (focuses "Search in file"; works in preview, edit and split) |
-| `Cmd + Shift + F` | Find in all files (opens the Search panel and focuses it) |
-| `Cmd + Option + F` | Filter files in the sidebar (opens Explorer and focuses the filter) |
-| `Cmd + B` | Toggle sidebar |
-| `Cmd + Shift + .` | Show all files in the sidebar |
-| `Cmd + Shift + T` | Toggle Table of Contents |
-| `Cmd + +` / `Cmd + =` | Increase font size (editor in edit/split, preview in preview) |
-| `Cmd + -` | Decrease font size |
-| `Cmd + 0` | Reset zoom |
+| `Cmd + E` | Switch view: Preview, Edit, Split |
+| `Cmd + P` | Go to file |
+| `Cmd + F` | Search in the file you're viewing (in all three views) |
+| `Cmd + Shift + F` | Search in all files (shows the Search panel) |
+| `Cmd + Option + F` | Filter the files in the sidebar (shows the Explorer panel) |
+| `Cmd + B` | Show or hide the sidebar |
+| `Cmd + Shift + .` | Show all files in the sidebar, or only Markdown files |
+| `Cmd + Shift + T` | Show or hide the table of contents |
+| `Cmd + +` or `Cmd + =` | Bigger text (the editor in Edit and Split views, the preview in Preview) |
+| `Cmd + -` | Smaller text |
+| `Cmd + 0` | Default text size |
 | `Cmd + ,` | Open Settings |
-| `Cmd + Shift + Return` | Toggle full screen |
+| `Cmd + Shift + Return` | Enter or leave full screen |
 | `Space` (in Finder) | QuickLook preview |

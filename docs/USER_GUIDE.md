@@ -1,18 +1,18 @@
 # User Guide
 
-Everything you need to install, use, and build Markraw. Each topic has its own page in [`guide/`](guide/):
+This guide explains how to install Markraw, read and edit Markdown files with it, and fix common problems. Each topic has its own page in [`guide/`](guide/):
 
 | Page | What's in it |
 |---|---|
-| [Installation](guide/installation.md) | Download, install, requirements |
-| [Workspace and windows](guide/workspace.md) | Opening files and folders, drag and drop, tabs, multiple windows, reopening windows at launch, the activity bar and sidebar, favorites, following links |
-| [Editing](guide/editing.md) | Preview, edit and split modes, saving |
-| [Search](guide/search.md) | The command palette (`Cmd + P`), search in a file, search across files |
-| [Rendering](guide/rendering.md) | Mermaid diagrams, math, GitHub alerts, front matter, images |
-| [Export](guide/export.md) | PDF and self-contained HTML export |
-| [QuickLook preview](guide/quicklook.md) | Previewing Markdown in Finder with Space |
-| [Command line](guide/command-line.md) | `open -a` and the `markraw` command line tool |
-| [Settings](guide/settings.md) | Appearance, content and general settings, languages |
+| [Installation](guide/installation.md) | What you need, downloading Markraw and opening it the first time |
+| [Workspace and windows](guide/workspace.md) | Opening files and folders, tabs, windows, the sidebar and favorites |
+| [Editing](guide/editing.md) | Switching between preview, edit and split views, and saving |
+| [Search](guide/search.md) | Finding a file by name, and finding text in one file or in all of them |
+| [Rendering](guide/rendering.md) | How diagrams, math, alerts, front matter and images are shown |
+| [Export](guide/export.md) | Saving a document as a PDF or a web page |
+| [QuickLook preview](guide/quicklook.md) | Previewing a Markdown file in Finder by pressing Space |
+| [Command line](guide/command-line.md) | Opening files in Markraw from Terminal |
+| [Settings](guide/settings.md) | Themes, font sizes, language and other settings |
 | [Keyboard shortcuts](guide/keyboard-shortcuts.md) | Every shortcut in one table |
-| [Troubleshooting](guide/troubleshooting.md) | Gatekeeper, QuickLook, icons, missing files, the `markraw` command |
-| [Building from source](guide/building-from-source.md) | Prerequisites, building with the Makefile or Xcode, installing a build |
+| [Troubleshooting](guide/troubleshooting.md) | What to do when macOS blocks the app, Finder previews don't work, or files are missing |
+| [Building from source](guide/building-from-source.md) | Building Markraw yourself with Xcode |

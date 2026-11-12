@@ -1,8 +1,10 @@
 # Command line
 
+You can open files and folders in Markraw from Terminal, with the `open` command that comes with macOS or with Markraw's own `markraw` command.
+
 ## Opening from the Terminal
 
-You can use the standard macOS `open` command:
+macOS's `open -a` command opens files in the app you name:
 
 ```bash
 # Open a file
@@ -11,7 +13,7 @@ open -a "Markraw" README.md
 # Open a folder
 open -a "Markraw" ~/projects/my-project
 
-# Open multiple files
+# Open several files
 open -a "Markraw" file1.md file2.md
 ```
 
@@ -19,15 +21,15 @@ For a shorter command, install the [markraw command line tool](#command-line-too
 
 ## Command Line Tool (markraw)
 
-Markraw includes an optional `markraw` command line tool that lets you open files and folders directly from the terminal.
+The `markraw` command is an optional extra that opens files and folders in Markraw.
 
-**Installing:**
-- From the menu bar: **Markraw > Install Command Line Tool...**
-- From Settings: **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Install**
+**To install it,** either:
+- choose **Markraw > Install Command Line Tool...**, or
+- open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Install `markraw` Command**.
 
-Installation places the tool at `/usr/local/bin/markraw` and requires an admin password.
+It's installed at `/usr/local/bin/markraw`, and macOS asks for an administrator password.
 
-**Usage:**
+**To use it:**
 ```bash
 # Open a file
 markraw README.md
@@ -35,14 +37,13 @@ markraw README.md
 # Open a folder
 markraw docs/
 
-# Open multiple files and folders
+# Open several files and folders
 markraw file1.md file2.md docs/
 
-# Launch the app with no arguments
+# Open Markraw with nothing else
 markraw
 ```
 
-The tool validates that files exist before opening and shows an error message for missing files. If the app itself cannot be found, it prints a helpful message — see [Troubleshooting](troubleshooting.md#markraw-command-shows-app-not-found).
+If a file you name doesn't exist, `markraw` says so instead of opening it. If it can't find the Markraw app, it tells you; see [markraw command shows "app not found"](troubleshooting.md#markraw-command-shows-app-not-found).
 
-**Uninstalling:**
-Open **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** section > click **Uninstall**.
+**To uninstall it,** open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Uninstall**.

@@ -1,56 +1,58 @@
 # Troubleshooting
 
+This page lists problems you might run into with Markraw and how to fix each one. Some fixes use Terminal (in **Applications > Utilities**): type or paste the command shown and press Return.
+
 ## macOS blocks the app
 
-Markraw isn't signed with an Apple Developer ID or notarized, so on first launch macOS Gatekeeper blocks the downloaded copy with a message like *"Apple could not verify 'Markraw' is free of malware…"* (older macOS versions call it an *"unidentified developer"*). This is expected for an unsigned app and only affects copies downloaded through a browser (which macOS tags with a quarantine flag). Pick either fix below — you only need to do it once.
+The first time you open Markraw, macOS shows a message such as *"Apple could not verify 'Markraw' is free of malware…"* (older versions of macOS say it's from an *"unidentified developer"*). Gatekeeper, the part of macOS that checks apps downloaded from the internet, shows this for any app that isn't signed and checked by Apple, and Markraw isn't yet. It only happens to a copy you downloaded with a web browser. Use either fix below; you only need to do it once.
 
-**Option A — System Settings (no Terminal):**
-1. In the warning dialog, click **Done**.
-2. Open **System Settings → Privacy & Security** and scroll to the **Security** section.
-3. Click **Open Anyway** next to the "Markraw was blocked" message, then authenticate.
-4. Launch Markraw again and confirm.
+**Option A: System Settings**
+1. In the warning, click **Done**.
+2. Open **System Settings > Privacy & Security** and scroll down to **Security**.
+3. Next to the message that Markraw was blocked, click **Open Anyway**, then enter your password or use Touch ID.
+4. Open Markraw again and confirm.
 
-**Option B — Terminal (one command):** remove the quarantine flag, then open the app normally:
+**Option B: Terminal**
+
+This command removes the mark macOS puts on downloaded files, so Gatekeeper stops blocking Markraw. Then open the app as usual.
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Markraw.app"
 ```
-Adjust the path if the app is elsewhere (e.g. `~/Downloads/Markraw.app`).
+If Markraw isn't in Applications, change the path, for example to `~/Downloads/Markraw.app`.
 
-> On older macOS you could **right-click → Open**, but macOS 15 (Sequoia) removed that shortcut — use Option A or B.
+> On older versions of macOS you could right-click the app and choose **Open**. macOS 15 (Sequoia) removed that option, so use Option A or B.
 
 ## App is damaged
 
-If you see *"Markraw.app is damaged and can't be opened"*, macOS has quarantined the downloaded file.
+If macOS says *"Markraw.app is damaged and can't be opened"*, it has put the downloaded file in quarantine.
 
-**Fix:**
+**Fix:** this command clears the quarantine mark and other download marks from the app. Then open it as usual.
 ```bash
 xattr -cr "/Applications/Markraw.app"
 ```
 
-Then open the app normally.
-
 ## QuickLook preview doesn't work
 
-Note: remote images never load in QuickLook previews — that's intentional (see [QuickLook preview](quicklook.md)), not a rendering failure.
+Images from the web never appear in QuickLook previews. That's on purpose (see [QuickLook preview](quicklook.md)) and isn't a fault.
 
-The QuickLook extension registers automatically when you first launch the app. If pressing Space in Finder shows the Markdown as **raw text** instead of a rendered preview, macOS is using its built-in text previewer because Markraw isn't yet the handler for `.md` files. Fix it by making Markraw the default app for Markdown:
+Markraw's QuickLook preview is set up the first time you open the app. If pressing Space on a Markdown file in Finder shows plain text instead of the formatted document, macOS is using its own text preview because Markraw isn't the app that opens Markdown files yet. To fix it, make Markraw that app:
 
-1. Make sure you've launched Markraw at least once
-2. In Finder, right-click any `.md` file → **Open With** → **Other…** (or **Markraw** if listed) → select **Markraw**, check **Always Open With**, and confirm. This makes Markraw the handler for `.md`, so QuickLook uses its preview extension.
-3. Reset the QuickLook daemon:
+1. Make sure you've opened Markraw at least once.
+2. In Finder, right-click any `.md` file and choose **Open With > Other…** (or **Markraw**, if it's listed). Select **Markraw**, check **Always Open With**, and confirm. QuickLook then uses Markraw's preview for Markdown files.
+3. Restart QuickLook with this command:
    ```bash
    qlmanage -r
    ```
-4. If it still doesn't work, try logging out and back in
+4. If it still doesn't work, log out of your Mac and log back in.
 
-You can test QuickLook directly from the terminal:
+To try the preview without Finder, this command opens a QuickLook preview of the file you name:
 ```bash
 qlmanage -p /path/to/file.md
 ```
 
 ## App icon shows as generic
 
-macOS caches app icons aggressively. If you see a generic icon instead of the `.MD` icon:
+macOS keeps a copy of app icons and can keep showing an old or blank one. If Markraw shows a plain icon instead of its `.MD` icon, these commands delete macOS's saved icons and restart the Dock (`sudo` asks for your password):
 
 ```bash
 sudo rm -rf /Library/Caches/com.apple.iconservices.store
@@ -58,34 +60,34 @@ sudo find /private/var/folders -name "com.apple.iconservices" -exec rm -rf {} +
 killall Dock
 ```
 
-Then relaunch the app.
+Then open Markraw again.
 
 ## Folders or files not showing up
 
-If some Markdown files don't appear when you open a folder:
+If some Markdown files are missing from the sidebar after you open a folder:
 
-- **Check the ignored folders list** — go to **Settings** (`Cmd + ,`) > **General** tab and check the **Ignored Folders** section. Files inside ignored folders are skipped.
-- **File extensions** — only `.md`, `.markdown`, `.mdown`, and `.mkd` files are recognized (turn on [Show all files](workspace.md#sidebar-features) to list everything).
-- **Permissions** — the app needs read access to the folder. If you opened a folder from a restricted location, macOS may have blocked access.
+- **Ignored folders:** open **Settings** (`Cmd + ,`), click **General**, and look at **Ignored Folders**. Files inside folders with those names are skipped.
+- **File names:** Markraw lists only files ending in `.md`, `.markdown`, `.mdown` or `.mkd`. To list every file, turn on [Show all files](workspace.md#sidebar-features).
+- **Permissions:** Markraw needs permission to read the folder. macOS may block access to some protected locations.
 
 ## markraw command shows "app not found"
 
-The `markraw` CLI tool uses `open -a` to launch Markraw. If you see an "app not found" error, the app must be launched at least once so macOS registers it in its application database.
+The `markraw` command opens Markraw by its name. If it says the app wasn't found, macOS doesn't know about Markraw yet, because it hasn't been opened.
 
-**Fix:** Open Markraw manually (double-click the `.app` or use Spotlight), then try the `markraw` command again.
+**Fix:** open Markraw once (double-click it, or find it with Spotlight), then run the `markraw` command again.
 
 ## markraw command shows LSCopyApplicationURLsForBundleIdentifier error
 
-If you see `LSCopyApplicationURLsForBundleIdentifier() failed`, you are using an older version of the CLI tool that relied on a bundle identifier to launch the app.
+If you see `LSCopyApplicationURLsForBundleIdentifier() failed`, you have an old version of the `markraw` command.
 
-**Fix:** Re-install the CLI tool from **Settings** (`Cmd + ,`) > **General** tab > **Command Line Tool** > click **Uninstall**, then click **Install**. The updated tool uses `open -a` with the app name instead.
+**Fix:** open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Uninstall** and then **Install `markraw` Command**.
 
 ## Settings don't update after CLI install/uninstall
 
-The Settings window now auto-updates the Command Line Tool section immediately after installing or uninstalling. If you are running an older build where the status does not refresh, close and reopen Settings to see the updated state.
+The **Command Line Tool** section of Settings updates as soon as you install or uninstall the `markraw` command. In older versions of Markraw it didn't; if yours doesn't, close Settings and open it again.
 
 ## Search shortcuts not working
 
-The search shortcuts — `Cmd + F` (Search in file), `Cmd + Shift + F` (Search in all files), and `Cmd + Option + F` (Filter files in sidebar) — require the app window to be focused.
+The search shortcuts (`Cmd + F` for Search in file, `Cmd + Shift + F` for Search in all files and `Cmd + Option + F` for Filter files) only work when a Markraw window is in front.
 
-**Fix:** Click on the Markraw window to bring it to the foreground, then try the shortcut again.
+**Fix:** click the Markraw window, then try the shortcut again.
