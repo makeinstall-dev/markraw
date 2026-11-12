@@ -16,6 +16,8 @@ This table lists every keyboard shortcut in Markraw. `Cmd` is the Command (⌘) 
 | `Ctrl + Tab` | Next tab |
 | `Ctrl + Shift + Tab` | Previous tab |
 | `Cmd + E` | Switch view: Preview, Edit, Split |
+| `Cmd + Z` | Undo the last change in the editor |
+| `Cmd + Shift + Z` | Redo |
 | `Cmd + P` | Go to file |
 | `Cmd + F` | Search in the file you're viewing (in all three views) |
 | `Cmd + Shift + F` | Search in all files (shows the Search panel) |
