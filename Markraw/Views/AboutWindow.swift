@@ -20,6 +20,8 @@ enum AboutWindow {
         window.center()
         window.isReleasedWhenClosed = false
 
+        // Hosted outside the scenes' `.defaultAppStorage`: a view in here that
+        // uses @AppStorage needs `.defaultAppStorage(LaunchMode.defaults)`.
         let appTheme = AppTheme(rawValue: LaunchMode.defaults.string(forKey: "appTheme") ?? "auto") ?? .auto
         let view = NSHostingView(rootView: AboutView(version: version, build: build).preferredColorScheme(appTheme.colorScheme))
         window.contentView = view

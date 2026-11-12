@@ -53,6 +53,7 @@
 #   make screenshots    Regenerate docs/screenshots from the app (UI tests
 #                       under separate bundle ids; first run asks to enable
 #                       Automation Mode)
+#   make screenshots-clean  Unregister the screenshot build after a killed run
 #
 # DOCS:
 #   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
@@ -294,6 +295,20 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 screenshots: ## Regenerate docs/screenshots from the app (UI tests, isolated bundle id)
 	scripts/screenshots.sh
 
+# The exit trap of scripts/screenshots.sh does this; a killed run (SIGKILL)
+# leaves the screenshot app registered, and it claims .md (LSHandlerRank Owner).
+screenshots-clean: ## Unregister a killed screenshots run's app + QuickLook extension
+	@for app in build/screenshots/dd/Build/Products/Screenshots/*.app; do \
+		[ -d "$$app" ] || continue; \
+		for appex in "$$app"/Contents/PlugIns/*.appex; do \
+			[ -d "$$appex" ] && { echo "  pluginkit -r $$appex"; pluginkit -r "$$appex" 2>/dev/null || true; }; \
+		done; \
+		echo "  lsregister -u $$app"; \
+		/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$$app" 2>/dev/null || true; \
+	done
+	@defaults delete com.carlosroberto.markraw.uitest >/dev/null 2>&1 || true
+	@echo "Done."
+
 # --- Docs ---
 
 decision: ## New decision record: make decision TITLE="What was decided" (docs/decisions)
@@ -316,5 +331,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: screenshots vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

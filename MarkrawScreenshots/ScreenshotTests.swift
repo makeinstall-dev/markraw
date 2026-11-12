@@ -26,8 +26,22 @@ final class ScreenshotTests: XCTestCase {
 
     private var app: XCUIApplication!
 
-    override func setUp() {
+    /// Only the `Screenshots` configuration's ids are safe to run: in any
+    /// other, the app under test is the user's real Markraw.
+    static let expectedBundleIdentifier = "com.carlosroberto.markraw.screenshots.uitests"
+
+    struct WrongConfiguration: Error, CustomStringConvertible {
+        let bundleIdentifier: String?
+        var description: String {
+            "UI tests run only in the Screenshots configuration (make screenshots); "
+                + "this test bundle is \(bundleIdentifier ?? "nil"), expected \(ScreenshotTests.expectedBundleIdentifier)"
+        }
+    }
+
+    override func setUpWithError() throws {
         continueAfterFailure = false
+        let id = Bundle(for: ScreenshotTests.self).bundleIdentifier
+        guard id == Self.expectedBundleIdentifier else { throw WrongConfiguration(bundleIdentifier: id) }
     }
 
     override func tearDown() {

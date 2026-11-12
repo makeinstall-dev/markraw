@@ -86,6 +86,27 @@ unregisters the app, the runner (`lsregister -u`) and the extension
 a script with an exit trap rather than in the Makefile recipe. Everything
 is built in `build/screenshots/` (gitignored, its own DerivedData).
 
+**Both layers are enforced outside `make screenshots` too.** The scheme's
+test action uses the `Screenshots` configuration, but nothing stops
+`xcodebuild -configuration Debug test` or an edited scheme in Xcode, and
+that would launch the real `com.carlosroberto.markraw` with
+`MARKRAW_UI_TEST=1`. So:
+
+- The app refuses: `LaunchMode.refuseUnsafeLaunch()`, the first line of
+  `MarkrawApp.init` (before any window or store), exits with a message
+  when UI-test mode meets the real bundle id. The decision is the pure
+  `LaunchMode.refusalReason(bundleIdentifier:environment:)`, unit-tested.
+  The unit-test host runs under the real id without the variable, so it's
+  unaffected.
+- The tests refuse: `ScreenshotTests.setUpWithError` fails unless the
+  test bundle is `com.carlosroberto.markraw.screenshots.uitests`.
+
+**Cleanup.** The script's exit trap also deletes the UI-test suite. A run
+killed with SIGKILL skips the trap and leaves the screenshot app
+registered, and that app claims `.md` (`LSHandlerRank = Owner`), so
+`make screenshots-clean` unregisters every app (and its extensions) under
+`build/screenshots/` and deletes the suite.
+
 The rule for any future UI test: launch with `MARKRAW_UI_TEST=1`, in a
 build whose bundle id isn't `com.carlosroberto.markraw`.
 
@@ -113,7 +134,9 @@ build whose bundle id isn't `com.carlosroberto.markraw`.
   requires authentication, the test runner asks for it (Touch ID or
   password) when it starts. Whether to allow it without authentication
   (`automationmodetool`) is the machine owner's call.
-- A new direct `UserDefaults.standard` use fails `LaunchModeTests`; use
-  `LaunchMode.defaults`.
+- A new direct `UserDefaults.standard` or `UserDefaults()` use fails
+  `LaunchModeTests`; use `LaunchMode.defaults`. A view hosted outside the
+  scenes (`NSHostingView` in the Help/About windows) that uses
+  `@AppStorage` needs its own `.defaultAppStorage(LaunchMode.defaults)`.
 - `make ql-clean` also matches extensions registered from
   `build/screenshots/`, in case a run was killed before its cleanup.

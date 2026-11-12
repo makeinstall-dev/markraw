@@ -42,6 +42,16 @@ final class LaunchModeTests: XCTestCase {
         XCTAssertFalse(target.bool(forKey: PreferencesMigration.doneKey))
     }
 
+    func testUITestModeRefusesTheRealBundleId() {
+        let uiTest = ["MARKRAW_UI_TEST": "1"]
+        XCTAssertNotNil(LaunchMode.refusalReason(bundleIdentifier: "com.carlosroberto.markraw", environment: uiTest))
+        XCTAssertNil(LaunchMode.refusalReason(bundleIdentifier: "com.carlosroberto.markraw.screenshots", environment: uiTest))
+        // A normal launch, and the unit-test host, run under the real id.
+        XCTAssertNil(LaunchMode.refusalReason(bundleIdentifier: "com.carlosroberto.markraw", environment: [:]))
+        XCTAssertNil(LaunchMode.refusalReason(bundleIdentifier: "com.carlosroberto.markraw",
+                                              environment: ["XCTestConfigurationFilePath": "/x.xctestconfiguration"]))
+    }
+
     // MARK: - Scene arguments
 
     func testParsesEveryArgument() {
@@ -160,6 +170,7 @@ final class LaunchModeTests: XCTestCase {
                 let code = line.trimmingCharacters(in: .whitespaces)
                 guard !code.hasPrefix("//"),
                       code.contains("UserDefaults.standard") || code.contains(".standard)")
+                        || code.contains("UserDefaults()")
                         || code.contains("= .standard") || code.contains("return .standard")
                 else { continue }
                 if allowed[url.lastPathComponent]?.contains(where: { code.contains($0) }) == true { continue }
@@ -167,7 +178,7 @@ final class LaunchModeTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan(scanned, 20, "didn't find the app sources at \(sources.path)")
-        XCTAssertEqual(offenders, [], "use LaunchMode.defaults instead of UserDefaults.standard")
+        XCTAssertEqual(offenders, [], "use LaunchMode.defaults instead of UserDefaults.standard / UserDefaults()")
     }
 
     // MARK: - Helpers

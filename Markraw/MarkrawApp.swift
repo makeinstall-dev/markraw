@@ -9,6 +9,9 @@ struct MarkrawApp: App {
     @StateObject private var favoritesStore = FavoritesStore(defaults: LaunchMode.defaults)
 
     init() {
+        // A UI test under the real bundle id stops here, before any window
+        // or store touches the user's domain (see LaunchMode).
+        LaunchMode.refuseUnsafeLaunch()
         // Before any store/@AppStorage reads preferences. (Not in a UI test:
         // see LaunchMode.)
         PreferencesMigration.runAtLaunch()

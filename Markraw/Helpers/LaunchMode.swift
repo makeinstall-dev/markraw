@@ -28,6 +28,30 @@ enum LaunchMode {
         environment["XCTestConfigurationFilePath"] == nil && !isUITest(environment: environment)
     }
 
+    /// The real app's bundle id: a UI test must never run under it.
+    static let realBundleIdentifier = "com.carlosroberto.markraw"
+
+    /// Why this launch must stop, or nil to go on: UI-test mode in a build
+    /// under the real bundle id (e.g. the UI tests run in the Debug
+    /// configuration). AppKit would write window frames, saved state and
+    /// Launch Services records for the user's real Markraw; only the
+    /// `Screenshots` configuration's ids are safe.
+    static func refusalReason(bundleIdentifier: String?, environment: [String: String]) -> String? {
+        guard isUITest(environment: environment),
+              bundleIdentifier == realBundleIdentifier else { return nil }
+        return "Markraw: \(uiTestVariable)=1 under the real bundle id \(realBundleIdentifier). "
+            + "UI tests run only in the Screenshots configuration (make screenshots). Quitting."
+    }
+
+    /// Exit before any window or store exists if ``refusalReason`` says so.
+    static func refuseUnsafeLaunch(bundle: Bundle = .main,
+                                   environment: [String: String] = ProcessInfo.processInfo.environment) {
+        guard let reason = refusalReason(bundleIdentifier: bundle.bundleIdentifier,
+                                         environment: environment) else { return }
+        FileHandle.standardError.write(Data((reason + "\n").utf8))
+        exit(78) // EX_CONFIG
+    }
+
     /// This process's mode.
     static let isUITest = isUITest(environment: ProcessInfo.processInfo.environment)
 
