@@ -121,7 +121,8 @@ dark). To regenerate it, from `website/`:
   `mermaid.min.js`, loaded only on pages that have one, with
   `securityLevel: 'strict'` and the theme of the system's appearance
   (`head/mermaid.html` keeps each diagram's source and redraws it when
-  the appearance changes).
+  the appearance changes, one draw at a time, swapping each new drawing
+  in when it's ready).
 - No guide page renders a diagram or math today (the rendering page shows
   their syntax as code), and the gallery shows samples as source next to
   screenshots. The hooks are there for when a page does.

@@ -2,24 +2,34 @@
 (render-codeblock-mermaid.html): strict security, as in the app, and the
 theme of the system's appearance. Loaded at the end of <body>, so the
 diagrams are already parsed: their source is kept before the first draw, and
-an appearance change redraws them in the other theme. */}}
+an appearance change redraws them in the other theme. Draws are chained, so
+one never overlaps another (Mermaid's state is shared), and each diagram is
+rendered off the page and swapped in, so a redraw doesn't flash the source. */}}
 <script src="{{ "vendor/mermaid.min.js" | relURL }}"></script>
 <script>
   (() => {
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
     const nodes = [...document.querySelectorAll("pre.mermaid")];
     const sources = nodes.map((n) => n.textContent);
+    let queue = Promise.resolve();
+    let count = 0;
     const draw = () => {
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        theme: dark.matches ? "dark" : "default",
+      queue = queue.then(async () => {
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme: dark.matches ? "dark" : "default",
+        });
+        for (const [i, node] of nodes.entries()) {
+          try {
+            const { svg, bindFunctions } = await mermaid.render(`mermaid-${++count}`, sources[i]);
+            node.innerHTML = svg;
+            bindFunctions?.(node);
+          } catch (e) {
+            console.error(e);
+          }
+        }
       });
-      nodes.forEach((n, i) => {
-        n.removeAttribute("data-processed");
-        n.textContent = sources[i];
-      });
-      mermaid.run({ nodes }).catch((e) => console.error(e));
     };
     draw();
     dark.addEventListener("change", draw);
