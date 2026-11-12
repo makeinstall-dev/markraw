@@ -13,8 +13,10 @@ crashes at runtime. `xcrun xcstringstool compile` doesn't catch it.
 
 ## Decision
 
-In a value that has a plural substitution, every other argument is
-referenced positionally: `%#@arg1@: %2$@`, never `%#@arg1@: %@`.
+In a value that has a plural substitution, every plain (non-substitution)
+argument, such as `%@` or `%lld`, is referenced positionally:
+`%#@arg1@: %2$@`, never `%#@arg1@: %@`. Several `%#@argN@` substitutions
+in one value need no change.
 Every such string gets a test that formats it in every `.lproj`, as
 `UnsavedChangesAlertTests` does for the unsaved-changes alert.
 

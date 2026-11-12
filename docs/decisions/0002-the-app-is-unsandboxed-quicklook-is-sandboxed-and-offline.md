@@ -33,8 +33,9 @@ pixels that leak their IP address.
 - **Sandbox the app**: bookmark ceremony for every folder, consent again
   after relaunch, and FSEvents across user-chosen trees made awkward, for
   a tool distributed outside the App Store.
-- **Drop `network.client` from QuickLook**: tried in v1.8.0; every
-  preview rendered blank, so it came back in the next fix.
+- **Drop `network.client` from QuickLook**: removed in v1.8.0 (and still
+  absent in v1.8.1); every preview rendered blank, so it was restored in
+  v1.8.2.
 - **Allow remote images in QuickLook, as the app does**: a tracking-pixel
   vector in a preview users expect to be passive.
 

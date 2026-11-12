@@ -28,7 +28,9 @@ the app). Windows are independent workspaces
   **`WindowGroup(id: "restore")`** that never receives file opens. That's
   the only way to tell them from windows macOS opens: windows registering
   for the first time take the next saved window, and a requested window
-  with nothing left to restore is closed instead of shown blank.
+  with nothing left to restore is closed instead of shown blank (this
+  happens when a window macOS opened, such as the document window of a
+  Finder launch, claimed the last saved window).
 - Missing paths are skipped silently. Saved windows nobody claimed (a
   5-second timeout, or quitting mid-restore) stay in the session.
 - A file that launches the app opens in the front restored window once

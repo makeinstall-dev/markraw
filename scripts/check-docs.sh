@@ -61,6 +61,7 @@ for f in "$DECISIONS"/*.md; do
     title=${line1#"# $num. "}
     if [ "$title" = "$line1" ] || [ -z "$title" ]; then
         fail "$f:1: first line must be \"# $num. Title\""
+        title="Title"
     fi
 
     status_re='^- Status: (accepted|superseded by \[[0-9]{4}\]\([0-9]{4}-[^)]+\.md\)|accepted, supersedes \[[0-9]{4}\]\([0-9]{4}-[^)]+\.md\))$'
@@ -80,7 +81,8 @@ for f in "$DECISIONS"/*.md; do
         fail "$f:4: expected \"- Date: YYYY-MM-DD\""
     fi
 
-    sections=$(grep -E '^## ' "$f" | tr '\n' '|')
+    # Level-2 headings outside fenced code blocks.
+    sections=$(awk '/^ ? ? ?(```|~~~)/ { fenced = !fenced; next } !fenced && /^## / { printf "%s|", $0 }' "$f")
     if [ "$sections" != "## Context|## Decision|## Alternatives|## Consequences|" ]; then
         fail "$f: sections must be ## Context, ## Decision, ## Alternatives, ## Consequences, in that order (found: ${sections:-none})"
     fi
@@ -124,7 +126,7 @@ for f in "$PLANS"/*.md; do
         fail "$f: needs a \"**Status:** proposed|in progress|blocked …\" line in its first 10 lines"
     fi
 
-    row=$(grep -E "^\| \[[^]]+\]\($base\) \|" "$plans_index" 2>/dev/null)
+    row=$(grep -F "]($base) |" "$plans_index" 2>/dev/null | grep -E '^\| \[[^]]+\]\(' | head -n 1)
     if [ -z "$row" ]; then
         fail "$plans_index: no row for $base"
     elif [ -n "$status" ]; then

@@ -45,17 +45,19 @@ bundle, read through the sandbox), images and fonts from `file:` and
 
 ## Alternatives
 
-- **Nonces or hashes instead of `'unsafe-inline'`**: the page is
-  regenerated on every render and `markraw-render.js` injects elements,
-  so this would be a large change for a page whose content is already
-  escaped.
+- **Nonces or hashes instead of `'unsafe-inline'`**: the page's own
+  scripts are generated inline with the document, and `markraw-render.js`
+  injects `<script>` and stylesheet `<link>` elements at runtime, so every one would need a
+  nonce or hash kept in step with the CSP.
 - **Allow `'unsafe-eval'`**: Mermaid and KaTeX don't need it, and it
   turns any injected string into code.
 
 ## Consequences
 
-- Inline scripts in a document's raw HTML can run, but can't load code from
-  the user's folders, fetch, or post to a server; `https:` images remain a
+- The document is inserted with `innerHTML`, so `<script>` elements in its
+  raw HTML never run; what `'unsafe-inline'` lets a document do is run
+  inline event handlers (`<img onerror=…>`). Those can't load code from the
+  user's folders, fetch, or post to a server, but `https:` images remain a
   way to send data out, which is why the readable root
   ([0004](0004-the-readable-root-is-limited-to-the-folders-the-user-opened.md))
   stays narrow.

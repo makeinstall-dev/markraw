@@ -32,8 +32,10 @@ domain `Markraw`. Every user's favorites and settings lived there.
 
 - **Migrate a list of known keys**: misses window frames, `AppleLanguages`
   and anything added later.
-- **The new domain wins**: would keep the defaults the new build wrote on
-  its first launch over the user's real settings.
+- **The new domain wins**: the migration runs before anything is read or
+  written, so the only values already in the bundle-id domain would be
+  stale ones from an older build that briefly had an identifier; letting
+  them win would replace the settings every shipped build used.
 - **Delete the legacy domain after copying**: an older build would start
   from nothing.
 

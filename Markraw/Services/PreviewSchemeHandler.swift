@@ -24,7 +24,7 @@ import WebKit
 /// A second host, `markraw-preview://assets/<name>`, serves the bundled
 /// third-party libraries (Mermaid, KaTeX and its fonts) that pages load lazily
 /// — only when a document actually contains a diagram or math — instead of
-/// inlining ~3 MB into every page. It serves a fixed allowlist out of the
+/// inlining ~4 MB into every page. It serves a fixed allowlist out of the
 /// app bundle and nothing else; the page CSP allows scripts from this host
 /// only, so a document can't load scripts from the user's folders.
 @MainActor

@@ -5,9 +5,10 @@
 
 ## Context
 
-Markraw started as a single window with one `AppState`. Users wanted
-several windows, for example one per repository, each with its own folders
-and tabs. SwiftUI's menu commands, the `AppDelegate` (file opens, ⌘W, the
+Markraw started as a single window with one `AppState`. Supporting
+several windows meant choosing what a second window is: another view of
+the same workspace, or a workspace of its own (for example, one per
+repository, each with its own folders and tabs). SwiftUI's menu commands, the `AppDelegate` (file opens, ⌘W, the
 unsaved-changes guard on quit) and every view assumed there was one state.
 
 ## Decision

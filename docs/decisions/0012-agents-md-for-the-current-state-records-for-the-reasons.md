@@ -5,8 +5,8 @@
 
 ## Context
 
-`AGENTS.md` (read by Claude Code as `CLAUDE.md`) had grown to about 11k
-tokens, sent with every agent request. Much of it was history and
+`AGENTS.md` (read by Claude Code as `CLAUDE.md`) had grown to over 10k
+tokens (61 KB, 7.7k words), sent with every agent request. Much of it was history and
 reasoning: why the app is unsandboxed, why previews aren't written to
 disk, why the legacy preferences domain wins. Plans for unfinished work
 had nowhere to go once done.

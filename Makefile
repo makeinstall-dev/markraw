@@ -287,11 +287,15 @@ ql-clean: ## Unregister stale QuickLook extensions from old dev builds
 # --- Docs ---
 
 decision: ## New decision record: make decision TITLE="What was decided" (docs/decisions)
-	@[ -n "$$TITLE" ] || { echo 'Usage: make decision TITLE="What was decided"' >&2; exit 1; }
-	@LAST=$$(ls docs/decisions | sed -n -E 's/^([0-9]{4})-.*\.md$$/\1/p' | sort | tail -1); \
+	@T=$$(printf '%s' "$$TITLE" | tr -s '[:space:]' ' ' | sed -E 's/^ +//; s/ +$$//'); \
+	[ -n "$$T" ] || { echo 'Usage: make decision TITLE="What was decided"' >&2; exit 1; }; \
+	case "$$T" in *'|'*) echo 'make decision: TITLE cannot contain "|" (it breaks the index table)' >&2; exit 1;; esac; \
+	SLUG=$$(printf '%s' "$$T" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -E 's/^-+//; s/-+$$//'); \
+	[ -n "$$SLUG" ] || { echo 'make decision: TITLE needs letters or digits for the file name' >&2; exit 1; }; \
+	LAST=$$(ls docs/decisions | sed -n -E 's/^([0-9]{4})-.*\.md$$/\1/p' | sort | tail -1); \
 	N=$$(printf '%04d' $$(( 10#$${LAST:-0} + 1 ))); \
-	SLUG=$$(printf '%s' "$$TITLE" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -E 's/^-+//; s/-+$$//'); \
 	F=docs/decisions/$$N-$$SLUG.md; \
+	TITLE=$$T; \
 	printf '# %s. %s\n\n- Status: accepted\n- Date: %s\n\n## Context\n\n## Decision\n\n## Alternatives\n\n## Consequences\n' \
 	  "$$N" "$$TITLE" "$$(date +%Y-%m-%d)" > "$$F" && \
 	printf '| [%s](%s) | %s |\n' "$$N" "$$N-$$SLUG.md" "$$TITLE" >> docs/decisions/README.md && \
@@ -302,5 +306,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: vendor generate build build-release clean clean-build test check-docs decisionopen run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

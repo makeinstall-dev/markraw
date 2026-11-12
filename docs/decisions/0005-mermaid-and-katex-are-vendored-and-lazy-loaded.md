@@ -6,8 +6,9 @@
 ## Context
 
 GitHub renders Mermaid diagrams and math, and Markraw should render the
-same documents. Mermaid 11 and KaTeX 0.16 together are about 3.5 MB of
-JavaScript, CSS and fonts, while most documents use neither. The preview
+same documents. Mermaid 11 and KaTeX 0.16 together are about 4.1 MB of
+JavaScript, CSS and fonts (`mermaid.min.js` alone is 3.6 MB), while most
+documents use neither. The preview
 and QuickLook must work offline, and QuickLook may not touch the network
 at all ([0002](0002-the-app-is-unsandboxed-quicklook-is-sandboxed-and-offline.md)).
 
@@ -34,16 +35,20 @@ at all ([0002](0002-the-app-is-unsandboxed-quicklook-is-sandboxed-and-offline.md
 
 - **Load them from a CDN**: breaks offline use, leaks which documents have
   diagrams, and QuickLook can't reach the network.
-- **Inline them into every page**: 3.5 MB on every preview and export of
+- **Inline them into every page**: about 4 MB on every preview and export of
   documents that don't need them.
 - **Render in Swift**: no native Mermaid renderer, and math layout would
   diverge from what GitHub shows.
 
 ## Consequences
 
-- The app is about 3.5 MB larger.
-- Upgrading a library is `make vendor` with a new pin, then the tests; the
-  "inlined libraries still render" test catches a `<!--` that lands inside
-  a `/u` regex in the inlined code.
+- The app grows by about 8 MB: the 4.1 MB `vendor/` folder ships twice,
+  once in the app and once in the QuickLook extension, since each target
+  has it as a folder reference.
+- Upgrading a library is `make vendor` with a new pin, then the tests.
+  `HTMLRendererTests.testInlinedLibrariesCannotCloseTheirElements` and
+  `MermaidMathRenderTests.testStandaloneExportRendersWithoutAssetsHost`
+  catch inlined code that breaks the export page, such as a `<!--` that
+  lands inside a `/u` regex.
 - Mermaid's bundle sets the minimum macOS version
   ([0008](0008-macos-13-3-is-the-minimum.md)).
