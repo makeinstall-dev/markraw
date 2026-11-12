@@ -11,8 +11,8 @@ Markraw 1.10.0 has the features to compete (Mermaid, math, GitHub alerts, sessio
 | A | Decision records — **done** (integrated) | – | `docs/decisions/`, `AGENTS.md`, Makefile, `scripts/` |
 | B | Plans for D, E and going public | A's conventions | `docs/plans/` |
 | C | Split the user guide into pages — **done** (integrated) | – | `docs/`, README links |
-| D | Screenshot automation | B's screenshots plan | app code, `project.yml`, Makefile |
-| E | Website | C, D, B's website plan | `website/`, Makefile |
+| D | Screenshot automation ([plan](screenshot-automation.md)) | B's screenshots plan | app code, `project.yml`, Makefile |
+| E | Website ([plan](website.md)) | C, D, B's website plan | `website/`, Makefile |
 | F | Signing, notarization and auto-updates ([plan](signing-and-updates.md)) | A paid Apple Developer account, hosting decision | branch `feat/auto-updates` |
 
 ### A. Decision records
@@ -38,7 +38,7 @@ Adopt the pattern from the tux project (`~/projects/personal/tux/docs/decisions/
 
 ### B. Plans
 
-Write a plan for each of D and E (F already has [its own](signing-and-updates.md)), plus one for **going public**: repo visibility, the repo's About and topics, a Homebrew cask, the landing page, and upgrade notes for the first public release (macOS 13.3 minimum, larger app, set "Always Open With" again, `qlmanage -r`). Each plan replaces the sketch below and is linked from the table in [README.md](README.md).
+Done: [screenshot-automation.md](screenshot-automation.md) (D), [website.md](website.md) (E) and [going-public.md](going-public.md), each linked from [README.md](README.md). They replace the sketches that were here.
 
 ### C. Split the user guide
 
@@ -46,23 +46,11 @@ Write a plan for each of D and E (F already has [its own](signing-and-updates.md
 
 ### D. Screenshot automation
 
-`make screenshots` regenerates `docs/screenshots/` from the running app. The approach was chosen over a `screencapture` shell script (fragile, needs Screen Recording for the terminal) and fastlane (adds Ruby for App Store features Markraw doesn't use):
-
-1. **Screenshot mode in the app:** under an environment variable, use a throwaway UserDefaults suite, don't save the session, skip the preferences migration. Launch arguments set the scene (folder, file, view mode, app and Markdown theme, window size, `-AppleLanguages (en)`); macOS reads the argument domain without persisting it. This also closes the XCUITest caveat noted in `AGENTS.md` under Session restore.
-2. **A UI test target**, e.g. `MarkrawScreenshots`, one test per shot, each waiting for the preview's `body[data-render-state="done"]` before `app.windows.firstMatch.screenshot()`.
-3. **`make screenshots`:** run the target, export the attachments with `xcrun xcresulttool export attachments`, optimize them with `sips`, copy them into `docs/screenshots/`.
-
-Do it in two steps: first one shot (the preview of `samples/basics.md`, light) to prove the permission prompts (Accessibility, possibly Screen Recording, approved once) and the export; then the full set (preview, edit, split, table of contents, diagrams, math, alerts, Settings, dark variants), and update `docs/screenshots.md` and the README. Shots use the documents in `samples/`.
+See [screenshot-automation.md](screenshot-automation.md).
 
 ### E. Website
 
-Same stack as the tux site (`~/projects/personal/tux/website`): Hugo, with CSS from Tailwind's standalone CLI, in `website/`, built by `make website` and served by `make website-serve`.
-
-- **Built from the repo, nothing copied:** Hugo module mounts for `docs/guide/`, `CHANGELOG.md`, `samples/` and `docs/screenshots/`; a `data/docs.toml` that maps files to pages; contributor docs (`AGENTS.md`, `CONTRIBUTING.md`) stay out.
-- **Render hooks:** links (repo-relative `.md` → site URLs), headings (GitHub-style anchors), Mermaid code blocks, math (Hugo's passthrough extension plus KaTeX) and GitHub alerts (blockquote hook).
-- **Pages:** home, docs, a rendering gallery (each sample next to a screenshot of Markraw rendering it), keyboard shortcuts, changelog, download.
-- **Positioning:** "a native Markdown workspace for your repos and docs folders". Home sections: several folders per window and session restore; finding anything (⌘P, search inside every file, accent-insensitive); renders like GitHub (Mermaid, math, alerts, front matter, offline); read, edit or split, with live reload; private by design (no telemetry, offline QuickLook, nothing written into your folders); runs on macOS 13.3+; self-contained HTML and PDF export; the `markraw` command; 15 languages. Don't name or copy competitors.
-- **Hosting:** the repo is private. GitHub Pages from a private repo needs a paid plan, so use Cloudflare Pages or Netlify, or wait until the repo is public.
+See [website.md](website.md).
 
 ### F. Signing, notarization and auto-updates
 
@@ -73,7 +61,7 @@ Has its own plan: [signing-and-updates.md](signing-and-updates.md). It's blocked
 1. **A and C in parallel.** A owns `AGENTS.md` and the Makefile for this wave; C only edits docs and leaves notes for A.
 2. **After A merges: B, then D** (a code change, so it gets a review).
 3. **E**, once C and D are merged.
-4. **F** whenever the Apple Developer account exists. Going public comes after F.
+4. **F** whenever the Apple Developer account exists. [Going public](going-public.md) comes after F.
 
 ## Working rules for parallel sessions
 

@@ -11,4 +11,7 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 | Plan | Status |
 |---|---|
 | [Roadmap to a public release](roadmap-to-public-release.md) | in progress |
+| [Screenshot automation](screenshot-automation.md) | proposed |
+| [Website](website.md) | proposed (publishing blocked: hosting decision) |
 | [Signing, notarization and auto-updates](signing-and-updates.md) | blocked: Apple Developer account, hosting decision |
+| [Going public](going-public.md) | blocked: signing and notarization |
