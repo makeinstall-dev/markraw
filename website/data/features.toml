@@ -4,52 +4,52 @@
 # body is Markdown (inline). Sections without a shot are shown as cards under the ones with one.
 
 [[feature]]
-title = "Your folders, side by side"
-body = "Open several folders in one window, or a window per project. Tabs, favorites and a sidebar that follows the disk as files change. Quit, and the next launch brings back your windows, folders and tabs."
+title = "Several folders and windows"
+body = "Open several folders in one window, or a window per project. Tabs, favorites, and a sidebar that updates as files change. Quit, and the next launch brings back your windows, folders and tabs."
 shot = "welcome"
 dark = true
 link = "/docs/workspace/"
 
 [[feature]]
-title = "Renders like GitHub"
-body = "GitHub Flavored Markdown with the extras GitHub supports: Mermaid diagrams, LaTeX math with GitHub's dollar rules, alerts, and front matter as a table. All of it bundled, so it renders offline."
+title = "GitHub-style rendering"
+body = "Markdown looks the way it does on GitHub, including Mermaid diagrams, math formulas, alerts (Note, Tip, Warning…) and front matter, the metadata block at the top of a file, shown as a table. Everything is built in, so it works without an internet connection."
 shot = "sample-diagrams"
 dark = true
 link = "/gallery/"
 
 [[feature]]
 title = "Read, edit or split"
-body = "Preview, a highlighted editor, or both side by side with a live preview that keeps its scroll. Change a file in another editor or with git, and the preview follows; unsaved edits are never overwritten without asking."
+body = "Read the formatted page, edit the plain text with highlighting, or do both side by side and watch the preview update as you type. If a file changes in another app, Markraw shows the new version, and it asks before replacing changes you haven't saved."
 shot = "split"
 dark = true
 link = "/docs/editing/"
 
 [[feature]]
-title = "Find anything"
-body = "⌘P jumps to any file in any open folder. Search inside every file at once, or within the one you're reading. Matching ignores case and accents: \"volatil\" finds \"volátil\"."
+title = "Search"
+body = "⌘P opens any file in your open folders by name. Search the text of every file at once, or only the one you're reading. Matching ignores case and accents: \"volatil\" finds \"volátil\"."
 link = "/docs/search/"
 
 [[feature]]
-title = "Private by design"
-body = "No account, no telemetry. Previews are served from memory, so nothing is written into your folders. Finder's spacebar preview renders fully offline and never loads remote images."
+title = "Privacy"
+body = "No account, and no usage data is collected. Markraw never adds files to your folders. Finder's spacebar preview (QuickLook) works offline and never loads images from the internet."
 link = "/docs/quicklook/"
 
 [[feature]]
-title = "Export that travels"
-body = "Self-contained HTML, with images, diagrams and math embedded, that opens anywhere and prints well from a browser. Or a clean PDF, in the theme you pick."
+title = "HTML and PDF export"
+body = "Save a document as a single HTML file, with its images, diagrams and math included, that opens in any browser and prints well. Or save it as a PDF in the theme you pick."
 link = "/docs/export/"
 
 [[feature]]
-title = "The markraw command"
-body = "`markraw docs/` opens a folder, `markraw README.md` a file, from any terminal. Install it from the menu bar or Settings."
+title = "Open files from the Terminal"
+body = "The `markraw` command opens a folder (`markraw docs/`) or a file (`markraw README.md`) in Markraw. Install it from the Markraw menu or from Settings."
 link = "/docs/command-line/"
 
 [[feature]]
-title = "In 15 languages"
+title = "15 languages"
 body = "English, Portuguese (Brazil and Portugal), Spanish, French, Italian, German, Swedish, Norwegian Bokmål, Polish, Russian, Ukrainian, Chinese (Simplified and Traditional) and Japanese. It follows your Mac, or pick one in Settings."
 link = "/docs/settings/"
 
 [[feature]]
-title = "Native, on macOS 13.3+"
-body = "A Mac app for Apple Silicon and Intel, from macOS Ventura 13.3 on. 22 Markdown themes, light and dark."
+title = "A Mac app for macOS 13.3 and later"
+body = "Runs on Apple Silicon and Intel Macs with macOS Ventura 13.3 or later. Comes with 23 light and dark themes for documents."
 link = "/download/"

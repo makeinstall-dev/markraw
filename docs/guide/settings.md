@@ -10,7 +10,7 @@ Settings are organized into three tabs:
 |---|---|---|
 | **App Theme** | Auto, Light, Dark | Controls the window, sidebar, and toolbar appearance |
 | **Export Theme** | Match Selected, or a fixed theme | Theme used for [PDF and HTML export](export.md) — either follow the active Markdown theme or pin a specific one |
-| **Markdown Theme** | Auto + 22 themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin (Latte/Frappé/Macchiato/Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light/Dark), Everforest (Light/Dark), Kanagawa, Ayu (Mirage/Light) |
+| **Markdown Theme** | Auto + 23 themes | Controls the Markdown preview styling — GitHub (Light/Dark/Dimmed), Solarized (Light/Dark), Dracula, Nord, One Dark/Light, Monokai, Catppuccin (Latte/Frappé/Macchiato/Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light/Dark), Everforest (Light/Dark), Kanagawa, Ayu (Mirage/Light) |
 
 The **Auto** option for both the app and Markdown theme follows your macOS system appearance.
 
