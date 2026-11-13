@@ -2,6 +2,87 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.11.0] - 2026-11-12
+
+### Features
+
+- **website:** add a light and dark theme toggle to the header
+- **website:** add a copy button to code blocks
+- **website:** open screenshots full size in a lightbox
+- **website:** add a hugo site built from the repo's docs
+- **screenshots:** generate the full screenshot set from the app
+- **screenshots:** add an isolated UI-test mode and make screenshots
+
+### Bug Fixes
+
+- **website:** soften the dark theme's screenshot outline
+- **website:** keep mermaid redraws going after an error, without error graphics
+- **screenshots:** make the area outside the window's rounded corners transparent
+- **website:** draw mermaid diagrams one run at a time, without flashing the source
+- **website:** redraw mermaid diagrams when the system appearance changes
+- **make:** delete only a DerivedData folder xcode made for this checkout
+- **make:** address review findings in the make targets, test report and hooks
+- **website:** fail the build on a markdown link to a script url
+- **sidebar:** close a file's tab when it's removed from the files section
+- **make:** package and run this checkout's build, not the newest worktree's
+- hold the original window delegate until the window closes
+- ask before closing a window with unsaved tabs
+- **make:** delete the screenshot app's defaults domain on cleanup
+- **tabs:** name the unsaved files in the close-tab prompt
+- **tabs:** ask before closing any tab with unsaved edits
+- **sidebar:** open a favorite when the active tab has unsaved edits
+- **make:** unregister screenshots builds xcode made in deriveddata too
+- list new window and export as pdf in the keyboard shortcuts window
+- **app:** build on xcode 15.0 again and note make screenshots needs xcode 16
+- **website:** keep the dollar check's code spans within a paragraph
+- **website:** follow github's alert rules and guard dollar signs
+- **make:** stop the tailwind watcher when website-serve exits
+- **screenshots:** expose the render state through an AppKit view
+- **screenshots:** refuse UI-test mode under the real bundle id
+
+### Internal improvements
+
+- fix review findings in CONTRIBUTING.md
+- bring CONTRIBUTING.md in line with AGENTS.md
+- add SECURITY.md and close the secrets-scan, stranger-read and window-close checks
+- **make:** default make release to plain gh, machine settings in Makefile.local
+- **plans:** publish the website from the release tag, not main
+- **make:** short test report and pre-push checks that match the push
+- **make:** unregister old builds in make clean
+- **plans:** note what's still unchecked about the window-close guard
+- **tabs:** remove TabStore's unused close-others and close-all
+- **plans:** close the open items fixed since tasks A-E
+- **screenshots:** retake the screenshots at 2x on a Retina display
+- **samples:** load the parent-folder image example from the app icon
+- drop stale navigation history mentions from AppState and SessionStore comments
+- **guide:** list undo and redo in the keyboard shortcuts
+- show agents.md, plans, screenshots.md and the website readme in xcode
+- note that all four targets share the 13.3 deployment target
+- drop stale navigation-history notes about sidebar selection
+- **guide:** cover reveal in finder, the files section, changes on disk and reset buttons
+- **plans:** note a possible favorites bug and guide gaps found in the guide rewrite
+- **guide:** rewrite the user guide for general readers
+- **website:** rewrite the home page sections for general readers
+- add writing rules for user and contributor docs, checked by make test
+- fix contradictions found in the whole-branch review
+- **make:** serve the website on port 1414 by default
+- **plans:** finish tasks A-E of the roadmap to a public release
+- **project:** regenerate the xcode project for decision record 0014
+- **plans:** mark task D integrated and start wave 3
+- **plans:** mark task B done and fold finished roadmap sections
+- **plans:** add the screenshot, website and going-public plans
+- tidy check-docs fences, the localization comment rule and 0001
+- **plans:** mark task A done and start wave 2
+- correct the decision records and make decision after review
+- trim AGENTS.md to the current state, linking decision records
+- add decision records for the choices that shape the code
+- **plans:** mark task C done
+- **guide:** split the user guide into one page per topic
+- **plans:** mark the roadmap in progress
+- add the signing, notarization and auto-updates plan
+- add a plans folder with the roadmap to a public release
+- add sample documents covering every kind of content markraw renders
+
 ## [1.10.0] - 2026-11-10
 
 ### Features
