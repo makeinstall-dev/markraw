@@ -34,10 +34,10 @@ Only the account owner can do these:
 
 ### About and topics
 
-- [ ] *Can start now (drafting).* Set with `gh repo edit` when the repo goes public:
-  - **Description:** "A native macOS Markdown workspace for your repos and docs folders: GitHub-style rendering (Mermaid, math, alerts), offline, private by design." (under 350 characters; adjust to taste)
-  - **Website:** the published site's URL.
-  - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `mermaid`, `katex`, `github-flavored-markdown`.
+- [x] **Description and topics** (set 2026-11-12 with `gh repo edit`):
+  - **Description:** "A free, open-source Markdown viewer and editor for macOS, for your docs folders and repos: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." If the home page headline drops "repos", drop it here too.
+  - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `markdown-preview`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `quicklook-plugin`, `mermaid`, `katex`, `math`, `gfm`, `github-flavored-markdown`, `cli`, `open-source`.
+- [ ] **Website:** set the repo's website field to the published site's URL.
 
 ### Homebrew cask
 
