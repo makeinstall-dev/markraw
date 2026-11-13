@@ -1,110 +1,180 @@
-# The website
+# Website
 
-Markraw's website is built with [Hugo](https://gohugo.io), and its CSS
-with [Tailwind](https://tailwindcss.com). It's built from what the repo
-already has: the user guide in `docs/guide/`, the documents in
-`samples/`, `CHANGELOG.md`, the screenshots in `docs/screenshots/`, the
-app icon and the app's vendored KaTeX and Mermaid. A change to a guide
-page changes the site; nothing is copied here. Why it's built this way:
-[decision 0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md).
+Static site built with [Hugo](https://gohugo.io) and the
+[Tailwind CSS](https://tailwindcss.com) standalone CLI. Content is not
+duplicated under `website/`: Hugo mounts the repo's files (user guide,
+samples, changelog, screenshots, app icon, vendored KaTeX and Mermaid) and
+renders them at build time. Design record:
+[0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md).
 
-## Run it
+The site isn't deployed yet; hosting is an open decision. `make test`
+doesn't build it. The pre-push hook runs `make website-check` when the
+pushed commits touch the guide, samples, changelog, screenshots,
+`website/` or another mounted file.
 
-You need `hugo` (`brew install hugo`; built with v0.169, extended) and
-Tailwind's standalone CLI as `tailwindcss` on your `PATH` (built with
-v4.3): the single binary from [its
-releases](https://github.com/tailwindlabs/tailwindcss/releases), not
-npm's. `make website` stops and says so when either is missing.
+## Requirements
+
+| Tool | Version used | Install |
+| --- | --- | --- |
+| `hugo` (extended) | 0.169 | `brew install hugo` |
+| `tailwindcss` | 4.3 | Standalone binary from [the releases page](https://github.com/tailwindlabs/tailwindcss/releases), on `PATH`. The npm package isn't used. |
+
+`make website` and `make website-serve` exit with an error if either is
+missing; `make website-check` prints a message and exits 0.
+
+## Commands
 
 ```sh
-make website-serve                  # http://localhost:1414, rebuilt as you change it (SITE_PORT=...)
-make website                        # website/public (SITE_URL=https://... where it's served)
-make website-check                  # a build that fails on any warning; skipped without the tools
+make website-serve   # tailwindcss --watch + hugo server on :1414 (SITE_PORT=…)
+make website         # minified build into website/public (SITE_URL=https://… for the base URL)
+make website-check   # build into a temp dir with --panicOnWarning; website/public is untouched
 ```
 
-The website is optional for contributors: `make test` and the pre-push
-hook don't build it. It isn't published anywhere yet; where it will be
-hosted is an open decision.
+Build steps (`Makefile`):
 
-## What's where
+1. `tailwindcss -i assets/css/main.css -o assets/css/tailwind.css` (`--minify` for builds).
+2. `hugo --gc --minify --baseURL $(SITE_URL)`. `head/css.html` loads `tailwind.css` fingerprinted with SRI and fails the build if it's missing.
 
-| Path | What |
+Gitignored output: `website/public/`, `website/resources/`,
+`website/.hugo_build.lock`, `website/assets/css/tailwind.css`.
+
+## Mounts
+
+Defined in `hugo.toml` under `[module]`. Paths are relative to `website/`.
+
+| Source | Target | Used for |
+| --- | --- | --- |
+| `../docs/guide/*.md` | `assets/repo/docs/guide` | Docs pages |
+| `../CHANGELOG.md` | `assets/repo/CHANGELOG.md` | `/changelog/`, current version |
+| `../samples/*.md` | `assets/repo/samples` | `/gallery/` |
+| `../docs/screenshots/*.png` | `assets/screenshots`, `static/screenshots` | Processed images (Open Graph) and direct links |
+| `../Markraw/Resources/vendor/katex` (`katex.min.css`, `fonts/*.woff2`) | `static/vendor/katex` | Math styles |
+| `../Markraw/Resources/vendor/mermaid.min.js` | `static/vendor/mermaid.min.js` | Diagrams |
+| `../Markraw/Assets.xcassets/AppIcon.appiconset/icon_512.png` | `assets/icon` | Favicon, header logo |
+
+Contributor docs (`AGENTS.md`, `CONTRIBUTING.md`, `docs/decisions/`,
+`docs/plans/`) are not mounted.
+
+## Layout
+
+| Path | Contents |
 | --- | --- |
-| `hugo.toml` | the settings and the mounts: which repo files the site reads, and where |
-| `data/docs.toml` | which guide pages are docs pages, at what path, in which group and order |
-| `data/gallery.toml` | which samples the gallery shows, in what order, next to which screenshot |
-| `data/features.toml`, `layouts/home.html` | the home page: the only words written for the site |
-| `content/docs/_content.gotmpl` | makes a docs page per `data/docs.toml` entry |
-| `content/_content.gotmpl` | makes `/changelog/` (`CHANGELOG.md`) and `/gallery/` (its intro is `samples/README.md`) |
-| `content/download.md`, `layouts/download.html` | the download page |
-| `layouts/_markup/` | render hooks: links, headings, images, Mermaid, math, GitHub alerts |
-| `layouts/_partials/func/` | helpers: a repo file as a page (`doc.html`), a repo path as a site URL (`resolve.html`, `url.html`), the version (the changelog's first `## [x.y.z]`), the Open Graph image |
-| `assets/css/main.css` | the Tailwind input: colors (light and dark), the Markdown styles, alerts |
-| `assets/css/chroma.css` | code colors, generated (below) |
+| `hugo.toml` | Site params (`description`, `repo`, `branch`, `minMacOS`), Goldmark settings, mounts |
+| `data/docs.toml` | Docs pages: guide file, URL path, nav group, order, optional `description` and `aliases` |
+| `data/gallery.toml` | Gallery entries: sample name, screenshot name, whether a dark screenshot exists |
+| `data/features.toml` | Home page sections (title, Markdown body, screenshot, link) |
+| `content/docs/_content.gotmpl` | Content adapter: one page per `data/docs.toml` entry |
+| `content/_content.gotmpl` | Content adapter: `/changelog/` and `/gallery/` |
+| `content/download.md`, `layouts/download.html` | `/download/` |
+| `layouts/home.html` | Home page |
+| `layouts/{docs,gallery,changelog}/` | Section templates |
+| `layouts/_markup/` | Render hooks: `render-link`, `render-heading`, `render-image`, `render-blockquote` (alerts), `render-codeblock-mermaid`, `render-passthrough` (math) |
+| `layouts/_partials/func/` | `doc.html` (repo file → title, description, HTML), `resolve.html` + `url.html` (repo path → site URL), `version.html`, `og-image.html`, `toc-items.html` |
+| `layouts/_partials/head/` | `css.html`, `icons.html`, `seo.html`, `theme.html`, `mermaid.html` |
+| `layouts/_partials/layout/` | Header, footer, docs nav and shell, TOC, theme toggle, code copy button, lightbox |
+| `layouts/_partials/components/shot.html` | Screenshot `<picture>` with optional dark `<source>` |
+| `assets/css/main.css` | Tailwind input: theme variables, Markdown styles, alerts, components |
+| `assets/css/chroma.css` | Generated syntax highlighting (see [Code colors](#code-colors)) |
 
-Images are made at build time: the favicon and header logo are resized
-from `Markraw/Assets.xcassets/AppIcon.appiconset/icon_512.png`, and the
-Open Graph image (1200×630) is cut from the top of
-`docs/screenshots/preview-basics-light.png`.
+## Pages from repo files
 
-## Changing it
+`func/doc.html` turns a mounted Markdown file into a page:
 
-- **Words on a docs page:** edit the guide page itself, as GitHub reads
-  it. It has no front matter: its `# heading` is the page's title and its
-  first paragraph is the description (`description` in `data/docs.toml`
-  replaces it when the first paragraph is a list or a table).
-- **A new guide page:** add it to `data/docs.toml`. **A new sample:** add
-  it to `data/gallery.toml` with its screenshot.
-- **Links** in the guide stay repo-relative, as GitHub resolves them. The
-  site turns `docs/guide/x.md#a` into `/docs/x/#a`, `samples/x.md` into
-  `/gallery/#x`, `CHANGELOG.md` into `/changelog/`, a screenshot into
-  `/screenshots/…`, and any other repo file into its GitHub URL. A link to
-  a `.md` file with no page on the site fails the build, so a broken link
-  can't ship.
-- **Images** in the guide can only be screenshots (`docs/screenshots/`)
-  or remote URLs; anything else fails the build, since a raw GitHub URL
-  wouldn't load while the repo is private.
-- **Dollar signs:** Hugo reads `$…$` as math (`$$…$$` as display math)
-  everywhere outside code. It doesn't follow GitHub's rules for prices
-  ([0007](../docs/decisions/0007-inline-math-follows-github-s-dollar-rules.md)),
-  so a dollar sign in prose is written `\$`, which GitHub and Markraw also
-  show as a plain `$`. The build fails on a `$` outside code (fenced
-  blocks and inline code are skipped) in any file it renders: the guide,
-  `CHANGELOG.md` (generated from commit subjects, so a `$` in a subject
-  stops the site until it's escaped there) and `samples/README.md`. The
-  other samples are shown as source, so their `$` math is fine. A guide
-  page that wants real math needs that check (`func/doc.html`) changed
-  first.
-- **Raw HTML** is on (`unsafe = true`) for the `<kbd>` keys in
-  `samples/README.md`, the gallery's intro; the guide has none. Hugo
-  passes HTML through as it is, so a `<script>`, an event handler or a
-  `javascript:` link written as HTML in a guide page, a sample's README or
-  `CHANGELOG.md` would run on the site: review HTML in those files like
-  code ([0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)).
-  A Markdown link to a `javascript:`, `vbscript:` or `data:` URL fails the
-  build (`render-link.html`).
-- **Alerts** follow GitHub's and Markraw's rules (`render-blockquote.html`):
-  only a top-level `> [!NOTE]`/`[!TIP]`/`[!IMPORTANT]`/`[!WARNING]`/`[!CAUTION]`
-  with the marker alone on its line and a body. A custom title, an unknown
-  type or a nested blockquote stays a plain blockquote, marker included.
-- **The look** is in `layouts/` and `assets/css/main.css`. Check it in
-  light and dark and at phone width.
-- **Light and dark** follow the system's appearance unless the header's
-  theme toggle fixes one
-  ([0016](../docs/decisions/0016-the-website-has-a-theme-switch-over-the-system-appearance.md)).
-  `head/theme.html` applies a saved choice before the stylesheet;
-  `layout/theme.html` runs the toggle. Write a theme-dependent rule inside
-  `main.css`'s `@variant dark { … }` (or `light`), never a bare
-  `prefers-color-scheme` query, or a fixed theme won't reach it. A
-  `<source>` with a dark image needs `data-dark-shot` (the screenshot
-  component sets it).
+- **Title:** the file's first `# heading`. A file without one fails the build.
+- **Description:** the first paragraph, unless `data/docs.toml` sets `description` (needed when the file starts with a list or a table).
+- Guide files have no front matter and must still render correctly on GitHub.
 
-### Code colors
+To add a guide page, add an entry to `data/docs.toml`. To add a sample,
+add an entry to `data/gallery.toml` and its screenshots to
+`docs/screenshots/`.
 
-`assets/css/chroma.css` is GitHub's light and dark Chroma styles, each
-inside `main.css`'s `light` or `dark` variant (so no light color leaks into
-dark, whether the theme comes from the system or the theme toggle). To
-regenerate it, from `website/`:
+The current version shown on the site is the first `## [x.y.z]` heading
+in `CHANGELOG.md` (`func/version.html`).
+
+## Link resolution
+
+Guide links stay repo-relative so they work on GitHub. `render-link.html`
+rewrites them through `func/resolve.html` and `func/url.html`:
+
+| Link in the repo file | URL on the site |
+| --- | --- |
+| `docs/guide/x.md#a` | `/docs/<path>/#a` (path from `data/docs.toml`) |
+| `samples/x.md` | `/gallery/#x` |
+| `samples/README.md` | `/gallery/` |
+| `CHANGELOG.md` | `/changelog/` |
+| `docs/screenshots/x.png` | `/screenshots/x.png` |
+| Any other repo file or folder | `<repo>/blob/<branch>/<path>` (`tree` for a folder) on GitHub |
+
+Heading IDs use Goldmark's `github` style, so `#anchors` match GitHub's.
+
+## Build failures
+
+The templates call `errorf` on these, so `make website` and the pre-push
+hook stop:
+
+| Condition | Where |
+| --- | --- |
+| A `.md` link with no page on the site | `func/url.html` |
+| A relative link that leaves the repo | `func/resolve.html` |
+| A `javascript:`, `vbscript:` or `data:` link | `_markup/render-link.html` |
+| An image outside `docs/screenshots/` that isn't a remote URL | `_markup/render-image.html` |
+| A `$` outside code in a rendered file | `func/doc.html` |
+| Math KaTeX can't parse | `_markup/render-passthrough.html` |
+| A missing mount, `# heading`, screenshot or `tailwind.css` | `func/doc.html`, `head/icons.html`, `components/shot.html`, `head/css.html`, `gallery/list.html` |
+
+`make website-check` also fails on Hugo warnings (`--panicOnWarning`).
+
+### Dollar signs
+
+The Goldmark passthrough extension treats `$…$` as inline math and `$$…$$`
+as display math anywhere outside code. It does not apply GitHub's dollar
+rules ([0007](../docs/decisions/0007-inline-math-follows-github-s-dollar-rules.md)),
+so a price like `$5` would be parsed as math. In prose, write `\$`; GitHub
+and Markraw render it as `$`.
+
+The check covers the guide, `samples/README.md` and `CHANGELOG.md`. The
+changelog is generated from commit subjects, so a commit subject with a
+bare `$` breaks the site build until it's escaped there. Other samples are
+shown as source and aren't checked. To allow real math in a guide page,
+change the check in `func/doc.html` first.
+
+### Raw HTML
+
+`markup.goldmark.renderer.unsafe = true`, for the `<kbd>` elements in
+`samples/README.md`. Hugo outputs raw HTML unchanged, so HTML in the guide,
+`samples/README.md` or `CHANGELOG.md` is shipped as is. Review it like
+code; a `<script>` or an `on*` attribute there runs on the site
+([0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)).
+Only Markdown links are checked for script URLs.
+
+## Alerts
+
+`render-blockquote.html` follows the same rules as GitHub and the app:
+a top-level blockquote whose first line is only `[!NOTE]`, `[!TIP]`,
+`[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` (case-insensitive), followed
+by a body. A custom title, an unknown type or a nested blockquote renders
+as a plain blockquote with the marker kept.
+
+## Light and dark themes
+
+Decision record:
+[0016](../docs/decisions/0016-the-website-has-a-theme-switch-over-the-system-appearance.md).
+
+- `<html data-theme="light|dark">` overrides `prefers-color-scheme`. The value is stored in `localStorage` under `theme`; no value means follow the system.
+- `head/theme.html` (inline, before the stylesheet) applies the stored value and sets the `media` of screenshot `<source>` elements while the parser adds them.
+- `layout/theme.html` runs the header toggle, syncs other tabs through the `storage` event and dispatches `themechange` on `document`.
+- `main.css` defines `@custom-variant dark` and `light`, matching either `data-theme` or the media query. Put theme-specific CSS inside `@variant dark { … }` or `@variant light { … }`. A bare `@media (prefers-color-scheme: …)` ignores the toggle.
+- A dark screenshot `<source>` needs the `data-dark-shot` attribute so the scripts can rewrite its `media`. `components/shot.html` adds it.
+- Without JavaScript the toggle stays hidden and the system setting applies.
+
+Check layout changes in both themes and at phone width.
+
+## Code colors
+
+`markup.highlight.noClasses = false`, so Chroma emits classes and
+`assets/css/chroma.css` provides the colors: Chroma's `github` style inside
+`@variant light` and `github-dark` inside `@variant dark`. Regenerate it
+from `website/`:
 
 ```sh
 { echo '/* Code highlighting: Chroma'"'"'s classes (markup.highlight.noClasses = false),'
@@ -120,29 +190,14 @@ regenerate it, from `website/`:
   echo '}'; } > assets/css/chroma.css
 ```
 
-## Math and diagrams
+## Math and Mermaid
 
-- **Math** is rendered at build time by Hugo's built-in KaTeX
-  (`transform.ToMath`, in `render-passthrough.html`): no math script runs
-  in the browser. Pages with math load the app's vendored
-  `katex.min.css` and fonts (KaTeX 0.16, from `make vendor`). Hugo's
-  KaTeX output and that CSS were checked to agree in a browser (fonts
-  load, layout correct); if a later Hugo or `make vendor` upgrade makes
-  them disagree visibly, use the CSS that matches Hugo's output.
-- **Mermaid** diagrams are drawn in the browser by the app's vendored
-  `mermaid.min.js`, loaded only on pages that have one, with
-  `securityLevel: 'strict'` and the page's theme
-  (`head/mermaid.html` keeps each diagram's source and redraws it when
-  the theme changes, one draw at a time, swapping each new drawing
-  in when it's ready).
-- No guide page renders a diagram or math today (the rendering page shows
-  their syntax as code), and the gallery shows samples as source next to
-  screenshots. The hooks are there for when a page does.
+- **Math:** rendered to HTML at build time by `transform.ToMath` (Hugo's built-in KaTeX) in `render-passthrough.html`. No math JavaScript runs in the browser. Pages with math link the vendored `katex.min.css` and fonts (KaTeX 0.16, `make vendor`). The CSS was checked against Hugo's output in a browser; if a Hugo or KaTeX upgrade causes a visible mismatch, use the CSS version that matches Hugo's KaTeX.
+- **Mermaid:** rendered in the browser by the vendored `mermaid.min.js` (Mermaid 11, version pinned in `Markraw/Resources/vendor/VERSIONS`), loaded only on pages with a diagram. `head/mermaid.html` initializes it with `securityLevel: "strict"` and `suppressErrorRendering: true`, keeps each diagram's source, and redraws on `themechange` or a system theme change. Renders run one at a time; each SVG replaces the old one when it's ready.
+- No guide page currently contains math or a diagram (the rendering page shows the syntax as code), and the gallery shows samples as source. The hooks exist for future pages.
 
-## Screenshots
+## Images
 
-The screenshots are 2× (2560×1600 pixels for a 1280×800-point window),
-taken by `make screenshots` on a Retina display. The pages show them at
-1280×800 (`components/shot.html` sets the `<img>` size), and the Open Graph
-image is scaled from `preview-basics-light.png`, so a run at another scale
-needs no change here.
+- Favicon (32 and 192 px), Apple touch icon (180 px) and header logo (64 px): resized at build time from `icon_512.png` (`head/icons.html`, `layout/header.html`).
+- Open Graph image: 1200×630, cropped from the top of `docs/screenshots/preview-basics-light.png` and flattened onto `#fbfbfa` (`func/og-image.html`).
+- Screenshots are 2× (2560×1600 px for a 1280×800 pt window), from `make screenshots`. `components/shot.html` sets `width="1280" height="800"` on the `<img>`, so a different capture scale needs no template change.
