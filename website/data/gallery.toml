@@ -12,5 +12,6 @@ sample = [
   { name = "math", shot = "sample-math", dark = true },
   { name = "alerts", shot = "sample-alerts" },
   { name = "front-matter", shot = "sample-front-matter" },
+  { name = "page-breaks", shot = "sample-page-breaks" },
   { name = "long-document", shot = "toc" },
 ]

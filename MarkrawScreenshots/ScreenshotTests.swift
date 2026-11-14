@@ -79,6 +79,7 @@ final class ScreenshotTests: XCTestCase {
     func testSampleMathDark() { preview("math.md", .dark, shot: "sample-math-dark") }
     func testSampleAlerts() { preview("alerts.md", .light, shot: "sample-alerts-light") }
     func testSampleFrontMatter() { preview("front-matter.md", .light, shot: "sample-front-matter-light") }
+    func testSamplePageBreaks() { preview("page-breaks.md", .light, shot: "sample-page-breaks-light") }
 
     func testSettingsAppearanceLight() {
         launch(sample: nil, theme: .light)

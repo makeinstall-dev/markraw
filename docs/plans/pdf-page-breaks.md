@@ -7,7 +7,7 @@
 ## Left to do
 
 - [x] **Run `make ui-test TESTS=PDFExportUITests`** (2026-11-14): all four tests pass on macOS 26.5, unchanged from how they were written.
-- [ ] **Screenshots**, in one `make screenshots` run:
+- [x] **Screenshots** (2026-11-14), in one `make screenshots` run:
   - Retake `docs/screenshots/settings-appearance-light.png`: the caption under **Export Theme** changed.
   - List `samples/page-breaks.md`. The website fails on a link to a sample with no gallery entry, and a gallery entry needs a screenshot, so the sample isn't linked yet. Add a `testSamplePageBreaks` to `MarkrawScreenshots/ScreenshotTests.swift`, `sample-page-breaks-light` to `SHOTS` in `scripts/screenshots.sh`, the sample to `website/data/gallery.toml` and `docs/screenshots.md`, then its row in `samples/README.md` and a link from the "Exporting to PDF" section of `samples/long-document.md`.
 - [ ] **Run an export on macOS 13.3 to 15.** Everything was measured on macOS 26.5. Check page size, the break line, backgrounds of code blocks and that the print operation finishes with the hidden window.

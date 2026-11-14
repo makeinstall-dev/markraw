@@ -16,6 +16,7 @@ markraw samples/
 | [Math](math.md) | Inline and display LaTeX math, the `math` fence, matrices, aligned equations |
 | [Alerts](alerts.md) | GitHub alerts: note, tip, important, warning, caution |
 | [Front matter](front-matter.md) | YAML front matter shown as a metadata table |
+| [Page breaks](page-breaks.md) | Where PDF pages end: page-break lines, and what stays together on a page |
 | [Long document](long-document.md) | Many nested headings for the table of contents, and links to sections |
 
 > [!TIP]

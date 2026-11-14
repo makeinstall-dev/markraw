@@ -81,7 +81,7 @@ Link related documents to each other, like this link back to the [samples index]
 
 ### Exporting to PDF
 
-PDF export keeps the rendered look, including diagrams and math.
+PDF export keeps the rendered look, including diagrams and math. To choose where pages end, see [Page breaks](page-breaks.md).
 
 ### Exporting to HTML
 

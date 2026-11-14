@@ -64,6 +64,10 @@ Generated from the app by `make screenshots` (see [Building from source](guide/b
 
 ![Front matter table](screenshots/sample-front-matter-light.png)
 
+### Page breaks
+
+![Page breaks sample](screenshots/sample-page-breaks-light.png)
+
 ## Settings
 
 ![Settings, Appearance](screenshots/settings-appearance-light.png)

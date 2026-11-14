@@ -47,7 +47,7 @@ SHOTS=(
     sample-code-light sample-tables-light sample-images-light
     sample-diagrams-light sample-diagrams-dark
     sample-math-light sample-math-dark
-    sample-alerts-light sample-front-matter-light
+    sample-alerts-light sample-front-matter-light sample-page-breaks-light
     settings-appearance-light
 )
 
