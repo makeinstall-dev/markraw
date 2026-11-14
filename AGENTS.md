@@ -48,9 +48,9 @@ make icon-cache-clear  # Force macOS to refresh the cached icon (needs sudo)
 make vendor            # Re-download pinned Mermaid + KaTeX (sha256-checked)
 
 # Website (website/; needs hugo + Tailwind's standalone tailwindcss; never part of `make test`)
-make website           # Build into website/public (SITE_URL=… where it's served)
+make website           # Build into website/public (SITE_URL=… where it's served; scripts/website.sh: errors, warnings, result, page counts; full log in build/website-build.log; VERBOSE=1 for the tools' output)
 make website-serve     # Serve at localhost:1414, rebuilt on change (SITE_PORT=…)
-make website-check     # Build failing on any warning; skipped without the tools
+make website-check     # Build failing on any warning, into a temporary folder; skipped without the tools (same report; build/website-check.log)
 
 # Version & release (see "Version & Release")
 make version / bump-patch / bump-minor / bump-major
@@ -169,7 +169,7 @@ samples/                             # Feature tour, one kind of content per fil
 website/                             # Hugo site built from docs/guide, samples, CHANGELOG, screenshots, the icon and the vendored
                                      # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
                                      # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
-scripts/                             # build.sh, test.sh, changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, icon + DMG background generators
+scripts/                             # build.sh, test.sh, website.sh, changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, icon + DMG background generators
 ```
 
 ### Key Files

@@ -236,6 +236,7 @@
 		3C2F8D15BED26DE96F3608E9 /* FileScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScannerTests.swift; sourceTree = "<group>"; };
 		3C74D9CD30CEEA35F15574A1 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		3D85AC371A8D3E9A7928E5F7 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		3E83126E115D496D1075BFEC /* website.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = website.sh; sourceTree = "<group>"; };
 		3F2AA0F83E4118CF2CF4D125 /* AppLanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageTests.swift; sourceTree = "<group>"; };
 		3F7D12B3A526B7E6898CC0DA /* PreviewSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSchemeHandler.swift; sourceTree = "<group>"; };
 		3FE898B3E5A7689B233A0F1F /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
@@ -668,6 +669,7 @@
 				84BBBCA19068BB79DEEF429C /* test.sh */,
 				FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */,
 				F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */,
+				3E83126E115D496D1075BFEC /* website.sh */,
 			);
 			path = scripts;
 			sourceTree = "<group>";

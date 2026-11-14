@@ -30,7 +30,16 @@ make website         # minified build into website/public (SITE_URL=https://… 
 make website-check   # build into a temp dir with --panicOnWarning; website/public is untouched
 ```
 
-Build steps (`Makefile`):
+`make website` and `make website-check` run `scripts/website.sh build` and
+`scripts/website.sh check`. The script prints Hugo's `ERROR` and `WARN`
+lines (deduplicated, repo-relative paths, without the Go stack trace that
+`--panicOnWarning` adds), the result with its time and the page, static
+file and processed image counts from Hugo's summary. On a Tailwind failure
+it prints Tailwind's output. The full output of both tools goes to
+`build/website-build.log` or `build/website-check.log`; `VERBOSE=1` prints
+it instead. `make website-serve` runs the tools directly.
+
+Build steps (`scripts/website.sh`):
 
 1. `tailwindcss -i assets/css/main.css -o assets/css/tailwind.css` (`--minify` for builds).
 2. `hugo --gc --minify --baseURL $(SITE_URL)`. `head/css.html` loads `tailwind.css` fingerprinted with SRI and fails the build if it's missing.

@@ -161,10 +161,9 @@ TAILWIND = cd website && tailwindcss -i assets/css/main.css -o assets/css/tailwi
 WEBSITE_TOOLS_MISSING = $(if $(shell command -v hugo),,hugo )$(if $(shell command -v tailwindcss),,tailwindcss)
 WEBSITE_TOOLS_HINT = needs hugo (brew install hugo) and Tailwind's standalone tailwindcss on PATH (github.com/tailwindlabs/tailwindcss/releases); see website/README.md
 
-website: ## Build the website into website/public (SITE_URL=... where it's served)
+website: ## Build the website into website/public (SITE_URL=... where it's served; short report, VERBOSE=1 for the tools' output)
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
-	$(TAILWIND) --minify
-	cd website && hugo --gc --minify --baseURL $(SITE_URL)
+	@SITE_URL=$(SITE_URL) scripts/website.sh build
 
 website-serve: ## Serve the website, rebuilt as you change it (SITE_PORT=...)
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
@@ -174,10 +173,9 @@ website-serve: ## Serve the website, rebuilt as you change it (SITE_PORT=...)
 
 # A warning (a broken link fails the build anyway) fails it. Built into a
 # temporary folder, so website/public is left alone.
-website-check: ## Build the website failing on any warning (skipped without hugo/tailwindcss)
-	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website-check: skipped, missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)"; exit 0; fi; \
-	out=$$(mktemp -d) && trap 'rm -rf "$$out"' EXIT && \
-	( $(TAILWIND) --minify ) && cd website && hugo --gc --minify --panicOnWarning --destination "$$out" && echo "website-check: ok"
+website-check: ## Build the website failing on any warning (skipped without hugo/tailwindcss; short report, VERBOSE=1 for the tools' output)
+	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website-check: skipped, missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)"; exit 0; fi
+	@scripts/website.sh check
 
 # --- Run ---
 
