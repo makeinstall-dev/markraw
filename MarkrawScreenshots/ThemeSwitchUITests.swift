@@ -74,7 +74,9 @@ final class ThemeSwitchUITests: XCTestCase {
             card(theme, settings).click()
             settle()
             settings.typeKey("w", modifierFlags: .command)
+            XCTAssertTrue(settings.waitForNonExistence(timeout: 5), "⌘W didn't close Settings")
             settle()
+            XCTAssertTrue(app.textViews.firstMatch.exists, "the editor (the document's tab) is gone")
             attach("theme-editor-\(step)-\(theme)", mainWindow)
         }
     }
