@@ -14,6 +14,11 @@
 # app's own defaults domain (its saved window frames) are deleted.
 # After a killed run, `make screenshots-clean` does the same.
 #
+# With UI_TESTS=<class> (`make ui-test TESTS=<class>`) it runs that test
+# class of MarkrawScreenshots instead, with the same build, id check and
+# cleanup, and leaves its attachments in build/screenshots/attachments; docs/
+# is untouched. Without it, only ScreenshotTests runs.
+#
 # See docs/decisions/0013 for the isolation rules.
 set -euo pipefail
 
@@ -84,11 +89,20 @@ if [ "$ID" != "$EXPECTED_ID" ]; then
     exit 1
 fi
 
-echo "==> Running the UI tests"
-xcb test-without-building -resultBundlePath "$RESULT"
+UI_TESTS=${UI_TESTS:-}
+echo "==> Running the UI tests (${UI_TESTS:-ScreenshotTests})"
+status=0
+xcb test-without-building -resultBundlePath "$RESULT" \
+    -only-testing:"MarkrawScreenshots/${UI_TESTS:-ScreenshotTests}" || status=$?
 
 echo "==> Exporting attachments"
 xcrun xcresulttool export attachments --path "$RESULT" --output-path "$EXPORT"
+
+if [ -n "$UI_TESTS" ]; then
+    echo "==> Attachments in $EXPORT (names in $EXPORT/manifest.json)"
+    exit "$status"
+fi
+[ "$status" -eq 0 ] || exit "$status"
 
 # manifest.json maps the exported (generated) file names back to the
 # attachment names: "preview-basics-light_0_<UUID>.png" → preview-basics-light.

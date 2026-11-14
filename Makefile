@@ -51,6 +51,8 @@
 #                       under separate bundle ids; first run asks to enable
 #                       Automation Mode)
 #   make screenshots-clean  Unregister Screenshots builds (killed run, or Xcode)
+#   make ui-test TESTS=<class>  Run one MarkrawScreenshots class that isn't a
+#                       docs shot (e.g. ThemeSwitchUITests); same isolation
 #
 # DOCS:
 #   make decision TITLE="…"  New decision record in docs/decisions (+ index row)
@@ -371,6 +373,10 @@ screenshots: ## Regenerate docs/screenshots from the app (UI tests, isolated bun
 # Running the MarkrawScreenshots scheme from Xcode leaves the same registration
 # behind for a Screenshots build in Xcode's DerivedData (default location, or
 # the custom absolute one set in Xcode), so those are unregistered too.
+ui-test: ## Run one MarkrawScreenshots test class, not docs shots (TESTS=ThemeSwitchUITests; attachments in build/screenshots/attachments)
+	@test -n "$(TESTS)" || { echo "usage: make ui-test TESTS=<test class>" >&2; exit 1; }
+	UI_TESTS="$(TESTS)" scripts/screenshots.sh
+
 screenshots-clean: ## Unregister Screenshots builds (make screenshots, or Xcode's DerivedData) + QuickLook extension
 	@CUSTOM=$$(defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null || true); \
 	set -- build/screenshots/dd/Build/Products/Screenshots/*.app "$(HOME)/Library/Developer/Xcode/DerivedData"/Markraw-*/Build/Products/Screenshots/*.app; \
@@ -411,5 +417,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check screenshots screenshots-clean vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

@@ -82,6 +82,7 @@ struct AppearanceTab: View {
                         ) {
                             selectedAppTheme.wrappedValue = theme
                         }
+                        .accessibilityIdentifier("app-theme-\(theme.rawValue)")
                     }
                 }
             }
