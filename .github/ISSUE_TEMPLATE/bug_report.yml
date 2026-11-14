@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in Markraw doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you start, check [Troubleshooting](https://github.com/carlosrberto/markraw-app/blob/main/docs/guide/troubleshooting.md): it covers macOS blocking the app, the spacebar preview in Finder and the `markraw` command.
+        To report a security problem, don't open an issue: see [SECURITY.md](https://github.com/carlosrberto/markraw-app/blob/main/SECURITY.md).
+  - type: input
+    id: markraw-version
+    attributes:
+      label: Markraw version
+      description: Markraw menu → About Markraw.
+      placeholder: "1.10.0 (1)"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu → About This Mac. Say whether it's an Apple silicon or Intel Mac if you know.
+      placeholder: "macOS 15.5, Apple silicon"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, one step per line.
+      placeholder: |
+        1. Open a folder with Markraw
+        2. Open notes.md
+        3. Press ⌘E
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Paste any error message. You can drag screenshots into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: markdown
+    attributes:
+      label: Markdown that shows the problem
+      description: If it's about how a document looks, the smallest piece of Markdown that shows it. Leave out anything private.
+      render: markdown

@@ -212,6 +212,7 @@
 		2D6C2677A9249BF83C8E62EA /* ThemeColorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeColorsTests.swift; sourceTree = "<group>"; };
 		2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "generate-dmg-background.swift"; sourceTree = "<group>"; };
 		2EDA2126A64301540EA945C3 /* export.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = export.md; sourceTree = "<group>"; };
+		30B63639554314B370B7FBBB /* bug_report.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = bug_report.yml; sourceTree = "<group>"; };
 		3176AEDA5F769821B63D4B42 /* ExportThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportThemeTests.swift; sourceTree = "<group>"; };
 		31FEF30B5F6E0CED08838B0D /* PanelDirectoryMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelDirectoryMemoryTests.swift; sourceTree = "<group>"; };
 		3272C6F1F6882F301427994D /* SearchNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchNavigation.swift; sourceTree = "<group>"; };
@@ -286,6 +287,7 @@
 		971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDialogTests.swift; sourceTree = "<group>"; };
 		9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatch.swift; sourceTree = "<group>"; };
 		9AA0EC9FE22987D487B16058 /* FileScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScanner.swift; sourceTree = "<group>"; };
+		9C6E91FA32B8B5C9A52184E9 /* config.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = config.yml; sourceTree = "<group>"; };
 		9ED3B6A943678D882A874E4E /* SearchInFileField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchInFileField.swift; sourceTree = "<group>"; };
 		A1F07E7D2F3C5BCD44070D10 /* QuickOpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenView.swift; sourceTree = "<group>"; };
 		A26EDB883E7C9A9AFEAD497E /* SearchFolding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFolding.swift; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 		D122CEE77352B16616617339 /* MarkdownFileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFileItem.swift; sourceTree = "<group>"; };
 		D1C10F8FA33C183278DD552A /* MermaidMathRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidMathRenderTests.swift; sourceTree = "<group>"; };
 		D3ADA2834DCB74A89FB378DD /* ViewMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewMode.swift; sourceTree = "<group>"; };
+		D4098163F50B3589DC16C4E2 /* feature_request.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = feature_request.yml; sourceTree = "<group>"; };
 		D447C5B855328315F3B01F3B /* marked.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = marked.min.js; sourceTree = "<group>"; };
 		D6BB450FE4CD71E4E11B69E3 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		DA3AEEB7A9C959FB7006AC81 /* troubleshooting.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = troubleshooting.md; sourceTree = "<group>"; };
@@ -360,6 +363,7 @@
 				3C74D9CD30CEEA35F15574A1 /* project.yml */,
 				63D9D28D18BCB1A8D56564E4 /* README.md */,
 				5033209A4A3C0FDB0D8B19C4 /* SECURITY.md */,
+				158D1DF7325B6146A2F4F6C4 /* .github */,
 				F7984F6EA4F21C56A5E04FC1 /* docs */,
 				A40C69011826DBA9240A2BA5 /* Markraw */,
 				31B01450B71B22F4CEFA187D /* MarkrawScreenshots */,
@@ -393,6 +397,14 @@
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
+			sourceTree = "<group>";
+		};
+		158D1DF7325B6146A2F4F6C4 /* .github */ = {
+			isa = PBXGroup;
+			children = (
+				ECB04C3160AA78DCF7878771 /* ISSUE_TEMPLATE */,
+			);
+			path = .github;
 			sourceTree = "<group>";
 		};
 		31B01450B71B22F4CEFA187D /* MarkrawScreenshots */ = {
@@ -631,6 +643,16 @@
 				F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */,
 			);
 			path = scripts;
+			sourceTree = "<group>";
+		};
+		ECB04C3160AA78DCF7878771 /* ISSUE_TEMPLATE */ = {
+			isa = PBXGroup;
+			children = (
+				30B63639554314B370B7FBBB /* bug_report.yml */,
+				9C6E91FA32B8B5C9A52184E9 /* config.yml */,
+				D4098163F50B3589DC16C4E2 /* feature_request.yml */,
+			);
+			path = ISSUE_TEMPLATE;
 			sourceTree = "<group>";
 		};
 		ED334C7BF4429C3F25FE1193 /* Products */ = {

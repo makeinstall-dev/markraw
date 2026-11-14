@@ -30,7 +30,7 @@ Only the account owner can do these:
 - [ ] `README.md`: lead with the website's positioning line ("a native Markdown workspace for your repos and docs folders"), keep the screenshot and feature list, link the website. Remove the first-launch Gatekeeper note once releases are signed.
 - [x] `SECURITY.md` (done 2026-11-12; its reply-time line, "within a week", is the maintainer's to confirm): how to report privately (GitHub's private vulnerability reporting) and what's in scope. The interesting surface is rendering untrusted Markdown; link [0006](../decisions/0006-csp-inline-scripts-and-the-assets-host-never-unsafe-eval.md) and [0004](../decisions/0004-the-readable-root-is-limited-to-the-folders-the-user-opened.md). Add it to `project.yml`'s `fileGroups`.
 - [x] `CONTRIBUTING.md` checked against `AGENTS.md`: build steps, the file tables, `make test`, Conventional Commits and the hooks, linear history, the docs rules, and links to the decision records. `AGENTS.md` stays the reference; `CONTRIBUTING.md` points to it.
-- [ ] **Issue templates** (bug report: macOS version, Markraw version, steps; feature request). **Decision for the worker:** two short YAML forms in `.github/ISSUE_TEMPLATE/`, blank issues allowed.
+- [x] **Issue templates** (done 2026-11-14): `.github/ISSUE_TEMPLATE/` has a bug report form (Markraw and macOS versions, steps, expected, actual, optional Markdown) and a feature request form; blank issues are allowed and the chooser links to private vulnerability reporting.
 
 ### About and topics
 

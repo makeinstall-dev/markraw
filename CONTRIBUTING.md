@@ -448,8 +448,9 @@ For a truly clean environment:
 
 ## Reporting Issues
 
-Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw-app/issues) with:
-- What you expected to happen
-- What actually happened
-- Your macOS version
-- Steps to reproduce
+Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw-app/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
+
+- **Bug report** (`bug_report.yml`, label `bug`): Markraw and macOS versions, steps to reproduce, expected and actual result, and optionally the Markdown that shows the problem.
+- **Feature request** (`feature_request.yml`, label `enhancement`): what you're trying to do and what Markraw could do about it.
+
+Blank issues are allowed (`config.yml`). Security problems go through private vulnerability reporting, never an issue ([SECURITY.md](SECURITY.md)); the issue chooser links to it.

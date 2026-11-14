@@ -21,6 +21,7 @@ fileGroups:
   - AGENTS.md
   - CONTRIBUTING.md
   - SECURITY.md
+  - .github
   - docs/USER_GUIDE.md
   - docs/guide
   - docs/decisions
