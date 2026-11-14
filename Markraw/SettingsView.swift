@@ -4,12 +4,22 @@ import SwiftUI
 import AppKit
 
 struct SettingsView: View {
-    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
+    /// Kept here, above the themed content, so a theme change (which rebuilds
+    /// that content) doesn't switch tabs.
     @State private var selectedTab = 0
 
-    private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .auto }
-
     var body: some View {
+        // A stable container: its onAppear runs when the window opens, not when
+        // the themed content inside is rebuilt.
+        VStack(spacing: 0) {
+            tabs.themedWindowContent()
+        }
+        .onAppear {
+            selectedTab = 0
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $selectedTab) {
             AppearanceTab()
                 .tabItem { Label("Appearance", systemImage: "paintbrush") }
@@ -24,10 +34,6 @@ struct SettingsView: View {
                 .tag(2)
         }
         .frame(width: 540, height: 510)
-        .preferredColorScheme(appTheme.colorScheme)
-        .onAppear {
-            selectedTab = 0
-        }
     }
 }
 

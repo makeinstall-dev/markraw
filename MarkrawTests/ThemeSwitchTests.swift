@@ -2,9 +2,11 @@
 
 import XCTest
 import AppKit
+import SwiftUI
 @testable import Markraw
 
-/// A theme change recolors text already in the editor.
+/// A theme change recolors text already in the editor, and the window theme
+/// mapping that the main windows, Settings, Help and About share.
 @MainActor
 final class ThemeSwitchTests: XCTestCase {
 
@@ -73,5 +75,45 @@ final class ThemeSwitchTests: XCTestCase {
         tv.undoManager?.removeAllActions()
         c.applyAppearance(isDark: false)
         XCTAssertFalse(tv.undoManager?.canUndo ?? false)
+    }
+
+    // MARK: Window theme
+
+    func testAppearanceNames() {
+        XCTAssertNil(AppTheme.auto.appearanceName)
+        XCTAssertEqual(AppTheme.light.appearanceName, .aqua)
+        XCTAssertEqual(AppTheme.dark.appearanceName, .darkAqua)
+    }
+
+    func testResolvedColorSchemeIsAlwaysExplicit() {
+        XCTAssertEqual(AppTheme.auto.resolvedColorScheme(systemIsDark: true), .dark)
+        XCTAssertEqual(AppTheme.auto.resolvedColorScheme(systemIsDark: false), .light)
+        XCTAssertEqual(AppTheme.light.resolvedColorScheme(systemIsDark: true), .light)
+        XCTAssertEqual(AppTheme.dark.resolvedColorScheme(systemIsDark: false), .dark)
+    }
+
+    /// Every theme switch rebuilds the content, including Light → Auto and
+    /// Dark → Auto when the system already matches.
+    func testContentIdentityChangesOnEveryThemeSwitch() {
+        for systemIsDark in [false, true] {
+            let ids = AppTheme.allCases.map { $0.contentIdentity(systemIsDark: systemIsDark) }
+            XCTAssertEqual(Set(ids).count, ids.count)
+        }
+        XCTAssertNotEqual(AppTheme.auto.contentIdentity(systemIsDark: false),
+                          AppTheme.auto.contentIdentity(systemIsDark: true),
+                          "under Auto a system appearance change rebuilds too")
+    }
+
+    func testWindowAppearanceSetterAppliesEachTheme() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100),
+                              styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let coordinator = WindowAppearanceSetter.Coordinator()
+        coordinator.apply(.dark, to: window, pinsTitlebarSeparator: false)
+        XCTAssertEqual(window.appearance?.name, .darkAqua)
+        coordinator.apply(.light, to: window, pinsTitlebarSeparator: false)
+        XCTAssertEqual(window.appearance?.name, .aqua)
+        coordinator.apply(.auto, to: window, pinsTitlebarSeparator: false)
+        XCTAssertNil(window.appearance)
     }
 }

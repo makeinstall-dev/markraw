@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		002AF8E22DE6EB74FDD110C4 /* WindowAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4ED2A69B7C5EFC3EB058A /* WindowAppearance.swift */; };
 		042E7F8322822F99843577CC /* AppStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF62D1F540778427D797635 /* AppStateTests.swift */; };
 		045FA0969BBCC565F6B37B95 /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 3FE898B3E5A7689B233A0F1F /* highlight.min.js */; };
 		0923F20D777249C54916F4EA /* MarkdownPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9383DE8A9EFD2993EC5658 /* MarkdownPreviewView.swift */; };
@@ -307,6 +308,7 @@
 		AB92DFA7F873CE07F2B7F067 /* SplitSearchRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitSearchRefreshTests.swift; sourceTree = "<group>"; };
 		AC5A45AF3EE3C0D90CB0F14C /* PreferencesMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesMigration.swift; sourceTree = "<group>"; };
 		B2976D787522EDECA889DC22 /* FolderReorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderReorderView.swift; sourceTree = "<group>"; };
+		B2B4ED2A69B7C5EFC3EB058A /* WindowAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowAppearance.swift; sourceTree = "<group>"; };
 		B62ACEE3BC6652C566F60AB0 /* Makefile */ = {isa = PBXFileReference; path = Makefile; sourceTree = "<group>"; };
 		BA7C1D355943A5A4A0095126 /* FolderTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderTreeView.swift; sourceTree = "<group>"; };
 		BB9589BC02D1CCF50F28B8AA /* FileTreeNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTreeNode.swift; sourceTree = "<group>"; };
@@ -346,6 +348,7 @@
 		F11DF8640D47566D200B6068 /* MarkrawScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkrawScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatchTests.swift; sourceTree = "<group>"; };
 		F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "vendor-libs.sh"; sourceTree = "<group>"; };
+		F4EFCF20BF1102E2A9B1FC84 /* 0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md"; sourceTree = "<group>"; };
 		F7F268E14A0C842E57693180 /* CLIInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CLIInstaller.swift; sourceTree = "<group>"; };
 		F9E6FD3BF6CB138758FADECF /* RenderStateRelayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderStateRelayTests.swift; sourceTree = "<group>"; };
 		FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "unregister-builds.sh"; sourceTree = "<group>"; };
@@ -397,6 +400,7 @@
 				871D95647A218F1ED9E7618F /* 0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md */,
 				161419F12EAD7F54F1686716 /* 0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md */,
 				82FEEE979872E7EAA9BC9115 /* 0016-the-website-has-a-theme-switch-over-the-system-appearance.md */,
+				F4EFCF20BF1102E2A9B1FC84 /* 0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -458,6 +462,7 @@
 				1C346FB7FE7EAB184A3D8ADE /* QuickLookHTML.swift */,
 				A26EDB883E7C9A9AFEAD497E /* SearchFolding.swift */,
 				0C051D65EBFADF5AC947D54B /* StandaloneLibraries.swift */,
+				B2B4ED2A69B7C5EFC3EB058A /* WindowAppearance.swift */,
 				A7FC770D01CC2FC1E6B9F2B4 /* WindowCloseGuard.swift */,
 			);
 			path = Helpers;
@@ -983,6 +988,7 @@
 				BBE222D7C05031B14C7D39B6 /* TabStore.swift in Sources */,
 				473641FDECBFA257B06AB2F4 /* ViewMode.swift in Sources */,
 				2E655F87C35DB55C4218B5CC /* WelcomeView.swift in Sources */,
+				002AF8E22DE6EB74FDD110C4 /* WindowAppearance.swift in Sources */,
 				2B0241425BD8A20396611A9A /* WindowCloseGuard.swift in Sources */,
 				5C13C11D58BB4457A46C58F8 /* WindowManager.swift in Sources */,
 				61EA68DB247ECBFC21928417 /* WorkspaceStore.swift in Sources */,

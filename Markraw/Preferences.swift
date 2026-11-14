@@ -18,14 +18,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .dark: return String(localized: "Dark", comment: "App theme option: dark appearance")
         }
     }
-
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .auto: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
-    }
 }
 
 // MARK: - Markdown Theme

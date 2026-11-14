@@ -18,8 +18,10 @@ enum HelpWindow {
         window.isReleasedWhenClosed = false
         // Hosted outside the scenes' `.defaultAppStorage`: a view in here that
         // uses @AppStorage needs `.defaultAppStorage(LaunchMode.defaults)`.
-        let appTheme = AppTheme(rawValue: LaunchMode.defaults.string(forKey: "appTheme") ?? "auto") ?? .auto
-        window.contentView = NSHostingView(rootView: ShortcutsView().preferredColorScheme(appTheme.colorScheme))
+        // `.themedWindowContent()` follows theme changes while it's open.
+        window.contentView = NSHostingView(rootView: ShortcutsView()
+            .themedWindowContent()
+            .defaultAppStorage(LaunchMode.defaults))
         window.makeKeyAndOrderFront(nil)
     }
 }
