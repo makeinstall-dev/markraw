@@ -180,6 +180,7 @@
 		05D5A62214999D54FC176528 /* HTMLRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRendererTests.swift; sourceTree = "<group>"; };
 		06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md"; sourceTree = "<group>"; };
 		07A48AA64360DDD062C4F991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		097D890F6FE8F4FDC396D3AD /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		0C051D65EBFADF5AC947D54B /* StandaloneLibraries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandaloneLibraries.swift; sourceTree = "<group>"; };
 		0D0B7EC7719AA00AB465CA28 /* CoordinatorGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinatorGuardTests.swift; sourceTree = "<group>"; };
 		1226403EAADFCB777380B534 /* going-public.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "going-public.md"; sourceTree = "<group>"; };
@@ -630,6 +631,7 @@
 		E4A5B97CFCAEB374845A1121 /* scripts */ = {
 			isa = PBXGroup;
 			children = (
+				097D890F6FE8F4FDC396D3AD /* build.sh */,
 				DD8A4B42275C5ADFA8E81D18 /* changelog.sh */,
 				014F539B778B92E44493125A /* check-docs.sh */,
 				AA2644F2C1905390D081F29D /* check-tone.pl */,

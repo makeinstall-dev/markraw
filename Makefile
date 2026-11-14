@@ -115,11 +115,14 @@ GH ?= gh
 generate: ## Generate Xcode project from project.yml
 	xcodegen generate
 
-build: ## Build debug version
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug build
+# Short report: errors, warnings, the result and the app's path
+# (scripts/build.sh); xcodebuild's full output goes to build/build-*.log,
+# or to the terminal with VERBOSE=1.
+build: ## Build debug version (short report; VERBOSE=1 for xcodebuild's output)
+	@scripts/build.sh Debug
 
-build-release: ## Build universal release (ARM + Intel)
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ARCHS="arm64 x86_64" build
+build-release: ## Build universal release (ARM + Intel; short report, VERBOSE=1 for xcodebuild's output)
+	@scripts/build.sh Release ARCHS="arm64 x86_64"
 
 # Quits only builds running from this checkout's DerivedData (an installed
 # copy keeps running), unregisters every Markraw build (all worktrees'), then

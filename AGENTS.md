@@ -26,8 +26,8 @@ Run `make help` to list every target:
 make setup          # First time: install xcodegen + create-dmg (Homebrew) + git hooks + generate .xcodeproj
 make hooks          # Install git hooks only (sets core.hooksPath to .githooks; see Commits & branches)
 make generate       # Regenerate .xcodeproj after editing project.yml or adding/removing .swift files
-make build          # Build debug
-make build-release  # Build universal (arm64 + x86_64) release
+make build          # Build debug (scripts/build.sh: errors, warnings, result, app path; full log in build/build-debug.log; VERBOSE=1 for xcodebuild's output)
+make build-release  # Build universal (arm64 + x86_64) release (same report; build/build-release.log)
 make clean          # Quit this checkout's running build, unregister every Markraw build but installed copies (/Applications, ~/Applications, a mounted DMG; scripts/unregister-builds.sh), wipe this checkout's DerivedData
 make clean-build    # clean + build (fixes stale caches)
 make test           # check-docs, then the unit tests (scripts/test.sh: one line per test class, failures, total; full log in build/test.log; VERBOSE=1 for xcodebuild's output)
@@ -165,7 +165,7 @@ samples/                             # Feature tour, one kind of content per fil
 website/                             # Hugo site built from docs/guide, samples, CHANGELOG, screenshots, the icon and the vendored
                                      # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
                                      # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
-scripts/                             # changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, icon + DMG background generators
+scripts/                             # build.sh, test.sh, changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, icon + DMG background generators
 ```
 
 ### Key Files

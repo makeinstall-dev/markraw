@@ -136,7 +136,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `docs/` | The user guide (`guide/`, also the website's source), decision records (`decisions/`), plans (`plans/`), screenshots |
 | `samples/` | A tour of what Markraw renders, one kind of content per file |
 | `website/` | The Hugo website, built from `docs/guide`, `samples`, the changelog and the screenshots (`website/README.md`) |
-| `scripts/` | The scripts behind the make targets: tests (`test.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift`), build unregistering, icon and DMG background generators |
+| `scripts/` | The scripts behind the make targets: builds (`build.sh`), tests (`test.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift`), build unregistering, icon and DMG background generators |
 
 ## How It Works
 
@@ -297,7 +297,7 @@ The project uses a Makefile for common tasks. Run `make help` to see all command
 make setup          # First time: install xcodegen + create-dmg, set git hooks, generate project
 make open           # Open in Xcode
 make run            # Build and launch from the terminal
-make build          # Build without launching
+make build          # Build without launching (short report; full log in build/build-debug.log, VERBOSE=1 for all of it)
 make test           # Check the docs, then run the unit tests (VERBOSE=1 for xcodebuild's output)
 make clean          # Unregister old builds from macOS (all but installed copies), wipe this checkout's build cache (DerivedData)
 make clean-build    # Clean + rebuild
