@@ -59,7 +59,7 @@ struct MarkdownEditorView: NSViewRepresentable {
 
         scrollView.documentView = textView
 
-        applyAppearance(to: textView)
+        context.coordinator.applyAppearance(isDark: isDark)
         applyText(to: textView, context: context)
 
         // Focus the editor
@@ -76,11 +76,8 @@ struct MarkdownEditorView: NSViewRepresentable {
         coordinator.parent = self
 
         // Only update appearance when dark/light mode changes
-        let darkKey = isDark ? "dark" : "light"
-        if darkKey != coordinator.lastAppearance {
-            coordinator.lastAppearance = darkKey
-            applyAppearance(to: textView)
-            coordinator.applySyntaxHighlighting()
+        if isDark != coordinator.isDark {
+            coordinator.applyAppearance(isDark: isDark)
         }
 
         // Re-apply the base font (and re-highlight) when the font size changes.
@@ -113,24 +110,13 @@ struct MarkdownEditorView: NSViewRepresentable {
 
     // MARK: - Helpers
 
-    private func applyAppearance(to textView: NSTextView) {
-        let bg: NSColor = isDark ? NSColor(red: 0.12, green: 0.12, blue: 0.14, alpha: 1) : .white
-        let fg: NSColor = isDark ? NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1) : NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
-
-        textView.backgroundColor = bg
-        textView.insertionPointColor = isDark ? .white : .black
-        textView.enclosingScrollView?.backgroundColor = bg
-
-        let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
-        textView.typingAttributes = [.font: font, .foregroundColor: fg]
-    }
-
     private func applyText(to textView: NSTextView, context: Context) {
         let coordinator = context.coordinator
         let selectedRange = textView.selectedRange()
 
         coordinator.isApplyingExternalUpdate = true
         textView.string = text
+        coordinator.applyBaseTextColor()
         coordinator.applySyntaxHighlighting()
         coordinator.isApplyingExternalUpdate = false
         coordinator.searchMatchesStale = true
@@ -148,7 +134,10 @@ struct MarkdownEditorView: NSViewRepresentable {
         weak var textView: NSTextView?
         var isUpdatingFromTextView = false
         var isApplyingExternalUpdate = false
-        var lastAppearance: String = ""
+        /// The appearance last applied by `applyAppearance(isDark:)`; nil
+        /// until the first apply. Highlighting and typing use its palette.
+        private(set) var isDark: Bool?
+        private var colors: EditorSyntaxColors { EditorSyntaxColors(isDark: isDark ?? false) }
         var lastFontSize: CGFloat
         /// Set true when the editor text changes (typing or external update) so
         /// the next `updateNSView` re-runs search highlighting. Without this,
@@ -170,10 +159,7 @@ struct MarkdownEditorView: NSViewRepresentable {
 
             // Reset typing attributes to base font
             let baseFont = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .regular)
-            let baseFg: NSColor = parent.isDark
-                ? NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1)
-                : NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
-            textView.typingAttributes = [.font: baseFont, .foregroundColor: baseFg]
+            textView.typingAttributes = [.font: baseFont, .foregroundColor: colors.text]
 
             // Debounce binding update
             debounceTimer?.invalidate()
@@ -335,10 +321,37 @@ struct MarkdownEditorView: NSViewRepresentable {
         private static let blockquoteRegex = try! NSRegularExpression(pattern: "^>\\s?(.*)$", options: .anchorsMatchLines)
         private static let horizontalRuleRegex = try! NSRegularExpression(pattern: "^(---+|\\*\\*\\*+|___+)\\s*$", options: .anchorsMatchLines)
 
+        /// Applies the light or dark palette: background, caret, typing
+        /// attributes, the body text color already in the text storage, and
+        /// the syntax highlighting. Setting only the typing attributes would
+        /// leave the loaded text in the previous theme's color, since
+        /// highlighting colors only the marked-up spans.
+        func applyAppearance(isDark: Bool) {
+            self.isDark = isDark
+            guard let textView else { return }
+            let colors = self.colors
+            textView.backgroundColor = colors.background
+            textView.insertionPointColor = colors.caret
+            textView.enclosingScrollView?.backgroundColor = colors.background
+            let font = NSFont.monospacedSystemFont(ofSize: parent.fontSize, weight: .regular)
+            textView.typingAttributes = [.font: font, .foregroundColor: colors.text]
+            applyBaseTextColor()
+            applySyntaxHighlighting()
+        }
+
+        /// Sets the body text color on the whole text storage. An attribute
+        /// change on the storage registers no undo.
+        func applyBaseTextColor() {
+            guard let storage = textView?.textStorage, storage.length > 0 else { return }
+            storage.beginEditing()
+            storage.addAttribute(.foregroundColor, value: colors.text,
+                                 range: NSRange(location: 0, length: storage.length))
+            storage.endEditing()
+        }
+
         func applySyntaxHighlighting() {
             guard let textView, let layoutManager = textView.layoutManager else { return }
 
-            let isDark = parent.isDark
             let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
             let text = textView.string
 
@@ -350,7 +363,7 @@ struct MarkdownEditorView: NSViewRepresentable {
             let nsText = text as NSString
 
             // Simple, fixed color palette for light/dark
-            let colors = EditorSyntaxColors(isDark: isDark)
+            let colors = self.colors
 
             // Code fences — highlight first so contents are skipped
             var codeRanges: [NSRange] = []
@@ -422,9 +435,12 @@ struct MarkdownEditorView: NSViewRepresentable {
     }
 }
 
-// MARK: - Editor Syntax Colors (light/dark only)
+// MARK: - Editor Colors (light/dark only)
 
 struct EditorSyntaxColors {
+    let background: NSColor
+    let text: NSColor
+    let caret: NSColor
     let heading: NSColor
     let code: NSColor
     let codeBg: NSColor
@@ -434,6 +450,9 @@ struct EditorSyntaxColors {
 
     init(isDark: Bool) {
         if isDark {
+            background = NSColor(red: 0.12, green: 0.12, blue: 0.14, alpha: 1)
+            text = NSColor(red: 0.85, green: 0.85, blue: 0.88, alpha: 1)
+            caret = .white
             heading = NSColor(red: 0.55, green: 0.75, blue: 1.0, alpha: 1)    // blue
             code = NSColor(red: 0.75, green: 0.85, blue: 0.65, alpha: 1)      // green
             codeBg = NSColor(white: 1.0, alpha: 0.05)
@@ -441,6 +460,9 @@ struct EditorSyntaxColors {
             listMarker = NSColor(red: 0.85, green: 0.65, blue: 0.45, alpha: 1) // orange
             comment = NSColor(red: 0.50, green: 0.55, blue: 0.60, alpha: 1)   // gray
         } else {
+            background = .white
+            text = NSColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1)
+            caret = .black
             heading = NSColor(red: 0.0, green: 0.30, blue: 0.65, alpha: 1)    // dark blue
             code = NSColor(red: 0.15, green: 0.45, blue: 0.15, alpha: 1)      // dark green
             codeBg = NSColor(white: 0.0, alpha: 0.04)

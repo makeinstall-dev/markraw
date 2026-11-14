@@ -50,6 +50,7 @@
 		4D5CDD86038ACE59C0DBE5FA /* SlugTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0DADFEA1C2FD68CEC397EA /* SlugTests.swift */; };
 		515CDBA5E1D017A427A360F9 /* FileSystemClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60498CC10DC4456C35FFC58C /* FileSystemClientTests.swift */; };
 		558CE4AF875D55FDAEAAA6DA /* FavoritesStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5482644D80147591B082D30C /* FavoritesStoreTests.swift */; };
+		5A210B91CFE3BD15E4B062B5 /* ThemeSwitchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78F8AF1927B1DA8006C4349 /* ThemeSwitchTests.swift */; };
 		5AEB835278090F28B12EC5F9 /* PDFRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CA01E02FA4986E8E63F560 /* PDFRenderer.swift */; };
 		5AF8173D9FBE2968F5DCCDB7 /* SearchInFileField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED3B6A943678D882A874E4E /* SearchInFileField.swift */; };
 		5B82DAF80E736063146108D5 /* github-highlight.css in Resources */ = {isa = PBXBuildFile; fileRef = 212F32768E4EDE0405D85AF7 /* github-highlight.css */; };
@@ -324,6 +325,7 @@
 		D4098163F50B3589DC16C4E2 /* feature_request.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = feature_request.yml; sourceTree = "<group>"; };
 		D447C5B855328315F3B01F3B /* marked.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = marked.min.js; sourceTree = "<group>"; };
 		D6BB450FE4CD71E4E11B69E3 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		D78F8AF1927B1DA8006C4349 /* ThemeSwitchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeSwitchTests.swift; sourceTree = "<group>"; };
 		DA3AEEB7A9C959FB7006AC81 /* troubleshooting.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = troubleshooting.md; sourceTree = "<group>"; };
 		DC5B24EAC0E97407D6D08473 /* LaunchModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchModeTests.swift; sourceTree = "<group>"; };
 		DC68E8C06AF256AAE839EAD5 /* PreviewSchemeHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSchemeHandlerTests.swift; sourceTree = "<group>"; };
@@ -558,6 +560,7 @@
 				26DE724D8526A04FDAE0294A /* TabStoreTests.swift */,
 				8CD666CB345B53CDCCDC5305 /* TestSupport.swift */,
 				2D6C2677A9249BF83C8E62EA /* ThemeColorsTests.swift */,
+				D78F8AF1927B1DA8006C4349 /* ThemeSwitchTests.swift */,
 				926D32656923F836A3DD9997 /* TOCItemTests.swift */,
 				6DB9ED7EF75081B84F97E74F /* UnsavedChangesAlertTests.swift */,
 				939E6ED0FD0A52927B54AA41 /* WindowCloseGuardTests.swift */,
@@ -894,6 +897,7 @@
 				A8E2629D7E4A7761F96E7E4A /* TabStoreTests.swift in Sources */,
 				D596F5E2841BA8C18FD30520 /* TestSupport.swift in Sources */,
 				A2776E307B5AAE8467EBDFB8 /* ThemeColorsTests.swift in Sources */,
+				5A210B91CFE3BD15E4B062B5 /* ThemeSwitchTests.swift in Sources */,
 				9C94935146422DADC6DA444E /* UnsavedChangesAlertTests.swift in Sources */,
 				89CB832292106C39CBEA1E4E /* WindowCloseGuardTests.swift in Sources */,
 				BE0045EA8FA2AE3A6D1C3F49 /* WindowManagerTests.swift in Sources */,
