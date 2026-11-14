@@ -307,15 +307,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                   !event.modifierFlags.contains(.shift),
                   event.charactersIgnoringModifiers == "w" else { return event }
 
-            guard let appState = WindowManager.shared.activeState else { return event }
+            guard let appState = AppDelegate.tabOwnerForCloseCommand(
+                keyWindow: NSApp.keyWindow, activeState: WindowManager.shared.activeState
+            ) else { return event }
 
-            if appState.activeTab != nil {
-                appState.closeActiveTab()
-                return nil // consume — don't close the window
-            }
-
-            return event // no tabs — let the system close the window
+            appState.closeActiveTab()
+            return nil // consume — don't close the window
         }
+    }
+
+    /// The window whose active tab ⌘W closes: the active document window,
+    /// only while it's the key window and has a tab open. Otherwise nil, and
+    /// ⌘W goes to the key window as usual: it closes Settings, Help or About
+    /// when one of them is in front (not a tab of the document window behind
+    /// it), and a document window with no tabs left.
+    @MainActor
+    static func tabOwnerForCloseCommand(keyWindow: NSWindow?, activeState: AppState?) -> AppState? {
+        guard let activeState, let keyWindow, activeState.hostWindow === keyWindow,
+              activeState.activeTab != nil else { return nil }
+        return activeState
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
