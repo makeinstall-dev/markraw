@@ -1,6 +1,6 @@
 # Plan: going public
 
-Make the Markraw repository public and ship the first public release: a repo that explains itself, a Homebrew cask, the website as the landing page, and upgrade notes for people coming from the private builds. It's the last step of the [roadmap](roadmap-to-public-release.md), after signing ([signing-and-updates.md](signing-and-updates.md)) and the website (built in `website/`, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md); not published yet).
+Make the Markraw repository public and ship the first public release: a repo that explains itself, a Homebrew cask, the website as the landing page, and upgrade notes for people coming from the private builds. It comes after signing ([signing-and-updates.md](signing-and-updates.md)) and the website (built in `website/`, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md); not published yet).
 
 **Status:** blocked on signing and notarization ([signing-and-updates.md](signing-and-updates.md)), which is blocked on a paid Apple Developer account. Parts marked *can start now* don't depend on it.
 

@@ -1,6 +1,6 @@
 # Plan: signing, notarization and auto-updates
 
-Ship Markraw signed with a Developer ID, notarized, and updating itself through Sparkle, so users don't need the Gatekeeper workaround and get new versions without downloading them by hand. This is task F of the [roadmap](roadmap-to-public-release.md).
+Ship Markraw signed with a Developer ID, notarized, and updating itself through Sparkle, so users don't need the Gatekeeper workaround and get new versions without downloading them by hand.
 
 **Status:** blocked. It needs a paid Apple Developer account, and a decision on where updates are hosted (see [Hosting](#hosting)).
 
@@ -20,7 +20,7 @@ Only the account owner can do these:
 
 The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/carlosrberto/markraw-app/releases/latest/download/appcast.xml`. While the repo is private, that URL needs a GitHub login, so installed copies can't download the feed or the update zip. One of these has to be true before updates work:
 
-- **The repo is public.** The simplest option, and it lines up with going public, which comes after this plan in the roadmap.
+- **The repo is public.** The simplest option, and it lines up with going public, which comes after this plan ([going-public.md](going-public.md)).
 - **The feed and zips are hosted somewhere public:** a public releases-only repo, Cloudflare R2 or Pages, or S3. This changes `SPARKLE_FEED_URL` and the upload step in the release flow.
 
 ## Already done
@@ -56,4 +56,4 @@ Before relying on it:
 ## Notes
 
 - **Bootstrapping:** only versions that include Sparkle can update themselves. Everyone on 1.10.0 or earlier installs the first Sparkle release by hand, once. Say so in that release's notes.
-- **Decisions to record** when this ships (decision records, task A): the feed is a release asset, so an update only appears once a release is published; an updater key can't ship without Developer ID signing and notarization; the update key is EdDSA, kept in the keychain and backed up outside the repo.
+- **Decisions to record** when this ships (in `docs/decisions/`): the feed is a release asset, so an update only appears once a release is published; an updater key can't ship without Developer ID signing and notarization; the update key is EdDSA, kept in the keychain and backed up outside the repo.
