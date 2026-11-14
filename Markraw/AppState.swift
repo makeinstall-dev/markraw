@@ -1035,7 +1035,7 @@ class AppState: ObservableObject {
     // MARK: - PDF Export
 
     /// Whether the app is currently in dark appearance — drives `.auto` theme
-    /// resolution for the PDF export. Uses the effective AppKit appearance when
+    /// resolution for the HTML export. Uses the effective AppKit appearance when
     /// the app theme follows the system.
     private var appIsDark: Bool {
         switch settings.appTheme {
@@ -1047,29 +1047,35 @@ class AppState: ObservableObject {
         }
     }
 
-    /// Theme colors used when rendering the PDF. Resolved from the dedicated PDF
-    /// export theme setting (independent of the on-screen preview) — either the
-    /// currently selected markdown theme or a fixed one.
+    /// Theme colors used by the HTML export. Resolved from the export theme
+    /// setting (independent of the on-screen preview) — either the currently
+    /// selected markdown theme or a fixed one. PDF export doesn't use it: its
+    /// theme is one of the light ones, chosen in its save panel.
     func resolvedExportColors() -> ThemeColors {
         settings.exportTheme.resolvedColors(markdownTheme: settings.markdownTheme, appIsDark: appIsDark)
     }
 
-    /// Export the active document to a PDF the user picks. Renders the markdown
-    /// off-screen with the resolved export theme, then writes the resulting PDF
-    /// bytes to the chosen location.
+    /// Export the active document to a PDF the user picks. The save panel also
+    /// offers the export options (light theme, paper size, margins, text size,
+    /// page numbers), which are remembered. Renders the markdown off-screen, then
+    /// writes the resulting PDF bytes to the chosen location.
     func exportToPDF() {
         guard let tab = activeTab else { return }
         let fileURL = tab.fileURL
         let suggestedName = fileURL.deletingPathExtension().lastPathComponent + ".pdf"
 
-        guard let destination = dialogs.choosePDFSaveURL(suggestedName: suggestedName) else { return }
+        guard let choice = dialogs.choosePDFSaveURL(suggestedName: suggestedName,
+                                                    options: settings.pdfExportOptions) else { return }
+        let destination = choice.url
+        var options = choice.options
+        // PDF export is light only, whatever the dialog hands back.
+        if !PDFExportOptions.lightThemes.contains(options.theme) { options.theme = .githubLight }
+        settings.pdfExportOptions = options
 
-        let colors = resolvedExportColors()
-        let width = settings.contentMaxWidth > 0 ? settings.contentMaxWidth : SettingsStore.defaultContentMaxWidth
         let html = HTMLRenderer.page(
             markdown: tab.content,
-            themeColors: colors,
-            fontSize: settings.previewFontSize,
+            themeColors: options.theme.colors,
+            fontSize: Double(options.textSize),
             contentMaxWidth: settings.contentMaxWidth,
             imageMaxWidth: settings.imageMaxWidth,
             fileDir: fileURL.deletingLastPathComponent().path
@@ -1078,8 +1084,7 @@ class AppState: ObservableObject {
         pdfRenderer.renderPDF(html: html,
                               baseDirectory: fileURL.deletingLastPathComponent(),
                               readableRoot: previewReadableRoot(for: fileURL),
-                              width: width,
-                              isDark: colors.isDark) { [weak self] result in
+                              options: options) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let data):

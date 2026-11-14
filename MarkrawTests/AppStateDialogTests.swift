@@ -15,7 +15,7 @@ private final class FakeDialogService: DialogService {
     func chooseOpenFiles() -> [URL] { openFilesResult }
     func chooseOpenFolders() -> [URL] { openFoldersResult }
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { saveURLResult }
-    func choosePDFSaveURL(suggestedName: String) -> URL? { pdfSaveURLResult }
+    func choosePDFSaveURL(suggestedName: String, options: PDFExportOptions) -> (url: URL, options: PDFExportOptions)? { pdfSaveURLResult.map { ($0, options) } }
     func chooseHTMLSaveURL(suggestedName: String) -> URL? { nil }
     func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? { promptNameResult }
     func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool { true }

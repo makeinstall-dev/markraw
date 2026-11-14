@@ -73,3 +73,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0015](0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md) | A forwarding window delegate asks before a window with unsaved tabs closes |
 | [0016](0016-the-website-has-a-theme-switch-over-the-system-appearance.md) | The website has a theme switch over the system appearance |
 | [0017](0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md) | Every window applies the app theme through its NSWindow appearance and a rebuild |
+| [0018](0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md) | PDF export uses WebKit's print operation, in light themes only |

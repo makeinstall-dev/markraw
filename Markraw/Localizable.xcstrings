@@ -1300,6 +1300,10 @@
         }
       }
     },
+    "%lld pt" : {
+      "comment" : "Text size option in the Export as PDF save panel; the number is a font size in points",
+      "shouldTranslate" : false
+    },
     "%lld%%" : {
       "shouldTranslate" : false
     },
@@ -1409,6 +1413,10 @@
           }
         }
       }
+    },
+    "A4" : {
+      "comment" : "Paper size option in the Export as PDF save panel",
+      "shouldTranslate" : false
     },
     "About Markraw" : {
       "comment" : "Title of the About window",
@@ -6020,7 +6028,7 @@
       }
     },
     "Export Theme" : {
-      "comment" : "Settings section header for the export theme picker (PDF and HTML)",
+      "comment" : "Settings section header for the export theme picker (HTML export)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9647,6 +9655,95 @@
         }
       }
     },
+    "Margins:" : {
+      "comment" : "Label of the page margins pop-up in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ränder:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Márgenes:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marges :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margini:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余白:"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marger:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marginesy:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margens:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margens:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поля:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marginaler:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поля:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "页边距："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邊界："
+          }
+        }
+      }
+    },
     "Markdown Theme" : {
       "localizations" : {
         "de" : {
@@ -10092,7 +10189,7 @@
       }
     },
     "Match selected theme" : {
-      "comment" : "PDF export theme option: use whatever Markdown theme is currently active",
+      "comment" : "Export theme option: use whatever Markdown theme is currently active",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10798,6 +10895,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱不能包含「/」或「:」。"
+          }
+        }
+      }
+    },
+    "Narrow" : {
+      "comment" : "Page margins option in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrechos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étroites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stretti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狭い"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wąskie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estreitas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estreitas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узкие"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smala"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вузькі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窄"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窄"
           }
         }
       }
@@ -11953,6 +12139,95 @@
         }
       }
     },
+    "Normal" : {
+      "comment" : "Page margins option in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normales"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычные"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normala"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичайні"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準"
+          }
+        }
+      }
+    },
     "OK" : {
       "comment" : "Alert dismiss button",
       "localizations" : {
@@ -12744,6 +13019,273 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開檔案夾"
+          }
+        }
+      }
+    },
+    "Page Numbers" : {
+      "comment" : "Checkbox in the Export as PDF save panel: number every page of the PDF",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenzahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números de página"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numéros de page"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numeri di pagina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページ番号"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidetall"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numery stron"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números de página"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números de página"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Номера страниц"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidnummer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Номери сторінок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "页码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頁碼"
+          }
+        }
+      }
+    },
+    "Paper Size:" : {
+      "comment" : "Label of the paper size pop-up in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierformat:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño del papel:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille du papier :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato carta:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用紙サイズ:"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papirstørrelse:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar papieru:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do papel:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do papel:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер бумаги:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pappersformat:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмір паперу:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纸张大小："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙張大小："
+          }
+        }
+      }
+    },
+    "PDF export uses light themes only." : {
+      "comment" : "Caption under the Theme pop-up in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der PDF-Export verwendet nur helle Designs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación a PDF solo usa temas claros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exportation au format PDF utilise uniquement des thèmes clairs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esportazione in PDF usa solo temi chiari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFの書き出しではライトテーマのみ使用できます。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-eksport bruker bare lyse temaer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksport do PDF używa tylko jasnych motywów."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A exportação para PDF usa apenas temas claros."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A exportação para PDF usa apenas temas claros."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для экспорта в PDF используются только светлые темы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-export använder endast ljusa teman."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для експорту в PDF використовуються лише світлі теми."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出 PDF 仅使用浅色主题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸出 PDF 僅使用淺色主題。"
           }
         }
       }
@@ -17791,6 +18333,95 @@
         }
       }
     },
+    "Text Size:" : {
+      "comment" : "Label of the text size pop-up in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textgröße:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño del texto:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille du texte :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensione testo:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字サイズ:"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekststørrelse:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar tekstu:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do texto:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do texto:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер текста:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textstorlek:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмір тексту:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字大小："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字大小："
+          }
+        }
+      }
+    },
     "The `%@` command has been installed.\n\nUsage:\n  markraw README.md\n  markraw path/to/folder/\n  markraw file1.md file2.md" : {
       "comment" : "CLI installer success message; keep the `markraw` command examples untranslated",
       "localizations" : {
@@ -18058,91 +18689,180 @@
         }
       }
     },
-    "Theme used when exporting to PDF or HTML. “Match selected theme” follows your current Markdown theme." : {
+    "Theme used when exporting to HTML. “Match selected theme” follows your current Markdown theme. PDF export has its own theme, chosen when you export." : {
       "comment" : "Settings caption explaining the export theme option",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Design, das beim Export als PDF oder HTML verwendet wird. „Wie gewähltes Design“ folgt dem aktuellen Markdown-Design."
+            "value" : "Design, das beim Export als HTML verwendet wird. „Wie gewähltes Design“ folgt dem aktuellen Markdown-Design. Der PDF-Export hat ein eigenes Design, das beim Exportieren gewählt wird."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema usado al exportar a PDF o HTML. «Igual que el tema seleccionado» sigue el tema de Markdown actual."
+            "value" : "Tema usado al exportar a HTML. «Igual que el tema seleccionado» sigue el tema de Markdown actual. La exportación a PDF tiene su propio tema, que se elige al exportar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thème utilisé lors de l’exportation au format PDF ou HTML. « Comme le thème sélectionné » suit le thème Markdown actuel."
+            "value" : "Thème utilisé lors de l’exportation au format HTML. « Comme le thème sélectionné » suit le thème Markdown actuel. L’exportation au format PDF a son propre thème, choisi au moment de l’exportation."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema usato durante l’esportazione in PDF o HTML. “Come il tema selezionato” segue il tema Markdown attuale."
+            "value" : "Tema usato durante l’esportazione in HTML. “Come il tema selezionato” segue il tema Markdown attuale. L’esportazione in PDF ha un proprio tema, scelto al momento dell’esportazione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDFまたはHTMLとして書き出すときに使用するテーマ。「選択中のテーマに合わせる」は現在のMarkdownテーマに従います。"
+            "value" : "HTMLとして書き出すときに使用するテーマ。「選択中のテーマに合わせる」は現在のMarkdownテーマに従います。PDFの書き出しでは、書き出し時に専用のテーマを選択します。"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema som brukes ved eksport til PDF eller HTML. «Følg valgt tema» følger det gjeldende Markdown-temaet."
+            "value" : "Tema som brukes ved eksport til HTML. «Følg valgt tema» følger det gjeldende Markdown-temaet. PDF-eksport har sitt eget tema, som velges når du eksporterer."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motyw używany podczas eksportu do PDF lub HTML. „Jak wybrany motyw” korzysta z bieżącego motywu Markdown."
+            "value" : "Motyw używany podczas eksportu do HTML. „Jak wybrany motyw” korzysta z bieżącego motywu Markdown. Eksport do PDF ma własny motyw, wybierany podczas eksportu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema usado ao exportar para PDF ou HTML. “Igual ao tema selecionado” acompanha o tema atual do Markdown."
+            "value" : "Tema usado ao exportar para HTML. “Igual ao tema selecionado” acompanha o tema atual do Markdown. A exportação para PDF tem seu próprio tema, escolhido ao exportar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema usado ao exportar para PDF ou HTML. “Igual ao tema selecionado” segue o tema atual do Markdown."
+            "value" : "Tema usado ao exportar para HTML. “Igual ao tema selecionado” segue o tema atual do Markdown. A exportação para PDF tem o seu próprio tema, escolhido ao exportar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тема, используемая при экспорте в PDF или HTML. «Как выбранная тема» соответствует текущей теме Markdown."
+            "value" : "Тема, используемая при экспорте в HTML. «Как выбранная тема» соответствует текущей теме Markdown. Для экспорта в PDF тема выбирается отдельно при экспорте."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema som används vid export till PDF eller HTML. ”Följ valt tema” följer det aktuella Markdown-temat."
+            "value" : "Tema som används vid export till HTML. ”Följ valt tema” följer det aktuella Markdown-temat. PDF-export har ett eget tema som väljs när du exporterar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тема, що використовується під час експорту в PDF або HTML. «Як вибрана тема» відповідає поточній темі Markdown."
+            "value" : "Тема, що використовується під час експорту в HTML. «Як вибрана тема» відповідає поточній темі Markdown. Для експорту в PDF тема вибирається окремо під час експорту."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导出 PDF 或 HTML 时使用的主题。“跟随所选主题”会使用当前的 Markdown 主题。"
+            "value" : "导出 HTML 时使用的主题。“跟随所选主题”会使用当前的 Markdown 主题。导出 PDF 时可单独选择主题。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸出 PDF 或 HTML 時使用的主題。「跟隨所選主題」會使用目前的 Markdown 主題。"
+            "value" : "輸出 HTML 時使用的主題。「跟隨所選主題」會使用目前的 Markdown 主題。輸出 PDF 時可另外選擇主題。"
+          }
+        }
+      }
+    },
+    "Theme:" : {
+      "comment" : "Label of the theme pop-up in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thème :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ:"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motyw:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主題："
           }
         }
       }
@@ -19743,6 +20463,95 @@
         }
       }
     },
+    "US Letter" : {
+      "comment" : "Paper size option in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta EE. UU."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre US"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettera USA"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USレター"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta EUA"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta EUA"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国信纸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        }
+      }
+    },
     "User Guide" : {
       "localizations" : {
         "de" : {
@@ -20538,6 +21347,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "或將檔案拖放到此處"
+          }
+        }
+      }
+    },
+    "Wide" : {
+      "comment" : "Page margins option in the Export as PDF save panel",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larges"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larghi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広い"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brede"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szerokie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Широкие"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breda"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Широкі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬"
           }
         }
       }

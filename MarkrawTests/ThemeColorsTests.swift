@@ -30,4 +30,22 @@ final class ThemeColorsTests: XCTestCase {
         let light = MarkdownTheme.githubLight.colors
         XCTAssertEqual(light.nsBackground.redComponent, 1.0, accuracy: 0.001)
     }
+
+    // Panels and alerts take the app theme through this (nil = the system's).
+    func testAppThemeAppearance() {
+        XCTAssertNil(AppTheme.auto.nsAppearance)
+        XCTAssertEqual(AppTheme.light.nsAppearance?.name, .aqua)
+        XCTAssertEqual(AppTheme.dark.nsAppearance?.name, .darkAqua)
+    }
+
+    func testStoredAppTheme() throws {
+        let name = "ThemeColorsTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertEqual(AppTheme.stored(in: defaults), .auto)
+        defaults.set("dark", forKey: "appTheme")
+        XCTAssertEqual(AppTheme.stored(in: defaults), .dark)
+        defaults.set("nonsense", forKey: "appTheme")
+        XCTAssertEqual(AppTheme.stored(in: defaults), .auto)
+    }
 }

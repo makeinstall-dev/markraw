@@ -67,6 +67,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `WelcomeView.swift` | Welcome screen with Open File/Folder cards and drag-drop zone |
 | `FolderReorderView.swift` | Sheet for reordering the root folders (**Reorder Folders...** in a folder's context menu) |
 | `TOCView.swift` | Table of contents panel (right sidebar) |
+| `PDFExportOptionsView.swift` | AppKit accessory view of the Export as PDF save panel: theme (light themes only), paper size, margins, text size, page numbers |
 | `SearchInFileField.swift` | Toolbar search field for in-file text search, with prev/next chevron buttons, Enter/Shift+Enter navigation, and a `x / N` match counter |
 
 ### Stores/ Directory
@@ -84,7 +85,8 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `MarkdownFileItem.swift` | `MarkdownFileItem` and `OpenFolder` value types |
 | `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, TOC, weak WKWebView reference |
-| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
+| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme / pdfExportOptions + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
+| `PDFExportOptions.swift` | The Export as PDF options: theme, `PaperSize`, `Margins`, text size, page numbers; `lightThemes` is the list PDF export offers |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths as a string array in UserDefaults (injectable `init(defaults:)`, standardized paths, migrates the legacy comma-joined format) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
 | `SidebarPanel.swift` | Enum: `explorer`, `search`, `favorites` (activity bar panels) |
@@ -117,10 +119,10 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 
 | File | Purpose |
 |---|---|
-| `DialogService.swift` | Protocol + `LiveDialogService` (NSOpenPanel/NSSavePanel/NSAlert) — keeps modals out of AppState |
+| `DialogService.swift` | Protocol + `LiveDialogService` (NSOpenPanel/NSSavePanel/NSAlert) — keeps modals out of AppState. The PDF save panel returns the chosen `PDFExportOptions` with the URL |
 | `FileWatcherService.swift` | FSEvents folder watcher with a debounced `onChange` closure (deinit-safe) |
 | `FileSearchService.swift` | Async file content search across all open folders using cancellable `Task` |
-| `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView.createPDF`) |
+| `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView` print operation, paginated onto A4 or Letter pages) + `PDFPageNumbers` |
 | `PreviewSchemeHandler.swift` | Serves the preview page from memory on the `markraw-preview:` scheme, plus files inside the readable root and the allowlisted vendor files |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
 

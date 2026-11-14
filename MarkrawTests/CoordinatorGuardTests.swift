@@ -28,7 +28,7 @@ final class ErrorRecordingDialogs: DialogService {
     func chooseOpenFiles() -> [URL] { [] }
     func chooseOpenFolders() -> [URL] { [] }
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { nil }
-    func choosePDFSaveURL(suggestedName: String) -> URL? { nil }
+    func choosePDFSaveURL(suggestedName: String, options: PDFExportOptions) -> (url: URL, options: PDFExportOptions)? { nil }
     func chooseHTMLSaveURL(suggestedName: String) -> URL? { nil }
     func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? { nil }
     func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool { false }

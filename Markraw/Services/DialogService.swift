@@ -11,7 +11,10 @@ protocol DialogService {
     func chooseOpenFiles() -> [URL]
     func chooseOpenFolders() -> [URL]
     func chooseSaveURL(title: String, suggestedName: String) -> URL?
-    func choosePDFSaveURL(suggestedName: String) -> URL?
+    /// Ask where to save a PDF export. The panel also offers the export
+    /// options, starting from `options`; returns the destination with the
+    /// options as the user left them, or nil on cancel.
+    func choosePDFSaveURL(suggestedName: String, options: PDFExportOptions) -> (url: URL, options: PDFExportOptions)?
     func chooseHTMLSaveURL(suggestedName: String) -> URL?
     /// Show an `NSAlert` with a single text field accessory. Returns the
     /// entered name (trimmed, non-empty) on confirm, or nil on cancel.
@@ -62,15 +65,26 @@ struct PanelDirectoryMemory {
 struct LiveDialogService: DialogService {
 
     private let memory: PanelDirectoryMemory
+    private let defaults: UserDefaults
 
     init(defaults: UserDefaults = LaunchMode.defaults) {
         self.memory = PanelDirectoryMemory(defaults: defaults)
+        self.defaults = defaults
+    }
+
+    /// Panels and alerts are windows of their own, which the app theme
+    /// (applied per window) doesn't reach: without this they follow the
+    /// system's appearance, e.g. a dark save panel over a light Markraw.
+    /// Read each time, so a theme change applies to the next dialog.
+    private var appAppearance: NSAppearance? {
+        AppTheme.stored(in: defaults).nsAppearance
     }
 
     private var markdownType: UTType? { UTType(filenameExtension: "md") }
 
     func chooseOpenFiles() -> [URL] {
         let panel = NSOpenPanel()
+        panel.appearance = appAppearance
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
@@ -83,6 +97,7 @@ struct LiveDialogService: DialogService {
 
     func chooseOpenFolders() -> [URL] {
         let panel = NSOpenPanel()
+        panel.appearance = appAppearance
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
@@ -94,6 +109,7 @@ struct LiveDialogService: DialogService {
 
     func chooseSaveURL(title: String, suggestedName: String) -> URL? {
         let panel = NSSavePanel()
+        panel.appearance = appAppearance
         panel.title = title
         panel.nameFieldStringValue = suggestedName
         if let mdType = markdownType { panel.allowedContentTypes = [mdType] }
@@ -103,19 +119,23 @@ struct LiveDialogService: DialogService {
         return url
     }
 
-    func choosePDFSaveURL(suggestedName: String) -> URL? {
+    func choosePDFSaveURL(suggestedName: String, options: PDFExportOptions) -> (url: URL, options: PDFExportOptions)? {
         let panel = NSSavePanel()
+        panel.appearance = appAppearance
         panel.title = String(localized: "Export as PDF", comment: "Save panel title when exporting the current document to PDF; also the Export as PDF line in the Keyboard Shortcuts window")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.pdf]
         if let dir = memory.directory(for: .save) { panel.directoryURL = dir }
+        let optionsView = PDFExportOptionsView(options: options)
+        panel.accessoryView = optionsView
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         memory.remember(url, for: .save)
-        return url
+        return (url, optionsView.options)
     }
 
     func chooseHTMLSaveURL(suggestedName: String) -> URL? {
         let panel = NSSavePanel()
+        panel.appearance = appAppearance
         panel.title = String(localized: "Export as HTML", comment: "Save panel title when exporting the current document to HTML")
         panel.nameFieldStringValue = suggestedName
         panel.allowedContentTypes = [.html]
@@ -127,6 +147,7 @@ struct LiveDialogService: DialogService {
 
     func promptForName(title: String, message: String, defaultName: String, confirmLabel: String) -> String? {
         let alert = NSAlert()
+        alert.window.appearance = appAppearance
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: confirmLabel)
@@ -144,6 +165,7 @@ struct LiveDialogService: DialogService {
 
     func confirm(title: String, message: String, confirmLabel: String, isDestructive: Bool) -> Bool {
         let alert = NSAlert()
+        alert.window.appearance = appAppearance
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: confirmLabel)
@@ -159,6 +181,7 @@ struct LiveDialogService: DialogService {
 
     func presentError(title: String, message: String) {
         let alert = NSAlert()
+        alert.window.appearance = appAppearance
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .critical

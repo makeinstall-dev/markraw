@@ -138,6 +138,7 @@ enum CLIInstaller {
 
     private static func showAlert(title: String, message: String, style: NSAlert.Style) {
         let alert = NSAlert()
+        alert.window.appearance = AppTheme.stored(in: LaunchMode.defaults).nsAppearance
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = style
@@ -147,6 +148,7 @@ enum CLIInstaller {
 
     private static func showConfirm(title: String, message: String) -> Bool {
         let alert = NSAlert()
+        alert.window.appearance = AppTheme.stored(in: LaunchMode.defaults).nsAppearance
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning

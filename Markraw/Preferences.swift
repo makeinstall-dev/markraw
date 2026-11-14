@@ -338,7 +338,7 @@ enum MarkdownTheme: String, CaseIterable, Identifiable {
 
 // MARK: - Export Theme
 
-/// Theme used when exporting a document (to PDF or HTML). Independent from the
+/// Theme used when exporting a document to HTML (PDF export has its own, light-only theme: `PDFExportOptions`). Independent from the
 /// on-screen markdown theme: `.matchSelected` follows whatever markdown theme is
 /// active, while `.fixed` always exports with a specific theme regardless of the
 /// preview. (Auto is intentionally excluded from the fixed options because
@@ -372,7 +372,7 @@ enum ExportTheme: RawRepresentable, Identifiable, Hashable, CaseIterable {
     var label: String {
         switch self {
         case .matchSelected:
-            return String(localized: "Match selected theme", comment: "PDF export theme option: use whatever Markdown theme is currently active")
+            return String(localized: "Match selected theme", comment: "Export theme option: use whatever Markdown theme is currently active")
         case .fixed(let theme):
             return theme.label
         }

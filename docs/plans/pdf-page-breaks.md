@@ -1,0 +1,28 @@
+# Plan: paginated PDF export with page breaks and options
+
+**File → Export as PDF…** exports through WebKit's print operation onto A4 or US Letter pages, with break rules, a page-break line for documents, and options in its save panel (light theme, paper size, margins, page numbers). The design and its reasons are in [0018](../decisions/0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md); `AGENTS.md` (Key Patterns, **PDF export**) describes the code.
+
+**Status:** in progress. The feature, its tests and its docs are written; the items below are left.
+
+## Left to do
+
+- [ ] **Run `make ui-test TESTS=PDFExportUITests`.** `MarkrawScreenshots/PDFExportUITests.swift` compiles but has never run: its four tests drive the real save panel, so the element queries (how XCUITest reports an `NSSavePanel` and its pop-up menus) may need adjusting on the first run. It takes over the screen and may ask for Touch ID.
+- [ ] **Screenshots**, in one `make screenshots` run:
+  - Retake `docs/screenshots/settings-appearance-light.png`: the caption under **Export Theme** changed.
+  - List `samples/page-breaks.md`. The website fails on a link to a sample with no gallery entry, and a gallery entry needs a screenshot, so the sample isn't linked yet. Add a `testSamplePageBreaks` to `MarkrawScreenshots/ScreenshotTests.swift`, `sample-page-breaks-light` to `SHOTS` in `scripts/screenshots.sh`, the sample to `website/data/gallery.toml` and `docs/screenshots.md`, then its row in `samples/README.md` and a link from the "Exporting to PDF" section of `samples/long-document.md`.
+- [ ] **Run an export on macOS 13.3 to 15.** Everything was measured on macOS 26.5. Check page size, the break line, backgrounds of code blocks and that the print operation finishes with the hidden window.
+- [ ] **Check that table header rows repeat** on each page of a long table (`thead` is `table-header-group` in the print rules); not verified.
+- [ ] **Translations review.** The new strings are translated in all 14 languages without a native reader's review, the margin names (Narrow, Normal, Wide) in particular, whose gender and number depend on the word used for "margins".
+
+## Decide later
+
+Not built, and each would be a field of `PDFExportOptions`, a control in `PDFExportOptionsView` and a `SettingsStore` key:
+
+- Orientation, and scaling the whole page, images included (`NSPrintInfo.scalingFactor`, measured at 1 only).
+- Starting each top-level heading on a new page (`h1 { break-before: page }`).
+- PDF properties (title, author) from the file name or front matter.
+- Bookmarks from the headings (a PDFKit outline built from the table of contents).
+- A shorter page-break marker than the raw HTML line, handled in `markraw-render.js`.
+- A screenshot of the export window's options for the guide. A save panel is a system window, which the UI tests may not be able to capture.
+
+Delete this plan when the first list is done.

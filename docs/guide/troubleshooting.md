@@ -50,6 +50,14 @@ To try the preview without Finder, this command opens a QuickLook preview of the
 qlmanage -p /path/to/file.md
 ```
 
+## A PDF breaks a page in the wrong place
+
+Markraw keeps a code block, a table row, an image or a diagram on one page when it fits, and keeps a heading with what follows it. To move a page break, add a line that starts a new page where you want one. [Starting a new page](export.md#starting-a-new-page) has the line to paste.
+
+## Dark themes are missing from Export as PDF
+
+PDF export offers light themes only, because a dark theme would leave the page margins white. For a dark copy of a document, use **File > Export as HTML...**, which follows the **Export Theme** setting.
+
 ## App icon shows as generic
 
 macOS keeps a copy of app icons and can keep showing an old or blank one. If Markraw shows a plain icon instead of its `.MD` icon, these commands delete macOS's saved icons and restart the Dock (`sudo` asks for your password):

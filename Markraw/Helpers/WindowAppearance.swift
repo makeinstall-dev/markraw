@@ -16,6 +16,19 @@ extension AppTheme {
         }
     }
 
+    /// The AppKit appearance for this theme, for the main windows and for
+    /// windows SwiftUI doesn't reach (open/save panels, alerts). nil follows
+    /// the system.
+    var nsAppearance: NSAppearance? {
+        appearanceName.flatMap(NSAppearance.init(named:))
+    }
+
+    /// The app theme saved in `defaults` (Settings → Appearance), `.auto` if
+    /// none is.
+    static func stored(in defaults: UserDefaults) -> AppTheme {
+        AppTheme(rawValue: defaults.string(forKey: "appTheme") ?? "") ?? .auto
+    }
+
     func isDark(systemIsDark: Bool) -> Bool {
         switch self {
         case .light: return false
@@ -125,7 +138,7 @@ struct WindowAppearanceSetter: NSViewRepresentable {
             guard window !== self.window || raw != lastThemeRaw else { return }
             self.window = window
             self.lastThemeRaw = raw
-            window.appearance = appTheme.appearanceName.flatMap(NSAppearance.init(named:))
+            window.appearance = appTheme.nsAppearance
         }
     }
 }

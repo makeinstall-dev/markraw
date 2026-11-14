@@ -91,6 +91,8 @@ enum LaunchMode {
         var windowSize: CGSize?
         var sidebarPanel: SidebarPanel?
         var showTOC: Bool?
+        /// Where save and export panels open (the `lastSaveDirectory` memory).
+        var saveDirectory: URL?
 
         enum Key {
             static let folder = "MarkrawSceneFolder"
@@ -101,6 +103,7 @@ enum LaunchMode {
             static let windowSize = "MarkrawSceneWindowSize"
             static let sidebarPanel = "MarkrawSceneSidebarPanel"
             static let showTOC = "MarkrawSceneTOC"
+            static let saveDirectory = "MarkrawSceneSaveDirectory"
         }
 
         init() {}
@@ -117,6 +120,7 @@ enum LaunchMode {
             }
             folder = absoluteURL(Key.folder, directory: true)
             file = absoluteURL(Key.file, directory: false)
+            saveDirectory = absoluteURL(Key.saveDirectory, directory: true)
             viewMode = string(Key.viewMode).flatMap(ViewMode.init(rawValue:))
             appTheme = string(Key.appTheme).flatMap(AppTheme.init(rawValue:))
             markdownTheme = string(Key.markdownTheme).flatMap(MarkdownTheme.init(rawValue:))
@@ -144,12 +148,15 @@ enum LaunchMode {
             return CGSize(width: width, height: height)
         }
 
-        /// Themes and the TOC panel are preferences: written into the suite so
+        /// Themes, the TOC panel and the save directory are preferences: written into the suite so
         /// `@AppStorage` and `SettingsStore` read them from one place.
         func writePreferences(to defaults: UserDefaults) {
             if let appTheme { defaults.set(appTheme.rawValue, forKey: "appTheme") }
             if let markdownTheme { defaults.set(markdownTheme.rawValue, forKey: "markdownTheme") }
             if let showTOC { defaults.set(showTOC, forKey: "showTOC") }
+            if let saveDirectory {
+                defaults.set(saveDirectory.path, forKey: PanelDirectoryMemory.Bucket.save.rawValue)
+            }
         }
     }
 }

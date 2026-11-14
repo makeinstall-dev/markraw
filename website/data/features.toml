@@ -36,7 +36,7 @@ link = "/docs/quicklook/"
 
 [[feature]]
 title = "HTML and PDF export"
-body = "Save a document as a single HTML file, with its images, diagrams and math included, that opens in any browser and prints well. Or save it as a PDF in the theme you pick."
+body = "Save a document as a single HTML file, with its images, diagrams and math included, that opens in any browser and prints well. Or save it as a PDF on A4 or US Letter pages, with page breaks where you put them and page numbers if you want them."
 link = "/docs/export/"
 
 [[feature]]

@@ -360,6 +360,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let fileNames = unsavedTabs.map { $0.fileURL.lastPathComponent }.joined(separator: ", ")
 
         let alert = NSAlert()
+        alert.window.appearance = AppTheme.stored(in: LaunchMode.defaults).nsAppearance
         alert.messageText = String(localized: "Unsaved Changes", comment: "Title of the alert shown when quitting with unsaved files")
         alert.informativeText = Self.unsavedChangesMessage(count: count, fileNames: fileNames)
         alert.addButton(withTitle: String(localized: "Save All and Quit", comment: "Alert button: save every unsaved file, then quit"))

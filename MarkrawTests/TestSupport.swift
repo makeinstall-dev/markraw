@@ -33,3 +33,8 @@ extension XCTestCase {
         return SettingsStore(defaults: defaults)
     }
 }
+
+extension PDFExportOptions {
+    /// A4, normal margins, GitHub Light, no page numbers.
+    static let a4Plain = PDFExportOptions(theme: .githubLight, paperSize: .a4, margins: .normal, pageNumbers: false)
+}

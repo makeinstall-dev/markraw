@@ -258,6 +258,42 @@ enum HTMLRenderer {
                     animation: search-flash 1.4s ease-out;
                     border-radius: 3px;
                 }
+                /* Print layout: PDF export (WebKit's print operation) and a
+                   standalone export printed from a browser. Blocks that read
+                   badly when cut stay on one page; a block taller than a page
+                   still splits. `.keep-together` wraps a heading with the
+                   block after it (added by the PDF exporter, since WebKit
+                   ignores `break-after: avoid`). */
+                @media print {
+                    .markdown-body {
+                        max-width: none !important;
+                        padding: 0 !important;
+                    }
+                    .markdown-body h1, .markdown-body h2, .markdown-body h3,
+                    .markdown-body h4, .markdown-body h5, .markdown-body h6,
+                    .markdown-body pre, .markdown-body table, .markdown-body tr,
+                    .markdown-body th, .markdown-body td,
+                    .markdown-body img, .markdown-body blockquote, .markdown-body li,
+                    .markdown-body .markdown-alert, .markdown-body .keep-together {
+                        break-inside: avoid;
+                    }
+                    .markdown-body pre, .markdown-body pre code {
+                        white-space: pre-wrap !important;
+                        overflow-wrap: anywhere;
+                    }
+                    .markdown-body table {
+                        display: table !important;
+                        width: auto;
+                        max-width: 100%;
+                    }
+                    .markdown-body thead { display: table-header-group; }
+                    /* GitHub's CSS drops the top margin of the document's
+                       first element; a first heading inside its
+                       `.keep-together` wrapper has to lose it too, or the
+                       first page starts lower than the others. */
+                    .markdown-body > .keep-together:first-child > :first-child { margin-top: 0 !important; }
+                    .markdown-body p, .markdown-body li { orphans: 3; widows: 3; }
+                }
                 \(c.colorMode == "dark" ? """
                 .markdown-body a { color: \(c.syntax.link); }
                 .markdown-body h1, .markdown-body h2 {

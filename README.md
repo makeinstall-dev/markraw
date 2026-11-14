@@ -18,7 +18,7 @@ _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, setting
 - **Fast navigation** — Quick Open fuzzy file search (Cmd+P), global content search across all folders, and in-file search
 - **Favorites & activity bar** — star files (Cmd+D) and switch between Explorer, Search, and Favorites panels, VS Code-style
 - **Live auto-refresh** — the sidebar and open files update the moment they change on disk, with smart handling when a file changes both on disk and in your unsaved edits
-- **Export** — export to clean, paginated PDF or a self-contained HTML file with images embedded
+- **Export** — export to a PDF with A4 or US Letter pages, page breaks where you want them and optional page numbers, or to a self-contained HTML file with images embedded
 - **QuickLook preview** — press Space on any `.md` file in Finder to see it rendered
 - **Command line tool** — install `markraw` to open files and folders from the terminal (`markraw README.md`, `markraw docs/`)
 - **Localized in 15 languages** — follows your macOS system language, or pick one in Settings

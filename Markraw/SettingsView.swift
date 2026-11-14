@@ -102,7 +102,7 @@ struct AppearanceTab: View {
                 .pickerStyle(.menu)
                 .frame(maxWidth: 260, alignment: .leading)
 
-                Text("Theme used when exporting to PDF or HTML. “Match selected theme” follows your current Markdown theme.")
+                Text("Theme used when exporting to HTML. “Match selected theme” follows your current Markdown theme. PDF export has its own theme, chosen when you export.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -96,6 +96,21 @@ final class LaunchModeTests: XCTestCase {
         XCTAssertEqual(LaunchMode.Scene(arguments: ["MarkrawSceneTOC": NSNumber(value: 1)]).showTOC, true)
     }
 
+    func testSaveDirectoryIsSeededIntoTheSaveMemory() throws {
+        let scene = LaunchMode.Scene(arguments: ["MarkrawSceneSaveDirectory": "/tmp/out"])
+        XCTAssertEqual(scene.saveDirectory?.path, "/tmp/out")
+        XCTAssertNil(LaunchMode.Scene(arguments: ["MarkrawSceneSaveDirectory": "relative/out"]).saveDirectory)
+
+        let name = "LaunchModeTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        scene.writePreferences(to: defaults)
+        var memory = PanelDirectoryMemory(defaults: defaults)
+        memory.directoryExists = { $0 == "/tmp/out" }
+        XCTAssertEqual(memory.directory(for: .save)?.path, "/tmp/out")
+        XCTAssertNil(memory.directory(for: .open))
+    }
+
     func testWindowSize() {
         XCTAssertEqual(LaunchMode.Scene.parseSize("1440X900"), CGSize(width: 1440, height: 900))
         XCTAssertNil(LaunchMode.Scene.parseSize("0x800"))

@@ -8,15 +8,19 @@ private final class FakePDFDialogService: DialogService {
     var pdfSaveURLResult: URL?
     var htmlSaveURLResult: URL?
     private(set) var presentedErrors: [(title: String, message: String)] = []
+    /// Options the "user" leaves in the panel; nil keeps the ones offered.
+    var pdfOptionsResult: PDFExportOptions?
     private(set) var pdfSuggestedNames: [String] = []
+    private(set) var pdfOfferedOptions: [PDFExportOptions] = []
     private(set) var htmlSuggestedNames: [String] = []
 
     func chooseOpenFiles() -> [URL] { [] }
     func chooseOpenFolders() -> [URL] { [] }
     func chooseSaveURL(title: String, suggestedName: String) -> URL? { nil }
-    func choosePDFSaveURL(suggestedName: String) -> URL? {
+    func choosePDFSaveURL(suggestedName: String, options: PDFExportOptions) -> (url: URL, options: PDFExportOptions)? {
         pdfSuggestedNames.append(suggestedName)
-        return pdfSaveURLResult
+        pdfOfferedOptions.append(options)
+        return pdfSaveURLResult.map { ($0, pdfOptionsResult ?? options) }
     }
     func chooseHTMLSaveURL(suggestedName: String) -> URL? {
         htmlSuggestedNames.append(suggestedName)
@@ -33,7 +37,7 @@ private final class FakePDFRenderer: PDFRenderer {
     var result: Result<Data, Error>
     private(set) var renderCount = 0
     private(set) var lastHTML: String?
-    private(set) var lastIsDark: Bool?
+    private(set) var lastOptions: PDFExportOptions?
 
     init(result: Result<Data, Error> = .success(Data("%PDF-FAKE".utf8))) {
         self.result = result
@@ -42,12 +46,11 @@ private final class FakePDFRenderer: PDFRenderer {
     func renderPDF(html: String,
                    baseDirectory: URL?,
                    readableRoot: URL?,
-                   width: Double,
-                   isDark: Bool,
+                   options: PDFExportOptions,
                    completion: @escaping (Result<Data, Error>) -> Void) {
         renderCount += 1
         lastHTML = html
-        lastIsDark = isDark
+        lastOptions = options
         completion(result)
     }
 }
@@ -131,31 +134,111 @@ final class AppStatePDFExportTests: XCTestCase {
         XCTAssertTrue(dialogs.pdfSuggestedNames.isEmpty)
     }
 
-    func testExportPassesThemeDarknessToRenderer() {
+    /// Opens a document, exports it and returns what the dialog was offered
+    /// and what the renderer got.
+    private func export(configure: (SettingsStore, FakePDFDialogService) -> Void = { _, _ in })
+        -> (offered: PDFExportOptions?, rendered: PDFExportOptions?, html: String?, settings: SettingsStore) {
         let src = URL(fileURLWithPath: "/v/notes.md")
-        let dst = URL(fileURLWithPath: "/v/out.pdf")
+        let settings = SettingsStore(defaults: defaults)
+        let dialogs = FakePDFDialogService(); dialogs.pdfSaveURLResult = URL(fileURLWithPath: "/v/out.pdf")
+        configure(settings, dialogs)
+        let renderer = FakePDFRenderer()
+        let app = makeApp(fs: InMemoryFileSystem(files: [src: "# Hi"]), dialogs: dialogs, renderer: renderer)
+        app.openFile(src)
+        app.exportToPDF()
+        return (dialogs.pdfOfferedOptions.first, renderer.lastOptions, renderer.lastHTML, settings)
+    }
 
-        // A fixed dark theme exports as dark...
-        let darkStore = SettingsStore(defaults: defaults)
-        darkStore.exportTheme = .fixed(.dracula)
-        let darkFS = InMemoryFileSystem(files: [src: "# Hi"])
-        let darkDialogs = FakePDFDialogService(); darkDialogs.pdfSaveURLResult = dst
-        let darkRenderer = FakePDFRenderer()
-        let darkApp = makeApp(fs: darkFS, dialogs: darkDialogs, renderer: darkRenderer)
-        darkApp.openFile(src)
-        darkApp.exportToPDF()
-        XCTAssertEqual(darkRenderer.lastIsDark, true)
+    func testPDFThemeDefaultsToSelectedLightTheme() {
+        defaults.set(MarkdownTheme.solarizedLight.rawValue, forKey: "markdownTheme")
+        let result = export()
+        XCTAssertEqual(result.offered?.theme, .solarizedLight)
+        XCTAssertEqual(result.rendered?.theme, .solarizedLight)
+        XCTAssertTrue(result.html?.contains(MarkdownTheme.solarizedLight.colors.background) == true)
+    }
 
-        // ...and a fixed light theme exports as light, regardless of system appearance.
-        let lightStore = SettingsStore(defaults: defaults)
-        lightStore.exportTheme = .fixed(.githubLight)
-        let lightFS = InMemoryFileSystem(files: [src: "# Hi"])
-        let lightDialogs = FakePDFDialogService(); lightDialogs.pdfSaveURLResult = dst
-        let lightRenderer = FakePDFRenderer()
-        let lightApp = makeApp(fs: lightFS, dialogs: lightDialogs, renderer: lightRenderer)
-        lightApp.openFile(src)
-        lightApp.exportToPDF()
-        XCTAssertEqual(lightRenderer.lastIsDark, false)
+    func testPDFThemeFallsBackToGitHubLightForDarkOrAutoTheme() {
+        defaults.set(MarkdownTheme.dracula.rawValue, forKey: "markdownTheme")
+        XCTAssertEqual(export().rendered?.theme, .githubLight)
+        defaults.set(MarkdownTheme.auto.rawValue, forKey: "markdownTheme")
+        XCTAssertEqual(export().rendered?.theme, .githubLight)
+    }
+
+    // The export theme setting (dark here) is for HTML export only.
+    func testPDFIgnoresExportThemeSetting() {
+        let result = export { settings, _ in settings.exportTheme = .fixed(.dracula) }
+        XCTAssertEqual(result.rendered?.theme, .githubLight)
+        XCTAssertFalse(result.html?.contains(#"data-color-mode="dark""#) == true)
+    }
+
+    func testChosenOptionsReachRendererAndAreRemembered() {
+        let chosen = PDFExportOptions(theme: .oneLight, paperSize: .letter, margins: .wide, pageNumbers: true, textSize: 14)
+        let result = export { _, dialogs in dialogs.pdfOptionsResult = chosen }
+        XCTAssertEqual(result.rendered, chosen)
+        XCTAssertEqual(result.settings.pdfExportOptions, chosen)
+        // The next export's panel starts from them.
+        XCTAssertEqual(export().offered, chosen)
+    }
+
+    // The PDF's text size is its own option, never the preview's font size.
+    func testTextSizeComesFromOptionsNotPreviewFontSize() {
+        let byDefault = export { settings, _ in settings.previewFontSize = 20 }
+        XCTAssertEqual(byDefault.rendered?.textSize, 12)
+        XCTAssertTrue(byDefault.html?.contains("font-size: 12px;") == true)
+        XCTAssertFalse(byDefault.html?.contains("font-size: 20px;") == true)
+
+        var chosen = PDFExportOptions.a4Plain
+        chosen.textSize = 10
+        let small = export { _, dialogs in dialogs.pdfOptionsResult = chosen }
+        XCTAssertTrue(small.html?.contains("font-size: 10px;") == true)
+        XCTAssertEqual(small.settings.pdfExportOptions.textSize, 10)
+    }
+
+    func testStoredTextSizeOutsideTheListIsIgnored() {
+        defaults.set(48, forKey: "pdfExportTextSize")
+        XCTAssertEqual(SettingsStore(defaults: defaults).pdfExportOptions.textSize, 12)
+    }
+
+    func testCancelledExportDoesNotChangeRememberedOptions() {
+        let before = SettingsStore(defaults: defaults).pdfExportOptions
+        let result = export { _, dialogs in
+            dialogs.pdfSaveURLResult = nil
+            dialogs.pdfOptionsResult = PDFExportOptions(theme: .oneLight, paperSize: .letter, margins: .wide, pageNumbers: true)
+        }
+        XCTAssertEqual(result.settings.pdfExportOptions, before)
+        XCTAssertNil(defaults.object(forKey: "pdfExportTheme"))
+    }
+
+    // A dark theme can't get through, even from a dialog that returns one.
+    func testDarkThemeFromDialogIsReplaced() {
+        let result = export { _, dialogs in
+            dialogs.pdfOptionsResult = PDFExportOptions(theme: .dracula, paperSize: .a4, margins: .normal, pageNumbers: false)
+        }
+        XCTAssertEqual(result.rendered?.theme, .githubLight)
+        XCTAssertEqual(result.settings.pdfExportOptions.theme, .githubLight)
+    }
+
+    func testStoredDarkThemeIsIgnored() {
+        defaults.set(MarkdownTheme.dracula.rawValue, forKey: "pdfExportTheme")
+        XCTAssertEqual(SettingsStore(defaults: defaults).pdfExportOptions.theme, .githubLight)
+    }
+
+    // The save panel's options view hands back what it was given, and falls
+    // back to the first light theme for one it doesn't list.
+    func testOptionsViewRoundTripsOptions() {
+        let options = PDFExportOptions(theme: .ayuLight, paperSize: .letter, margins: .narrow, pageNumbers: true, textSize: 10)
+        XCTAssertEqual(PDFExportOptionsView(options: options).options, options)
+        let dark = PDFExportOptions(theme: .dracula, paperSize: .a4, margins: .normal, pageNumbers: false)
+        XCTAssertEqual(PDFExportOptionsView(options: dark).options.theme, PDFExportOptions.lightThemes.first)
+    }
+
+    func testLightThemesListHasNoDarkThemeAndNoAuto() {
+        let themes = PDFExportOptions.lightThemes
+        XCTAssertFalse(themes.isEmpty)
+        XCTAssertTrue(themes.contains(.githubLight))
+        XCTAssertFalse(themes.contains(.auto))
+        XCTAssertTrue(themes.allSatisfy { !$0.colors.isDark })
+        XCTAssertEqual(Set(themes), Set(MarkdownTheme.allCases.filter { $0 != .auto && !$0.colors.isDark }))
     }
 
     func testRendererFailureSurfacesError() {

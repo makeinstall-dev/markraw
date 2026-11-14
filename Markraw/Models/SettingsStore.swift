@@ -24,6 +24,11 @@ final class SettingsStore: ObservableObject {
         static let imageMaxWidth = "imageMaxWidth"
         static let exportTheme = "exportTheme"
         static let reopenWindowsAtLaunch = "reopenWindowsAtLaunch"
+        static let pdfTheme = "pdfExportTheme"
+        static let pdfPaperSize = "pdfExportPaperSize"
+        static let pdfMargins = "pdfExportMargins"
+        static let pdfPageNumbers = "pdfExportPageNumbers"
+        static let pdfTextSize = "pdfExportTextSize"
     }
 
     /// Defaults must match the `@AppStorage` defaults declared in the views so
@@ -86,18 +91,18 @@ final class SettingsStore: ObservableObject {
 
     // MARK: - Themes & layout (read-only here; set via @AppStorage in the views)
 
-    /// App appearance theme. Read for resolving the PDF export theme.
+    /// App appearance theme. Read for resolving the export theme.
     var appTheme: AppTheme {
         AppTheme(rawValue: defaults.string(forKey: Key.appTheme) ?? AppTheme.auto.rawValue) ?? .auto
     }
 
-    /// On-screen markdown theme. Read for resolving the PDF export theme.
+    /// On-screen markdown theme. Read for resolving the export themes.
     var markdownTheme: MarkdownTheme {
         MarkdownTheme(rawValue: defaults.string(forKey: Key.markdownTheme) ?? MarkdownTheme.auto.rawValue) ?? .auto
     }
 
-    /// Rendered content max width in points (0 == full width). Used as the PDF
-    /// page content width.
+    /// Rendered content max width in points (0 == full width). Not applied in
+    /// print, so PDF export fills the page between its margins.
     var contentMaxWidth: Double {
         defaults.object(forKey: Key.contentMaxWidth) as? Double ?? Self.defaultContentMaxWidth
     }
@@ -116,10 +121,40 @@ final class SettingsStore: ObservableObject {
         set { objectWillChange.send(); defaults.set(newValue, forKey: Key.reopenWindowsAtLaunch) }
     }
 
-    /// Theme used when exporting to PDF. Defaults to following the selected
-    /// markdown theme.
+    /// Theme used when exporting to HTML. Defaults to following the selected
+    /// markdown theme. (PDF export has its own, light-only theme in
+    /// `pdfExportOptions`.)
     var exportTheme: ExportTheme {
         get { ExportTheme(rawValue: defaults.string(forKey: Key.exportTheme) ?? ExportTheme.matchSelected.rawValue) ?? .matchSelected }
         set { objectWillChange.send(); defaults.set(newValue.rawValue, forKey: Key.exportTheme) }
+    }
+
+    // MARK: - PDF export options
+
+    /// The options last chosen in the Export as PDF save panel. Absent keys
+    /// fall back to: the selected Markdown theme if it's a light one (else
+    /// GitHub Light), the system's paper size, normal margins, no page numbers, 12 pt text.
+    /// A stored theme that isn't a light one is ignored.
+    var pdfExportOptions: PDFExportOptions {
+        get {
+            let storedTheme = defaults.string(forKey: Key.pdfTheme).flatMap(MarkdownTheme.init(rawValue:))
+            let theme = storedTheme.flatMap { PDFExportOptions.lightThemes.contains($0) ? $0 : nil }
+                ?? PDFExportOptions.defaultTheme(selected: markdownTheme)
+            return PDFExportOptions(
+                theme: theme,
+                paperSize: defaults.string(forKey: Key.pdfPaperSize).flatMap(PDFExportOptions.PaperSize.init(rawValue:)) ?? .systemDefault,
+                margins: defaults.string(forKey: Key.pdfMargins).flatMap(PDFExportOptions.Margins.init(rawValue:)) ?? .normal,
+                pageNumbers: defaults.bool(forKey: Key.pdfPageNumbers),
+                textSize: (defaults.object(forKey: Key.pdfTextSize) as? Int)
+                    .flatMap { PDFExportOptions.textSizes.contains($0) ? $0 : nil } ?? PDFExportOptions.defaultTextSize)
+        }
+        set {
+            objectWillChange.send()
+            defaults.set(newValue.theme.rawValue, forKey: Key.pdfTheme)
+            defaults.set(newValue.paperSize.rawValue, forKey: Key.pdfPaperSize)
+            defaults.set(newValue.margins.rawValue, forKey: Key.pdfMargins)
+            defaults.set(newValue.pageNumbers, forKey: Key.pdfPageNumbers)
+            defaults.set(newValue.textSize, forKey: Key.pdfTextSize)
+        }
     }
 }
