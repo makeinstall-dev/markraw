@@ -7,11 +7,17 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lizenziert unter der GNU GPL v3." } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Con licencia GNU GPL v3." } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Sous licence GNU GPL v3." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Concesso in licenza con GNU GPL v3." } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. GNU GPL v3のもとでライセンスされています。" } },
         "nb" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Lisensiert under GNU GPL v3." } },
         "pl" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Na licencji GNU GPL v3." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licenciado sob a GNU GPL v3." } },
-        "sv" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licensierad under GNU GPL v3." } }
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licenciado ao abrigo da GNU GPL v3." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Распространяется по лицензии GNU GPL v3." } },
+        "sv" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Licensierad under GNU GPL v3." } },
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior. Поширюється за ліцензією GNU GPL v3." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior。根据 GNU GPL v3 授权。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "© 2026 Carlos Roberto Gomes Junior。依據 GNU GPL v3 授權。" } }
       }
     }
   },
