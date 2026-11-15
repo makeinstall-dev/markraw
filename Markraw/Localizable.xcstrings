@@ -2451,7 +2451,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось удалить"
+            "value" : "Невозможно удалить"
           }
         },
         "sv" : {
@@ -3688,7 +3688,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тёмное"
+            "value" : "Тёмная"
           }
         },
         "sv" : {
@@ -4399,7 +4399,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить папку..."
+            "value" : "Удалить папку…"
           }
         },
         "sv" : {
@@ -4577,7 +4577,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить..."
+            "value" : "Удалить…"
           }
         },
         "sv" : {
@@ -4843,7 +4843,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отменить и переименовать"
+            "value" : "Не сохранять и переименовать"
           }
         },
         "sv" : {
@@ -9626,7 +9626,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Светлое"
+            "value" : "Светлая"
           }
         },
         "sv" : {
@@ -14766,7 +14766,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переименовать папку..."
+            "value" : "Переименовать папку…"
           }
         },
         "sv" : {
@@ -14855,7 +14855,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переименовать..."
+            "value" : "Переименовать…"
           }
         },
         "sv" : {
@@ -15122,7 +15122,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменить порядок папок..."
+            "value" : "Изменить порядок папок…"
           }
         },
         "sv" : {
@@ -19901,7 +19901,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переключить избранное"
+            "value" : "Добавить в избранное или удалить"
           }
         },
         "sv" : {
