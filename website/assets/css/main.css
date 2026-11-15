@@ -123,6 +123,88 @@ itself, unless the header's theme toggle (layout/theme.html) set
     }
   }
 
+  /* The frame around a screenshot (components/shot.html), with its Light
+  and Dark switch (layout/shot-theme.html). data-shown is the file on
+  screen: the frame's colors and the window's shadow follow it, so a dark
+  screenshot on the light site sits on a dark backdrop. Without it (no
+  scripts) they follow the site. */
+  .shot-frame {
+    --frame-bg: var(--color-side);
+    --frame-border: var(--color-line);
+    --frame-card: var(--color-card);
+    --frame-fg: var(--color-fg);
+    --frame-muted: var(--color-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    border: 1px solid var(--frame-border);
+    border-radius: 16px;
+    background: var(--frame-bg);
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .shot-frame[data-shown="light"] {
+    --frame-bg: #f7f7f5;
+    --frame-border: #ebebe7;
+    --frame-card: #ffffff;
+    --frame-fg: #1b1c21;
+    --frame-muted: #64666f;
+  }
+  .shot-frame[data-shown="dark"] {
+    --frame-bg: #19191f;
+    --frame-border: #292a32;
+    --frame-card: #2a2b33;
+    --frame-fg: #ececef;
+    --frame-muted: #9396a1;
+  }
+  .shot-frame[data-shown="light"] .shot {
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
+  }
+  .shot-frame[data-shown="dark"] .shot {
+    filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.5)) drop-shadow(0 0 0.5px rgb(255 255 255 / 0.12));
+  }
+  /* A frame without a switch (no dark file yet) keeps the same top space,
+  so frames line up. */
+  .shot-frame:not(:has(.shot-themes:not([hidden])))::before {
+    content: "";
+    height: 30px;
+  }
+  .shot-themes:not([hidden]) {
+    display: inline-flex;
+    align-self: flex-end;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--frame-border);
+    border-radius: 9999px;
+    background: var(--frame-bg);
+  }
+  .shot-themes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.7rem;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--frame-muted);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .shot-themes button:hover {
+    color: var(--frame-fg);
+  }
+  .shot-themes button[aria-pressed="true"] {
+    background: var(--frame-card);
+    color: var(--frame-fg);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .shot-themes button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
   /* The header's theme toggle (layout/theme.html): the icon of the theme a
   click switches to. */
   .theme-toggle:not([hidden]) {

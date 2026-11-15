@@ -12,7 +12,7 @@
       </div>
     </div>
     <div class="mx-auto mt-12 max-w-[1100px] sm:mt-16">
-      {{ partial "components/shot.html" (dict "name" "preview-basics" "dark" true "eager" true "alt" "Markraw: a folder of Markdown files in the sidebar and one of them rendered") }}
+      {{ partial "components/shot.html" (dict "name" "preview-basics" "eager" true "alt" "Markraw: a folder of Markdown files in the sidebar and one of them rendered") }}
     </div>
   </section>
 
@@ -26,7 +26,7 @@
           <p class="mt-4 text-[17px] text-soft">{{ $f.body | markdownify }}</p>
           <a href="{{ $f.link | relURL }}" class="mt-4 inline-block font-semibold no-underline">Learn more →</a>
         </div>
-        <div>{{ partial "components/shot.html" (dict "name" $f.shot "dark" $f.dark "alt" $f.title) }}</div>
+        <div>{{ partial "components/shot.html" (dict "name" $f.shot "alt" $f.title) }}</div>
       </section>
     {{ end }}
   </div>

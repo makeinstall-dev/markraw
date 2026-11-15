@@ -1,0 +1,40 @@
+{{/* Each screenshot frame's Light and Dark switch (components/shot.html).
+A frame starts on the site's theme: the one fixed with the header's toggle
+(<html data-theme>), else the system's. A click shows that frame's other
+file without changing the site; any change of the site's theme (the
+toggle, another tab, the system's appearance while no theme is fixed)
+puts every frame back on it. The choice isn't saved.
+The file is picked by the dark <source>'s media query: "all" for dark,
+"not all" for light. data-shown on the frame tells main.css which backdrop
+and shadow to draw. Without scripts the switch stays hidden. */}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const siteTheme = () => root.dataset.theme || (system.matches ? "dark" : "light");
+  const frames = document.querySelectorAll("[data-shot-frame]");
+  function show(frame, theme) {
+    const source = frame.querySelector("source[data-dark-shot]");
+    const media = theme === "dark" ? "all" : "not all";
+    if (source && source.media !== media) source.media = media;
+    frame.dataset.shown = theme;
+    frame.querySelectorAll("[data-shot-theme]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.shotTheme === theme));
+    });
+  }
+  const reset = () => frames.forEach((f) => show(f, siteTheme()));
+  frames.forEach((frame) => {
+    const group = frame.querySelector(".shot-themes");
+    if (group) group.hidden = false;
+    frame.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-shot-theme]");
+      if (button) show(frame, button.dataset.shotTheme);
+    });
+  });
+  reset();
+  document.addEventListener("themechange", reset);
+  system.addEventListener("change", () => {
+    if (!root.dataset.theme) reset();
+  });
+})();
+</script>

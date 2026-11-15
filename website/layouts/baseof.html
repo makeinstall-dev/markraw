@@ -17,6 +17,7 @@
   <div class="flex-1">{{ block "main" . }}{{ end }}</div>
   {{ partial "layout/footer.html" . }}
   {{ partial "layout/theme.html" . }}
+  {{ partial "layout/shot-theme.html" . }}
   {{ partial "layout/lightbox.html" . }}
   {{ partial "layout/copy-code.html" . }}
   {{ if .Store.Get "hasMermaid" }}{{ partial "head/mermaid.html" . }}{{ end }}

@@ -1,15 +1,15 @@
 # The gallery (/gallery/): each sample's source (samples/<name>.md) next to
 # Markraw's screenshot of it (docs/screenshots/<shot>-light.png, and
-# <shot>-dark.png where dark = true), at /gallery/#<name>. The intro is
+# <shot>-dark.png when it exists), at /gallery/#<name>. The intro is
 # samples/README.md.
 
 sample = [
-  { name = "basics", shot = "preview-basics", dark = true },
+  { name = "basics", shot = "preview-basics" },
   { name = "code", shot = "sample-code" },
   { name = "tables", shot = "sample-tables" },
   { name = "images", shot = "sample-images" },
-  { name = "diagrams", shot = "sample-diagrams", dark = true },
-  { name = "math", shot = "sample-math", dark = true },
+  { name = "diagrams", shot = "sample-diagrams" },
+  { name = "math", shot = "sample-math" },
   { name = "alerts", shot = "sample-alerts" },
   { name = "front-matter", shot = "sample-front-matter" },
   { name = "page-breaks", shot = "sample-page-breaks" },

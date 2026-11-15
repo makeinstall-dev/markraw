@@ -1,15 +1,31 @@
-{{/* A screenshot from docs/screenshots: dict "name" (without -light/-dark),
-"dark" (a -dark.png exists: shown in the dark theme; layout/theme.html
-rewrites its media query when the theme toggle fixes one), "alt",
-"eager" (the hero: loaded first). Shown at 1280x800; the files are 2x.
-A link to the full-size file, which layout/lightbox.html opens in a
-dialog (the light or dark one shown); without scripts it opens the file. */}}
+{{/* A screenshot from docs/screenshots, in a frame with its own Light and
+Dark switch: dict "name" (without -light/-dark), "alt", "eager" (the hero:
+loaded first). Shown at 1280x800; the files are 2x.
+
+The dark file is used when docs/screenshots/<name>-dark.png exists; without
+it the frame shows the light file and no switch. The switch
+(layout/shot-theme.html) starts on the site's theme and goes back to it
+whenever the site's theme changes; it picks a file by rewriting the dark
+<source>'s media query, as head/theme.html does for a saved theme. Without
+scripts the switch stays hidden and the system's appearance picks the file.
+
+A link to the full-size file, which layout/lightbox.html opens in a dialog
+(the light or dark one shown); without scripts it opens the file. */}}
 {{ $light := printf "screenshots/%s-light.png" .name }}
+{{ $dark := printf "screenshots/%s-dark.png" .name }}
 {{ if not (resources.Get $light) }}{{ errorf "website: no docs/screenshots/%s-light.png" .name }}{{ end }}
-<a class="shot-zoom" href="{{ $light | relURL }}" aria-label="Enlarge: {{ .alt }}"><picture>
-  {{ if .dark }}
-    {{ if not (resources.Get (printf "screenshots/%s-dark.png" .name)) }}{{ errorf "website: no docs/screenshots/%s-dark.png" .name }}{{ end }}
-    <source data-dark-shot srcset="{{ printf "screenshots/%s-dark.png" .name | relURL }}" media="(prefers-color-scheme: dark)">
+{{ $hasDark := resources.Get $dark }}
+<div class="shot-frame"{{ if $hasDark }} data-shot-frame{{ else }} data-shown="light"{{ end }}>
+  {{ if $hasDark }}
+    <div class="shot-themes" role="group" aria-label="Screenshot theme" hidden>
+      <button type="button" data-shot-theme="light" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Light</button>
+      <button type="button" data-shot-theme="dark" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Dark</button>
+    </div>
   {{ end }}
-  <img class="shot" src="{{ $light | relURL }}" alt="{{ .alt }}" width="1280" height="800"{{ if .eager }} fetchpriority="high"{{ else }} loading="lazy"{{ end }}>
-</picture></a>
+  <a class="shot-zoom" href="{{ $light | relURL }}" aria-label="Enlarge: {{ .alt }}"><picture>
+    {{ if $hasDark }}
+      <source data-dark-shot srcset="{{ $dark | relURL }}" media="(prefers-color-scheme: dark)">
+    {{ end }}
+    <img class="shot" src="{{ $light | relURL }}" alt="{{ .alt }}" width="1280" height="800"{{ if .eager }} fetchpriority="high"{{ else }} loading="lazy"{{ end }}>
+  </picture></a>
+</div>

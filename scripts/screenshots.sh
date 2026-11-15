@@ -43,11 +43,15 @@ SHOTS=(
     preview-basics-light preview-basics-dark
     edit-light edit-dark
     split-light split-dark
-    toc-light
-    sample-code-light sample-tables-light sample-images-light
+    toc-light toc-dark
+    sample-code-light sample-code-dark
+    sample-tables-light sample-tables-dark
+    sample-images-light sample-images-dark
     sample-diagrams-light sample-diagrams-dark
     sample-math-light sample-math-dark
-    sample-alerts-light sample-front-matter-light sample-page-breaks-light
+    sample-alerts-light sample-alerts-dark
+    sample-front-matter-light sample-front-matter-dark
+    sample-page-breaks-light sample-page-breaks-dark
     settings-appearance-light
 )
 

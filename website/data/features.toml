@@ -1,27 +1,24 @@
 # The home page's sections, in order: the only words written for the site
 # (the rest comes from the repo). shot: a docs/screenshots name without
-# -light/-dark (dark = true when a -dark.png exists); link: a docs page.
+# -light/-dark (the -dark.png is used when it exists); link: a docs page.
 # body is Markdown (inline). Sections without a shot are shown as cards under the ones with one.
 
 [[feature]]
 title = "Several folders and windows"
 body = "Open several folders in one window, or a window per project. Tabs, favorites, and a sidebar that updates as files change. Quit, and the next launch brings back your windows, folders and tabs."
 shot = "welcome"
-dark = true
 link = "/docs/workspace/"
 
 [[feature]]
 title = "GitHub-style rendering"
 body = "Markdown looks the way it does on GitHub, including Mermaid diagrams, math formulas, alerts (Note, Tip, Warning…) and front matter, the metadata block at the top of a file, shown as a table. Everything is built in, so it works without an internet connection."
 shot = "sample-diagrams"
-dark = true
 link = "/gallery/"
 
 [[feature]]
 title = "Read, edit or split"
 body = "Read the formatted page, edit the plain text with highlighting, or do both side by side and watch the preview update as you type. If a file changes in another app, Markraw shows the new version, and it asks before replacing changes you haven't saved."
 shot = "split"
-dark = true
 link = "/docs/editing/"
 
 [[feature]]

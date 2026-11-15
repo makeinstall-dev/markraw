@@ -1,5 +1,5 @@
 {{/* Lightbox: a screenshot link (components/shot.html) opens its image,
-the variant on screen (img.currentSrc), at full size in a modal dialog.
+the file its frame shows (light or dark), at full size in a modal dialog.
 Escape, the close button or a click anywhere closes it, and focus goes
 back to the link. A modified click (new tab) is left to the browser. */}}
 <script>
@@ -27,7 +27,9 @@ back to the link. A modified click (new tab) is left to the browser. */}}
     if (!shot || typeof HTMLDialogElement !== "function") return;
     e.preventDefault();
     if (!dialog) build();
-    img.src = shot.currentSrc || shot.src;
+    const dark = link.querySelector("source[data-dark-shot]");
+    const shown = link.closest(".shot-frame")?.dataset.shown;
+    img.src = dark && shown === "dark" ? dark.srcset : shown === "light" ? shot.src : shot.currentSrc || shot.src;
     img.alt = shot.alt;
     dialog.opener = link;
     dialog.showModal();

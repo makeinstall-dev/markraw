@@ -64,22 +64,25 @@ final class ScreenshotTests: XCTestCase {
     func testSplitLight() { split(.light) }
     func testSplitDark() { split(.dark) }
 
-    func testTOCLight() {
-        launch(sample: "long-document.md", theme: .light, showTOC: true)
-        waitForRender()
-        snapshot("toc-light")
-    }
+    func testTOCLight() { toc(.light) }
+    func testTOCDark() { toc(.dark) }
 
-    func testSampleCode() { preview("code.md", .light, shot: "sample-code-light") }
-    func testSampleTables() { preview("tables.md", .light, shot: "sample-tables-light") }
-    func testSampleImages() { preview("images.md", .light, shot: "sample-images-light") }
-    func testSampleDiagramsLight() { preview("diagrams.md", .light, shot: "sample-diagrams-light") }
-    func testSampleDiagramsDark() { preview("diagrams.md", .dark, shot: "sample-diagrams-dark") }
-    func testSampleMathLight() { preview("math.md", .light, shot: "sample-math-light") }
-    func testSampleMathDark() { preview("math.md", .dark, shot: "sample-math-dark") }
-    func testSampleAlerts() { preview("alerts.md", .light, shot: "sample-alerts-light") }
-    func testSampleFrontMatter() { preview("front-matter.md", .light, shot: "sample-front-matter-light") }
-    func testSamplePageBreaks() { preview("page-breaks.md", .light, shot: "sample-page-breaks-light") }
+    func testSampleCodeLight() { sample("code", .light) }
+    func testSampleCodeDark() { sample("code", .dark) }
+    func testSampleTablesLight() { sample("tables", .light) }
+    func testSampleTablesDark() { sample("tables", .dark) }
+    func testSampleImagesLight() { sample("images", .light) }
+    func testSampleImagesDark() { sample("images", .dark) }
+    func testSampleDiagramsLight() { sample("diagrams", .light) }
+    func testSampleDiagramsDark() { sample("diagrams", .dark) }
+    func testSampleMathLight() { sample("math", .light) }
+    func testSampleMathDark() { sample("math", .dark) }
+    func testSampleAlertsLight() { sample("alerts", .light) }
+    func testSampleAlertsDark() { sample("alerts", .dark) }
+    func testSampleFrontMatterLight() { sample("front-matter", .light) }
+    func testSampleFrontMatterDark() { sample("front-matter", .dark) }
+    func testSamplePageBreaksLight() { sample("page-breaks", .light) }
+    func testSamplePageBreaksDark() { sample("page-breaks", .dark) }
 
     func testSettingsAppearanceLight() {
         launch(sample: nil, theme: .light)
@@ -103,6 +106,17 @@ final class ScreenshotTests: XCTestCase {
         launch(sample: sample, theme: theme)
         waitForRender()
         snapshot(shot)
+    }
+
+    /// `samples/<name>.md` in the preview, as `sample-<name>-<theme>`.
+    private func sample(_ name: String, _ theme: Theme) {
+        preview("\(name).md", theme, shot: "sample-\(name)-\(theme.appTheme)")
+    }
+
+    private func toc(_ theme: Theme) {
+        launch(sample: "long-document.md", theme: theme, showTOC: true)
+        waitForRender()
+        snapshot("toc-\(theme.appTheme)")
     }
 
     private func edit(_ theme: Theme) {

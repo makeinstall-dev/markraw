@@ -70,7 +70,7 @@ Contributor docs (`AGENTS.md`, `CONTRIBUTING.md`, `docs/decisions/`,
 | --- | --- |
 | `hugo.toml` | Site params (`description`, `repo`, `branch`, `minMacOS`), Goldmark settings, mounts |
 | `data/docs.toml` | Docs pages: guide file, URL path, nav group, order, optional `description` and `aliases` |
-| `data/gallery.toml` | Gallery entries: sample name, screenshot name, whether a dark screenshot exists |
+| `data/gallery.toml` | Gallery entries: sample name, screenshot name |
 | `data/features.toml` | Home page sections (title, Markdown body, screenshot, link) |
 | `content/docs/_content.gotmpl` | Content adapter: one page per `data/docs.toml` entry |
 | `content/_content.gotmpl` | Content adapter: `/changelog/` and `/gallery/` |
@@ -80,8 +80,8 @@ Contributor docs (`AGENTS.md`, `CONTRIBUTING.md`, `docs/decisions/`,
 | `layouts/_markup/` | Render hooks: `render-link`, `render-heading`, `render-image`, `render-blockquote` (alerts), `render-codeblock-mermaid`, `render-passthrough` (math) |
 | `layouts/_partials/func/` | `doc.html` (repo file → title, description, HTML), `resolve.html` + `url.html` (repo path → site URL), `version.html`, `og-image.html`, `toc-items.html` |
 | `layouts/_partials/head/` | `css.html`, `icons.html`, `seo.html`, `theme.html`, `mermaid.html` |
-| `layouts/_partials/layout/` | Header, footer, docs nav and shell, TOC, theme toggle, code copy button, lightbox |
-| `layouts/_partials/components/shot.html` | Screenshot `<picture>` with optional dark `<source>` |
+| `layouts/_partials/layout/` | Header, footer, docs nav and shell, TOC, theme toggle, screenshot switches (`shot-theme.html`), code copy button, lightbox |
+| `layouts/_partials/components/shot.html` | Screenshot frame: `<picture>` with a dark `<source>` when the dark file exists, and its Light/Dark switch |
 | `assets/css/main.css` | Tailwind input: theme variables, Markdown styles, alerts, components |
 | `assets/css/chroma.css` | Generated syntax highlighting (see [Code colors](#code-colors)) |
 
@@ -172,9 +172,10 @@ Decision record:
 - `<html data-theme="light|dark">` overrides `prefers-color-scheme`. The value is stored in `localStorage` under `theme`; no value means follow the system.
 - `head/theme.html` (inline, before the stylesheet) applies the stored value and sets the `media` of screenshot `<source>` elements while the parser adds them.
 - `layout/theme.html` runs the header toggle, syncs other tabs through the `storage` event and dispatches `themechange` on `document`.
+- Each screenshot sits in a frame with its own **Light** / **Dark** switch (`components/shot.html`, run by `layout/shot-theme.html`), so a visitor can see either file without changing the site's theme. A frame starts on the site's theme and goes back to it on every `themechange` and on a system appearance change while no theme is fixed; the choice isn't saved. The frame's `data-shown` (`light`/`dark`) sets its backdrop, the switch's colors and the window's shadow in `main.css`, independent of the site's theme. A screenshot with no `-dark.png` shows the light file and no switch.
 - `main.css` defines `@custom-variant dark` and `light`, matching either `data-theme` or the media query. Put theme-specific CSS inside `@variant dark { … }` or `@variant light { … }`. A bare `@media (prefers-color-scheme: …)` ignores the toggle.
-- A dark screenshot `<source>` needs the `data-dark-shot` attribute so the scripts can rewrite its `media`. `components/shot.html` adds it.
-- Without JavaScript the toggle stays hidden and the system setting applies.
+- A dark screenshot `<source>` needs the `data-dark-shot` attribute so the scripts can rewrite its `media` (`all` shows the dark file, `not all` the light one). `components/shot.html` adds it.
+- Without JavaScript the toggle and the screenshot switches stay hidden and the system setting applies.
 
 Check layout changes in both themes and at phone width.
 

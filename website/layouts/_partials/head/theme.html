@@ -3,8 +3,8 @@ before the CSS so the page never shows in the other theme first. No saved
 choice (or no storage): the system's appearance, through main.css's media
 queries. With a saved choice, each screenshot's dark <source> gets its media
 query fixed as the parser adds it, before the <img> picks a file, so the
-other theme's screenshot never shows (layout/theme.html takes over once the
-page is parsed). The browser's preload scanner, which reads the HTML before
+other theme's screenshot never shows (layout/shot-theme.html takes over
+once the page is parsed). The browser's preload scanner, which reads the HTML before
 any script runs, may still request the system's file for the hero. */}}
 <script>
   try {

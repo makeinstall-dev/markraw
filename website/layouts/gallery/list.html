@@ -24,8 +24,8 @@ data/gallery.toml as its Markdown source (as text, not rendered by Hugo:
           <div class="source">{{ transform.Highlight $r.Content "markdown" }}</div>
         </figure>
         <figure class="m-0 min-w-0">
-          {{ partial "components/shot.html" (dict "name" .shot "dark" .dark "alt" (printf "Markraw rendering %s" $file)) }}
-          <figcaption class="mt-3 text-center text-sm text-muted">What Markraw shows{{ if .dark }} (in your system's light or dark){{ end }}</figcaption>
+          {{ partial "components/shot.html" (dict "name" .shot "alt" (printf "Markraw rendering %s" $file)) }}
+          <figcaption class="mt-3 text-center text-sm text-muted">What Markraw shows</figcaption>
         </figure>
       </div>
     </section>
