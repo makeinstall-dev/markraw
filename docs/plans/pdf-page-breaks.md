@@ -11,7 +11,7 @@
   - Retake `docs/screenshots/settings-appearance-light.png`: the caption under **Export Theme** changed.
   - List `samples/page-breaks.md`. The website fails on a link to a sample with no gallery entry, and a gallery entry needs a screenshot, so the sample isn't linked yet. Add a `testSamplePageBreaks` to `MarkrawScreenshots/ScreenshotTests.swift`, `sample-page-breaks-light` to `SHOTS` in `scripts/screenshots.sh`, the sample to `website/data/gallery.toml` and `docs/screenshots.md`, then its row in `samples/README.md` and a link from the "Exporting to PDF" section of `samples/long-document.md`.
 - [ ] **Run an export on macOS 13.3 to 15.** Everything was measured on macOS 26.5. Check page size, the break line, backgrounds of code blocks and that the print operation finishes with the hidden window.
-- [ ] **Check that table header rows repeat** on each page of a long table (`thead` is `table-header-group` in the print rules); not verified.
+- [x] **Check that table header rows repeat** on each page of a long table (2026-11-14): they don't. WebKit's print operation draws a table's header row on its first page only, even for a bare HTML table without GitHub's CSS or the print rules (measured with the print operation the export uses: a 4-page table, header text on page 1 only). The print rules keep `thead { display: table-header-group }`, so a standalone HTML export printed from Chrome or Firefox does repeat it. A fix for PDF export is under *Decide later*.
 - [ ] **Translations review.** The new strings are translated in all 14 languages without a native reader's review, the margin names (Narrow, Normal, Wide) in particular, whose gender and number depend on the word used for "margins".
 
 ## Decide later
@@ -23,6 +23,7 @@ Not built, and each would be a field of `PDFExportOptions`, a control in `PDFExp
 - PDF properties (title, author) from the file name or front matter.
 - Bookmarks from the headings (a PDFKit outline built from the table of contents).
 - A shorter page-break marker than the raw HTML line, handled in `markraw-render.js`.
+- Repeating a long table's header row on each page in PDF export, which WebKit's print doesn't do: `keepTogetherScript` would split the table into one table per page, each with a copy of the `thead`. It needs the print layout's page breaks, which differ from the screen layout the script can measure.
 - A screenshot of the export window's options for the guide. A save panel is a system window, which the UI tests may not be able to capture.
 
 Delete this plan when the first list is done.
