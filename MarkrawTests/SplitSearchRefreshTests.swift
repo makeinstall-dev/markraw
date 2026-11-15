@@ -57,7 +57,7 @@ final class SplitSearchRefreshTests: XCTestCase, WKNavigationDelegate {
     /// The fast path itself, as `updateNSView` calls it for a same-file
     /// content change (typing, or a reload from disk).
     private func fastPathEdit(_ c: MarkdownWebView.Coordinator, _ wv: WKWebView, to markdown: String, query: String) {
-        c.applyLiveEdit(markdown: markdown, fileDir: "", searchQuery: query, in: wv)
+        c.applyLiveEdit(markdown: markdown, fileDir: "", showFrontMatter: true, searchQuery: query, in: wv)
     }
 
     private func marks(_ wv: WKWebView) async throws -> [Any]? {

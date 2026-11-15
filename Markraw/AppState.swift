@@ -1078,7 +1078,8 @@ class AppState: ObservableObject {
             fontSize: Double(options.textSize),
             contentMaxWidth: settings.contentMaxWidth,
             imageMaxWidth: settings.imageMaxWidth,
-            fileDir: fileURL.deletingLastPathComponent().path
+            fileDir: fileURL.deletingLastPathComponent().path,
+            showFrontMatter: settings.showFrontMatter
         )
 
         pdfRenderer.renderPDF(html: html,
@@ -1125,7 +1126,8 @@ class AppState: ObservableObject {
             contentMaxWidth: settings.contentMaxWidth,
             imageMaxWidth: settings.imageMaxWidth,
             fileDir: baseDir.path,
-            standalone: true
+            standalone: true,
+            showFrontMatter: settings.showFrontMatter
         )
 
         do {

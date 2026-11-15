@@ -151,6 +151,7 @@ struct ContentTab: View {
     @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
     @AppStorage("editorFontSize") private var editorFontSize: Double = SettingsStore.defaultEditorFontSize
     @AppStorage("previewFontSize") private var previewFontSize: Double = SettingsStore.defaultPreviewFontSize
+    @AppStorage(SettingsStore.showFrontMatterKey) private var showFrontMatter = true
 
     var body: some View {
         ScrollView {
@@ -242,6 +243,19 @@ struct ContentTab: View {
                     Spacer()
                     Text("100%").font(.caption2).foregroundStyle(.tertiary)
                 }
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Front Matter", systemImage: "tablecells")
+                    .font(.headline)
+
+                Toggle("Show front matter above the document", isOn: $showFrontMatter)
+
+                Text("Front matter is the block of details, such as a title or tags, between two --- lines at the top of a file. When this is on, Markraw shows it as a table in the preview and in PDF and HTML exports.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(24)

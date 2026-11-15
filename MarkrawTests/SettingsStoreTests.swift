@@ -26,6 +26,13 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertTrue(store.excludedFolders.contains(".git"))
     }
 
+    func testShowFrontMatterDefaultsOnAndPersists() {
+        XCTAssertTrue(SettingsStore(defaults: defaults).showFrontMatter)
+        SettingsStore(defaults: defaults).showFrontMatter = false
+        XCTAssertFalse(SettingsStore(defaults: defaults).showFrontMatter)
+        XCTAssertEqual(SettingsStore.showFrontMatterKey, "showFrontMatter")
+    }
+
     func testShowAllFilesPersists() {
         SettingsStore(defaults: defaults).showAllFiles = true
         XCTAssertTrue(SettingsStore(defaults: defaults).showAllFiles)

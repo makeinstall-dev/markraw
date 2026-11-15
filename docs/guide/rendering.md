@@ -83,6 +83,8 @@ The block is written in YAML, a format for settings. Markraw shows these kinds o
 
 More complex YAML, such as settings nested inside other settings, is shown as written. The block can also end with a `...` line instead of `---`. Headings inside front matter don't appear in the table of contents.
 
+To hide the table, choose **View > Show Front Matter**, or turn off **Show front matter above the document** in **Settings > Content**. The front matter is then left out of the preview and of PDF and HTML exports. The editor still shows it, since it's part of the file, and so does the QuickLook preview in Finder.
+
 ## Images
 
 - **Images on your Mac:** an image path is read relative to the document's folder, as on GitHub. A document can show any image inside a folder you've opened in the sidebar, even one in a folder above the document's own. A file you opened on its own can show the images in its own folder.

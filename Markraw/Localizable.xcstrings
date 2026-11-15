@@ -7800,6 +7800,184 @@
         }
       }
     },
+    "Front Matter" : {
+      "comment" : "Settings → Content: section heading for the front matter option (the YAML block at the top of a Markdown file). Usually kept in English",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フロントマター"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter"
+          }
+        }
+      }
+    },
+    "Front matter is the block of details, such as a title or tags, between two --- lines at the top of a file. When this is on, Markraw shows it as a table in the preview and in PDF and HTML exports." : {
+      "comment" : "Settings → Content: caption under the front matter toggle, explaining what front matter is and where it is shown. Keep --- as is",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter ist der Block mit Angaben wie einem Titel oder Tags zwischen zwei Zeilen mit --- am Anfang einer Datei. Ist diese Option aktiviert, zeigt Markraw ihn als Tabelle in der Vorschau und in PDF- und HTML-Exporten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El front matter es el bloque de datos, como un título o etiquetas, entre dos líneas --- al principio de un archivo. Cuando esta opción está activada, Markraw lo muestra como una tabla en la vista previa y en las exportaciones a PDF y HTML."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le front matter est le bloc d’informations, comme un titre ou des tags, placé entre deux lignes --- en haut d’un fichier. Lorsque cette option est activée, Markraw l’affiche sous forme de tableau dans l’aperçu et dans les exports PDF et HTML."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il front matter è il blocco di informazioni, come un titolo o dei tag, tra due righe --- all’inizio di un file. Quando questa opzione è attiva, Markraw lo mostra come tabella nell’anteprima e nelle esportazioni PDF e HTML."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フロントマターは、ファイルの先頭にある 2 行の --- で囲まれた、タイトルやタグなどの情報のブロックです。オンにすると、Markraw はプレビューと PDF・HTML の書き出しでこれを表として表示します。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter er blokken med opplysninger, som en tittel eller stikkord, mellom to linjer med --- øverst i en fil. Når dette er på, viser Markraw den som en tabell i forhåndsvisningen og i PDF- og HTML-eksporter."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter to blok informacji, takich jak tytuł czy tagi, między dwoma wierszami --- na początku pliku. Gdy ta opcja jest włączona, Markraw pokazuje go jako tabelę w podglądzie oraz w eksportach do PDF i HTML."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O front matter é o bloco de informações, como um título ou tags, entre duas linhas --- no início de um arquivo. Quando esta opção está ativada, o Markraw o mostra como uma tabela na pré-visualização e nas exportações em PDF e HTML."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O front matter é o bloco de informações, como um título ou etiquetas, entre duas linhas --- no início de um ficheiro. Quando esta opção está ativada, o Markraw mostra-o como uma tabela na pré-visualização e nas exportações em PDF e HTML."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter — это блок сведений, например заголовок или теги, между двумя строками --- в начале файла. Когда этот параметр включён, Markraw показывает его в виде таблицы в предпросмотре и при экспорте в PDF и HTML."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter är blocket med uppgifter, som en titel eller taggar, mellan två rader med --- högst upp i en fil. När det här är på visar Markraw det som en tabell i förhandsvisningen och i PDF- och HTML-exporter."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front matter — це блок відомостей, як-от назва чи теги, між двома рядками --- на початку файлу. Коли цей параметр увімкнено, Markraw показує його як таблицю в перегляді та під час експорту в PDF і HTML."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter 是文件开头两行 --- 之间的信息块，例如标题或标签。打开此选项后，Markraw 会在预览以及 PDF 和 HTML 导出中将其显示为表格。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter 是檔案開頭兩行 --- 之間的資訊區塊，例如標題或標籤。開啟此選項時，Markraw 會在預覽以及 PDF 和 HTML 輸出中將其顯示為表格。"
+          }
+        }
+      }
+    },
     "Full" : {
       "localizations" : {
         "de" : {
@@ -17537,6 +17715,95 @@
         }
       }
     },
+    "Show Front Matter" : {
+      "comment" : "View menu: toggle (checkmark) that shows or hides a document's front matter, the YAML block at the top of a file, rendered as a table above the preview. Front matter is a technical term, usually kept in English",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar front matter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le front matter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra front matter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フロントマターを表示"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis front matter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż front matter"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar front matter"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar front matter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать front matter"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa front matter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати front matter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Front Matter"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 Front Matter"
+          }
+        }
+      }
+    },
     "Show Markdown files only (⇧⌘.)" : {
       "localizations" : {
         "de" : {
@@ -17798,6 +18065,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示所有檔案 (⇧⌘.)"
+          }
+        }
+      }
+    },
+    "Show front matter above the document" : {
+      "comment" : "Settings → Content: toggle that shows a document's front matter as a table above it in the preview and in exports",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Matter über dem Dokument anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el front matter encima del documento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le front matter au-dessus du document"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il front matter sopra il documento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書類の上にフロントマターを表示"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis front matter over dokumentet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj front matter nad dokumentem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o front matter acima do documento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o front matter acima do documento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать front matter над документом"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa front matter ovanför dokumentet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати front matter над документом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在文稿上方显示 Front Matter"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在文件上方顯示 Front Matter"
           }
         }
       }

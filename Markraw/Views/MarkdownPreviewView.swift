@@ -13,6 +13,7 @@ struct MarkdownPreviewView: View {
     @AppStorage("contentMaxWidth") private var contentMaxWidth: Double = 980
     @AppStorage("imageMaxWidth") private var imageMaxWidth: Double = 100
     @AppStorage("previewFontSize") private var previewFontSize: Double = 16
+    @AppStorage(SettingsStore.showFrontMatterKey) private var showFrontMatter = true
     /// Only tracked in a UI test (see `renderStateElement`).
     @State private var renderState = "loading"
 
@@ -27,6 +28,7 @@ struct MarkdownPreviewView: View {
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
             fontSize: previewFontSize,
+            showFrontMatter: showFrontMatter,
             scrollToText: appState.pendingScrollText,
             onLocalMdLink: { relativePath in
                 appState.navigateToLocalMdFile(relativePath: relativePath)

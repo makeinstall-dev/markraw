@@ -113,6 +113,9 @@ struct WindowRootView: View {
 struct MarkrawCommands: Commands {
     @FocusedObject private var appState: AppState?
     @Environment(\.openWindow) private var openWindow
+    /// View > Show Front Matter. Read here rather than through `AppState`, so
+    /// the checkmark follows the Settings toggle, which writes the key directly.
+    @AppStorage(SettingsStore.showFrontMatterKey, store: LaunchMode.defaults) private var showFrontMatter = true
 
     private var hasFile: Bool { appState?.selectedFileURL != nil }
 
@@ -228,6 +231,8 @@ struct MarkrawCommands: Commands {
                 )
             }
             .keyboardShortcut("t", modifiers: [.command, .shift])
+
+            Toggle("Show Front Matter", isOn: $showFrontMatter)
 
             Divider()
 

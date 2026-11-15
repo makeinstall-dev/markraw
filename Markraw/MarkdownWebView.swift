@@ -20,6 +20,8 @@ struct MarkdownWebView: NSViewRepresentable {
     var contentMaxWidth: Double = 980
     var imageMaxWidth: Double = 100
     var fontSize: Double = 16
+    /// Front matter shown as a table above the document (Settings > Content).
+    var showFrontMatter = true
     /// A line of text to scroll to (and flash) once the page renders — set when
     /// a global-search result is clicked. Applied on load, then cleared via
     /// `onScrollConsumed` so a later reload (theme change etc.) won't re-scroll.
@@ -83,6 +85,7 @@ struct MarkdownWebView: NSViewRepresentable {
         // when two files share a folder, so track the file path too.)
         let fileChanged = filePath != coordinator.currentFilePath
         let contentChanged = markdown != coordinator.currentMarkdown
+        let frontMatterChanged = showFrontMatter != coordinator.currentShowFrontMatter
 
         if themeChanged || dirChanged || fileChanged || !coordinator.templateLoaded {
             // Full reload needed: theme changed, or a different file/dir was opened
@@ -91,6 +94,7 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.currentFileDir = fileDirPath
             coordinator.currentReadableRoot = readableRootPath
             coordinator.currentFilePath = filePath
+            coordinator.currentShowFrontMatter = showFrontMatter
             coordinator.templateLoaded = true
             // Re-pin before the reload so the brief unpainted frame between
             // navigation and first render already shows the new theme.
@@ -109,9 +113,11 @@ struct MarkdownWebView: NSViewRepresentable {
             coordinator.currentFontSize = fontSize
             coordinator.pendingSearch = searchQuery
             coordinator.pendingScroll = scrollToText ?? ""
-        } else if contentChanged {
-            // Fast path (same file, new content: typing, reload from disk).
+        } else if contentChanged || frontMatterChanged {
+            // Fast path (same file, new content: typing, reload from disk; or
+            // front matter shown or hidden): re-render in place, scroll kept.
             coordinator.applyLiveEdit(markdown: markdown, fileDir: fileDirPath,
+                                      showFrontMatter: showFrontMatter,
                                       searchQuery: searchQuery, in: webView)
         } else if fontSize != coordinator.currentFontSize {
             // Live-update the base font size without reloading (preserves scroll).
@@ -153,6 +159,7 @@ struct MarkdownWebView: NSViewRepresentable {
         var pendingScroll = ""
         var currentSearchNavToken = 0
         var currentFontSize: Double = 16
+        var currentShowFrontMatter = true
         var templateLoaded = false
         /// Serves the page and its local images (one per webview, so windows
         /// previewing the same folder never share state).
@@ -282,9 +289,12 @@ struct MarkdownWebView: NSViewRepresentable {
         /// won't re-run the search): re-mark now. Queued after the render
         /// call, and requestSearch awaits the render, so the matches are
         /// counted in the new DOM.
-        func applyLiveEdit(markdown: String, fileDir: String, searchQuery: String, in webView: WKWebView) {
+        func applyLiveEdit(markdown: String, fileDir: String, showFrontMatter: Bool,
+                           searchQuery: String, in webView: WKWebView) {
             currentMarkdown = markdown
-            webView.evaluateJavaScript(HTMLRenderer.renderCall(markdown: markdown, fileDir: fileDir)) { _, _ in }
+            currentShowFrontMatter = showFrontMatter
+            webView.evaluateJavaScript(HTMLRenderer.renderCall(markdown: markdown, fileDir: fileDir,
+                                                               showFrontMatter: showFrontMatter)) { _, _ in }
             switch Coordinator.searchAfterRerender(query: searchQuery, current: currentSearch) {
             case .none: break
             case .fresh: runSearch(searchQuery, in: webView)
@@ -355,7 +365,8 @@ struct MarkdownWebView: NSViewRepresentable {
             fontSize: fontSize,
             contentMaxWidth: contentMaxWidth,
             imageMaxWidth: imageMaxWidth,
-            fileDir: currentFileURL?.deletingLastPathComponent().path ?? ""
+            fileDir: currentFileURL?.deletingLastPathComponent().path ?? "",
+            showFrontMatter: showFrontMatter
         )
     }
 }

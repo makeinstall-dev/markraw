@@ -279,6 +279,30 @@ final class AppStatePDFExportTests: XCTestCase {
         XCTAssertTrue(dialogs.presentedErrors.isEmpty)
     }
 
+    // Both exports follow Settings > Content > Show front matter.
+    func testExportsFollowTheFrontMatterSetting() throws {
+        let src = URL(fileURLWithPath: "/v/notes.md")
+        let dst = URL(fileURLWithPath: "/v/out.html")
+        let fs = InMemoryFileSystem(files: [src: "---\ntitle: Secret Title\n---\n# Heading"])
+        let dialogs = FakePDFDialogService()
+        dialogs.htmlSaveURLResult = dst
+        dialogs.pdfSaveURLResult = URL(fileURLWithPath: "/v/out.pdf")
+        let renderer = FakePDFRenderer()
+        let app = makeApp(fs: fs, dialogs: dialogs, renderer: renderer)
+        app.openFile(src)
+
+        app.exportToHTML()
+        app.exportToPDF()
+        XCTAssertTrue(try fs.read(dst).contains("Secret Title"))
+        XCTAssertTrue(renderer.lastHTML?.contains("Secret Title") ?? false)
+
+        defaults.set(false, forKey: SettingsStore.showFrontMatterKey)
+        app.exportToHTML()
+        app.exportToPDF()
+        XCTAssertFalse(try fs.read(dst).contains("Secret Title"))
+        XCTAssertFalse(renderer.lastHTML?.contains("Secret Title") ?? true)
+    }
+
     func testExportHTMLSuggestsSourceNameWithHTMLExtension() {
         let src = URL(fileURLWithPath: "/v/My Doc.md")
         let fs = InMemoryFileSystem(files: [src: "# Hi"])

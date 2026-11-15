@@ -54,12 +54,13 @@ enum HTMLRenderer {
     ///   (the live preview / PDF export inside a `WKWebView`), behave as before.
     /// The JS call that (re)renders `markdown` into the page: front matter is
     /// split off and rendered as a metadata table before marked.js sees the
-    /// body. Used for the initial render and for live updates.
-    static func renderCall(markdown: String, fileDir: String) -> String {
+    /// body; with `showFrontMatter` off it's split off and dropped, never
+    /// rendered as Markdown. Used for the initial render and for live updates.
+    static func renderCall(markdown: String, fileDir: String, showFrontMatter: Bool = true) -> String {
         let (frontMatter, body) = FrontMatter.split(markdown)
         let md = JSEscape.templateLiteral(body)
         let dir = JSEscape.templateLiteral(fileDir)
-        let fm = JSEscape.templateLiteral(frontMatter?.html ?? "")
+        let fm = JSEscape.templateLiteral(showFrontMatter ? frontMatter?.html ?? "" : "")
         return "renderMarkdown(`\(md)`, `\(dir)`, `\(fm)`)"
     }
 
@@ -70,7 +71,8 @@ enum HTMLRenderer {
         contentMaxWidth: Double,
         imageMaxWidth: Double,
         fileDir: String,
-        standalone: Bool = false
+        standalone: Bool = false,
+        showFrontMatter: Bool = true
     ) -> String {
         let c = themeColors
         let highlightColor = c.isDark ? "rgba(255, 235, 59, 0.3)" : "rgba(255, 235, 59, 0.6)"
@@ -437,7 +439,7 @@ enum HTMLRenderer {
                 }
 
                 // Initial render
-                \(renderCall(markdown: markdown, fileDir: fileDir));
+                \(renderCall(markdown: markdown, fileDir: fileDir, showFrontMatter: showFrontMatter));
 
                 // --- In-file search ---
                 let searchMatches = [];

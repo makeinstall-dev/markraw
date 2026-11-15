@@ -10,6 +10,25 @@ final class HTMLRendererTests: XCTestCase {
                           fileDir: "/tmp", standalone: standalone)
     }
 
+    // Front matter is a table above the document by default; turned off, the
+    // block is dropped, and its lines never reach marked as Markdown.
+    func testFrontMatterCanBeHidden() {
+        let md = "---\ntitle: Hidden Title\n---\n# Body\n"
+        let shown = HTMLRenderer.renderCall(markdown: md, fileDir: "")
+        XCTAssertTrue(shown.contains("front-matter"))
+        XCTAssertTrue(shown.contains("Hidden Title"))
+
+        let hidden = HTMLRenderer.renderCall(markdown: md, fileDir: "", showFrontMatter: false)
+        XCTAssertFalse(hidden.contains("front-matter"))
+        XCTAssertFalse(hidden.contains("Hidden Title"))
+        XCTAssertTrue(hidden.contains("# Body"))
+
+        let page = HTMLRenderer.page(markdown: md, themeColors: MarkdownTheme.githubLight.colors,
+                                     fontSize: 16, contentMaxWidth: 980, imageMaxWidth: 100,
+                                     fileDir: "/tmp", showFrontMatter: false)
+        XCTAssertFalse(page.contains("Hidden Title"))
+    }
+
     private func csp(_ html: String) throws -> String {
         let range = try XCTUnwrap(html.range(of: #"Content-Security-Policy" content="[^"]*""#, options: .regularExpression))
         return String(html[range])

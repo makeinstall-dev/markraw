@@ -24,6 +24,7 @@ final class SettingsStore: ObservableObject {
         static let imageMaxWidth = "imageMaxWidth"
         static let exportTheme = "exportTheme"
         static let reopenWindowsAtLaunch = "reopenWindowsAtLaunch"
+        static let showFrontMatter = "showFrontMatter"
         static let pdfTheme = "pdfExportTheme"
         static let pdfPaperSize = "pdfExportPaperSize"
         static let pdfMargins = "pdfExportMargins"
@@ -39,6 +40,8 @@ final class SettingsStore: ObservableObject {
     static let defaultImageMaxWidth = 100.0
     /// The key the General tab's toggle binds with `@AppStorage`.
     nonisolated static let reopenWindowsAtLaunchKey = Key.reopenWindowsAtLaunch
+    /// The key the preview and the Content tab bind with `@AppStorage`.
+    nonisolated static let showFrontMatterKey = Key.showFrontMatter
 
     private let defaults: UserDefaults
 
@@ -73,6 +76,15 @@ final class SettingsStore: ObservableObject {
     var showAllFiles: Bool {
         get { defaults.bool(forKey: Key.showAllFiles) } // absent → false, matching @AppStorage default
         set { objectWillChange.send(); defaults.set(newValue, forKey: Key.showAllFiles) }
+    }
+
+    // MARK: - Front matter
+
+    /// Whether a document's front matter is shown as a table above it, in the
+    /// preview and in PDF and HTML export. Absent → true.
+    var showFrontMatter: Bool {
+        get { defaults.object(forKey: Key.showFrontMatter) as? Bool ?? true }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Key.showFrontMatter) }
     }
 
     // MARK: - Font sizes
