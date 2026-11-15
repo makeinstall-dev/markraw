@@ -4357,7 +4357,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le dossier..."
+            "value" : "Supprimer le dossier…"
           }
         },
         "it" : {
@@ -4535,7 +4535,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer..."
+            "value" : "Supprimer…"
           }
         },
         "it" : {
@@ -4801,7 +4801,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer et renommer"
+            "value" : "Ne pas enregistrer et renommer"
           }
         },
         "it" : {
@@ -13661,7 +13661,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook dans le Finder"
+            "value" : "Coup d’œil dans le Finder"
           }
         },
         "it" : {
@@ -14724,7 +14724,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renommer le dossier..."
+            "value" : "Renommer le dossier…"
           }
         },
         "it" : {
@@ -14813,7 +14813,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renommer..."
+            "value" : "Renommer…"
           }
         },
         "it" : {
@@ -15080,7 +15080,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réorganiser les dossiers..."
+            "value" : "Réorganiser les dossiers…"
           }
         },
         "it" : {
@@ -17289,7 +17289,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche…"
+            "value" : "Recherche en cours…"
           }
         },
         "it" : {
@@ -19859,7 +19859,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activer/désactiver le favori"
+            "value" : "Ajouter aux favoris ou les retirer"
           }
         },
         "it" : {
