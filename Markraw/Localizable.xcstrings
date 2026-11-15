@@ -4345,7 +4345,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner löschen..."
+            "value" : "Ordner löschen…"
           }
         },
         "es" : {
@@ -4523,7 +4523,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löschen..."
+            "value" : "Löschen…"
           }
         },
         "es" : {
@@ -5055,7 +5055,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewege die Ordner, um ihre Reihenfolge in der Seitenleiste zu ändern."
+            "value" : "Ziehen Sie die Ordner, um ihre Reihenfolge in der Seitenleiste zu ändern."
           }
         },
         "es" : {
@@ -14712,7 +14712,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner umbenennen..."
+            "value" : "Ordner umbenennen…"
           }
         },
         "es" : {
@@ -14801,7 +14801,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umbenennen..."
+            "value" : "Umbenennen…"
           }
         },
         "es" : {
@@ -15068,7 +15068,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner neu anordnen..."
+            "value" : "Ordner neu anordnen…"
           }
         },
         "es" : {
@@ -16570,7 +16570,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern und umbenennen"
+            "value" : "Sichern und umbenennen"
           }
         },
         "es" : {
@@ -18961,7 +18961,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei hat ungespeicherte Änderungen. Was möchten Sie vor dem Umbenennen tun?"
+            "value" : "Diese Datei hat ungesicherte Änderungen. Was möchten Sie vor dem Umbenennen tun?"
           }
         },
         "es" : {
@@ -19228,7 +19228,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Ordner enthält Dateien mit ungespeicherten Änderungen. Bitte speichern oder schließen Sie sie vor dem Löschen:\n\n%@"
+            "value" : "Dieser Ordner enthält Dateien mit ungesicherten Änderungen. Bitte sichern oder schließen Sie sie vor dem Löschen:\n\n%@"
           }
         },
         "es" : {
@@ -21535,7 +21535,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ hat ungespeicherte Änderungen. Bitte speichern oder schließen Sie die Datei vor dem Löschen."
+            "value" : "„%@“ hat ungesicherte Änderungen. Bitte sichern oder schließen Sie die Datei vor dem Löschen."
           }
         },
         "es" : {
