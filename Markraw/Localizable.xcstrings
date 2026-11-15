@@ -930,7 +930,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg plikach"
+                      "value" : "%arg pliku"
                     }
                   }
                 }
@@ -4381,7 +4381,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń folder..."
+            "value" : "Usuń folder…"
           }
         },
         "pt-BR" : {
@@ -4559,7 +4559,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń..."
+            "value" : "Usuń…"
           }
         },
         "pt-BR" : {
@@ -13685,7 +13685,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook w Finderze"
+            "value" : "Szybki podgląd w Finderze"
           }
         },
         "pt-BR" : {
@@ -14748,7 +14748,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmień nazwę folderu..."
+            "value" : "Zmień nazwę folderu…"
           }
         },
         "pt-BR" : {
@@ -14837,7 +14837,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmień nazwę..."
+            "value" : "Zmień nazwę…"
           }
         },
         "pt-BR" : {
@@ -15104,7 +15104,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmień kolejność folderów..."
+            "value" : "Zmień kolejność folderów…"
           }
         },
         "pt-BR" : {
@@ -17137,7 +17137,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Znajdź w pliku"
+            "value" : "Szukaj w pliku"
           }
         },
         "pt-BR" : {
@@ -17313,7 +17313,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szukanie…"
+            "value" : "Wyszukiwanie…"
           }
         },
         "pt-BR" : {
@@ -18286,7 +18286,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślny systemu"
+            "value" : "Ustawienie systemowe"
           }
         },
         "pt-BR" : {
@@ -18908,7 +18908,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten plik został zmieniony na dysku, gdy masz niezapisane zmiany."
+            "value" : "Ten plik został zmieniony na dysku, gdy zawierał niezapisane zmiany."
           }
         },
         "pt-BR" : {
@@ -19528,7 +19528,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełącz pasek boczny"
+            "value" : "Pokaż/ukryj pasek boczny"
           }
         },
         "pt-BR" : {
@@ -19617,7 +19617,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełącz spis treści"
+            "value" : "Pokaż/ukryj spis treści"
           }
         },
         "pt-BR" : {
@@ -19705,7 +19705,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełącz spis treści (⌘ ⇧ T)"
+            "value" : "Pokaż/ukryj spis treści (⌘ ⇧ T)"
           }
         },
         "pt-BR" : {
@@ -19883,7 +19883,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełącz ulubiony"
+            "value" : "Dodaj do ulubionych lub usuń"
           }
         },
         "pt-BR" : {
@@ -20061,7 +20061,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przełącz pasek boczny"
+            "value" : "Pokaż/ukryj pasek boczny"
           }
         },
         "pt-BR" : {
