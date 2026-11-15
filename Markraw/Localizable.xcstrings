@@ -3032,7 +3032,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi gli altri"
+            "value" : "Chiudi le altre"
           }
         },
         "ja" : {
@@ -4363,7 +4363,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina cartella..."
+            "value" : "Elimina cartella…"
           }
         },
         "ja" : {
@@ -4541,7 +4541,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina..."
+            "value" : "Elimina…"
           }
         },
         "ja" : {
@@ -4807,7 +4807,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scarta e rinomina"
+            "value" : "Ignora e rinomina"
           }
         },
         "ja" : {
@@ -5073,7 +5073,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina le cartelle per cambiarne l'ordine nella barra laterale."
+            "value" : "Trascina le cartelle per cambiarne l’ordine nella barra laterale."
           }
         },
         "ja" : {
@@ -13667,7 +13667,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook nel Finder"
+            "value" : "Visualizzazione rapida nel Finder"
           }
         },
         "ja" : {
@@ -14730,7 +14730,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rinomina cartella..."
+            "value" : "Rinomina cartella…"
           }
         },
         "ja" : {
@@ -14819,7 +14819,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rinomina..."
+            "value" : "Rinomina…"
           }
         },
         "ja" : {
@@ -15086,7 +15086,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riordina cartelle..."
+            "value" : "Riordina cartelle…"
           }
         },
         "ja" : {
@@ -19865,7 +19865,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attiva/disattiva preferito"
+            "value" : "Aggiungi ai preferiti o rimuovi"
           }
         },
         "ja" : {
