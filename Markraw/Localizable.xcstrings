@@ -496,7 +496,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@arg1@: %2$@"
+            "value" : "%#@arg1@：%2$@"
           },
           "substitutions" : {
             "arg1" : {
@@ -4328,7 +4328,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要删除文件夹“%@”吗?"
+            "value" : "要删除文件夹“%@”吗？"
           }
         },
         "zh-Hant" : {
@@ -4417,7 +4417,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除文件夹..."
+            "value" : "删除文件夹…"
           }
         },
         "zh-Hant" : {
@@ -4506,7 +4506,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要删除“%@”吗?"
+            "value" : "要删除“%@”吗？"
           }
         },
         "zh-Hant" : {
@@ -4595,7 +4595,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除..."
+            "value" : "删除…"
           }
         },
         "zh-Hant" : {
@@ -5660,7 +5660,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入文件的新名称:"
+            "value" : "输入文件的新名称："
           }
         },
         "zh-Hant" : {
@@ -5749,7 +5749,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入文件夹的新名称:"
+            "value" : "输入文件夹的新名称："
           }
         },
         "zh-Hant" : {
@@ -9290,7 +9290,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保留你的编辑；保存将覆盖磁盘上的版本"
+            "value" : "保留你的编辑；存储将覆盖磁盘上的版本"
           }
         },
         "zh-Hant" : {
@@ -12217,7 +12217,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正常"
+            "value" : "标准"
           }
         },
         "zh-Hant" : {
@@ -14784,7 +14784,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重命名文件夹..."
+            "value" : "重命名文件夹…"
           }
         },
         "zh-Hant" : {
@@ -14873,7 +14873,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重命名..."
+            "value" : "重命名…"
           }
         },
         "zh-Hant" : {
@@ -15140,7 +15140,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新排列文件夹..."
+            "value" : "重新排列文件夹…"
           }
         },
         "zh-Hant" : {
@@ -16642,7 +16642,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存并重命名"
+            "value" : "存储并重命名"
           }
         },
         "zh-Hant" : {
@@ -19033,7 +19033,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此文件有未保存的更改。重命名前要如何处理?"
+            "value" : "此文件有未存储的更改。重命名前要如何处理？"
           }
         },
         "zh-Hant" : {
@@ -19300,7 +19300,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此文件夹中含有未保存更改的文件。请先保存或关闭它们,然后再删除:\n\n%@"
+            "value" : "此文件夹中含有未存储更改的文件。请先存储或关闭它们，然后再删除：\n\n%@"
           }
         },
         "zh-Hant" : {
@@ -19919,7 +19919,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切换收藏"
+            "value" : "添加或移除收藏"
           }
         },
         "zh-Hant" : {
@@ -21607,7 +21607,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”有未保存的更改。请先保存或关闭它,然后再删除。"
+            "value" : "“%@”有未存储的更改。请先存储或关闭它，然后再删除。"
           }
         },
         "zh-Hant" : {
