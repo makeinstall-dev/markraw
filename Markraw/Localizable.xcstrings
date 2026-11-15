@@ -2457,7 +2457,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kan inte ta bort"
+            "value" : "Kan inte radera"
           }
         },
         "uk" : {
@@ -4138,7 +4138,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort"
+            "value" : "Radera"
           }
         },
         "uk" : {
@@ -4227,7 +4227,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det gick inte att ta bort"
+            "value" : "Det gick inte att radera"
           }
         },
         "uk" : {
@@ -4316,7 +4316,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort mappen ”%@”?"
+            "value" : "Radera mappen ”%@”?"
           }
         },
         "uk" : {
@@ -4405,7 +4405,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort mapp..."
+            "value" : "Radera mapp…"
           }
         },
         "uk" : {
@@ -4494,7 +4494,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort ”%@”?"
+            "value" : "Radera ”%@”?"
           }
         },
         "uk" : {
@@ -4583,7 +4583,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort..."
+            "value" : "Radera…"
           }
         },
         "uk" : {
@@ -4849,7 +4849,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorera och byt namn"
+            "value" : "Förkasta och byt namn"
           }
         },
         "uk" : {
@@ -13709,7 +13709,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook i Finder"
+            "value" : "Snabbtitt i Finder"
           }
         },
         "uk" : {
@@ -14772,7 +14772,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Byt namn på mapp..."
+            "value" : "Byt namn på mapp…"
           }
         },
         "uk" : {
@@ -14861,7 +14861,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Byt namn..."
+            "value" : "Byt namn…"
           }
         },
         "uk" : {
@@ -15128,7 +15128,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ändra ordning på mappar..."
+            "value" : "Ändra ordning på mappar…"
           }
         },
         "uk" : {
@@ -19110,7 +19110,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här filen tas bort permanent och kan inte återställas."
+            "value" : "Den här filen raderas permanent och kan inte återställas."
           }
         },
         "uk" : {
@@ -19199,7 +19199,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här mappen och allt dess innehåll tas bort permanent."
+            "value" : "Den här mappen och allt dess innehåll raderas permanent."
           }
         },
         "uk" : {
@@ -19288,7 +19288,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här mappen innehåller filer med osparade ändringar. Spara eller stäng dem innan du tar bort:\n\n%@"
+            "value" : "Den här mappen innehåller filer med osparade ändringar. Spara eller stäng dem innan du raderar:\n\n%@"
           }
         },
         "uk" : {
@@ -19907,7 +19907,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Växla favorit"
+            "value" : "Lägg till eller ta bort favorit"
           }
         },
         "uk" : {
@@ -21595,7 +21595,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "”%@” har osparade ändringar. Spara eller stäng filen innan du tar bort den."
+            "value" : "”%@” har osparade ändringar. Spara eller stäng filen innan du raderar den."
           }
         },
         "uk" : {
