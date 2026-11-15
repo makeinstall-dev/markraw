@@ -810,7 +810,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%argファイル"
+                      "value" : "%arg個のファイル"
                     }
                   }
                 }
@@ -4280,7 +4280,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダ「%@」を削除しますか?"
+            "value" : "フォルダ「%@」を削除しますか？"
           }
         },
         "nb" : {
@@ -4369,7 +4369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダを削除..."
+            "value" : "フォルダを削除…"
           }
         },
         "nb" : {
@@ -4458,7 +4458,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を削除しますか?"
+            "value" : "「%@」を削除しますか？"
           }
         },
         "nb" : {
@@ -4547,7 +4547,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除..."
+            "value" : "削除…"
           }
         },
         "nb" : {
@@ -5612,7 +5612,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイルの新しい名前を入力してください:"
+            "value" : "ファイルの新しい名前を入力してください："
           }
         },
         "nb" : {
@@ -5701,7 +5701,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダの新しい名前を入力してください:"
+            "value" : "フォルダの新しい名前を入力してください："
           }
         },
         "nb" : {
@@ -9685,7 +9685,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "余白:"
+            "value" : "余白："
           }
         },
         "nb" : {
@@ -13142,7 +13142,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用紙サイズ:"
+            "value" : "用紙サイズ："
           }
         },
         "nb" : {
@@ -14736,7 +14736,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダの名前を変更..."
+            "value" : "フォルダの名前を変更…"
           }
         },
         "nb" : {
@@ -14825,7 +14825,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前を変更..."
+            "value" : "名前を変更…"
           }
         },
         "nb" : {
@@ -15092,7 +15092,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダを並べ替える..."
+            "value" : "フォルダを並べ替える…"
           }
         },
         "nb" : {
@@ -18363,7 +18363,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字サイズ:"
+            "value" : "文字サイズ："
           }
         },
         "nb" : {
@@ -18808,7 +18808,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テーマ:"
+            "value" : "テーマ："
           }
         },
         "nb" : {
@@ -18985,7 +18985,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルには未保存の変更があります。名前を変更する前にどうしますか?"
+            "value" : "このファイルには未保存の変更があります。名前を変更する前にどうしますか？"
           }
         },
         "nb" : {
@@ -19252,7 +19252,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このフォルダには未保存の変更を含むファイルがあります。削除する前に保存または閉じてください:\n\n%@"
+            "value" : "このフォルダには未保存の変更を含むファイルがあります。削除する前に保存するか閉じてください：\n\n%@"
           }
         },
         "nb" : {
@@ -19871,7 +19871,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お気に入りを切り替え"
+            "value" : "お気に入りに追加／削除"
           }
         },
         "nb" : {
@@ -21559,7 +21559,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」には未保存の変更があります。削除する前に保存または閉じてください。"
+            "value" : "「%@」には未保存の変更があります。削除する前に保存するか閉じてください。"
           }
         },
         "nb" : {
@@ -21654,7 +21654,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次の一致 (⏎)"
+            "value" : "次の一致（⏎）"
           }
         },
         "nb" : {
@@ -21743,7 +21743,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前の一致 (⇧⏎)"
+            "value" : "前の一致（⇧⏎）"
           }
         },
         "nb" : {
