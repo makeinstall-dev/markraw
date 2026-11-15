@@ -4375,7 +4375,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slett mappe..."
+            "value" : "Slett mappe…"
           }
         },
         "pl" : {
@@ -4553,7 +4553,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slett..."
+            "value" : "Slett…"
           }
         },
         "pl" : {
@@ -7747,7 +7747,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Framover (⌘ ])"
+            "value" : "Frem (⌘ ])"
           }
         },
         "pl" : {
@@ -13679,7 +13679,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook i Finder"
+            "value" : "Hurtigvisning i Finder"
           }
         },
         "pl" : {
@@ -14742,7 +14742,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endre navn på mappe..."
+            "value" : "Endre navn på mappe…"
           }
         },
         "pl" : {
@@ -14831,7 +14831,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endre navn..."
+            "value" : "Endre navn…"
           }
         },
         "pl" : {
@@ -15098,7 +15098,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endre rekkefølge på mapper..."
+            "value" : "Endre rekkefølge på mapper…"
           }
         },
         "pl" : {
@@ -19522,7 +19522,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veksle sidepanel"
+            "value" : "Vis/skjul sidepanel"
           }
         },
         "pl" : {
@@ -19611,7 +19611,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veksle innholdsfortegnelse"
+            "value" : "Vis/skjul innholdsfortegnelse"
           }
         },
         "pl" : {
@@ -19699,7 +19699,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veksle innholdsfortegnelse (⌘ ⇧ T)"
+            "value" : "Vis/skjul innholdsfortegnelse (⌘ ⇧ T)"
           }
         },
         "pl" : {
@@ -19877,7 +19877,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veksle favoritt"
+            "value" : "Legg til eller fjern favoritt"
           }
         },
         "pl" : {
@@ -20055,7 +20055,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veksle sidepanel"
+            "value" : "Vis/skjul sidepanel"
           }
         },
         "pl" : {
