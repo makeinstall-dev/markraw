@@ -76,7 +76,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ уже існує в цій теці."
+            "value" : "%@ уже існує в цій папці."
           }
         },
         "zh-Hans" : {
@@ -1578,7 +1578,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати назву теки…"
+            "value" : "Додати назву папки…"
           }
         },
         "zh-Hans" : {
@@ -2463,7 +2463,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося видалити"
+            "value" : "Неможливо видалити"
           }
         },
         "zh-Hans" : {
@@ -4411,7 +4411,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалити папку..."
+            "value" : "Видалити папку…"
           }
         },
         "zh-Hans" : {
@@ -4589,7 +4589,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалити..."
+            "value" : "Видалити…"
           }
         },
         "zh-Hans" : {
@@ -4855,7 +4855,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скасувати й перейменувати"
+            "value" : "Не зберігати й перейменувати"
           }
         },
         "zh-Hans" : {
@@ -5565,7 +5565,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть назву нової теки:"
+            "value" : "Введіть назву нової папки:"
           }
         },
         "zh-Hans" : {
@@ -7607,7 +7607,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Теки з такими назвами пропускаються під час сканування."
+            "value" : "Папки з такими назвами пропускаються під час сканування."
           }
         },
         "zh-Hans" : {
@@ -8489,7 +8489,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ігноровані теки"
+            "value" : "Ігноровані папки"
           }
         },
         "zh-Hans" : {
@@ -10171,7 +10171,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markraw знову відкриває вікна, теки та вкладки, які були відкриті під час виходу. Елементи, яких більше немає, пропускаються."
+            "value" : "Markraw знову відкриває вікна, папки та вкладки, які були відкриті під час виходу. Елементи, яких більше немає, пропускаються."
           }
         },
         "zh-Hans" : {
@@ -11237,7 +11237,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нова тека"
+            "value" : "Нова папка"
           }
         },
         "zh-Hans" : {
@@ -11325,7 +11325,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нова тека…"
+            "value" : "Нова папка…"
           }
         },
         "zh-Hans" : {
@@ -12652,7 +12652,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити теку"
+            "value" : "Відкрити папку"
           }
         },
         "zh-Hans" : {
@@ -12740,7 +12740,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити теку…"
+            "value" : "Відкрити папку…"
           }
         },
         "zh-Hans" : {
@@ -13006,7 +13006,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити теку"
+            "value" : "Відкрити папку"
           }
         },
         "zh-Hans" : {
@@ -14245,7 +14245,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вилучити теку"
+            "value" : "Вилучити папку"
           }
         },
         "zh-Hans" : {
@@ -14778,7 +14778,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейменувати папку..."
+            "value" : "Перейменувати папку…"
           }
         },
         "zh-Hans" : {
@@ -14867,7 +14867,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейменувати..."
+            "value" : "Перейменувати…"
           }
         },
         "zh-Hans" : {
@@ -15134,7 +15134,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Змінити порядок папок..."
+            "value" : "Змінити порядок папок…"
           }
         },
         "zh-Hans" : {
@@ -18494,7 +18494,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Команду `%@` встановлено.\n\nВикористання:\n  markraw README.md\n  markraw шлях/до/теки/\n  markraw файл1.md файл2.md"
+            "value" : "Команду `%@` встановлено.\n\nВикористання:\n  markraw README.md\n  markraw шлях/до/папки/\n  markraw файл1.md файл2.md"
           }
         },
         "zh-Hans" : {
@@ -19913,7 +19913,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перемкнути вибране"
+            "value" : "Додати до вибраного або вилучити"
           }
         },
         "zh-Hans" : {
