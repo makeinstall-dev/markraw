@@ -4387,7 +4387,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir pasta..."
+            "value" : "Excluir pasta…"
           }
         },
         "pt-PT" : {
@@ -4565,7 +4565,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir..."
+            "value" : "Excluir…"
           }
         },
         "pt-PT" : {
@@ -7847,7 +7847,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cheia"
+            "value" : "Total"
           }
         },
         "pt-PT" : {
@@ -10413,7 +10413,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover para Baixo"
+            "value" : "Mover para baixo"
           }
         },
         "pt-PT" : {
@@ -10502,7 +10502,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover para Cima"
+            "value" : "Mover para cima"
           }
         },
         "pt-PT" : {
@@ -13691,7 +13691,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook no Finder"
+            "value" : "Visualização Rápida no Finder"
           }
         },
         "pt-PT" : {
@@ -14754,7 +14754,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renomear pasta..."
+            "value" : "Renomear pasta…"
           }
         },
         "pt-PT" : {
@@ -14843,7 +14843,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renomear..."
+            "value" : "Renomear…"
           }
         },
         "pt-PT" : {
@@ -15021,7 +15021,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reordenar Pastas"
+            "value" : "Reordenar pastas"
           }
         },
         "pt-PT" : {
@@ -15110,7 +15110,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reordenar Pastas..."
+            "value" : "Reordenar pastas…"
           }
         },
         "pt-PT" : {
@@ -19889,7 +19889,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alternar favorito"
+            "value" : "Adicionar aos Favoritos ou remover"
           }
         },
         "pt-PT" : {
