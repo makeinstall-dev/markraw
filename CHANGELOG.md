@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.12.0] - 2026-11-14
+
+### Features
+
+- **webview:** export pdf on real pages with page breaks and options
+
+### Bug Fixes
+
+- **tabs:** close settings, help or about with cmd-w instead of the document's tab
+- **settings:** follow app theme changes in settings, help and about
+- **editor:** recolor the loaded text when the app theme changes
+
+### Internal improvements
+
+- **make:** short report for the website build and check
+- **plans:** delete the finished roadmap plan
+- **screenshots:** retake the screenshots and add the page breaks sample to the gallery
+- **plans:** record the first pdf export ui test run
+- check the editor stays open while switching themes in its ui test
+- add ui tests for app theme switches in settings and the editor
+- **make:** print a short build report like make test
+- add bug report and feature request issue forms
+- **website:** rewrite the readme as a technical reference
+- **plans:** record the repo description and topics as set
+
 ## [1.11.0] - 2026-11-12
 
 ### Features
