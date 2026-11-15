@@ -28,21 +28,29 @@ Generated from the app by `make screenshots` (see [Building from source](guide/b
 
 ## Table of contents
 
-![Table of contents panel](screenshots/toc-light.png)
+![Table of contents panel, light](screenshots/toc-light.png)
+
+![Table of contents panel, dark](screenshots/toc-dark.png)
 
 ## Rendering
 
 ### Code
 
-![Code with syntax highlighting](screenshots/sample-code-light.png)
+![Code with syntax highlighting, light](screenshots/sample-code-light.png)
+
+![Code with syntax highlighting, dark](screenshots/sample-code-dark.png)
 
 ### Tables
 
-![Tables](screenshots/sample-tables-light.png)
+![Tables, light](screenshots/sample-tables-light.png)
+
+![Tables, dark](screenshots/sample-tables-dark.png)
 
 ### Images
 
-![Images](screenshots/sample-images-light.png)
+![Images, light](screenshots/sample-images-light.png)
+
+![Images, dark](screenshots/sample-images-dark.png)
 
 ### Diagrams
 
@@ -58,15 +66,21 @@ Generated from the app by `make screenshots` (see [Building from source](guide/b
 
 ### Alerts
 
-![GitHub alerts](screenshots/sample-alerts-light.png)
+![GitHub alerts, light](screenshots/sample-alerts-light.png)
+
+![GitHub alerts, dark](screenshots/sample-alerts-dark.png)
 
 ### Front matter
 
-![Front matter table](screenshots/sample-front-matter-light.png)
+![Front matter table, light](screenshots/sample-front-matter-light.png)
+
+![Front matter table, dark](screenshots/sample-front-matter-dark.png)
 
 ### Page breaks
 
-![Page breaks sample](screenshots/sample-page-breaks-light.png)
+![Page breaks sample, light](screenshots/sample-page-breaks-light.png)
+
+![Page breaks sample, dark](screenshots/sample-page-breaks-dark.png)
 
 ## Settings
 
