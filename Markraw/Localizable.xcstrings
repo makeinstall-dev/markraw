@@ -518,7 +518,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@arg1@: %2$@"
+            "value" : "%#@arg1@：%2$@"
           },
           "substitutions" : {
             "arg1" : {
@@ -529,7 +529,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg 個檔案有未儲存的更改"
+                      "value" : "%arg 個檔案有未儲存的變更"
                     }
                   }
                 }
@@ -3004,7 +3004,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉資料夾"
+            "value" : "關閉檔案夾"
           }
         }
       }
@@ -4334,7 +4334,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要刪除資料夾「%@」嗎?"
+            "value" : "要刪除檔案夾「%@」嗎？"
           }
         }
       }
@@ -4423,7 +4423,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除資料夾..."
+            "value" : "刪除檔案夾…"
           }
         }
       }
@@ -4512,7 +4512,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要刪除「%@」嗎?"
+            "value" : "要刪除「%@」嗎？"
           }
         }
       }
@@ -4601,7 +4601,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除..."
+            "value" : "刪除…"
           }
         }
       }
@@ -5133,7 +5133,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拖移檔案夾以更改其在側邊欄中的順序。"
+            "value" : "拖移檔案夾以變更其在側邊欄中的順序。"
           }
         }
       }
@@ -5666,7 +5666,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入檔案的新名稱:"
+            "value" : "輸入檔案的新名稱："
           }
         }
       }
@@ -5755,7 +5755,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入資料夾的新名稱:"
+            "value" : "輸入檔案夾的新名稱："
           }
         }
       }
@@ -10006,7 +10006,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markraw 預設跟隨系統語言。更改將在重新啟動 App 後生效。"
+            "value" : "Markraw 預設跟隨系統語言。變更將在重新啟動 App 後生效。"
           }
         }
       }
@@ -10094,7 +10094,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markraw 需要重新啟動以完成語言更改。"
+            "value" : "Markraw 需要重新啟動以完成語言變更。"
           }
         }
       }
@@ -14701,7 +14701,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新命名資料夾"
+            "value" : "重新命名檔案夾"
           }
         }
       }
@@ -14790,7 +14790,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新命名資料夾..."
+            "value" : "重新命名檔案夾…"
           }
         }
       }
@@ -14879,7 +14879,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新命名..."
+            "value" : "重新命名…"
           }
         }
       }
@@ -15146,7 +15146,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新排列檔案夾..."
+            "value" : "重新排列檔案夾…"
           }
         }
       }
@@ -19039,7 +19039,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案有未儲存的變更。重新命名之前要如何處理?"
+            "value" : "此檔案有未儲存的變更。重新命名之前要如何處理？"
           }
         }
       }
@@ -19217,7 +19217,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料夾及其所有內容將被永久刪除。"
+            "value" : "此檔案夾及其所有內容將被永久刪除。"
           }
         }
       }
@@ -19306,7 +19306,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料夾中含有未儲存變更的檔案。請先儲存或關閉它們,再刪除資料夾:\n\n%@"
+            "value" : "此檔案夾中含有未儲存變更的檔案。請先儲存或關閉它們，再刪除檔案夾：\n\n%@"
           }
         }
       }
@@ -19925,7 +19925,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換收藏"
+            "value" : "加入或移除收藏"
           }
         }
       }
@@ -20458,7 +20458,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未儲存的更改"
+            "value" : "未儲存的變更"
           }
         }
       }
@@ -21524,7 +21524,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」已存在於此資料夾。"
+            "value" : "「%@」已存在於此檔案夾。"
           }
         }
       }
@@ -21613,7 +21613,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」有未儲存的變更。請先儲存或關閉它,再刪除。"
+            "value" : "「%@」有未儲存的變更。請先儲存或關閉它，再刪除。"
           }
         }
       }
