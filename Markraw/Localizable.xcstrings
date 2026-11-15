@@ -4351,7 +4351,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar carpeta..."
+            "value" : "Eliminar carpeta…"
           }
         },
         "fr" : {
@@ -4529,7 +4529,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar..."
+            "value" : "Eliminar…"
           }
         },
         "fr" : {
@@ -5416,7 +5416,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe un nombre para el nuevo archivo:"
+            "value" : "Introduce un nombre para el nuevo archivo:"
           }
         },
         "fr" : {
@@ -5505,7 +5505,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe un nombre para la nueva carpeta:"
+            "value" : "Introduce un nombre para la nueva carpeta:"
           }
         },
         "fr" : {
@@ -13655,7 +13655,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QuickLook en el Finder"
+            "value" : "Vista Rápida en el Finder"
           }
         },
         "fr" : {
@@ -14718,7 +14718,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renombrar carpeta..."
+            "value" : "Renombrar carpeta…"
           }
         },
         "fr" : {
@@ -14807,7 +14807,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renombrar..."
+            "value" : "Renombrar…"
           }
         },
         "fr" : {
@@ -15074,7 +15074,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reordenar carpetas..."
+            "value" : "Reordenar carpetas…"
           }
         },
         "fr" : {
@@ -18701,7 +18701,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tema usado al exportar a HTML. «Igual que el tema seleccionado» sigue el tema de Markdown actual. La exportación a PDF tiene su propio tema, que se elige al exportar."
+            "value" : "Tema usado al exportar a HTML. “Igual que el tema seleccionado” sigue el tema de Markdown actual. La exportación a PDF tiene su propio tema, que se elige al exportar."
           }
         },
         "fr" : {
@@ -19853,7 +19853,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar/desactivar favorito"
+            "value" : "Añadir a Favoritos o quitar"
           }
         },
         "fr" : {
