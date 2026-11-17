@@ -20,7 +20,7 @@ To open Settings, choose **Markraw > Settings...** or press `Cmd + ,`. The setti
 | **Font Size > Preview** | 11 to 32 points | The text size of the formatted document (16 points at first) |
 | **Content Width > Max width** | Full width up to 1400 pixels | How wide the formatted document can get (980 pixels at first) |
 | **Content Width > Image max width** | 10% to 100% | How wide an image can get, as a share of the document's width (100% at first) |
-| **Front Matter > Show front matter above the document** | On or off | Whether a file's front matter, the block of details at its top, appears as a table above the document in the preview and in PDF and HTML exports (on at first; see [Front Matter](rendering.md#front-matter)) |
+| **Front Matter > Show front matter above the document** | On or off | Whether a file's front matter, the block of details at its top, appears as a table above the document in the preview and in PDF and HTML exports (on at first; see [Front matter](rendering.md#front-matter)) |
 
 **Font Size** and **Content Width** each have a **Reset** button. In **Font Size** it puts both the editor and the preview back to their starting sizes; under **Max width** and **Image max width** it puts that slider back to 980 pixels or 100%.
 

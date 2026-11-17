@@ -5,7 +5,7 @@
 
 [[feature]]
 title = "Several folders and windows"
-body = "Open several folders in one window, or a window per project. Tabs, favorites, and a sidebar that updates as files change. Quit, and the next launch brings back your windows, folders and tabs."
+body = "Open several folders in one window, or a window per project. Each file gets a tab, and the sidebar updates as files change. Quit, and the next launch brings back your windows, folders and tabs."
 shot = "welcome"
 link = "/docs/workspace/"
 
@@ -28,12 +28,12 @@ link = "/docs/search/"
 
 [[feature]]
 title = "Privacy"
-body = "No account, and no usage data is collected. Markraw never adds files to your folders. Finder's spacebar preview (QuickLook) works offline and never loads images from the internet."
+body = "There's no account, and Markraw collects no usage data. Markraw never adds files to your folders. Finder's spacebar preview (QuickLook) works offline and never loads images from the internet."
 link = "/docs/quicklook/"
 
 [[feature]]
 title = "HTML and PDF export"
-body = "Save a document as a single HTML file, with its images, diagrams and math included, that opens in any browser and prints well. Or save it as a PDF on A4 or US Letter pages, with page breaks where you put them and page numbers if you want them."
+body = "Save a document as a single HTML file, with its images, diagrams and math included, that opens in any browser. Or save it as a PDF on A4 or US Letter pages, with page breaks where you put them and page numbers if you want them."
 link = "/docs/export/"
 
 [[feature]]

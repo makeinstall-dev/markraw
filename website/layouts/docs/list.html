@@ -1,7 +1,7 @@
 {{ define "main" }}
 <main id="content" class="mx-auto max-w-[1100px] px-4 pt-12 sm:px-6">
   <h1 class="m-0 text-4xl font-bold tracking-[-0.02em] sm:text-[44px]"><span class="md-mark" aria-hidden="true">#</span>Docs</h1>
-  <p class="mt-3 max-w-[640px] text-lg text-soft">The user guide: from installing Markraw to every shortcut. It's the repo's <a href="{{ printf "%s/tree/%s/docs/guide" site.Params.repo site.Params.branch }}" rel="noopener">docs/guide</a>, so it reads the same on GitHub.</p>
+  <p class="mt-3 max-w-[640px] text-lg text-soft">The user guide. It's the repo's <a href="{{ printf "%s/tree/%s/docs/guide" site.Params.repo site.Params.branch }}" rel="noopener">docs/guide</a>, so it reads the same on GitHub.</p>
   {{ range hugo.Data.docs.group }}
     <h2 class="mt-12 mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted">{{ .title }}</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -19,17 +19,17 @@ open -a "Markraw" file1.md file2.md
 
 For a shorter command, install the [markraw command line tool](#command-line-tool-markraw).
 
-## Command Line Tool (markraw)
+## Command line tool (markraw)
 
 The `markraw` command is an optional extra that opens files and folders in Markraw.
 
-**To install it,** either:
+To install it, either:
 - choose **Markraw > Install Command Line Tool...**, or
 - open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Install `markraw` Command**.
 
 It's installed at `/usr/local/bin/markraw`, and macOS asks for an administrator password.
 
-**To use it:**
+To use it:
 ```bash
 # Open a file
 markraw README.md
@@ -46,4 +46,4 @@ markraw
 
 If a file you name doesn't exist, `markraw` says so instead of opening it. If it can't find the Markraw app, it tells you; see [markraw command shows "app not found"](troubleshooting.md#markraw-command-shows-app-not-found).
 
-**To uninstall it,** open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Uninstall**.
+To uninstall it, open **Settings** (`Cmd + ,`), click **General**, and in the **Command Line Tool** section click **Uninstall**.
