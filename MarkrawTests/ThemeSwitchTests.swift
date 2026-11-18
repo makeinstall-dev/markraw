@@ -109,11 +109,11 @@ final class ThemeSwitchTests: XCTestCase {
                               styleMask: [.titled], backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
         let coordinator = WindowAppearanceSetter.Coordinator()
-        coordinator.apply(.dark, to: window, pinsTitlebarSeparator: false)
+        coordinator.apply(.dark, to: window)
         XCTAssertEqual(window.appearance?.name, .darkAqua)
-        coordinator.apply(.light, to: window, pinsTitlebarSeparator: false)
+        coordinator.apply(.light, to: window)
         XCTAssertEqual(window.appearance?.name, .aqua)
-        coordinator.apply(.auto, to: window, pinsTitlebarSeparator: false)
+        coordinator.apply(.auto, to: window)
         XCTAssertNil(window.appearance)
     }
 }

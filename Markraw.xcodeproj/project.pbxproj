@@ -104,6 +104,7 @@
 		BBE222D7C05031B14C7D39B6 /* TabStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52284EA133D45247DB7D68E /* TabStore.swift */; };
 		BE0045EA8FA2AE3A6D1C3F49 /* WindowManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6120D06809B508FCAA5179EB /* WindowManagerTests.swift */; };
 		BE083B11BFD5C4F02DE38A65 /* DropHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB293684AE1E953265F6439 /* DropHandler.swift */; };
+		BE9B6CD2C5E5CEF6539ED818 /* TitleBarUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA680082A6F4C01488CA88F9 /* TitleBarUITests.swift */; };
 		BFD829D21A9497CE2B51B5B4 /* PDFExportOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169BF124D10FC0604D3529C0 /* PDFExportOptionsView.swift */; };
 		C017AB7AADBBA12572D8CA15 /* TabState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04A47217C77BC3CCF176ADD /* TabState.swift */; };
 		C13C489153DC21263CE8B4DB /* PreviewSchemeHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC68E8C06AF256AAE839EAD5 /* PreviewSchemeHandlerTests.swift */; };
@@ -315,6 +316,7 @@
 		A3AFEBF0452C8100017217AF /* TOCItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOCItem.swift; sourceTree = "<group>"; };
 		A3C6E26EBB5A091E77EBD297 /* screenshots.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = screenshots.sh; sourceTree = "<group>"; };
 		A40FB03144CE3B67D7512D00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A441F2C8EC44C79F6AB951BB /* 0020-the-main-window-draws-its-own-title-bar-background.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0020-the-main-window-draws-its-own-title-bar-background.md"; sourceTree = "<group>"; };
 		A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDeleteTests.swift; sourceTree = "<group>"; };
 		A775B1F25BC56511B6E672DF /* dmg-background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dmg-background.png"; sourceTree = "<group>"; };
 		A7FC770D01CC2FC1E6B9F2B4 /* WindowCloseGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCloseGuard.swift; sourceTree = "<group>"; };
@@ -322,6 +324,7 @@
 		A82922C9B68E1FFC56D4A37D /* search.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = search.md; sourceTree = "<group>"; };
 		A8E96AABA4664DB937E7C6B1 /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
 		AA2644F2C1905390D081F29D /* check-tone.pl */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = "check-tone.pl"; sourceTree = "<group>"; };
+		AA680082A6F4C01488CA88F9 /* TitleBarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleBarUITests.swift; sourceTree = "<group>"; };
 		AB5D0DAC28AE7062FED8B787 /* AppStateBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateBehaviorTests.swift; sourceTree = "<group>"; };
 		AB92DFA7F873CE07F2B7F067 /* SplitSearchRefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitSearchRefreshTests.swift; sourceTree = "<group>"; };
 		AC5A45AF3EE3C0D90CB0F14C /* PreferencesMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesMigration.swift; sourceTree = "<group>"; };
@@ -422,6 +425,7 @@
 				F4EFCF20BF1102E2A9B1FC84 /* 0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md */,
 				7CFB86835B7EAF4F95CBD565 /* 0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md */,
 				5CC871B78B3A2D109F89ACFB /* 0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md */,
+				A441F2C8EC44C79F6AB951BB /* 0020-the-main-window-draws-its-own-title-bar-background.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -443,6 +447,7 @@
 				629248A01F8E8B4211CF798C /* PDFExportUITests.swift */,
 				2CF267FAD1E4C4ACF5D8B376 /* ScreenshotTests.swift */,
 				218B8EB913E2112773BDFE85 /* ThemeSwitchUITests.swift */,
+				AA680082A6F4C01488CA88F9 /* TitleBarUITests.swift */,
 			);
 			path = MarkrawScreenshots;
 			sourceTree = "<group>";
@@ -970,6 +975,7 @@
 				61E01D0DB3834AC57A44C6F7 /* PDFExportUITests.swift in Sources */,
 				D8C1724560A7FC70AEE5B97A /* ScreenshotTests.swift in Sources */,
 				538858063DD276F1845720BD /* ThemeSwitchUITests.swift in Sources */,
+				BE9B6CD2C5E5CEF6539ED818 /* TitleBarUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

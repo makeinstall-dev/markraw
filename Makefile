@@ -52,7 +52,7 @@
 #                       Automation Mode)
 #   make screenshots-clean  Unregister Screenshots builds (killed run, or Xcode)
 #   make ui-test TESTS=<class>  Run one MarkrawScreenshots class that isn't a
-#                       docs shot (ThemeSwitchUITests, PDFExportUITests); same
+#                       docs shot (ThemeSwitchUITests, PDFExportUITests, TitleBarUITests); same
 #                       isolation
 #
 # DOCS:

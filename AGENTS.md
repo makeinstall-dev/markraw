@@ -34,7 +34,7 @@ make test           # check-docs, then the unit tests (scripts/test.sh: one line
 make check-docs     # Decision records + plans checks only
 make screenshots    # Regenerate docs/screenshots from the app (UI tests; isolated bundle id; never part of `make test`)
 make screenshots-clean  # Unregister Screenshots builds (a killed run, or one Xcode built)
-make ui-test TESTS=<class>  # One MarkrawScreenshots class that isn't a docs shot (ThemeSwitchUITests, PDFExportUITests, FrontMatterUITests); attachments in build/screenshots/attachments; never part of `make test`
+make ui-test TESTS=<class>  # One MarkrawScreenshots class that isn't a docs shot (ThemeSwitchUITests, PDFExportUITests, FrontMatterUITests, TitleBarUITests); attachments in build/screenshots/attachments; never part of `make test`
 
 # Run
 make open           # Open the project in Xcode (then Cmd+R)
@@ -127,7 +127,7 @@ Markraw/
 │   ├── FileSystemClient.swift       # Protocol + LiveFileSystem + InMemoryFileSystem (test fake)
 │   ├── CLIInstaller.swift           # Installs/uninstalls the `markraw` CLI (privileged via NSAppleScript)
 │   ├── DropHandler.swift            # handleFileDrop() + selectionDisabled availability extension
-│   ├── WindowAppearance.swift       # AppTheme → NSAppearance; `.themedWindowContent()` + WindowAppearanceSetter for every window
+│   ├── WindowAppearance.swift       # AppTheme → NSAppearance; `.themedWindowContent()` + WindowAppearanceSetter for every window; `.titleBarBackground()` for the main windows
 │   └── FuzzyMatch.swift             # Token-based fuzzy matching for Quick Open (exact > prefix > contains)
 ├── Models/                          # MarkdownFileItem/OpenFolder, TOCItem (headings + slugs matching marked), TabState,
 │                                    # SettingsStore, PDFExportOptions, FavoritesStore, FileTreeNode, SidebarPanel, SortOrder, ViewMode,
@@ -155,7 +155,8 @@ QuickLookExtension/                  # PreviewViewController loads QuickLookHTML
 
 MarkrawScreenshots/                  # UI tests (own scheme, Screenshots configuration): ScreenshotTests, one per screenshot (`make screenshots`);
                                      # PDFExportUITests, the export save panel and the PDF it writes (`make ui-test TESTS=PDFExportUITests`);
-                                     # FrontMatterUITests, View > Show Front Matter and its Settings toggle (`make ui-test TESTS=FrontMatterUITests`)
+                                     # FrontMatterUITests, View > Show Front Matter and its Settings toggle (`make ui-test TESTS=FrontMatterUITests`);
+                                     # TitleBarUITests, the title bar's background and line after window resizes (`make ui-test TESTS=TitleBarUITests`)
 
 docs/
 ├── USER_GUIDE.md                    # Short index of the guide pages
@@ -250,6 +251,7 @@ scripts/                             # build.sh, test.sh, website.sh (+ install-
   - Plurals use the catalog's variations with each language's categories (`one/few/many/other` for `pl`/`ru`/`uk`; `other` only for `zh-Hans`/`zh-Hant`/`ja`); preserve every format specifier (`%lld`, `%@`, `%#@argN@`). With a plural substitution plus plain arguments (`%@`, `%lld`), reference the plain ones **positionally** (`%#@arg1@: %2$@`, never `%@`; several `%#@argN@` are fine) and add a test that formats it in every `.lproj`, like `UnsavedChangesAlertTests` ([0011](docs/decisions/0011-plural-strings-with-extra-arguments-use-positional-specifiers.md)). Validate with `xcrun xcstringstool compile`.
   - **Language override:** `AppLanguage` (Settings → General) writes `AppleLanguages` (cleared for "System Default"), read at launch, so a change prompts a relaunch. Adding a language: an `AppLanguage` case (rawValue = lproj/BCP-47 code, endonym label), the translations, then `make clean-build` so the new `.lproj` is emitted.
 - **Themes** — app theme and markdown theme (CSS colors in the page) are independent. Every window applies the app theme with `.themedWindowContent()` (`Helpers/WindowAppearance.swift`; main windows, Settings, Help, About): it sets the window's `NSAppearance` synchronously (`WindowAppearanceSetter`), requests an explicit color scheme (never `.preferredColorScheme(nil)`, which doesn't undo an earlier explicit one), and keys the content's identity on theme + system appearance (`AppTheme.contentIdentity`), so a switch rebuilds it and no view keeps a color resolved under the old appearance. State that must survive a switch lives above the modifier (Settings' selected tab in `SettingsView`). Help and About, hosted outside the scenes, get `.defaultAppStorage(LaunchMode.defaults)`. Windows SwiftUI doesn't reach set their own appearance from the same setting: every `NSOpenPanel`/`NSSavePanel`/`NSAlert` uses `AppTheme.stored(in:).nsAppearance` (`nil` for Auto follows the system): `LiveDialogService`, `CLIInstaller`, the quit alert in `MarkrawApp.swift`. A new panel or alert does the same.
+- **Title bar** ([0020](docs/decisions/0020-the-main-window-draws-its-own-title-bar-background.md)) — the main windows draw their own title bar background and the line under it: `MainView` applies `.titleBarBackground()` (`TitleBarBackground` in `Helpers/WindowAppearance.swift`), which hides the system's (`.toolbarBackground(.hidden, for: .windowToolbar)`) and overlays `NSColor.windowBackgroundColor` with a `Divider` in the top safe area. On macOS 26 AppKit removes its own title bar background view on some window resizes, and the sidebar's color then showed through; `NSWindow.titlebarSeparatorStyle` and `.toolbarBackground(.visible, …)` don't prevent it, so don't go back to them. Settings, Help and About keep the system's title bar. Test: `TitleBarUITests`.
 - **File scanning** — `FileScanner.scanFiles(in:excludedFolders:includeAllFiles:)` returns `MarkdownFileItem`s with `modificationDate`. Call `enumerator.skipDescendants()` only for excluded *directories* (doing it for a file like `.DS_Store` drops sibling folders). Always skip `.markraw-` files (leftovers of older versions), even with `showAllFiles`. Rescans run off main: `rescanAll()`/`rescanFolder(_:)` snapshot inputs on main, walk in a detached utility task, publish in one `openFolders` assignment; a generation counter drops stale results; both return their `Task` for tests. The initial scan in `addFolder` stays synchronous (`openFolder` needs the list to pick the initial file). `FileWatcherService` triggers a debounced rescan and watches every open folder **plus each standalone file's parent directory**; `AppState` also rescans on app re-activation.
 - **External changes** — on each FSEvents signal and re-activation, `AppState.handleExternalFileChange()` rescans and calls `TabState.checkForExternalChanges()` on every tab. No unsaved edits → silent reload. Unsaved edits and the file changed on disk → `hasExternalChange = true` → `ExternalChangeBanner`: **Reload** (`reloadFromDisk()`) or **Keep My Version** (`keepLocalVersion()`, adopts disk as the new baseline). Detection compares content, not mtime, so Markraw's own saves don't raise a conflict.
 

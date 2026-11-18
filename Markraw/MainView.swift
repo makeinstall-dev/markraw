@@ -26,7 +26,8 @@ struct MainView: View {
         // welcome content — so the cold-start state matches the no-file state.
         BrowserView(themeColors: resolvedMarkdownTheme.colors)
             .frame(minWidth: 600, minHeight: 450)
-            .themedWindowContent(pinsTitlebarSeparator: true)
+            .titleBarBackground()
+            .themedWindowContent()
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
                 handleFileDrop(providers, appState: appState)
                 return true

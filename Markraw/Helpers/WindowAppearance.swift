@@ -66,9 +66,6 @@ extension AppTheme {
 /// main windows, Settings, Help and About. A view hosted outside the scenes
 /// needs `.defaultAppStorage(LaunchMode.defaults)` above it.
 struct ThemedWindowContent: ViewModifier {
-    /// Pins the titlebar separator line (the main windows; see
-    /// `WindowAppearanceSetter`).
-    var pinsTitlebarSeparator = false
     /// Read so the content updates when the system appearance changes.
     @Environment(\.colorScheme) private var environmentColorScheme
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.auto.rawValue
@@ -79,13 +76,13 @@ struct ThemedWindowContent: ViewModifier {
         content
             .preferredColorScheme(appTheme.resolvedColorScheme(systemIsDark: systemIsDark))
             .id(appTheme.contentIdentity(systemIsDark: systemIsDark))
-            .background(WindowAppearanceSetter(appTheme: appTheme, pinsTitlebarSeparator: pinsTitlebarSeparator))
+            .background(WindowAppearanceSetter(appTheme: appTheme))
     }
 }
 
 extension View {
-    func themedWindowContent(pinsTitlebarSeparator: Bool = false) -> some View {
-        modifier(ThemedWindowContent(pinsTitlebarSeparator: pinsTitlebarSeparator))
+    func themedWindowContent() -> some View {
+        modifier(ThemedWindowContent())
     }
 }
 
@@ -100,18 +97,17 @@ extension View {
 /// the system already dark).
 struct WindowAppearanceSetter: NSViewRepresentable {
     let appTheme: AppTheme
-    var pinsTitlebarSeparator = false
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        DispatchQueue.main.async { [pinsTitlebarSeparator] in
-            context.coordinator.apply(appTheme, to: view.window, pinsTitlebarSeparator: pinsTitlebarSeparator)
+        DispatchQueue.main.async {
+            context.coordinator.apply(appTheme, to: view.window)
         }
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        context.coordinator.apply(appTheme, to: nsView.window, pinsTitlebarSeparator: pinsTitlebarSeparator)
+        context.coordinator.apply(appTheme, to: nsView.window)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -120,25 +116,50 @@ struct WindowAppearanceSetter: NSViewRepresentable {
         private weak var window: NSWindow?
         private var lastThemeRaw: String?
 
-        func apply(_ appTheme: AppTheme, to window: NSWindow?, pinsTitlebarSeparator: Bool) {
+        func apply(_ appTheme: AppTheme, to window: NSWindow?) {
             guard let window else { return }
-
-            // Pin the titlebar separator. The default `.automatic` style lets
-            // AppKit infer the line from the scroll position of the content
-            // below it; our content is a SwiftUI hierarchy whose detail area is
-            // a WKWebView, which AppKit can't introspect, so that inference
-            // drifts — the line silently disappears and the sidebar blends into
-            // the titlebar. `.line` draws it unconditionally. Re-applied on
-            // every update so it survives AppKit resetting window chrome.
-            if pinsTitlebarSeparator, window.titlebarSeparatorStyle != .line {
-                window.titlebarSeparatorStyle = .line
-            }
-
             let raw = appTheme.rawValue
             guard window !== self.window || raw != lastThemeRaw else { return }
             self.window = window
             self.lastThemeRaw = raw
             window.appearance = appTheme.nsAppearance
         }
+    }
+}
+
+// MARK: - Title bar background
+
+/// Draws the main window's title bar background and the line under it, and
+/// hides the system's.
+///
+/// On macOS 26 AppKit draws both as a scroll-edge view inside the title bar
+/// (`NSScrollPocket` in `NSTitlebarBackgroundView`), which it installs at
+/// launch and removes on some window resizes. Without it the title bar is
+/// transparent: each column's background shows through and the line is gone.
+/// `NSWindow.titlebarSeparatorStyle` and `.toolbarBackground(.visible, …)`
+/// don't bring it back. So the window never shows the system's background
+/// (`.toolbarBackground(.hidden, …)`) and the content draws its own in the
+/// top safe area, which looks the same whatever AppKit does.
+struct TitleBarBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                GeometryReader { geometry in
+                    let height = geometry.safeAreaInsets.top
+                    Color(nsColor: .windowBackgroundColor)
+                        .overlay(alignment: .bottom) { Divider() }
+                        .frame(height: height)
+                        .offset(y: -height)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .toolbarBackground(.hidden, for: .windowToolbar)
+    }
+}
+
+extension View {
+    func titleBarBackground() -> some View {
+        modifier(TitleBarBackground())
     }
 }
