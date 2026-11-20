@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.13.0] - 2026-11-20
+
+### Features
+
+- **website:** give each screenshot a light and dark switch
+- **webview:** show or hide front matter from settings and the view menu
+
+### Bug Fixes
+
+- **settings:** correct the japanese translations
+- **settings:** correct the traditional chinese translations
+- **settings:** correct the simplified chinese translations
+- **settings:** correct the ukrainian translations
+- **settings:** correct the russian translations
+- **settings:** correct the polish translations
+- **settings:** correct the norwegian translations
+- **settings:** correct the swedish translations
+- **settings:** correct the european portuguese translations
+- **settings:** correct the brazilian portuguese translations
+- **settings:** correct the italian translations
+- **settings:** correct the spanish translations
+- **settings:** correct the french translations
+- **settings:** correct the german translations
+- translate the copyright line into the six missing languages
+
+### Internal improvements
+
+- use sentence-case headings and plainer wording in the guide and website
+- retake the screenshots with a dark one of each sample
+- **plans:** record the translations review
+- **plans:** record that pdf export doesn't repeat table headers
+
 ## [1.12.0] - 2026-11-14
 
 ### Features

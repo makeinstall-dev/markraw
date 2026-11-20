@@ -55,8 +55,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw
-        MARKETING_VERSION: "1.12.0"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "1.13.0"
+        CURRENT_PROJECT_VERSION: "19"
         INFOPLIST_FILE: Markraw/Info.plist
         CODE_SIGN_ENTITLEMENTS: Markraw/Markraw.entitlements
         CODE_SIGN_IDENTITY: "-"
@@ -93,8 +93,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.carlosroberto.markraw.quicklook
         CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
-        MARKETING_VERSION: "1.12.0"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "1.13.0"
+        CURRENT_PROJECT_VERSION: "19"
         INFOPLIST_FILE: QuickLookExtension/Info.plist
         CODE_SIGN_IDENTITY: "-"
         SWIFT_VERSION: "5.9"
