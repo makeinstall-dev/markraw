@@ -76,3 +76,5 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0018](0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md) | PDF export uses WebKit's print operation, in light themes only |
 | [0019](0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md) | The website is hosted on GitHub Pages and published from release tags |
 | [0020](0020-the-main-window-draws-its-own-title-bar-background.md) | The main window draws its own title bar background |
+| [0021](0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) | Releases are signed with a Developer ID that stays out of the repository |
+| [0022](0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md) | Releases are notarized and checked with Gatekeeper before they ship |

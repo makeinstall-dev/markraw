@@ -4,3 +4,18 @@
 # make release / make undo-release run $(GH). The default is plain gh, with
 # its active account. To release from another account, use its token:
 # GH = GH_TOKEN=$$(gh auth token --user <account>) gh
+
+# Code signing for release builds (make dist, make dmg, make package,
+# make prepare, make install). Without these a release is signed ad hoc: it
+# runs on this Mac, but macOS blocks a downloaded copy on first launch.
+# `security find-identity -v -p codesigning` lists the identities you have;
+# the team ID is the code in parentheses at the end of the identity.
+# SIGN_IDENTITY = Developer ID Application: Your Name (TEAMID1234)
+# TEAM_ID = TEAMID1234
+
+# Notarization of releases (make dist, make dmg, make package, make prepare),
+# so downloads open without a warning. Needs a Developer ID identity above,
+# and a notarytool profile in your keychain, made once with an app-specific
+# password from account.apple.com:
+#   xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <team>
+# NOTARY_PROFILE = <profile>

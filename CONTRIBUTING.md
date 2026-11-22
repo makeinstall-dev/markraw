@@ -332,17 +332,41 @@ Each bump command automatically:
 
 ```bash
 make bump-minor     # 1. Pick patch/minor/major
-make prepare        # 2. Update CHANGELOG, commit, build release zip + DMG
+make prepare        # 2. Update CHANGELOG, build release zip + DMG (signed and notarized), commit
 make release        # 3. Tag, push, and create GitHub Release (zip + DMG)
 ```
 
-`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG, and commits everything. `make release` creates the git tag, pushes commits and tag together (the pre-push hook runs the tests once; if the push fails, the local tag is deleted), and creates a GitHub Release with both artifacts attached. `make release` runs `gh`; to use another account's token, set `GH` in a gitignored `Makefile.local` (see `Makefile.local.example`).
+`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG (`make package`), and commits everything. `make release` creates the git tag, pushes commits and tag together (the pre-push hook runs the tests once; if the push fails, the local tag is deleted), and creates a GitHub Release with both artifacts attached. `make release` runs `gh`; to use another account's token, set `GH` in a gitignored `Makefile.local` (see `Makefile.local.example`).
+
+### Signing and notarization
+
+A release that isn't signed with a Developer ID and notarized by Apple is blocked by Gatekeeper the first time a downloaded copy is opened. Signing needs a paid Apple Developer account, a **Developer ID Application** certificate in your login keychain, and a `notarytool` profile made once with an app-specific password from account.apple.com:
+
+```bash
+xcrun notarytool store-credentials <profile> --apple-id <email> --team-id <team>
+```
+
+Then set three variables in a gitignored `Makefile.local` (copy `Makefile.local.example`):
+
+```make
+SIGN_IDENTITY = Developer ID Application: Your Name (TEAMID1234)
+TEAM_ID = TEAMID1234
+NOTARY_PROFILE = <profile>
+```
+
+`security find-identity -v -p codesigning` prints the identity; the team ID is the code in parentheses at its end. Keep both out of tracked files.
+
+With those set, `make dist`, `make dmg`, `make package` and `make prepare` sign the app and the QuickLook extension with the hardened runtime, send the build to Apple, wait for the verdict (a few minutes, over the network) and staple the ticket to the app and to the DMG. `make package` then runs `make check-release`, which asks Gatekeeper (`spctl`) about the app in the zip, the DMG and the app in it, and fails if any of them isn't accepted as `Notarized Developer ID`. The first signed build asks to use the key in your keychain: enter your Mac login password and choose **Always Allow**.
+
+Without those variables everything still builds: the release is signed ad hoc, notarization is skipped with a note, and the copy needs the [Open Anyway steps](docs/guide/troubleshooting.md#macos-blocks-the-app) on another Mac. The reasons are in decision records [0021](docs/decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) and [0022](docs/decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md).
 
 ### Other useful commands
 
 ```bash
 make dist              # Build release + create zip for sharing
 make dmg               # Build release + create a drag-to-Applications DMG
+make package           # Build release once + create both, commit nothing (what make prepare runs)
+make check-release     # Ask Gatekeeper about the zip and DMG already built
 make install           # Build release + copy to /Applications
 make icon              # Regenerate app icon
 make icon-cache-clear  # Fix macOS showing old icon
@@ -405,7 +429,7 @@ The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and 
 
 1. Build the release zip: `make dist`
 2. Send `Markraw-<version>.zip` to the other Mac
-3. Verify: unzip, open the app past Gatekeeper as [macOS blocks the app](docs/guide/troubleshooting.md#macos-blocks-the-app) describes, app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
+3. Verify: unzip and open the app (a notarized build opens after macOS asks once to confirm; an ad hoc one needs the steps in [macOS blocks the app](docs/guide/troubleshooting.md#macos-blocks-the-app)), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
 
 The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
 
@@ -435,7 +459,8 @@ For a truly clean environment:
 
 **Verification checklist:**
 
-- [ ] App opens after System Settings > Privacy & Security > Open Anyway (Gatekeeper approval)
+- [ ] A notarized build opens after the "downloaded from the internet" confirmation, with no Gatekeeper block (an ad hoc build: after System Settings > Privacy & Security > Open Anyway)
+- [ ] The preview renders, with a diagram and a formula (the web view under the hardened runtime)
 - [ ] App icon shows correctly in Dock and Finder
 - [ ] Opening a `.md` file works (drag and drop or File > Open)
 - [ ] Opening a folder shows the sidebar tree

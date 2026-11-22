@@ -32,14 +32,22 @@
 #
 # RELEASING (run in order):
 #   make bump-patch     1. Bump version (pick patch/minor/major)
-#   make prepare        2. Update CHANGELOG, build release zip + dmg, commit
+#   make prepare        2. Update CHANGELOG, build (sign, notarize) release zip + dmg, commit
 #   make release        3. Tag, push, and create GitHub Release
 #
 #   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
 #
-# DISTRIBUTING (without GitHub Release):
+# SIGNING & NOTARIZATION (docs/decisions/0021, 0022):
+#   Set SIGN_IDENTITY, TEAM_ID and NOTARY_PROFILE in the gitignored
+#   Makefile.local (see Makefile.local.example) and release builds are signed
+#   with that Developer ID and notarized. Without them a release is signed ad
+#   hoc and not notarized, and macOS blocks a downloaded copy on first launch.
+#
+# DISTRIBUTING (without GitHub Release; none of these commits or publishes):
 #   make dist           Build release + create Markraw-<version>.zip for sharing
 #   make dmg            Build release + create a drag-to-Applications Markraw-<version>.dmg
+#   make package        Build release once + create both (what make prepare runs)
+#   make check-release  Ask Gatekeeper about the zip and dmg already built
 #   make install        Build release + copy to /Applications
 #
 # ICON:
@@ -113,6 +121,15 @@ endef
 #   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
 GH ?= gh
 
+# Code signing for release builds, from Makefile.local. Without SIGN_IDENTITY a
+# release is signed ad hoc, like a debug build. With it, every target of the
+# release (the app and the QuickLook extension) is signed with that identity,
+# a secure timestamp and the hardened runtime, which is what notarization
+# requires. It also leaves out the get-task-allow debugging entitlement Xcode
+# adds to a plain build, which notarization rejects. Debug builds, the tests
+# and the UI tests stay ad hoc.
+SIGN_ARGS = $(if $(SIGN_IDENTITY),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)" ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
+
 # --- Build ---
 
 generate: ## Generate Xcode project from project.yml
@@ -124,8 +141,10 @@ generate: ## Generate Xcode project from project.yml
 build: ## Build debug version (short report; VERBOSE=1 for xcodebuild's output)
 	@scripts/build.sh Debug
 
-build-release: ## Build universal release (ARM + Intel; short report, VERBOSE=1 for xcodebuild's output)
-	@scripts/build.sh Release ARCHS="arm64 x86_64"
+build-release: ## Build universal release (ARM + Intel; signed with SIGN_IDENTITY if set; short report, VERBOSE=1 for xcodebuild's output)
+	@if [ -n "$(NOTARY_PROFILE)" ] && [ -z "$(SIGN_IDENTITY)" ]; then echo "NOTARY_PROFILE is set but SIGN_IDENTITY is not: Apple notarizes only a build signed with a Developer ID (see Makefile.local.example)" >&2; exit 1; fi
+	@if [ -z "$(SIGN_IDENTITY)" ]; then echo "Signing ad hoc: SIGN_IDENTITY is not set (see Makefile.local.example)"; fi
+	@scripts/build.sh Release ARCHS="arm64 x86_64" $(SIGN_ARGS)
 
 # Quits only builds running from this checkout's DerivedData (an installed
 # copy keeps running), unregisters every Markraw build (all worktrees'), then
@@ -218,28 +237,46 @@ icon-cache-clear: ## Clear macOS icon cache
 
 # --- Distribution ---
 
-dist: build-release ## Build release and create a version-stamped distributable zip
-	@$(MAKE) --no-print-directory package-zip
+dist: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a version-stamped distributable zip
+	@$(MAKE) --no-print-directory notarize-app package-zip
 
 dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
 	swift scripts/generate-dmg-background.swift
 
-dmg: build-release ## Build release and create a styled drag-to-Applications DMG
-	@$(MAKE) --no-print-directory package-dmg
+dmg: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a styled drag-to-Applications DMG
+	@$(MAKE) --no-print-directory notarize-app package-dmg
 
-# Packaging only, from the Release build already there: dist and dmg build
-# first; prepare builds once, then runs both.
+# What make prepare builds, without the changelog and the commit: one build,
+# both files, then Gatekeeper's verdict on them when they were notarized.
+package: build-release ## Build release once (notarized if NOTARY_PROFILE is set) and create the zip and the DMG; commits nothing
+	@$(MAKE) --no-print-directory notarize-app package-zip package-dmg
+	@if [ -n "$(NOTARY_PROFILE)" ]; then $(MAKE) --no-print-directory check-release; fi
+
+check-release: ## Check the built zip and DMG as a downloader's Mac would (Gatekeeper, notarization ticket, signatures); launches nothing
+	@scripts/check-release.sh $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg
+
+# Notarizes the Release build in place and staples its ticket, so the zip and
+# the DMG made from it both carry a notarized app. Skipped without
+# NOTARY_PROFILE (Makefile.local); needs SIGN_IDENTITY to be a Developer ID.
+notarize-app:
+	@if [ -z "$(NOTARY_PROFILE)" ]; then echo "Not notarizing: NOTARY_PROFILE is not set (see Makefile.local.example)"; exit 0; fi; \
+	$(call find_app,Release); \
+	scripts/notarize.sh "$$APP" "$(NOTARY_PROFILE)"
+
+# Packaging only, from the Release build already there: dist, dmg and package
+# build and notarize first. ditto keeps what the signature covers (symbolic
+# links, extended attributes), which zip and cp -R can drop.
 package-zip:
 	@$(call find_app,Release); \
 	rm -f $(APP_NAME)-$(CUR_VERSION).zip && \
-	cd "$$(dirname "$$APP")" && zip -qr "$(CURDIR)/$(APP_NAME)-$(CUR_VERSION).zip" "$(APP_NAME).app" && \
+	ditto -c -k --sequesterRsrc --keepParent "$$APP" "$(APP_NAME)-$(CUR_VERSION).zip" && \
 	echo "Created $(APP_NAME)-$(CUR_VERSION).zip"
 
 package-dmg:
 	@command -v create-dmg >/dev/null || { echo "create-dmg not found — run: brew install create-dmg" >&2; exit 1; }
 	@$(call find_app,Release); \
 	rm -f $(APP_NAME)-$(CUR_VERSION).dmg && \
-	STAGE=$$(mktemp -d) && cp -R "$$APP" "$$STAGE/" && \
+	STAGE=$$(mktemp -d) && ditto "$$APP" "$$STAGE/$(APP_NAME).app" && \
 	create-dmg \
 		--volname "$(APP_NAME) $(CUR_VERSION)" \
 		--background scripts/dmg-background.png \
@@ -253,6 +290,9 @@ package-dmg:
 		"$(APP_NAME)-$(CUR_VERSION).dmg" "$$STAGE"; \
 	status=$$?; rm -rf "$$STAGE"; \
 	[ $$status -eq 0 ] && echo "Created $(APP_NAME)-$(CUR_VERSION).dmg" || exit $$status
+	@# The disk image is what gets downloaded, so it is signed and notarized too.
+	@if [ -n "$(SIGN_IDENTITY)" ]; then codesign --sign "$(SIGN_IDENTITY)" --timestamp "$(APP_NAME)-$(CUR_VERSION).dmg"; fi
+	@if [ -n "$(NOTARY_PROFILE)" ]; then scripts/notarize.sh "$(APP_NAME)-$(CUR_VERSION).dmg" "$(NOTARY_PROFILE)"; fi
 
 release-notes: ## Generate grouped release notes from commits since last tag
 	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
@@ -260,7 +300,7 @@ release-notes: ## Generate grouped release notes from commits since last tag
 	if [ -n "$$LAST_TAG" ]; then echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; echo ""; fi; \
 	bash scripts/changelog.sh
 
-prepare: ## Update changelog, commit, and build the release zip + dmg
+prepare: ## Update changelog, build the release zip + dmg (signed and notarized if set up), and commit
 	@DATE=$$(date +%Y-%m-%d) && \
 	BODY="$$(bash scripts/changelog.sh)" && \
 	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
@@ -268,9 +308,7 @@ prepare: ## Update changelog, commit, and build the release zip + dmg
 	  tail -n +5 CHANGELOG.md; } > CHANGELOG.tmp && \
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
-	$(MAKE) build-release
-	$(MAKE) --no-print-directory package-zip
-	$(MAKE) --no-print-directory package-dmg
+	$(MAKE) package
 	git add project.yml CHANGELOG.md Markraw.xcodeproj
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
@@ -302,10 +340,10 @@ undo-release: ## Undo the last release: delete the GitHub release, tag (local+re
 	fi
 	@echo "Undone v$(CUR_VERSION)."
 
-install: build-release ## Build release and copy to /Applications
+install: build-release ## Build release and copy to /Applications (signed with SIGN_IDENTITY if set; not notarized, a local copy isn't quarantined)
 	@$(call find_app,Release); \
 	rm -rf "/Applications/$(APP_NAME).app" && \
-	cp -R "$$APP" "/Applications/$(APP_NAME).app" && \
+	ditto "$$APP" "/Applications/$(APP_NAME).app" && \
 	echo "Installed to /Applications/$(APP_NAME).app"
 
 # --- Version ---
@@ -416,5 +454,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release notarize-app package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

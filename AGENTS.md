@@ -55,14 +55,14 @@ make website-check     # Build failing on any warning, into a temporary folder; 
 
 # Version & release (see "Version & Release")
 make version / bump-patch / bump-minor / bump-major
-make dist / dmg / install / release-notes / prepare / release / undo-release
+make dist / dmg / package / check-release / install / release-notes / prepare / release / undo-release
 
 # Troubleshooting
 make ql-reset       # Reset the QuickLook daemon (spacebar preview not refreshing)
 make ql-clean       # Unregister old builds and their QuickLook extensions (no build deleted), reset QuickLook
 ```
 
-Or `make open` and Cmd+R with the **Markraw** scheme (not QuickLookExtension). `make` uses only `$(HOME)`-relative and standard macOS paths. `make release` runs `$(GH)`, plain `gh` by default; a gitignored `Makefile.local` (included if present; see `Makefile.local.example`) holds machine-specific settings, such as `GH` set to another account's token, since make's shell doesn't load shell functions or aliases.
+Or `make open` and Cmd+R with the **Markraw** scheme (not QuickLookExtension). `make` uses only `$(HOME)`-relative and standard macOS paths. `make release` runs `$(GH)`, plain `gh` by default; a gitignored `Makefile.local` (included if present; see `Makefile.local.example`) holds machine-specific settings: `GH` set to another account's token, since make's shell doesn't load shell functions or aliases, and the release signing identity (see **Version & Release**).
 
 ## Project Generation
 
@@ -173,7 +173,7 @@ website/                             # Hugo site built from docs/guide, samples,
                                      # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
                                      # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
 .github/                             # ISSUE_TEMPLATE/ (issue forms); workflows/website.yml (builds the website and deploys it to GitHub Pages, 0019)
-scripts/                             # build.sh, test.sh, website.sh (+ install-website-tools.sh and check-website-output.sh, for the deploy workflow), changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, icon + DMG background generators
+scripts/                             # build.sh, test.sh, website.sh (+ install-website-tools.sh and check-website-output.sh, for the deploy workflow), changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift, unregister-builds.sh, notarize.sh, check-release.sh, icon + DMG background generators
 ```
 
 ### Key Files
@@ -186,7 +186,7 @@ scripts/                             # build.sh, test.sh, website.sh (+ install-
 
 ### Sandbox stance
 
-([0002](docs/decisions/0002-the-app-is-unsandboxed-quicklook-is-sandboxed-and-offline.md)) The main app is **unsandboxed** (`com.apple.security.app-sandbox` false), so not App-Store-distributable as is. The QuickLook extension is sandboxed, read-only on the previewed file, and keeps `com.apple.security.network.client` only because a sandboxed `WKWebView` can't launch without it (removing it made every preview blank); offline-ness is enforced by its CSP. Don't add entitlements to either target without a new decision record.
+([0002](docs/decisions/0002-the-app-is-unsandboxed-quicklook-is-sandboxed-and-offline.md)) The main app is **unsandboxed** (`com.apple.security.app-sandbox` false), so not App-Store-distributable as is. The QuickLook extension is sandboxed, read-only on the previewed file, and keeps `com.apple.security.network.client` only because a sandboxed `WKWebView` can't launch without it (removing it made every preview blank); offline-ness is enforced by its CSP. Signed releases run under the hardened runtime and need no entitlement for it; what was checked is in [0021](docs/decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md). Don't add entitlements to either target without a new decision record.
 
 ### Four Targets in `project.yml`
 
@@ -260,14 +260,18 @@ scripts/                             # build.sh, test.sh, website.sh (+ install-
 ```bash
 make version        # Show current version
 make bump-minor     # 1.0.0 → 1.1.0 (updates project.yml, regenerates .xcodeproj)
-make prepare        # Update CHANGELOG.md from commits, build universal zip + DMG, commit
+make package        # Build universal zip + DMG (signed and notarized when set up), check them; commits nothing
+make prepare        # Update CHANGELOG.md from commits, make package, commit
 make release        # Tag, push, create GitHub Release
 make undo-release   # Delete the GitHub release + tag + zip; drop the release commit if it's HEAD
 ```
 
 - Version: `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (both targets must match; `make bump-*` updates both).
 - `scripts/changelog.sh` groups commits by Conventional Commit type into **Features / Bug Fixes / Performance**, everything else under **Internal improvements**.
-- `make prepare` builds `Markraw-<version>.zip` and a drag-to-Applications `Markraw-<version>.dmg` (both gitignored; DMG via `create-dmg` with `scripts/dmg-background.png`, regenerated by `make dmg-background`).
+- `make prepare` builds `Markraw-<version>.zip` and a drag-to-Applications `Markraw-<version>.dmg` through `make package` (both gitignored; zip via `ditto`; DMG via `create-dmg` with `scripts/dmg-background.png`, regenerated by `make dmg-background`). `make package` alone builds the same two files without touching `CHANGELOG.md` or committing.
+- **Signing** ([0021](docs/decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md)): with `SIGN_IDENTITY` and `TEAM_ID` in `Makefile.local`, `make build-release` (so `dist`, `dmg`, `package`, `prepare`, `install`) passes `SIGN_ARGS` to `xcodebuild`: manual signing with that Developer ID, the hardened runtime, a secure timestamp and `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO`, for the app and the QuickLook extension. Without them a release is signed ad hoc and the build says so. `project.yml` keeps `CODE_SIGN_IDENTITY: "-"`; Debug, the tests and the UI tests are always ad hoc. Never write the identity or the team ID into a tracked file.
+- **Notarization** ([0022](docs/decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)): with `NOTARY_PROFILE` (a `notarytool` keychain profile) in `Makefile.local`, the order is build → `notarize-app` (`scripts/notarize.sh` submits the Release build, waits, staples the app in place) → `package-zip` and `package-dmg` from the stapled app → the DMG is signed, notarized and stapled. Without it the step is skipped with a note; with it and no `SIGN_IDENTITY` the build stops. It needs the network and takes minutes.
+- **`make check-release`** (`scripts/check-release.sh <zip> <dmg>`, run by `make package` after notarizing) unpacks the zip and mounts the DMG and fails unless `spctl` accepts both apps and the DMG as `Notarized Developer ID`, each has a stapled ticket, and every executable in the app is signed with a Developer ID by one team with the hardened runtime, a timestamp and no `get-task-allow`. It launches nothing. Something embedded in the app later (a framework, a helper) must pass it too.
 - `make release` publishes both, takes notes from the matching `## [<version>]` section of `CHANGELOG.md`, pushes commits + tag in one `git push --follow-tags` (tests run once in the pre-push hook; if the push fails, the local tag is deleted so it can run again), and deletes the local zip + dmg.
 - `make undo-release` deletes the GitHub release and tag (`gh release delete --cleanup-tag`), the local tag and zip; if `HEAD` is `chore(release): v<version>` it drops that commit and force-pushes the rewind.
 - **`make release` also publishes the website** ([0019](docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md)): the pushed `v*` tag starts `.github/workflows/website.yml`, which builds that tag with `SITE_URL=https://markraw.app/ scripts/website.sh build` on GitHub's build machine and deploys it to GitHub Pages. It never runs on a push to `main`, which holds docs for unreleased features; `workflow_dispatch` runs it by hand (a tag, or `main` when it documents nothing unreleased). Hugo and Tailwind are pinned in the workflow (version + sha256, installed by `scripts/install-website-tools.sh`) to the versions in `website/README.md`: change both together. `scripts/check-website-output.sh` fails the run if the built site has a missing page, an address of its own that doesn't start with the base URL, or a `localhost` address. Actions are pinned to commit SHAs; the workflow's permissions are `contents: read` for the build and `pages: write` + `id-token: write` for the deploy. Don't add a trigger on `main`. `make undo-release` leaves the deployed site as is (run the workflow on the previous tag to put it back). The site goes live once the repo is public and the GitHub and DNS setup in [the hosting plan](docs/plans/website-hosting.md) is done.
