@@ -32,7 +32,7 @@ _See the [User Guide](docs/USER_GUIDE.md) for the full feature tour._
 
 ## Download
 
-**[⬇ Download the latest release](https://github.com/carlosrberto/markraw-app/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw-app/releases).
+**[⬇ Download the latest release](https://github.com/carlosrberto/markraw/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw/releases).
 
 > **First launch:** Markraw isn't signed or notarized, so macOS Gatekeeper blocks the downloaded app the first time (_"Apple could not verify…"_). Open it via **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Markraw.app`. Details in [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app).
 

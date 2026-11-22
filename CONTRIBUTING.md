@@ -15,8 +15,8 @@ Thanks for your interest in contributing. This guide covers setting up the proje
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/carlosrberto/markraw-app.git
-   cd markraw-app
+   git clone https://github.com/carlosrberto/markraw.git
+   cd markraw
    ```
 
 2. **Run first-time setup** (installs xcodegen and create-dmg, sets up the git hooks, generates the Xcode project):
@@ -450,7 +450,7 @@ For a truly clean environment:
 
 ## Reporting Issues
 
-Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw-app/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
+Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
 
 - **Bug report** (`bug_report.yml`, label `bug`): Markraw and macOS versions, steps to reproduce, expected and actual result, and optionally the Markdown that shows the problem.
 - **Feature request** (`feature_request.yml`, label `enhancement`): what you're trying to do and what Markraw could do about it.

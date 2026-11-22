@@ -22,8 +22,8 @@ The project's `Makefile` runs the usual steps for you (`make help` lists them al
 
 ```bash
 # Get the code
-git clone https://github.com/carlosrberto/markraw-app.git
-cd markraw-app
+git clone https://github.com/carlosrberto/markraw.git
+cd markraw
 
 # First time only: installs xcodegen, sets up the git hooks and creates the Xcode project
 make setup

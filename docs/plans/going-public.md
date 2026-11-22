@@ -14,9 +14,9 @@ Make the Markraw repository public and ship the first public release: a repo tha
 
 Only the account owner can do these:
 
-- [ ] **Decide the repo's public name.** It's `carlosrberto/markraw-app` today. Renaming to `markraw` before going public is the cheapest moment: GitHub redirects the old URLs, but `SPARKLE_FEED_URL`, the README's download links, `make release` and installed copies' feed URL all name it. Keep it or rename it; this plan works with either.
+- [x] **Decide the repo's public name** (2026-11-22: renamed from `markraw-app` to `carlosrberto/markraw`, before going public, so no public link or installed copy ever used the old name; GitHub redirects the old URLs).
 - [ ] **Decide what to do about commit metadata.** Every commit's author name and email become public with the history. Rewriting history isn't worth it; check that you're fine with what `git log --format='%an <%ae>' | sort -u` shows.
-- [ ] **Flip the visibility:** `gh repo edit carlosrberto/markraw-app --visibility public --accept-visibility-change-consequences` (with the personal account, as `make release` uses it), once everything in [Before the switch](#before-the-switch) is checked.
+- [ ] **Flip the visibility:** `gh repo edit carlosrberto/markraw --visibility public --accept-visibility-change-consequences` (with the personal account, as `make release` uses it), once everything in [Before the switch](#before-the-switch) is checked.
 - [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Use the website's `og.png` (1200×630).
 - [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
 - [x] **Decide hosting** for the website (2026-11-22: GitHub Pages at `markraw.app`, [website-hosting.md](website-hosting.md)). Downloads stay on GitHub releases, public with the repo.
@@ -82,7 +82,6 @@ In [website-hosting.md](website-hosting.md): GitHub Pages at `markraw.app`, depl
 
 ## Open questions
 
-- The repo's public name (`markraw-app` or `markraw`).
 - The first public version number: the next minor after 1.10, or 2.0 to mark signing, auto-updates and going public. It changes nothing in the steps.
 - Submitting to `homebrew/cask` (needs notability: stars, forks, watchers; check Homebrew's current rules).
 - Website search: a client-side search index for the ~12 guide pages. Left out for now; adding it later is self-contained.

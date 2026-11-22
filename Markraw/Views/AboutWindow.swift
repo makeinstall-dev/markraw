@@ -64,7 +64,7 @@ struct AboutView: View {
             }
 
             // GitHub link
-            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markraw-app")!)
+            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markraw")!)
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -74,7 +74,7 @@ struct AboutView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
-                Link("View License", destination: URL(string: "https://github.com/carlosrberto/markraw-app/blob/main/LICENSE")!)
+                Link("View License", destination: URL(string: "https://github.com/carlosrberto/markraw/blob/main/LICENSE")!)
                     .font(.caption2)
             }
         }
