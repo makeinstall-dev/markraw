@@ -41,7 +41,7 @@ When the repo is public (after [going-public.md](going-public.md) → *Waiting o
 - [ ] **Let release tags deploy.** Turning on Pages creates the `github-pages` environment, which by default only accepts deployments from the default branch, so a tag's deploy would be refused. Repo → **Settings** → **Environments** → `github-pages` → *Deployment branches and tags* → keep `main` and **Add deployment branch or tag rule** → type **Tag**, pattern `v*`.
 - [ ] **Set the custom domain:** repo → **Settings** → **Pages** → *Custom domain* → `markraw.app` → **Save**. GitHub checks the DNS; wait until it says the DNS check succeeded.
 - [ ] **Turn on Enforce HTTPS** on the same page, once GitHub has issued the certificate (from a few minutes to about an hour; the checkbox is greyed out until then).
-- [ ] **First deploy:** repo → **Actions** → the website workflow → **Run workflow**, choosing the latest release tag (or `main`, if it documents nothing unreleased). Then open `https://markraw.app` and `https://www.markraw.app` (it should redirect).
+- [ ] **First deploy:** the first release made after this workflow was merged deploys the site by itself when `make release` pushes its tag. To go live sooner: repo → **Actions** → **Website** → **Run workflow** on `main`, only if `main` documents nothing unreleased. Older tags (v1.13.0 and before) can't be chosen: they don't contain the workflow file, and a manual run uses the workflow from the ref it runs on. Then open `https://markraw.app` and `https://www.markraw.app` (it should redirect).
 - [ ] **Repo website field:** repo → ⚙️ next to *About* → *Website* → `https://markraw.app` (also in [going-public.md](going-public.md) → *Steps*).
 
 ## Steps
@@ -56,6 +56,9 @@ When the repo is public (after [going-public.md](going-public.md) → *Waiting o
 - [ ] Delete this plan and its row in the plans README.
 
 ## Notes
+
+- The README links to `https://markraw.app` near the top. Until the site is live that link is dead, so finish this plan's GitHub and DNS steps soon after the repo goes public.
+- `make undo-release` doesn't roll the site back: deleting a tag starts no workflow. To restore the previous version, run the workflow by hand on the previous tag (only tags made after this workflow was merged have it).
 
 - Limits: a Pages site can be up to 1 GB and has a soft limit of about 100 GB of traffic a month. The built site is about 15 MB, most of it screenshots.
 - A deploy replaces the whole site. A failed workflow leaves the previous deploy online.
