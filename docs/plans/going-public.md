@@ -17,7 +17,7 @@ Only the account owner can do these:
 - [x] **Decide the repo's public name** (2026-11-22: renamed from `markraw-app` to `carlosrberto/markraw`, before going public, so no public link or installed copy ever used the old name; GitHub redirects the old URLs).
 - [ ] **Decide what to do about commit metadata.** Every commit's author name and email become public with the history. Rewriting history isn't worth it; check that you're fine with what `git log --format='%an <%ae>' | sort -u` shows.
 - [ ] **Flip the visibility:** `gh repo edit carlosrberto/markraw --visibility public --accept-visibility-change-consequences` (with the personal account, as `make release` uses it), once everything in [Before the switch](#before-the-switch) is checked.
-- [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Use the website's `og.png` (1200×630).
+- [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Upload `build/social-preview.png`, written by `make social-preview` (the website's link-preview image, 1200×630).
 - [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
 - [x] **Decide hosting** for the website (2026-11-22: GitHub Pages at `markraw.app`, [website-hosting.md](website-hosting.md)). Downloads stay on GitHub releases, public with the repo.
 

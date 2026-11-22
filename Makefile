@@ -196,6 +196,10 @@ website-check: ## Build the website failing on any warning (skipped without hugo
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website-check: skipped, missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)"; exit 0; fi
 	@scripts/website.sh check
 
+social-preview: ## Write build/social-preview.png, the GitHub repo's social preview (the website's link-preview image)
+	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "social-preview: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
+	@scripts/social-preview.sh
+
 # --- Run ---
 
 open: ## Open project in Xcode
@@ -454,5 +458,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release notarize-app package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check social-preview screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release notarize-app package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

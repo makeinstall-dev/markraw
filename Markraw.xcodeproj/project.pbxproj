@@ -381,6 +381,7 @@
 		FBAE0EBA69100D3A21C11BEC /* LaunchMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchMode.swift; sourceTree = "<group>"; };
 		FDCAF41391C40958E31DDF15 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FF0DADFEA1C2FD68CEC397EA /* SlugTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlugTests.swift; sourceTree = "<group>"; };
+		FFE390F75DFB72DC64E43CB3 /* social-preview.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "social-preview.sh"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -700,6 +701,7 @@
 				78F8290D2B83EF8FED5296CA /* notarize.sh */,
 				40C928BBC13476A4D399439D /* round-corners.swift */,
 				A3C6E26EBB5A091E77EBD297 /* screenshots.sh */,
+				FFE390F75DFB72DC64E43CB3 /* social-preview.sh */,
 				84BBBCA19068BB79DEEF429C /* test.sh */,
 				FB907BB2DBB33CE5A244F368 /* unregister-builds.sh */,
 				F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */,
