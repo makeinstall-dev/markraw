@@ -4,7 +4,9 @@ This page lists problems you might run into with Markraw and how to fix each one
 
 ## macOS blocks the app
 
-The first time you open Markraw, macOS shows a message such as *"Apple could not verify 'Markraw' is free of malware…"* (older versions of macOS say it's from an *"unidentified developer"*). Gatekeeper, the part of macOS that checks apps downloaded from the internet, shows this for any app that isn't signed and checked by Apple, and Markraw isn't yet. It only happens to a copy you downloaded with a web browser. Use either fix below; you only need to do it once.
+This happens with Markraw 1.13.0 and earlier. Later versions are signed and checked by Apple, and macOS opens them after asking once whether you want to open an app downloaded from the internet. If you can, [install the latest version](installation.md) instead of following the steps below.
+
+The first time you open one of the older versions, macOS shows a message such as *"Apple could not verify 'Markraw' is free of malware…"* (older versions of macOS say it's from an *"unidentified developer"*). Gatekeeper, the part of macOS that checks apps downloaded from the internet, shows this for any app that isn't signed and checked by Apple. It only happens to a copy you downloaded with a web browser. Use either fix below; you only need to do it once.
 
 ### Option A: System Settings
 

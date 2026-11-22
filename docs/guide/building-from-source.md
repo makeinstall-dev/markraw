@@ -66,6 +66,8 @@ make dist   # Markraw-<version>.zip
 make dmg    # Markraw-<version>.dmg, a disk image to drag into Applications
 ```
 
+A copy you build this way isn't signed by a registered developer, so on another Mac macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it.
+
 ## Regenerating the screenshots
 
 The pictures in [`docs/screenshots/`](../screenshots/) are taken from the app itself:
