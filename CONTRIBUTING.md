@@ -138,7 +138,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `docs/` | The user guide (`guide/`, also the website's source), decision records (`decisions/`), plans (`plans/`), screenshots |
 | `samples/` | A tour of what Markraw renders, one kind of content per file |
 | `website/` | The Hugo website, built from `docs/guide`, `samples`, the changelog and the screenshots (`website/README.md`) |
-| `scripts/` | The scripts behind the make targets: builds (`build.sh`), tests (`test.sh`), the website build (`website.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift`), build unregistering, icon and DMG background generators |
+| `scripts/` | The scripts behind the make targets: builds (`build.sh`), tests (`test.sh`), the website build (`website.sh`) and its deploy helpers (`install-website-tools.sh`, `check-website-output.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift`), build unregistering, icon and DMG background generators |
 
 ## How It Works
 

@@ -260,6 +260,7 @@
 		556F497D197FBC4916032027 /* MarkdownEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditorView.swift; sourceTree = "<group>"; };
 		57CF6AD8ECD34076CDD9C647 /* keyboard-shortcuts.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "keyboard-shortcuts.md"; sourceTree = "<group>"; };
 		587D220F82E9CE764308A40E /* SettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreTests.swift; sourceTree = "<group>"; };
+		5CC871B78B3A2D109F89ACFB /* 0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md"; sourceTree = "<group>"; };
 		5E560E315515596403303FB9 /* FileSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearchService.swift; sourceTree = "<group>"; };
 		5E90E870A8956BA683B8F71A /* PreviewSchemeRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSchemeRenderTests.swift; sourceTree = "<group>"; };
 		5FB293684AE1E953265F6439 /* DropHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropHandler.swift; sourceTree = "<group>"; };
@@ -269,6 +270,7 @@
 		629248A01F8E8B4211CF798C /* PDFExportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExportUITests.swift; sourceTree = "<group>"; };
 		63D9D28D18BCB1A8D56564E4 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		653B180FAC3563A3CDC13F3B /* 0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md"; sourceTree = "<group>"; };
+		67C6797FA519B45817346D18 /* check-website-output.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-website-output.sh"; sourceTree = "<group>"; };
 		695BE24C0BAD3D65EBC0D4A9 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		6DB9ED7EF75081B84F97E74F /* UnsavedChangesAlertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsavedChangesAlertTests.swift; sourceTree = "<group>"; };
 		6F9B85D5C5449F8C5159B2D6 /* MarkrawApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkrawApp.swift; sourceTree = "<group>"; };
@@ -304,6 +306,7 @@
 		95D437D87F4EB2DCA9CD5E09 /* CloseCommandRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseCommandRoutingTests.swift; sourceTree = "<group>"; };
 		971ACF9D38B4E6A1A0443B64 /* AppStateDialogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDialogTests.swift; sourceTree = "<group>"; };
 		9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatch.swift; sourceTree = "<group>"; };
+		97E1954F2ED151AB40044890 /* website.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = website.yml; sourceTree = "<group>"; };
 		9AA0EC9FE22987D487B16058 /* FileScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScanner.swift; sourceTree = "<group>"; };
 		9C6E91FA32B8B5C9A52184E9 /* config.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = config.yml; sourceTree = "<group>"; };
 		9ED3B6A943678D882A874E4E /* SearchInFileField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchInFileField.swift; sourceTree = "<group>"; };
@@ -330,6 +333,7 @@
 		BC316BC3468CA95CF1762FAD /* HelpWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpWindow.swift; sourceTree = "<group>"; };
 		BC9383DE8A9EFD2993EC5658 /* MarkdownPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPreviewView.swift; sourceTree = "<group>"; };
 		BEAB5BD42C35ACED06C7A8D6 /* markraw-render.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "markraw-render.js"; sourceTree = "<group>"; };
+		BF06FA623FB44AC25F7262FD /* install-website-tools.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "install-website-tools.sh"; sourceTree = "<group>"; };
 		BFBFD3DF5BB365E4F8B99AEA /* FileSearchServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearchServiceTests.swift; sourceTree = "<group>"; };
 		C3A324A8FF9EB5E1B102C648 /* FileWatcherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherService.swift; sourceTree = "<group>"; };
 		C3B3E9C5161BA05484A4DC4D /* github-markdown.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-markdown.css"; sourceTree = "<group>"; };
@@ -417,6 +421,7 @@
 				82FEEE979872E7EAA9BC9115 /* 0016-the-website-has-a-theme-switch-over-the-system-appearance.md */,
 				F4EFCF20BF1102E2A9B1FC84 /* 0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md */,
 				7CFB86835B7EAF4F95CBD565 /* 0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md */,
+				5CC871B78B3A2D109F89ACFB /* 0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -426,6 +431,7 @@
 			isa = PBXGroup;
 			children = (
 				ECB04C3160AA78DCF7878771 /* ISSUE_TEMPLATE */,
+				975BEAF16C32DB9B6C6F3BBC /* workflows */,
 			);
 			path = .github;
 			sourceTree = "<group>";
@@ -493,6 +499,14 @@
 				363BFC4AB1537D40501363E3 /* README.md */,
 			);
 			path = website;
+			sourceTree = "<group>";
+		};
+		975BEAF16C32DB9B6C6F3BBC /* workflows */ = {
+			isa = PBXGroup;
+			children = (
+				97E1954F2ED151AB40044890 /* website.yml */,
+			);
+			path = workflows;
 			sourceTree = "<group>";
 		};
 		A40C69011826DBA9240A2BA5 /* Markraw */ = {
@@ -666,9 +680,11 @@
 				DD8A4B42275C5ADFA8E81D18 /* changelog.sh */,
 				014F539B778B92E44493125A /* check-docs.sh */,
 				AA2644F2C1905390D081F29D /* check-tone.pl */,
+				67C6797FA519B45817346D18 /* check-website-output.sh */,
 				A775B1F25BC56511B6E672DF /* dmg-background.png */,
 				2DDC6990A7A595BF00BC8203 /* generate-dmg-background.swift */,
 				35A496264262F687600C5060 /* generate-icon.swift */,
+				BF06FA623FB44AC25F7262FD /* install-website-tools.sh */,
 				40C928BBC13476A4D399439D /* round-corners.swift */,
 				A3C6E26EBB5A091E77EBD297 /* screenshots.sh */,
 				84BBBCA19068BB79DEEF429C /* test.sh */,

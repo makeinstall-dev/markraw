@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds the website (website/) and publishes it on GitHub Pages at
+# https://markraw.app. Runs when a release tag is pushed (make release) and
+# by hand (Actions > Website > Run workflow, on a tag or on main); never on
+# a push to main, which holds docs for features not released yet. See
+# website/README.md ("Deployment") and decision 0019.
+name: Website
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Each job asks for what it needs; nothing here can write to the repo.
+permissions: {}
+
+# One deploy at a time. A run that's waiting is replaced by a newer one; a
+# run that's deploying is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://markraw.app/
+  # The versions make website is used with locally (website/README.md,
+  # "Requirements"). Each sha256 is the one the project publishes for the
+  # file with that release; scripts/install-website-tools.sh checks it.
+  HUGO_VERSION: 0.170.0
+  HUGO_SHA256: 0930754ec22ad2dd1a252f8c31a5e57faccc9d15f1c3d381ddafcb96eeb8aef0 # hugo_extended_0.170.0_linux-amd64.tar.gz
+  TAILWIND_VERSION: 4.3.3
+  TAILWIND_SHA256: dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a # tailwindcss-linux-x64
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the tag or branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Hugo and Tailwind's standalone CLI
+        run: scripts/install-website-tools.sh "$RUNNER_TEMP/website-tools"
+
+      - name: Build the site
+        run: VERBOSE=1 scripts/website.sh build
+
+      - name: Check the built site
+        run: scripts/check-website-output.sh website/public "$SITE_URL"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/public
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write # publish the Pages deployment
+      id-token: write # prove to Pages that the deployment comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

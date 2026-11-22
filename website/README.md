@@ -7,8 +7,8 @@ samples, changelog, screenshots, app icon, vendored KaTeX and Mermaid) and
 renders them at build time. Design record:
 [0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md).
 
-The site isn't deployed yet; hosting is an open decision. `make test`
-doesn't build it. The pre-push hook runs `make website-check` when the
+It's published at <https://markraw.app> on GitHub Pages, from each release
+tag (see [Deployment](#deployment)). `make test` doesn't build it. The pre-push hook runs `make website-check` when the
 pushed commits touch the guide, samples, changelog, screenshots,
 `website/` or another mounted file.
 
@@ -16,11 +16,16 @@ pushed commits touch the guide, samples, changelog, screenshots,
 
 | Tool | Version used | Install |
 | --- | --- | --- |
-| `hugo` (extended) | 0.169 | `brew install hugo` |
-| `tailwindcss` | 4.3 | Standalone binary from [the releases page](https://github.com/tailwindlabs/tailwindcss/releases), on `PATH`. The npm package isn't used. |
+| `hugo` (extended) | 0.170.0 | `brew install hugo` |
+| `tailwindcss` | 4.3.3 | Standalone binary from [the releases page](https://github.com/tailwindlabs/tailwindcss/releases), on `PATH`. The npm package isn't used. |
 
 `make website` and `make website-serve` exit with an error if either is
 missing; `make website-check` prints a message and exits 0.
+
+The deploy workflow installs these same versions (`HUGO_VERSION` and
+`TAILWIND_VERSION` in `.github/workflows/website.yml`). After upgrading
+either tool locally, update the table, the workflow's version and its
+sha256 (see [Upgrading the tools](#upgrading-the-tools)).
 
 ## Commands
 
@@ -47,6 +52,72 @@ Build steps (`scripts/website.sh`):
 Gitignored output: `website/public/`, `website/resources/`,
 `website/.hugo_build.lock`, `website/assets/css/tailwind.css`.
 
+## Deployment
+
+Decision record:
+[0019](../docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md).
+`.github/workflows/website.yml` builds the site and publishes it on
+GitHub Pages at `https://markraw.app`. Nothing built is committed, and
+there's no `gh-pages` branch.
+
+It runs:
+
+- **When a `v*` tag is pushed**, which `make release` does. It builds
+  that tag, so the site matches the release.
+- **By hand:** on GitHub, **Actions** → **Website** → **Run workflow**,
+  then pick a tag or `main` under *Use workflow from*. With the CLI:
+  `gh workflow run website.yml --ref v1.14.0`. Use it for a fix to the
+  site between releases, on `main`, only when `main` has no docs for
+  unreleased features; otherwise the fix waits for the next release. It
+  also puts a release's site back after `make undo-release`, which
+  doesn't touch the deployed site. A tag older than the workflow file
+  (up to `v1.13.0`) can't be picked.
+
+It never runs on a push to `main`.
+
+| Job | Step | What it does |
+| --- | --- | --- |
+| `build` | Check out | The tag or branch the run is for |
+| | `scripts/install-website-tools.sh` | Downloads Hugo and Tailwind's CLI for Linux x86-64 from their GitHub releases, at the workflow's versions, and stops if a sha256 differs |
+| | `scripts/website.sh build` | The same build as `make website SITE_URL=https://markraw.app/`, with the tools' full output |
+| | `scripts/check-website-output.sh` | Fails if a page is missing (home, docs, download, changelog, gallery, `404.html`, `sitemap.xml`, `robots.txt`), if a canonical link, `og:url`, `og:image` or sitemap entry doesn't start with the base URL, or if a `localhost` address is left |
+| | `actions/upload-pages-artifact` | Uploads `website/public` |
+| `deploy` | `actions/deploy-pages` | Publishes the artifact to the `github-pages` environment |
+
+The workflow has no permissions by default; `build` gets `contents: read`
+and `deploy` gets `pages: write` and `id-token: write`. Actions are pinned
+to commit SHAs, with the version in a comment. Runs share the `pages`
+concurrency group, so one deploys at a time.
+
+A failed run leaves the previous site online. A deploy replaces the whole
+site; Pages has no redirects, so a page that moves keeps its old address
+with `aliases` in `data/docs.toml`.
+
+To try the deploy build locally:
+
+```sh
+make website SITE_URL=https://markraw.app/
+scripts/check-website-output.sh website/public https://markraw.app/
+```
+
+The settings on GitHub (Pages source, the custom domain, the
+`github-pages` environment accepting `main` and `v*` tags) and the DNS
+records aren't in the repo. Until the site is live they're listed in
+[the hosting plan](../docs/plans/website-hosting.md).
+
+### Upgrading the tools
+
+1. Install the new version locally and run `make website-check`.
+2. In `.github/workflows/website.yml`, set `HUGO_VERSION` or
+   `TAILWIND_VERSION` and its sha256: for Hugo, the
+   `hugo_extended_<version>_linux-amd64.tar.gz` line of
+   `hugo_<version>_checksums.txt` on the release page; for Tailwind, the
+   `tailwindcss-linux-x64` line of the release's `sha256sums.txt`.
+3. Update the table in [Requirements](#requirements).
+
+To move an action to a new version, replace its SHA with the commit of
+the new release tag and update the comment.
+
 ## Mounts
 
 Defined in `hugo.toml` under `[module]`. Paths are relative to `website/`.
@@ -68,7 +139,7 @@ Contributor docs (`AGENTS.md`, `CONTRIBUTING.md`, `docs/decisions/`,
 
 | Path | Contents |
 | --- | --- |
-| `hugo.toml` | Site params (`description`, `repo`, `branch`, `minMacOS`), Goldmark settings, mounts |
+| `hugo.toml` | `baseURL` (the local server's; a build takes it from `SITE_URL`), site params (`description`, `repo`, `branch`, `minMacOS`), Goldmark settings, mounts |
 | `data/docs.toml` | Docs pages: guide file, URL path, nav group, order, optional `description` and `aliases` |
 | `data/gallery.toml` | Gallery entries: sample name, screenshot name |
 | `data/features.toml` | Home page sections (title, Markdown body, screenshot, link) |
@@ -76,6 +147,8 @@ Contributor docs (`AGENTS.md`, `CONTRIBUTING.md`, `docs/decisions/`,
 | `content/_content.gotmpl` | Content adapter: `/changelog/` and `/gallery/` |
 | `content/download.md`, `layouts/download.html` | `/download/` |
 | `layouts/home.html` | Home page |
+| `layouts/404.html` | The page GitHub Pages serves for an unknown address |
+| `layouts/sitemap.xml`, `layouts/robots.txt` | The sitemap (one `<loc>` per page) and `robots.txt`, which names it |
 | `layouts/{docs,gallery,changelog}/` | Section templates |
 | `layouts/_markup/` | Render hooks: `render-link`, `render-heading`, `render-image`, `render-blockquote` (alerts), `render-codeblock-mermaid`, `render-passthrough` (math) |
 | `layouts/_partials/func/` | `doc.html` (repo file → title, description, HTML), `resolve.html` + `url.html` (repo path → site URL), `version.html`, `og-image.html`, `toc-items.html` |

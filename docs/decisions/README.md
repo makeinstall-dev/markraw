@@ -74,3 +74,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0016](0016-the-website-has-a-theme-switch-over-the-system-appearance.md) | The website has a theme switch over the system appearance |
 | [0017](0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md) | Every window applies the app theme through its NSWindow appearance and a rebuild |
 | [0018](0018-pdf-export-uses-webkit-s-print-operation-in-light-themes-only.md) | PDF export uses WebKit's print operation, in light themes only |
+| [0019](0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md) | The website is hosted on GitHub Pages and published from release tags |
