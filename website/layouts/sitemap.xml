@@ -1,0 +1,11 @@
+{{- /* One <loc> per page. Hugo's own template adds <priority>0</priority>
+to the pages the content adapters make, which tells a crawler they matter
+least; priority and changefreq are left out for every page. */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range where .Pages "Sitemap.Disable" "ne" true }}
+  {{- if .Permalink }}
+  <url><loc>{{ .Permalink }}</loc></url>
+  {{- end }}
+  {{- end }}
+</urlset>

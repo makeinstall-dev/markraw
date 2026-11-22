@@ -29,9 +29,6 @@ noClasses = false # colors from assets/css/chroma.css, light and dark
 startLevel = 2
 endLevel   = 3
 
-[sitemap]
-changeFreq = "weekly"
-
 # The repo's files, under assets/repo/<their path in the repo>; contributor
 # docs (AGENTS.md, CONTRIBUTING.md, docs/decisions, docs/plans) stay out.
 [module]

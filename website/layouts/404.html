@@ -1,0 +1,12 @@
+{{/* GitHub Pages serves this page, with a 404 status, for any address the
+site has no page for. Its links are rooted at the site, since it's shown at
+any depth. */}}
+{{ define "main" }}
+<main id="content" class="mx-auto max-w-[800px] px-4 pt-12 sm:px-6">
+  <h1 class="m-0 text-4xl font-bold tracking-[-0.02em] sm:text-[44px]"><span class="md-mark" aria-hidden="true">#</span>Page not found</h1>
+  <div class="prose mt-8">
+    <p>There's no page at this address. It may have moved, or the link may be mistyped.</p>
+    <p>Go to the <a href="{{ "/" | relURL }}">home page</a>, the <a href="{{ "/docs/" | relURL }}">docs</a> or the <a href="{{ "/download/" | relURL }}">download page</a>.</p>
+  </div>
+</main>
+{{ end }}
