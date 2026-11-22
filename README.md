@@ -6,6 +6,8 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, settings, and more._
 
+**Website:** [markraw.app](https://markraw.app) has the user guide, a gallery of what Markraw renders, and the download.
+
 ## Features
 
 - **GitHub-flavored Markdown** — tables, task lists, strikethrough, autolinks, and syntax-highlighted code (190+ languages via highlight.js)
