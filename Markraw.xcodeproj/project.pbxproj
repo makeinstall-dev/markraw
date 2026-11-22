@@ -188,6 +188,7 @@
 		05D5A62214999D54FC176528 /* HTMLRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRendererTests.swift; sourceTree = "<group>"; };
 		06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md"; sourceTree = "<group>"; };
 		07A48AA64360DDD062C4F991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0922657EED18720B1A76FB44 /* website-hosting.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "website-hosting.md"; sourceTree = "<group>"; };
 		097D890F6FE8F4FDC396D3AD /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		09E4E2CD60CE06B60CF58382 /* pdf-page-breaks.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "pdf-page-breaks.md"; sourceTree = "<group>"; };
 		0C051D65EBFADF5AC947D54B /* StandaloneLibraries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandaloneLibraries.swift; sourceTree = "<group>"; };
@@ -538,6 +539,7 @@
 				09E4E2CD60CE06B60CF58382 /* pdf-page-breaks.md */,
 				3D85AC371A8D3E9A7928E5F7 /* README.md */,
 				835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */,
+				0922657EED18720B1A76FB44 /* website-hosting.md */,
 			);
 			path = plans;
 			sourceTree = "<group>";

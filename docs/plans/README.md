@@ -12,4 +12,5 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 |---|---|
 | [Signing, notarization and auto-updates](signing-and-updates.md) | blocked: Apple Developer account, hosting decision |
 | [Going public](going-public.md) | blocked: signing and notarization |
+| [Publishing the website at markraw.app](website-hosting.md) | in progress |
 | [Paginated PDF export with page breaks and options](pdf-page-breaks.md) | in progress |

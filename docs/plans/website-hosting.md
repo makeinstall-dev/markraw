@@ -1,0 +1,59 @@
+# Plan: publishing the website at markraw.app
+
+Publish the website (`website/`, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)) on GitHub Pages at `https://markraw.app`, deployed by a GitHub Actions workflow from each release tag.
+
+**Status:** in progress. The workflow can be written and merged now; the site goes live only once the repo is public ([going-public.md](going-public.md)), because GitHub Pages needs a public repo on a free plan and the site's download and source links point to the repo.
+
+## Decided
+
+- **Host:** GitHub Pages, deployed by GitHub Actions. The built site is never committed: the workflow builds `website/public` on GitHub's build machine, uploads it as a Pages artifact, and GitHub serves it. No `gh-pages` branch.
+- **Domain:** `markraw.app` (apex), with `www.markraw.app` redirecting to it. `.app` domains are HTTPS-only in every browser (the whole top-level domain is on the HSTS preload list); GitHub Pages issues the certificate.
+- **Which commit is published:** a release tag, never `main` as it moves. `main` holds docs for features the latest release doesn't have yet. The workflow runs when `make release` pushes `v<version>` and builds that tag. A site-only fix between releases (a typo, the home page wording) is published by running the workflow by hand on `main`, only when `main` has no docs for unreleased features; otherwise it waits for the next release.
+- **Base URL:** `https://markraw.app/`, passed as `SITE_URL` to `scripts/website.sh build`.
+
+## Waiting on the maintainer
+
+Only the account owner can do these, in this order.
+
+Now, with the repo still private:
+
+- [ ] **Buy `markraw.app`** at a registrar.
+- [ ] **Verify the domain for your GitHub account**, so no one else can point a Pages site at it: GitHub → your profile picture → **Settings** → **Pages** → **Add a domain** → `markraw.app`. GitHub shows a TXT record (named `_github-pages-challenge-carlosrberto`, on `markraw.app`); add it in the registrar's DNS, wait a few minutes, then click **Verify**. This works while the repo is private and changes nothing for visitors. Keep the TXT record afterwards.
+
+When the repo is public (after [going-public.md](going-public.md) → *Waiting on the maintainer* → flip the visibility):
+
+- [ ] **Point the domain at GitHub Pages** in the registrar's DNS. If the registrar is Cloudflare, set these records to **DNS only** (grey cloud), or GitHub can't issue the certificate.
+
+  | Type | Name | Value |
+  |---|---|---|
+  | A | `@` | `185.199.108.153` |
+  | A | `@` | `185.199.109.153` |
+  | A | `@` | `185.199.110.153` |
+  | A | `@` | `185.199.111.153` |
+  | AAAA | `@` | `2606:50c0:8000::153` |
+  | AAAA | `@` | `2606:50c0:8001::153` |
+  | AAAA | `@` | `2606:50c0:8002::153` |
+  | AAAA | `@` | `2606:50c0:8003::153` |
+  | CNAME | `www` | `carlosrberto.github.io` |
+
+  Remove any other A, AAAA or CNAME records for `@` and `www` the registrar added (parking pages). Check GitHub's current addresses in its docs ("Managing a custom domain for your GitHub Pages site") before entering them.
+- [ ] **Turn on Pages for the repo:** repo → **Settings** → **Pages** → *Build and deployment* → **Source: GitHub Actions**.
+- [ ] **Let release tags deploy.** Turning on Pages creates the `github-pages` environment, which by default only accepts deployments from the default branch, so a tag's deploy would be refused. Repo → **Settings** → **Environments** → `github-pages` → *Deployment branches and tags* → keep `main` and **Add deployment branch or tag rule** → type **Tag**, pattern `v*`.
+- [ ] **Set the custom domain:** repo → **Settings** → **Pages** → *Custom domain* → `markraw.app` → **Save**. GitHub checks the DNS; wait until it says the DNS check succeeded.
+- [ ] **Turn on Enforce HTTPS** on the same page, once GitHub has issued the certificate (from a few minutes to about an hour; the checkbox is greyed out until then).
+- [ ] **First deploy:** repo → **Actions** → the website workflow → **Run workflow**, choosing the latest release tag (or `main`, if it documents nothing unreleased). Then open `https://markraw.app` and `https://www.markraw.app` (it should redirect).
+- [ ] **Repo website field:** repo → ⚙️ next to *About* → *Website* → `https://markraw.app` (also in [going-public.md](going-public.md) → *Steps*).
+
+## Steps
+
+- [ ] **Workflow** `.github/workflows/website.yml`: on a pushed `v*` tag and on `workflow_dispatch`; installs Hugo (extended) and Tailwind's standalone CLI at pinned versions matching what `make website` is used with locally (`website/README.md`); runs `SITE_URL=https://markraw.app/ scripts/website.sh build`; uploads `website/public` with `actions/upload-pages-artifact` and deploys with `actions/deploy-pages`. Minimal permissions (`contents: read`, `pages: write`, `id-token: write`), one deploy at a time (`concurrency`), actions pinned to full commit SHAs.
+- [ ] **Check before going live:** the workflow's build step runs and passes on GitHub while the repo is private (run it by hand; the deploy step is expected to fail until Pages is on), and the built site has no `localhost` URL left in it (links, `og:url`, canonical URLs, the sitemap).
+- [ ] **Links to `markraw.app`:** the README (near the top), and anything else that names the site's address. The About window and `website/hugo.toml` only if they hold a site URL.
+- [ ] **Docs:** `website/README.md` (how it's deployed, the tag rule, running the workflow by hand), `AGENTS.md` (the website section and the release flow: `make release` now also publishes the site), and a decision record for the hosting and the deploy rule ([0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md) left hosting open).
+- [ ] **After going live:** check `https://markraw.app` as a signed-out visitor in a private window: the home page, the docs, the gallery, the download button, the screenshots' light and dark switches, and `http://markraw.app` redirecting to HTTPS.
+- [ ] Delete this plan and its row in the plans README.
+
+## Notes
+
+- Limits: a Pages site can be up to 1 GB and has a soft limit of about 100 GB of traffic a month. The built site is about 15 MB, most of it screenshots.
+- A deploy replaces the whole site. A failed workflow leaves the previous deploy online.
