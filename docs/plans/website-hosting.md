@@ -2,7 +2,7 @@
 
 Publish the website (`website/`, [0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md)) on GitHub Pages at `https://markraw.app`, deployed by a GitHub Actions workflow from each release tag.
 
-**Status:** in progress. The workflow can be written and merged now; the site goes live only once the repo is public ([going-public.md](going-public.md)), because GitHub Pages needs a public repo on a free plan and the site's download and source links point to the repo.
+**Status:** in progress. The workflow, its checks and the docs are written (see [Steps](#steps)); the workflow hasn't run on GitHub yet. The site goes live only once the repo is public ([going-public.md](going-public.md)), because GitHub Pages needs a public repo on a free plan and the site's download and source links point to the repo.
 
 ## Decided
 
@@ -46,10 +46,12 @@ When the repo is public (after [going-public.md](going-public.md) → *Waiting o
 
 ## Steps
 
-- [ ] **Workflow** `.github/workflows/website.yml`: on a pushed `v*` tag and on `workflow_dispatch`; installs Hugo (extended) and Tailwind's standalone CLI at pinned versions matching what `make website` is used with locally (`website/README.md`); runs `SITE_URL=https://markraw.app/ scripts/website.sh build`; uploads `website/public` with `actions/upload-pages-artifact` and deploys with `actions/deploy-pages`. Minimal permissions (`contents: read`, `pages: write`, `id-token: write`), one deploy at a time (`concurrency`), actions pinned to full commit SHAs.
-- [ ] **Check before going live:** the workflow's build step runs and passes on GitHub while the repo is private (run it by hand; the deploy step is expected to fail until Pages is on), and the built site has no `localhost` URL left in it (links, `og:url`, canonical URLs, the sitemap).
-- [ ] **Links to `markraw.app`:** the README (near the top), and anything else that names the site's address. The About window and `website/hugo.toml` only if they hold a site URL.
-- [ ] **Docs:** `website/README.md` (how it's deployed, the tag rule, running the workflow by hand), `AGENTS.md` (the website section and the release flow: `make release` now also publishes the site), and a decision record for the hosting and the deploy rule ([0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md) left hosting open).
+- [x] **Workflow** (a4ec4cc) `.github/workflows/website.yml`: on a pushed `v*` tag and on `workflow_dispatch`; installs Hugo (extended) and Tailwind's standalone CLI at pinned versions matching what `make website` is used with locally (`website/README.md`); runs `SITE_URL=https://markraw.app/ scripts/website.sh build`; uploads `website/public` with `actions/upload-pages-artifact` and deploys with `actions/deploy-pages`. Minimal permissions (`contents: read`, `pages: write`, `id-token: write`), one deploy at a time (`concurrency`), actions pinned to full commit SHAs. The tools are installed by `scripts/install-website-tools.sh` (Hugo 0.170.0, Tailwind 4.3.3, each download checked against its sha256). Checked locally with `actionlint` and `shellcheck`; it hasn't run on GitHub yet.
+- [ ] **Check before going live:**
+  - [x] The built site has no `localhost` URL left in it (links, `og:url`, canonical URLs, the sitemap). Checked on a local build with `SITE_URL=https://markraw.app/`, and by the workflow on every run: `scripts/check-website-output.sh` (a4ec4cc). The site also got a `404.html`, a `robots.txt` that names the sitemap and a sitemap without priorities (eb87576).
+  - [ ] The workflow's `build` job runs and passes on GitHub while the repo is private: after this branch is merged and pushed, **Actions** → **Website** → **Run workflow** on `main`. The `deploy` job is expected to fail until Pages is on. This is the first time the Linux downloads and the build run on GitHub's build machine.
+- [x] **Links to `markraw.app`** (3bebae6)**:** the README (near the top), and anything else that names the site's address. The About window and `website/hugo.toml` only if they hold a site URL (neither does: `hugo.toml`'s `baseURL` is the local server's, and a build takes the address from `SITE_URL`). The README's link leads nowhere until the site is live.
+- [x] **Docs** (a4ec4cc)**:** `website/README.md` (how it's deployed, the tag rule, running the workflow by hand), `AGENTS.md` (the website section and the release flow: `make release` now also publishes the site), and a decision record for the hosting and the deploy rule ([0014](../decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md) left hosting open): [0019](../decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md).
 - [ ] **After going live:** check `https://markraw.app` as a signed-out visitor in a private window: the home page, the docs, the gallery, the download button, the screenshots' light and dark switches, and `http://markraw.app` redirecting to HTTPS.
 - [ ] Delete this plan and its row in the plans README.
 
