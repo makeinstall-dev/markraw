@@ -7,7 +7,7 @@ Make the Markraw repository public and ship the first public release: a repo tha
 ## Why after signing
 
 - An unsigned app needs the Gatekeeper workaround (*Open Anyway*, or `xattr -dr com.apple.quarantine`) on every download. That's acceptable for a private beta, but a poor first impression for a public one.
-- **A Homebrew cask quarantines what it downloads**, unlike tux's formula, which installs a binary Homebrew doesn't quarantine. So an unsigned cask hits the same Gatekeeper wall. Homebrew has also been tightening its rules for apps that fail Gatekeeper; check its current cask documentation before relying on this.
+- **A Homebrew cask quarantines what it downloads**, unlike a formula, which installs a binary Homebrew doesn't quarantine. So an unsigned cask hits the same Gatekeeper wall. Homebrew has also been tightening its rules for apps that fail Gatekeeper; check its current cask documentation before relying on this.
 - Sparkle's update feed is a release asset. It only becomes reachable by installed copies when the repo is public, or when the feed is hosted elsewhere ([signing-and-updates.md](signing-and-updates.md#hosting)).
 
 ## Waiting on the maintainer
@@ -41,9 +41,9 @@ Only the account owner can do these:
 
 ### Homebrew cask
 
-**Decision for the worker:** start in the existing tap, `carlosrberto/homebrew-tap` (checked out at `../homebrew-tap`, which has tux's formula), as `Casks/markraw.rb`, so `brew install --cask carlosrberto/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
+**Decided:** start in the existing tap, `carlosrberto/homebrew-tap` (checked out at `../homebrew-tap`), as `Casks/markraw.rb`, so `brew install --cask carlosrberto/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
 
-- [ ] `scripts/cask.sh <tag>` prints the cask for a release, after tux's `scripts/formula.sh`. It reads the zip's sha256 from the release (or from a local `make dist`). The cask:
+- [ ] `scripts/cask.sh <tag>` prints the cask for a release. It reads the zip's sha256 from the release (or from a local `make dist`). The cask:
   - `version`, `sha256`, `url "https://github.com/carlosrberto/<repo>/releases/download/v#{version}/Markraw-#{version}.zip"`
   - `name "Markraw"`, `desc`, `homepage` (the website, or the repo until it's up)
   - `depends_on macos: ">= :ventura"`. Cask syntax names major versions only, so 13.0–13.2 can install it, though Markraw needs 13.3 ([0008](../decisions/0008-macos-13-3-is-the-minimum.md)). The cask's `caveats` say so.
@@ -51,7 +51,7 @@ Only the account owner can do these:
   - `app "Markraw.app"`
   - `zap trash:` `~/Library/Preferences/com.carlosroberto.markraw.plist`, the legacy `~/Library/Preferences/Markraw.plist` ([0009](../decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)), `~/Library/Saved Application State/com.carlosroberto.markraw.savedState`, and Sparkle's caches under `~/Library/Caches/com.carlosroberto.markraw`. Verify each path exists on a real install before listing it.
   - The `markraw` command (`/usr/local/bin/markraw`, installed from the app's menu) isn't the cask's to remove. Say in `caveats` how to uninstall it: Settings → General → Command Line Tool → Uninstall ([command-line guide](../guide/command-line.md)).
-- [ ] `make release` updates the tap the way tux's does (`TAP ?= ../homebrew-tap`): write the cask, commit `markraw <version>` in the tap, push. `make undo-release` reverts that commit. Keep `make release GH=gh` working for contributors without a tap checkout (skip the cask step with a message).
+- [ ] `make release` updates the tap (`TAP ?= ../homebrew-tap`): write the cask, commit `markraw <version>` in the tap, push. `make undo-release` reverts that commit. Keep `make release GH=gh` working for contributors without a tap checkout (skip the cask step with a message).
 - [ ] Check it with `brew audit --cask --strict carlosrberto/tap/markraw` and a real `brew install --cask` on a Mac without Markraw. Check the app opens without a Gatekeeper prompt; that only holds once releases are notarized.
 - [ ] Docs: the install page (`docs/guide/installation.md`) gets the Homebrew line first; the website's download page shows it.
 
