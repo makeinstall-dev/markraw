@@ -23,6 +23,7 @@ _More [screenshots](docs/screenshots.md): edit and split views, dark mode, setti
 - **Export:** save a document as a PDF, on A4 or US Letter pages with optional page numbers, or as a single web page with its images inside.
 - **Finder previews:** select a `.md` file in Finder and press Space to see it rendered.
 - **Command line:** install the `markraw` command to open files and folders from Terminal (`markraw README.md`, `markraw docs/`).
+- **Updates:** Markraw checks for a new version once a day and installs it when you agree, or when you choose **Check for Updates…**.
 - **15 languages:** Markraw follows your Mac's language, or the one you choose in Settings.
 
 ## Requirements
@@ -34,7 +35,9 @@ _More [screenshots](docs/screenshots.md): edit and split views, dark mode, setti
 
 **[Download the latest release](https://github.com/makeinstall-dev/markraw/releases/latest)**, or see [all releases](https://github.com/makeinstall-dev/markraw/releases).
 
-Markraw is signed and checked by Apple, so it opens like any app you download: macOS asks once whether you want to open it. Version 1.13.0 and earlier weren't signed, and macOS blocks them the first time; [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app) has the steps for those. If you're upgrading from an earlier version, read [Upgrading from an earlier version](docs/guide/installation.md#upgrading-from-an-earlier-version).
+Markraw is signed and checked by Apple, so it opens like any app you download: macOS asks once whether you want to open it. From then on, Markraw keeps itself up to date ([Updating Markraw](docs/guide/installation.md#updating-markraw)).
+
+Version 1.13.0 and earlier weren't signed, and macOS blocks them the first time; [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app) has the steps for those. If you're upgrading from an earlier version, read [Upgrading from an earlier version](docs/guide/installation.md#upgrading-from-an-earlier-version).
 
 ## Documentation
 

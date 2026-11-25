@@ -23,7 +23,7 @@ If the **Markraw** menu has no **Check for Updates…** item, your version can't
 
 To see which version you have, choose **Markraw > About Markraw**.
 
-To upgrade from version 1.13.0 or earlier, quit Markraw, then install the latest version as described above, replacing the copy in your **Applications** folder. These versions can't update themselves to a signed version: you download the new one by hand this once. From then on, updates arrive through the app.
+To upgrade from version 1.13.0 or earlier, quit Markraw, then install the latest version as described above, replacing the copy in your **Applications** folder. These versions can't update themselves: you download the new one by hand this once. From then on, Markraw updates itself ([Updating Markraw](#updating-markraw)).
 
 If you're upgrading from version 1.9.1 or earlier, a few more things change:
 
