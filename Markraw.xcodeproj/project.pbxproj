@@ -332,6 +332,7 @@
 		A40FB03144CE3B67D7512D00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A441F2C8EC44C79F6AB951BB /* 0020-the-main-window-draws-its-own-title-bar-background.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0020-the-main-window-draws-its-own-title-bar-background.md"; sourceTree = "<group>"; };
 		A4D73207F23D997C4C884DCB /* 0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md"; sourceTree = "<group>"; };
+		A5E80AAFEAF7021ADC7A4CE5 /* 0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md"; sourceTree = "<group>"; };
 		A75EBE0B4B7737E6B061B406 /* AppStateDeleteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateDeleteTests.swift; sourceTree = "<group>"; };
 		A775B1F25BC56511B6E672DF /* dmg-background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dmg-background.png"; sourceTree = "<group>"; };
 		A7FC770D01CC2FC1E6B9F2B4 /* WindowCloseGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCloseGuard.swift; sourceTree = "<group>"; };
@@ -385,6 +386,7 @@
 		E6F733B2B60D8B058276F485 /* 0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md"; sourceTree = "<group>"; };
 		E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRenderer.swift; sourceTree = "<group>"; };
 		ECC093A08CAAC755CFB0B9C3 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
+		F0237E7F56B4616E18CA54CB /* cask.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = cask.sh; sourceTree = "<group>"; };
 		F11DF8640D47566D200B6068 /* MarkrawScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkrawScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatchTests.swift; sourceTree = "<group>"; };
 		F435186DBD2C3F8F2E5824BE /* vendor-libs.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "vendor-libs.sh"; sourceTree = "<group>"; };
@@ -464,6 +466,7 @@
 				A4D73207F23D997C4C884DCB /* 0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md */,
 				E6F733B2B60D8B058276F485 /* 0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md */,
 				8FDEA1E5A66A09164547EA21 /* 0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md */,
+				A5E80AAFEAF7021ADC7A4CE5 /* 0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -723,6 +726,7 @@
 			children = (
 				9744390A3BBC68866BD10FDE /* appcast.sh */,
 				097D890F6FE8F4FDC396D3AD /* build.sh */,
+				F0237E7F56B4616E18CA54CB /* cask.sh */,
 				DD8A4B42275C5ADFA8E81D18 /* changelog.sh */,
 				014F539B778B92E44493125A /* check-docs.sh */,
 				17659EC049ABA11C10CFCCF5 /* check-release.sh */,

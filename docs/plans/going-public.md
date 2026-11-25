@@ -45,19 +45,13 @@ Only the account owner can do these:
 
 ### Homebrew cask
 
-**Decided:** start in the maintainer's tap, `makeinstall-dev/homebrew-tap` (checked out at `../homebrew-tap`; [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)), as `Casks/markraw.rb`, so `brew install --cask makeinstall-dev/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
+**Decided** ([0029](../decisions/0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md)): the cask is `Casks/markraw.rb` in the maintainer's tap, `makeinstall-dev/homebrew-tap` (checked out at `../homebrew-tap`; [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)), so `brew install --cask makeinstall-dev/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
 
-- [ ] `scripts/cask.sh <tag>` prints the cask for a release. It reads the zip's sha256 from the release (or from a local `make dist`). The cask:
-  - `version`, `sha256`, `url "https://github.com/makeinstall-dev/markraw/releases/download/v#{version}/Markraw-#{version}.zip"`
-  - `name "Markraw"`, `desc`, `homepage "https://markraw.makeinstall.dev"` (or the repo until the site is up)
-  - `depends_on macos: ">= :ventura"`. Cask syntax names major versions only, so 13.0–13.2 can install it, though Markraw needs 13.3 ([0008](../decisions/0008-macos-13-3-is-the-minimum.md)). The cask's `caveats` say so.
-  - `auto_updates true` (Sparkle updates it; [signing-and-updates.md](signing-and-updates.md) asks for this)
-  - `app "Markraw.app"`
-  - `zap trash:` `~/Library/Preferences/com.carlosroberto.markraw.plist`, the legacy `~/Library/Preferences/Markraw.plist` ([0009](../decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)), `~/Library/Saved Application State/com.carlosroberto.markraw.savedState`, and Sparkle's caches under `~/Library/Caches/com.carlosroberto.markraw`. Verify each path exists on a real install before listing it.
-  - The `markraw` command (`/usr/local/bin/markraw`, installed from the app's menu) isn't the cask's to remove. Say in `caveats` how to uninstall it: Settings → General → Command Line Tool → Uninstall ([command-line guide](../guide/command-line.md)).
-- [ ] `make release` updates the tap (`TAP ?= ../homebrew-tap`): write the cask, commit `markraw <version>` in the tap, push. `make undo-release` reverts that commit. Keep `make release GH=gh` working for contributors without a tap checkout (skip the cask step with a message).
-- [ ] Check it with `brew audit --cask --strict makeinstall-dev/tap/markraw` and a real `brew install --cask` on a Mac without Markraw. Check the app opens without a Gatekeeper prompt; that only holds once releases are notarized.
-- [ ] Docs: the install page (`docs/guide/installation.md`) gets the Homebrew line first; the website's download page shows it.
+- [x] `scripts/cask.sh <tag> [zip]` prints the cask for a release (eeb1c9f): the zip's URL and sha256, `name`, `desc`, `homepage`, a Sparkle `livecheck`, `auto_updates true`, `depends_on macos: :ventura` (Homebrew 7 deprecates the `">= :ventura"` form; `caveats` names 13.3), `app "Markraw.app"`, `zap trash:` with the paths found on a Mac that ran Markraw (no `Saved Application State`: none was there), and `caveats` on removing the `markraw` command from Settings. No `binary` stanza: the command isn't in the bundle. 0029 has the reasons.
+- [x] `make release` writes the cask into `$(TAP)/Casks/markraw.rb`, commits `markraw <version>` in the tap and pushes it; `make undo-release` reverts that commit; without a tap clone the step is skipped with a message (eeb1c9f). Also fixed: `make release` didn't parse, with or without the update key, because a comma in the appcast check's message split its `$(if)` (32fbcb4).
+- [x] `ruby -c`, `brew style --cask` and `brew audit --cask --strict` (offline, in a throwaway tap) pass on the cask generated for v1.13.0.
+- [ ] After the first public release: `brew audit --cask --strict --online makeinstall-dev/tap/markraw` (download, signature, the minimum macOS read from the app, livecheck), and a real `brew install --cask makeinstall-dev/tap/markraw` on a Mac without Markraw. Check the app opens with only the first-launch question, and `brew uninstall --cask --zap markraw` removes the `zap` paths.
+- [x] Docs: the install page (`docs/guide/installation.md`) gets the Homebrew line first; the website's download page and the README show it (63f8ce5).
 
 ### Landing page
 
