@@ -152,4 +152,8 @@ done
 # (bash 3.2 with set -u: an empty array is "unbound", so check the count)
 [ ${#main[@]} -eq 0 ] || swift scripts/round-corners.swift $((26 * scale)) "$scale" "${main[@]}"
 [ ${#settings[@]} -eq 0 ] || swift scripts/round-corners.swift $((13 * scale)) "$scale" "${settings[@]}"
+# The README's copy, with an edge and a small shadow (the website draws its
+# own around docs/screenshots, so those stay unframed).
+echo "==> Framing the README's screenshot"
+swift scripts/frame-screenshot.swift "$scale" "$DEST/toc-light.png" docs/readme-screenshot.png
 echo "==> Done: ${#SHOTS[@]} screenshots in $DEST"

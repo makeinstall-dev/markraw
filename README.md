@@ -4,7 +4,7 @@ A native Markdown workspace for your repos and docs folders, on macOS. Open seve
 
 Markraw is free and open source. Its website, [markraw.makeinstall.dev](https://markraw.makeinstall.dev), has the user guide, a gallery of what Markraw renders, and the download.
 
-![Markraw showing a document with its table of contents](docs/screenshots/toc-light.png)
+![Markraw showing a document with its table of contents](docs/readme-screenshot.png)
 
 _More [screenshots](docs/screenshots.md): edit and split views, dark mode, settings._
 
