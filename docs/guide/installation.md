@@ -2,7 +2,7 @@
 
 Markraw runs on macOS 13.3 (Ventura) or later. To install it:
 
-1. Download the latest `Markraw-<version>.dmg` from the [GitHub Releases page](https://github.com/carlosrberto/markraw/releases/latest).
+1. Download the latest `Markraw-<version>.dmg` from the [GitHub Releases page](https://github.com/makeinstall-dev/markraw/releases/latest).
 2. Double-click the file to open it, then drag **Markraw** onto the **Applications** folder shown next to it.
 3. Eject the Markraw disk in Finder's sidebar. If you downloaded `Markraw-<version>.zip` instead, double-click it and drag **Markraw.app** into your **Applications** folder.
 4. Open Markraw. The first time, macOS says it's an app downloaded from the internet and asks whether you want to open it: click **Open**.

@@ -257,14 +257,14 @@ struct MarkrawCommands: Commands {
         }
 
         CommandGroup(replacing: .help) {
-            Link("User Guide", destination: URL(string: "https://github.com/carlosrberto/markraw/blob/main/docs/USER_GUIDE.md")!)
+            Link("User Guide", destination: URL(string: "https://github.com/makeinstall-dev/markraw/blob/main/docs/USER_GUIDE.md")!)
             Button("Keyboard Shortcuts") {
                 HelpWindow.showShortcuts()
             }
             Divider()
-            Link("Changelog", destination: URL(string: "https://github.com/carlosrberto/markraw/blob/main/CHANGELOG.md")!)
-            Link("Report an Issue", destination: URL(string: "https://github.com/carlosrberto/markraw/issues")!)
-            Link("GitHub Repository", destination: URL(string: "https://github.com/carlosrberto/markraw")!)
+            Link("Changelog", destination: URL(string: "https://github.com/makeinstall-dev/markraw/blob/main/CHANGELOG.md")!)
+            Link("Report an Issue", destination: URL(string: "https://github.com/makeinstall-dev/markraw/issues")!)
+            Link("GitHub Repository", destination: URL(string: "https://github.com/makeinstall-dev/markraw")!)
         }
 
         CommandGroup(replacing: .appInfo) {

@@ -78,3 +78,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0020](0020-the-main-window-draws-its-own-title-bar-background.md) | The main window draws its own title bar background |
 | [0021](0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) | Releases are signed with a Developer ID that stays out of the repository |
 | [0022](0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md) | Releases are notarized and checked with Gatekeeper before they ship |
+| [0023](0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md) | The repo, the tap and the website live under the makeinstall-dev organization |

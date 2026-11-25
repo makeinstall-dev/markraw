@@ -7,7 +7,7 @@ samples, changelog, screenshots, app icon, vendored KaTeX and Mermaid) and
 renders them at build time. Design record:
 [0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md).
 
-It's published at <https://markraw.app> on GitHub Pages, from each release
+It's published at <https://markraw.makeinstall.dev> on GitHub Pages, from each release
 tag (see [Deployment](#deployment)). `make test` doesn't build it. The pre-push hook runs `make website-check` when the
 pushed commits touch the guide, samples, changelog, screenshots,
 `website/` or another mounted file.
@@ -54,10 +54,13 @@ Gitignored output: `website/public/`, `website/resources/`,
 
 ## Deployment
 
-Decision record:
-[0019](../docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md).
-`.github/workflows/website.yml` builds the site and publishes it on
-GitHub Pages at `https://markraw.app`. Nothing built is committed, and
+Decision records:
+[0019](../docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md)
+(hosting and the deploy rule) and
+[0023](../docs/decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)
+(the address). `.github/workflows/website.yml` builds the site and
+publishes it on GitHub Pages at `https://markraw.makeinstall.dev`.
+Nothing built is committed, and
 there's no `gh-pages` branch.
 
 It runs:
@@ -79,7 +82,7 @@ It never runs on a push to `main`.
 | --- | --- | --- |
 | `build` | Check out | The tag or branch the run is for |
 | | `scripts/install-website-tools.sh` | Downloads Hugo and Tailwind's CLI for Linux x86-64 from their GitHub releases, at the workflow's versions, and stops if a sha256 differs |
-| | `scripts/website.sh build` | The same build as `make website SITE_URL=https://markraw.app/`, with the tools' full output |
+| | `scripts/website.sh build` | The same build as `make website SITE_URL=https://markraw.makeinstall.dev/`, with the tools' full output |
 | | `scripts/check-website-output.sh` | Fails if a page is missing (home, docs, download, changelog, gallery, `404.html`, `sitemap.xml`, `robots.txt`), if a canonical link, `og:url`, `og:image` or sitemap entry doesn't start with the base URL, or if a `localhost` address is left |
 | | `actions/upload-pages-artifact` | Uploads `website/public` |
 | `deploy` | `actions/deploy-pages` | Publishes the artifact to the `github-pages` environment |
@@ -96,8 +99,8 @@ with `aliases` in `data/docs.toml`.
 To try the deploy build locally:
 
 ```sh
-make website SITE_URL=https://markraw.app/
-scripts/check-website-output.sh website/public https://markraw.app/
+make website SITE_URL=https://markraw.makeinstall.dev/
+scripts/check-website-output.sh website/public https://markraw.makeinstall.dev/
 ```
 
 The settings on GitHub (Pages source, the custom domain, the

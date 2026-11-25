@@ -1,6 +1,6 @@
 # 0019. The website is hosted on GitHub Pages and published from release tags
 
-- Status: accepted
+- Status: superseded by [0023](0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)
 - Date: 2026-11-22
 
 ## Context

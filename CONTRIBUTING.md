@@ -15,7 +15,7 @@ Thanks for your interest in contributing. This guide covers setting up the proje
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/carlosrberto/markraw.git
+   git clone https://github.com/makeinstall-dev/markraw.git
    cd markraw
    ```
 
@@ -475,7 +475,7 @@ For a truly clean environment:
 
 ## Reporting Issues
 
-Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
+Open an issue at [GitHub Issues](https://github.com/makeinstall-dev/markraw/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
 
 - **Bug report** (`bug_report.yml`, label `bug`): Markraw and macOS versions, steps to reproduce, expected and actual result, and optionally the Markdown that shows the problem.
 - **Feature request** (`feature_request.yml`, label `enhancement`): what you're trying to do and what Markraw could do about it.

@@ -6,7 +6,7 @@ A lightweight, native macOS app for previewing and editing Markdown files with G
 
 _See [more screenshots](docs/screenshots.md) — edit, split, dark mode, settings, and more._
 
-**Website:** [markraw.app](https://markraw.app) has the user guide, a gallery of what Markraw renders, and the download.
+**Website:** [markraw.makeinstall.dev](https://markraw.makeinstall.dev) has the user guide, a gallery of what Markraw renders, and the download.
 
 ## Features
 
@@ -34,7 +34,7 @@ _See the [User Guide](docs/USER_GUIDE.md) for the full feature tour._
 
 ## Download
 
-**[⬇ Download the latest release](https://github.com/carlosrberto/markraw/releases/latest)** or [browse all releases](https://github.com/carlosrberto/markraw/releases).
+**[⬇ Download the latest release](https://github.com/makeinstall-dev/markraw/releases/latest)** or [browse all releases](https://github.com/makeinstall-dev/markraw/releases).
 
 > **First launch:** Markraw is signed and checked by Apple, so it opens like any app you download: macOS asks once whether you want to open it. Version 1.13.0 and earlier weren't signed, and macOS blocks them the first time; [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app) has the steps for those.
 
