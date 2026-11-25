@@ -382,7 +382,7 @@ release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push
 	if [ -z "$$NOTES" ]; then \
 		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
-	$(if $(SPARKLE_KEY),if ! grep -q "<sparkle:shortVersionString>$(CUR_VERSION)</sparkle:shortVersionString>" appcast.xml 2>/dev/null; then echo "No appcast.xml for $(CUR_VERSION): SPARKLE_PUBLIC_ED_KEY is set, so run make prepare (or make appcast) first" >&2; exit 1; fi;) \
+	$(if $(SPARKLE_KEY),if ! grep -q "<sparkle:shortVersionString>$(CUR_VERSION)</sparkle:shortVersionString>" appcast.xml 2>/dev/null; then echo "No appcast.xml for $(CUR_VERSION): SPARKLE_PUBLIC_ED_KEY is set: run make prepare (or make appcast) first" >&2; exit 1; fi;) \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
 	{ git push --atomic --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); nothing was pushed (--atomic) and the local tag v$(CUR_VERSION) is deleted, so make release can run again." >&2; exit 1; }; } && \
 	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg $(if $(SPARKLE_KEY),appcast.xml) \
