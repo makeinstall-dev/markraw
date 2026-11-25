@@ -18,3 +18,17 @@ If you'd rather build Markraw yourself, see [Building from source](building-from
 Markraw checks for a new version once a day while it's open. When it finds one, it shows what's new and asks whether to install it: click **Install Update**, and Markraw downloads it, replaces itself and opens again. To check now, choose **Markraw > Check for Updates…**. To stop the daily check, turn off **Automatically check for updates** in [Settings > General](settings.md#general).
 
 If the **Markraw** menu has no **Check for Updates…** item, your version can't update itself: install the new version with the steps above, once. From then on it updates itself.
+
+## Upgrading from an earlier version
+
+To see which version you have, choose **Markraw > About Markraw**.
+
+To upgrade from version 1.13.0 or earlier, quit Markraw, then install the latest version as described above, replacing the copy in your **Applications** folder. These versions can't update themselves to a signed version: you download the new one by hand this once. From then on, updates arrive through the app.
+
+If you're upgrading from version 1.9.1 or earlier, a few more things change:
+
+- **macOS 13.3 or later is required.** On macOS 13.0, 13.1 or 13.2, update macOS first, in **System Settings > General > Software Update**.
+- **The app is about 8 MB larger.** It now includes what it needs to show diagrams and math, both in the app and in its Finder preview.
+- **Your settings and favorites carry over** the first time you open the new version. If you chose a language in Settings, it may apply only from the second time you open Markraw.
+- **Windows reopen at launch.** Markraw now reopens the windows, folders and tabs you had open when you quit. To turn this off, open **Markraw > Settings…**, then **General** and uncheck **Reopen windows and documents at launch**.
+- **Finder may need to be told about Markraw again.** If double-clicking a Markdown file opens it in another app, or pressing Space in Finder shows plain text or an older look, follow the steps in [QuickLook preview doesn't work](troubleshooting.md#quicklook-preview-doesnt-work): choose Markraw with **Always Open With**, then restart QuickLook.

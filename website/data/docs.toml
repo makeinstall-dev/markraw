@@ -8,7 +8,7 @@
 [[group]]
 title = "Start"
 page = [
-  { file = "docs/guide/installation.md", path = "installation", description = "Download Markraw, put it in Applications and open it the first time; it needs macOS 13.3 or later." },
+  { file = "docs/guide/installation.md", path = "installation", description = "Download Markraw, put it in Applications and open it the first time, or upgrade from an earlier version; it needs macOS 13.3 or later." },
   { file = "docs/guide/workspace.md", path = "workspace" },
 ]
 
