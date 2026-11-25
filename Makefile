@@ -43,6 +43,16 @@
 #   with that Developer ID and notarized. Without them a release is signed ad
 #   hoc and not notarized, and macOS blocks a downloaded copy on first launch.
 #
+# AUTO-UPDATES (Sparkle; docs/decisions/0024-0028):
+#   The updater is on in release builds once SPARKLE_PUBLIC_ED_KEY in
+#   project.yml is set. Then make dist, dmg, package and prepare refuse to run
+#   without SIGN_IDENTITY and NOTARY_PROFILE, and make prepare writes
+#   appcast.xml (the update feed), which make release uploads with the zip.
+#   make sparkle-keys   Create the EdDSA update-signing key (once), or print it
+#   make sparkle-export-key  Back up the private key to ./sparkle_private_key
+#                       (gitignored: move it to a password manager, then delete it)
+#   make appcast        Write appcast.xml for the current zip (run by prepare)
+#
 # DISTRIBUTING (without GitHub Release; none of these commits or publishes):
 #   make dist           Build release + create Markraw-<version>.zip for sharing
 #   make dmg            Build release + create a drag-to-Applications Markraw-<version>.dmg
@@ -129,6 +139,16 @@ GH ?= gh
 # adds to a plain build, which notarization rejects. Debug builds, the tests
 # and the UI tests stay ad hoc.
 SIGN_ARGS = $(if $(SIGN_IDENTITY),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)" ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
+
+# Sparkle (auto-updates): the public key from project.yml (empty = updater
+# off), and its command-line tools, which ship in the Swift package's artifact.
+SPARKLE_KEY = $(shell awk '/SPARKLE_PUBLIC_ED_KEY:/ { gsub(/"/, "", $$2); print $$2; exit }' project.yml)
+# Sets BIN to Sparkle's tools in this checkout's DerivedData; fails if the
+# package hasn't been fetched yet.
+define find_sparkle
+$(find_derived_data); BIN="$$DD/SourcePackages/artifacts/sparkle/Sparkle/bin"; \
+[ -n "$$DD" ] && [ -d "$$BIN" ] || { echo "Sparkle's tools not found: run make build once to fetch the package" >&2; exit 1; }
+endef
 
 # --- Build ---
 
@@ -241,19 +261,19 @@ icon-cache-clear: ## Clear macOS icon cache
 
 # --- Distribution ---
 
-dist: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a version-stamped distributable zip
-	@$(MAKE) --no-print-directory notarize-app package-zip
+dist: check-update-signing build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a version-stamped distributable zip
+	@$(MAKE) --no-print-directory sign-sparkle notarize-app package-zip
 
 dmg-background: ## Regenerate the DMG background image (scripts/dmg-background.png)
 	swift scripts/generate-dmg-background.swift
 
-dmg: build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a styled drag-to-Applications DMG
-	@$(MAKE) --no-print-directory notarize-app package-dmg
+dmg: check-update-signing build-release ## Build release (notarized if NOTARY_PROFILE is set) and create a styled drag-to-Applications DMG
+	@$(MAKE) --no-print-directory sign-sparkle notarize-app package-dmg
 
 # What make prepare builds, without the changelog and the commit: one build,
 # both files, then Gatekeeper's verdict on them when they were notarized.
-package: build-release ## Build release once (notarized if NOTARY_PROFILE is set) and create the zip and the DMG; commits nothing
-	@$(MAKE) --no-print-directory notarize-app package-zip package-dmg
+package: check-update-signing build-release ## Build release once (notarized if NOTARY_PROFILE is set) and create the zip and the DMG; commits nothing
+	@$(MAKE) --no-print-directory sign-sparkle notarize-app package-zip package-dmg
 	@if [ -n "$(NOTARY_PROFILE)" ]; then $(MAKE) --no-print-directory check-release; fi
 
 check-release: ## Check the built zip and DMG as a downloader's Mac would (Gatekeeper, notarization ticket, signatures); launches nothing
@@ -262,6 +282,23 @@ check-release: ## Check the built zip and DMG as a downloader's Mac would (Gatek
 # Notarizes the Release build in place and staples its ticket, so the zip and
 # the DMG made from it both carry a notarized app. Skipped without
 # NOTARY_PROFILE (Makefile.local); needs SIGN_IDENTITY to be a Developer ID.
+# A build with the updater on (SPARKLE_PUBLIC_ED_KEY set) ships only signed
+# with a Developer ID and notarized: Sparkle installs an update only when its
+# signature matches the installed copy's, and an ad hoc release couldn't move
+# to a signed one by itself. Runs before the build, so it fails at once.
+check-update-signing:
+	@if [ -n "$(SPARKLE_KEY)" ] && { [ -z "$(SIGN_IDENTITY)" ] || [ -z "$(NOTARY_PROFILE)" ]; }; then \
+		echo "SPARKLE_PUBLIC_ED_KEY is set in project.yml, so a release must be signed with a Developer ID and notarized: set SIGN_IDENTITY, TEAM_ID and NOTARY_PROFILE in Makefile.local (see Makefile.local.example)" >&2; exit 1; \
+	fi
+
+# Xcode leaves the helpers inside Sparkle.framework with Sparkle's own ad hoc
+# signature, which notarization rejects: scripts/sign-sparkle.sh re-signs them
+# with SIGN_IDENTITY and re-seals the app. Skipped for an ad hoc build.
+sign-sparkle:
+	@if [ -z "$(SIGN_IDENTITY)" ]; then exit 0; fi; \
+	$(call find_app,Release); \
+	scripts/sign-sparkle.sh "$$APP" "$(SIGN_IDENTITY)"
+
 notarize-app:
 	@if [ -z "$(NOTARY_PROFILE)" ]; then echo "Not notarizing: NOTARY_PROFILE is not set (see Makefile.local.example)"; exit 0; fi; \
 	$(call find_app,Release); \
@@ -298,13 +335,34 @@ package-dmg:
 	@if [ -n "$(SIGN_IDENTITY)" ]; then codesign --sign "$(SIGN_IDENTITY)" --timestamp "$(APP_NAME)-$(CUR_VERSION).dmg"; fi
 	@if [ -n "$(NOTARY_PROFILE)" ]; then scripts/notarize.sh "$(APP_NAME)-$(CUR_VERSION).dmg" "$(NOTARY_PROFILE)"; fi
 
+sparkle-keys: ## Create (first run) or print the EdDSA update-signing key; the private half stays in your login keychain
+	@$(call find_sparkle); \
+	"$$BIN/generate_keys" && \
+	echo "Put the public key above in project.yml (SPARKLE_PUBLIC_ED_KEY), then run make generate." && \
+	echo "Back up the private key with make sparkle-export-key."
+
+sparkle-export-key: ## Export the update-signing private key to ./sparkle_private_key (gitignored) for backup
+	@$(call find_sparkle); \
+	"$$BIN/generate_keys" -x sparkle_private_key && \
+	echo "Exported to ./sparkle_private_key: store it in your password manager, then delete it here. Never commit it."
+
+# The feed for the zip already built (from the stapled app): signs the zip
+# with the keychain's EdDSA key and writes appcast.xml (scripts/appcast.sh).
+appcast: ## Write appcast.xml (the Sparkle update feed) for the current version's zip
+	@[ -n "$(SPARKLE_KEY)" ] || { echo "SPARKLE_PUBLIC_ED_KEY is empty in project.yml: run make sparkle-keys first" >&2; exit 1; }
+	@[ -f $(APP_NAME)-$(CUR_VERSION).zip ] || { echo "$(APP_NAME)-$(CUR_VERSION).zip not found: run make package first" >&2; exit 1; }
+	@$(call find_sparkle); \
+	scripts/appcast.sh $(CUR_VERSION) $(CUR_BUILD) $(APP_NAME)-$(CUR_VERSION).zip "$$BIN/sign_update" > appcast.xml.tmp && \
+	xmllint --noout appcast.xml.tmp && mv appcast.xml.tmp appcast.xml || { rm -f appcast.xml.tmp; exit 1; }
+	@echo "Created appcast.xml"
+
 release-notes: ## Generate grouped release notes from commits since last tag
 	@echo "## What's New in v$(CUR_VERSION)"; echo ""; \
 	LAST_TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo ""); \
 	if [ -n "$$LAST_TAG" ]; then echo "**Full Changelog**: $$LAST_TAG...v$(CUR_VERSION)"; echo ""; fi; \
 	bash scripts/changelog.sh
 
-prepare: ## Update changelog, build the release zip + dmg (signed and notarized if set up), and commit
+prepare: check-update-signing ## Update changelog, build the release zip + dmg (signed and notarized if set up), and commit
 	@DATE=$$(date +%Y-%m-%d) && \
 	BODY="$$(bash scripts/changelog.sh)" && \
 	{ echo "# Changelog"; echo ""; echo "All notable changes to this project will be documented in this file."; echo ""; \
@@ -312,7 +370,9 @@ prepare: ## Update changelog, build the release zip + dmg (signed and notarized 
 	  tail -n +5 CHANGELOG.md; } > CHANGELOG.tmp && \
 	mv CHANGELOG.tmp CHANGELOG.md && \
 	echo "CHANGELOG.md updated"
+	@rm -f appcast.xml
 	$(MAKE) package
+	$(if $(SPARKLE_KEY),$(MAKE) --no-print-directory appcast)
 	git add project.yml CHANGELOG.md Markraw.xcodeproj
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
@@ -322,19 +382,20 @@ release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push
 	if [ -z "$$NOTES" ]; then \
 		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
+	$(if $(SPARKLE_KEY),if ! grep -q "<sparkle:shortVersionString>$(CUR_VERSION)</sparkle:shortVersionString>" appcast.xml 2>/dev/null; then echo "No appcast.xml for $(CUR_VERSION): SPARKLE_PUBLIC_ED_KEY is set, so run make prepare (or make appcast) first" >&2; exit 1; fi;) \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
 	{ git push --atomic --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); nothing was pushed (--atomic) and the local tag v$(CUR_VERSION) is deleted, so make release can run again." >&2; exit 1; }; } && \
-	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg \
+	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg $(if $(SPARKLE_KEY),appcast.xml) \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
-	rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg && \
-	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip + dmg removed)"
+	rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg appcast.xml && \
+	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip, dmg and appcast.xml removed)"
 
 undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, and the release commit
 	@echo "Undoing release v$(CUR_VERSION)…"
 	-@$(GH) release delete "v$(CUR_VERSION)" --yes --cleanup-tag
 	-@git tag -d "v$(CUR_VERSION)" 2>/dev/null
-	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg
+	-@rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg appcast.xml
 	@if [ "$$(git log -1 --format=%s)" = "chore(release): v$(CUR_VERSION)" ]; then \
 		echo "Dropping the 'chore(release): v$(CUR_VERSION)' commit and rewinding origin…"; \
 		git reset --hard HEAD~1 && \
@@ -458,5 +519,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check social-preview screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release notarize-app package-zip package-dmg dmg-background install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check social-preview screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release check-update-signing sign-sparkle notarize-app package-zip package-dmg dmg-background sparkle-keys sparkle-export-key appcast install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

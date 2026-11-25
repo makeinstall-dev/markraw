@@ -80,3 +80,7 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0022](0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md) | Releases are notarized and checked with Gatekeeper before they ship |
 | [0023](0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md) | The repo, the tap and the website live under the makeinstall-dev organization |
 | [0024](0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md) | Sparkle updates the app, only in release builds with a key and an https feed |
+| [0025](0025-the-update-feed-is-an-asset-of-the-latest-github-release.md) | The update feed is an asset of the latest GitHub release |
+| [0026](0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md) | A build with the updater on ships only signed with a Developer ID and notarized |
+| [0027](0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md) | The update-signing key is EdDSA, kept in the keychain and backed up outside the repository |
+| [0028](0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md) | Sparkle's helpers are re-signed inside out with the Developer ID before notarization |
