@@ -31,7 +31,7 @@ Only the account owner can do these:
 
 - [x] **Scan the whole history for secrets** (done 2026-11-12: gitleaks over every branch's 290 commits and the untracked files found nothing, no commit ever touched a `sparkle_private_key`; semgrep's Swift, JavaScript, secrets and security-audit packs flagged only the website's templates, where the one real issue, `javascript:` Markdown links, now fails the build). Rerun before the switch if much has changed: `gitleaks git . --log-opts="--all" --redact` (`brew install gitleaks`) and `semgrep scan --metrics=off --config p/swift --config p/javascript --config p/secrets --config p/security-audit --exclude Markraw/Resources/vendor --exclude '*.min.js' --exclude website/public .`. Anything found in history gets rotated, not just deleted; `sparkle_private_key` (auto-updates branch) must never be committed.
 - [x] **Read the tree as a stranger would** (done 2026-11-12): no personal paths or TODOs; the bundle ids, copyright and repo links are public by design; `make release`'s default `gh` account moved to a gitignored `Makefile.local`. Before the switch, reread this plan's tap notes, which name the maintainer's other projects. `docs/plans/` and `docs/decisions/` stay public by design.
-- [ ] `README.md`: lead with the website's positioning line ("a native Markdown workspace for your repos and docs folders"), keep the screenshot and feature list, link the website. (The first-launch Gatekeeper note is gone: the README now says releases are signed.)
+- [x] `README.md` (4a11d36): lead with the website's positioning line ("a native Markdown workspace for your repos and docs folders"), keep the screenshot and feature list, link the website. (The first-launch Gatekeeper note is gone: the README now says releases are signed.) It now also links the guide's upgrade section and `SECURITY.md`; the shortcuts, command-line and tech-stack sections moved out (the guide and `CONTRIBUTING.md` cover them). Every repo-relative link resolves; the website links can't be checked until the site is live.
 - [x] `SECURITY.md` (done 2026-11-12; its reply-time line, "within a week", is the maintainer's to confirm): how to report privately (GitHub's private vulnerability reporting) and what's in scope. The interesting surface is rendering untrusted Markdown; link [0006](../decisions/0006-csp-inline-scripts-and-the-assets-host-never-unsafe-eval.md) and [0004](../decisions/0004-the-readable-root-is-limited-to-the-folders-the-user-opened.md). Add it to `project.yml`'s `fileGroups`.
 - [x] `CONTRIBUTING.md` checked against `AGENTS.md`: build steps, the file tables, `make test`, Conventional Commits and the hooks, linear history, the docs rules, and links to the decision records. `AGENTS.md` stays the reference; `CONTRIBUTING.md` points to it.
 - [x] **Issue templates** (done 2026-11-14): `.github/ISSUE_TEMPLATE/` has a bug report form (Markraw and macOS versions, steps, expected, actual, optional Markdown) and a feature request form; blank issues are allowed and the chooser links to private vulnerability reporting.
@@ -65,14 +65,36 @@ Only the account owner can do these:
 
 ### Upgrade notes for the first public release
 
-The first public release is the first signed one, so its notes are read by two groups: new users, and people moving from the private, unsigned builds (1.9.1 and earlier, or 1.10.0). Write them as a `### Upgrading` part of that release's `CHANGELOG.md` section, which `make release` also uses as the GitHub release text. Add a short "Upgrading from an earlier version" section to `docs/guide/installation.md` that stays after the release. Cover:
+The first public release is the first signed one, so its notes are read by two groups: new users, and people moving from the private, unsigned builds (1.9.1 and earlier, or 1.10.0). Write them as a `### Upgrading` part of that release's `CHANGELOG.md` section, which `make release` also uses as the GitHub release text. Add a short "Upgrading from an earlier version" section to `docs/guide/installation.md` that stays after the release. The guide section is written (4a11d36); the `CHANGELOG.md` part can only be added once `make prepare` has written the release's section, so it's drafted [below](#draft-for-the-changelog). Cover:
 
-- [ ] **macOS 13.3 or later** is required ([0008](../decisions/0008-macos-13-3-is-the-minimum.md)); 13.0–13.2 must update macOS first.
-- [ ] **The app is about 8 MB larger**: the Mermaid and KaTeX libraries, shipped in the app and in its QuickLook extension ([0005](../decisions/0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md)).
-- [ ] **Set "Always Open With" again**, then run **`qlmanage -r`**. Builds up to 1.9.1 had no bundle identifier; from 1.10 the app has one ([0009](../decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)), and a signed build is new to Launch Services too. Finder may keep the old handler for `.md`, and the spacebar preview may show raw text or an old rendering until QuickLook's cache is reset. Link the existing steps in [Troubleshooting → QuickLook preview doesn't work](../guide/troubleshooting.md#quicklook-preview-doesnt-work) rather than repeating them. **Unverified:** whether the handler actually resets on upgrade. Check by upgrading a Mac from 1.9.1 to the release candidate, and drop the step if it doesn't.
-- [ ] **Settings and favorites carry over** automatically (the preferences migration); a language override may apply only from the second launch.
-- [ ] **New behavior:** windows and documents reopen at launch (on by default; Settings → General) ([0010](../decisions/0010-session-restore-on-by-default-in-a-separate-restore-window-group.md)).
-- [ ] **No more Gatekeeper workaround** for signed releases, and updates arrive through the app (Sparkle). The old unsigned build can't update itself to the signed one: download it once by hand.
+- [x] **macOS 13.3 or later** is required ([0008](../decisions/0008-macos-13-3-is-the-minimum.md)); 13.0–13.2 must update macOS first.
+- [x] **The app is about 8 MB larger**: the Mermaid and KaTeX libraries, shipped in the app and in its QuickLook extension ([0005](../decisions/0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md)).
+- [ ] **Set "Always Open With" again**, then run **`qlmanage -r`**. Builds up to 1.9.1 had no bundle identifier; from 1.10 the app has one ([0009](../decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)), and a signed build is new to Launch Services too. Finder may keep the old handler for `.md`, and the spacebar preview may show raw text or an old rendering until QuickLook's cache is reset. Link the existing steps in [Troubleshooting → QuickLook preview doesn't work](../guide/troubleshooting.md#quicklook-preview-doesnt-work) rather than repeating them. **Unverified:** whether the handler actually resets on upgrade. Check by upgrading a Mac from 1.9.1 to the release candidate, and drop the step if it doesn't. Until then, the guide (4a11d36) and the draft below word it as a condition ("if Finder opens Markdown files in another app…").
+- [x] **Settings and favorites carry over** automatically (the preferences migration); a language override may apply only from the second launch.
+- [x] **New behavior:** windows and documents reopen at launch (on by default; Settings → General) ([0010](../decisions/0010-session-restore-on-by-default-in-a-separate-restore-window-group.md)).
+- [x] **No more Gatekeeper workaround** for signed releases, and updates arrive through the app (Sparkle). The old unsigned build can't update itself to the signed one: download it once by hand. If auto-updates don't ship in that release, drop "From then on, updates arrive through the app" from the guide and the draft.
+
+Checked against the code: 1.9.1's `project.yml` targets macOS 13.0 and 1.10.0's 13.3; `vendor/` is 4.0 MB and both the app and the QuickLook extension include it (`project.yml`), 0005 says about 8 MB; the vendored libraries, the bundle identifier and session restore all arrived in 1.10.0, so the 1.9.1-only items list them; the setting's label is Settings → General → *Reopen windows and documents at launch*, on by default (`SettingsView.swift`, `SettingsStore`); the second-launch language note is 0009's.
+
+#### Draft for the changelog
+
+After `make prepare`, add this to the release's section, after the commit lists, before `make release`. Links are absolute, since the GitHub release shows the same text.
+
+```markdown
+### Upgrading
+
+This is the first version signed by its developer and checked by Apple, so macOS opens it without the steps older versions needed. Versions 1.13.0 and earlier can't update themselves to it: download it once by hand and replace the copy in Applications. From then on, updates arrive through the app.
+
+If you're upgrading from 1.9.1 or earlier:
+
+- macOS 13.3 or later is required. On macOS 13.0 to 13.2, update macOS first.
+- The app is about 8 MB larger: it now includes what it needs to show diagrams and math, in the app and in its Finder preview.
+- Your settings and favorites carry over. A language you chose in Settings may apply only from the second time you open Markraw.
+- Markraw now reopens your windows, folders and tabs at launch. To turn this off: Settings > General > Reopen windows and documents at launch.
+- If double-clicking a Markdown file opens another app, or pressing Space in Finder shows plain text or an older look, follow [QuickLook preview doesn't work](https://markraw.makeinstall.dev/docs/troubleshooting/#quicklook-preview-doesnt-work).
+
+More in [Upgrading from an earlier version](https://markraw.makeinstall.dev/docs/installation/#upgrading-from-an-earlier-version).
+```
 
 ### After the switch
 
