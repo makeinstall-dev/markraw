@@ -33,9 +33,15 @@
 # RELEASING (run in order):
 #   make bump-patch     1. Bump version (pick patch/minor/major)
 #   make prepare        2. Update CHANGELOG, build (sign, notarize) release zip + dmg, commit
-#   make release        3. Tag, push, and create GitHub Release
+#   make release        3. Tag, push, create GitHub Release, update the Homebrew cask
 #
-#   make undo-release   Undo the last release (GitHub release, tag, zip, commit)
+#   make undo-release   Undo the last release (GitHub release, tag, zip, commit, cask)
+#
+# HOMEBREW CASK (docs/decisions/0029):
+#   make release writes Casks/markraw.rb (scripts/cask.sh) into the tap's clone,
+#   TAP (default ../homebrew-tap), commits "markraw <version>" there and pushes
+#   it. Without a clone at TAP it skips that step and says so.
+#   make release-cask   Only that step, for the version just released
 #
 # SIGNING & NOTARIZATION (docs/decisions/0021, 0022):
 #   Set SIGN_IDENTITY, TEAM_ID and NOTARY_PROFILE in the gitignored
@@ -130,6 +136,11 @@ endef
 # account set it in Makefile.local, e.g.
 #   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
 GH ?= gh
+
+# The clone of the Homebrew tap (github.com/makeinstall-dev/homebrew-tap) that
+# make release writes the cask into. Without one there, the step is skipped.
+TAP ?= ../homebrew-tap
+CASK_FILE = $(TAP)/Casks/markraw.rb
 
 # Code signing for release builds, from Makefile.local. Without SIGN_IDENTITY a
 # release is signed ad hoc, like a debug build. With it, every target of the
@@ -377,21 +388,52 @@ prepare: check-update-signing ## Update changelog, build the release zip + dmg (
 	git commit -m "chore(release): v$(CUR_VERSION)"
 	@echo "Ready. Run 'make release' to tag and publish to GitHub."
 
-release: ## Tag, push, and create GitHub release (notes from CHANGELOG; one push so tests run once)
+release: ## Tag, push, create the GitHub release (notes from CHANGELOG; one push so tests run once), then update the Homebrew cask in $(TAP)
 	@NOTES=$$(awk '/^## \[$(CUR_VERSION)\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md); \
 	if [ -z "$$NOTES" ]; then \
 		echo "No CHANGELOG section for $(CUR_VERSION) — run 'make prepare' first." >&2; exit 1; \
 	fi; \
 	$(if $(SPARKLE_KEY),if ! grep -q "<sparkle:shortVersionString>$(CUR_VERSION)</sparkle:shortVersionString>" appcast.xml 2>/dev/null; then echo "No appcast.xml for $(CUR_VERSION): SPARKLE_PUBLIC_ED_KEY is set: run make prepare (or make appcast) first" >&2; exit 1; fi;) \
+	if [ -e "$(TAP)/.git" ]; then \
+		[ -z "$$(git -C "$(TAP)" status --porcelain)" ] || { echo "$(TAP) has uncommitted changes: commit or discard them first, since make release commits the cask there" >&2; exit 1; }; \
+		git -C "$(TAP)" pull -q --ff-only || { echo "Couldn't update $(TAP) (git pull --ff-only); nothing was released" >&2; exit 1; }; \
+	fi; \
 	git tag -a "v$(CUR_VERSION)" -m "Release v$(CUR_VERSION)" && \
 	{ git push --atomic --follow-tags || { git tag -d "v$(CUR_VERSION)" >/dev/null; echo "Push failed (tests?); nothing was pushed (--atomic) and the local tag v$(CUR_VERSION) is deleted, so make release can run again." >&2; exit 1; }; } && \
 	$(GH) release create "v$(CUR_VERSION)" $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg $(if $(SPARKLE_KEY),appcast.xml) \
 		--title "v$(CUR_VERSION)" \
 		--notes "$$NOTES" && \
+	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG)" && \
+	{ ( $(update_cask) ) || { echo "v$(CUR_VERSION) is published, but the cask wasn't updated: fix the error above, then run make release-cask (the local zip is kept for it)" >&2; exit 1; }; } && \
 	rm -f $(APP_NAME)-$(CUR_VERSION).zip $(APP_NAME)-$(CUR_VERSION).dmg appcast.xml && \
-	echo "Published v$(CUR_VERSION) to GitHub Releases (notes from CHANGELOG; local zip, dmg and appcast.xml removed)"
+	echo "Removed the local zip, dmg and appcast.xml"
 
-undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, and the release commit
+# Shell text for a recipe: writes the cask for the current version into $(TAP)
+# (sha256 of the local zip, the file make release uploads), commits
+# "markraw <version>" there and pushes it; without a clone at $(TAP), says so
+# and does nothing. A macro rather than a recursive make, so make -n release
+# stays a dry run.
+define update_cask
+if [ ! -e "$(TAP)/.git" ]; then echo "No Homebrew tap clone at $(TAP) (TAP=... to point at one): skipped the cask"; \
+else \
+	[ -f $(APP_NAME)-$(CUR_VERSION).zip ] || { echo "$(APP_NAME)-$(CUR_VERSION).zip not found: the cask is made from the zip make release uploads" >&2; exit 1; }; \
+	mkdir -p "$(TAP)/Casks" && \
+	scripts/cask.sh v$(CUR_VERSION) $(APP_NAME)-$(CUR_VERSION).zip > "$(CASK_FILE).tmp" && \
+	mv "$(CASK_FILE).tmp" "$(CASK_FILE)" || { rm -f "$(CASK_FILE).tmp"; exit 1; }; \
+	git -C "$(TAP)" add Casks/markraw.rb || exit 1; \
+	if git -C "$(TAP)" diff --cached --quiet; then echo "$(CASK_FILE) is already the cask for $(CUR_VERSION)"; \
+	else \
+		git -C "$(TAP)" commit -q -m "markraw $(CUR_VERSION)" && \
+		git -C "$(TAP)" push -q && \
+		echo "Pushed the cask for $(CUR_VERSION) to $(TAP): brew install --cask makeinstall-dev/tap/markraw" || exit 1; \
+	fi; \
+fi
+endef
+
+release-cask: ## Write the Homebrew cask for the current version into $(TAP), commit "markraw <version>" there and push it (run by make release)
+	@$(update_cask)
+
+undo-release: ## Undo the last release: delete the GitHub release, tag (local+remote), zip, the release commit, and the cask commit in $(TAP)
 	@echo "Undoing release v$(CUR_VERSION)…"
 	-@$(GH) release delete "v$(CUR_VERSION)" --yes --cleanup-tag
 	-@git tag -d "v$(CUR_VERSION)" 2>/dev/null
@@ -402,6 +444,16 @@ undo-release: ## Undo the last release: delete the GitHub release, tag (local+re
 		git push --no-verify --force-with-lease origin "$$(git rev-parse --abbrev-ref HEAD)"; \
 	else \
 		echo "HEAD is not 'chore(release): v$(CUR_VERSION)' — left git history untouched."; \
+	fi
+	@if [ ! -e "$(TAP)/.git" ]; then \
+		echo "No Homebrew tap clone at $(TAP): left the cask alone."; \
+	elif ! git -C "$(TAP)" pull -q --ff-only; then \
+		echo "Couldn't update $(TAP) (git pull --ff-only): left the cask alone; revert its 'markraw $(CUR_VERSION)' commit by hand." >&2; \
+	elif [ "$$(git -C "$(TAP)" log -1 --format=%s)" = "markraw $(CUR_VERSION)" ]; then \
+		echo "Reverting the cask in $(TAP)…"; \
+		git -C "$(TAP)" revert --no-edit HEAD && git -C "$(TAP)" push -q; \
+	else \
+		echo "$(TAP)'s last commit is not 'markraw $(CUR_VERSION)' — left the tap untouched."; \
 	fi
 	@echo "Undone v$(CUR_VERSION)."
 
@@ -519,5 +571,5 @@ decision: ## New decision record: make decision TITLE="What was decided" (docs/d
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: website website-serve website-check social-preview screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release check-update-signing sign-sparkle notarize-app package-zip package-dmg dmg-background sparkle-keys sparkle-export-key appcast install release-notes prepare release undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
+.PHONY: website website-serve website-check social-preview screenshots screenshots-clean ui-test vendor generate build build-release clean clean-build test check-docs decision open run run-bg hooks icon icon-cache-clear dist dmg package check-release check-update-signing sign-sparkle notarize-app package-zip package-dmg dmg-background sparkle-keys sparkle-export-key appcast install release-notes prepare release release-cask undo-release bump-patch bump-minor bump-major version setup ql-reset ql-clean help
 .DEFAULT_GOAL := help

@@ -56,7 +56,7 @@ make social-preview    # build/social-preview.png: the repo's GitHub social prev
 
 # Version & release (see "Version & Release")
 make version / bump-patch / bump-minor / bump-major
-make dist / dmg / package / check-release / install / release-notes / prepare / release / undo-release
+make dist / dmg / package / check-release / install / release-notes / prepare / release / release-cask / undo-release
 make sparkle-keys / sparkle-export-key / appcast   # Update-signing key, its backup, the update feed (see "Auto-updates")
 
 # Troubleshooting
@@ -176,7 +176,7 @@ website/                             # Hugo site built from docs/guide, samples,
                                      # KaTeX/Mermaid, all mounted (website/README.md, 0014): hugo.toml (mounts), data/ (docs, gallery,
                                      # home sections), content/ (adapters), layouts/ (+ _markup render hooks), assets/css
 .github/                             # ISSUE_TEMPLATE/ (issue forms); workflows/website.yml (builds the website and deploys it to GitHub Pages, 0019)
-scripts/                             # build.sh, test.sh, website.sh (+ install-website-tools.sh and check-website-output.sh, for the deploy workflow; social-preview.sh), changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift + frame-screenshot.swift, unregister-builds.sh, notarize.sh, sign-sparkle.sh, check-release.sh, appcast.sh, icon + DMG background generators
+scripts/                             # build.sh, test.sh, website.sh (+ install-website-tools.sh and check-website-output.sh, for the deploy workflow; social-preview.sh), changelog.sh, vendor-libs.sh, check-docs.sh, screenshots.sh + round-corners.swift + frame-screenshot.swift, unregister-builds.sh, notarize.sh, sign-sparkle.sh, check-release.sh, appcast.sh, cask.sh, icon + DMG background generators
 ```
 
 ### Key Files
@@ -265,8 +265,8 @@ make version        # Show current version
 make bump-minor     # 1.0.0 → 1.1.0 (updates project.yml, regenerates .xcodeproj)
 make package        # Build universal zip + DMG (signed and notarized when set up), check them; commits nothing
 make prepare        # Update CHANGELOG.md from commits, make package, commit
-make release        # Tag, push, create GitHub Release
-make undo-release   # Delete the GitHub release + tag + zip; drop the release commit if it's HEAD
+make release        # Tag, push, create GitHub Release, update the Homebrew cask in $(TAP)
+make undo-release   # Delete the GitHub release + tag + zip; drop the release commit if it's HEAD; revert the cask commit
 ```
 
 - Version: `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (both targets must match; `make bump-*` updates both).
@@ -278,6 +278,7 @@ make undo-release   # Delete the GitHub release + tag + zip; drop the release co
 - **Sparkle's helpers** ([0028](docs/decisions/0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md)): with `SIGN_IDENTITY`, `sign-sparkle` runs between the build and `notarize-app`: `scripts/sign-sparkle.sh` re-signs `Installer.xpc`, `Downloader.xpc` (keeping its entitlements), `Autoupdate`, `Updater.app` and the framework inside out with the hardened runtime and a timestamp, as Sparkle's docs give it, then re-seals the app. Xcode leaves them ad hoc. Never `--deep`. A Sparkle upgrade that adds or moves a helper fails `check-release` until the script names it.
 - `make release` publishes both, takes notes from the matching `## [<version>]` section of `CHANGELOG.md`, pushes commits + tag in one `git push --follow-tags` (tests run once in the pre-push hook; if the push fails, the local tag is deleted so it can run again), and deletes the local zip + dmg.
 - `make undo-release` deletes the GitHub release and tag (`gh release delete --cleanup-tag`), the local tag and zip; if `HEAD` is `chore(release): v<version>` it drops that commit and force-pushes the rewind.
+- **Homebrew cask** ([0029](docs/decisions/0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md)): `scripts/cask.sh <tag> [zip]` prints `Casks/markraw.rb` for the tap `makeinstall-dev/homebrew-tap` (install: `brew install --cask makeinstall-dev/tap/markraw`): the zip's URL and sha256 (the given zip's, else the release's, downloaded with `gh`), `auto_updates true`, a Sparkle `livecheck`, `depends_on macos: :ventura` (majors only, so `caveats` names 13.3), `app`, a `zap` list of paths checked on a Mac that ran Markraw, and no `binary` (the `markraw` command isn't in the bundle; `CLIInstaller` writes it). After `gh release create`, `make release` runs the `update_cask` macro (also `make release-cask`): writes the cask into `$(TAP)/Casks/markraw.rb` (`TAP ?= ../homebrew-tap`) from the uploaded zip, commits `markraw <version>` there, pushes; it checks before tagging that the clone is clean and fast-forwards; no clone at `TAP` → skipped with a message; a failure keeps the zip for `make release-cask`. `make undo-release` reverts the tap's last commit when it's `markraw <version>`. The step is a macro, not a recursive `$(MAKE)`, because make runs a recipe line holding `$(MAKE)` even under `make -n`: keep `make -n release` a dry run. A file the app starts writing under `~/Library` goes into the `zap` list.
 - **`make release` also publishes the website** ([0019](docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md), [0023](docs/decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)): the pushed `v*` tag starts `.github/workflows/website.yml`, which builds that tag with `SITE_URL=https://markraw.makeinstall.dev/ scripts/website.sh build` on GitHub's build machine and deploys it to GitHub Pages. It never runs on a push to `main`, which holds docs for unreleased features; `workflow_dispatch` runs it by hand (a tag, or `main` when it documents nothing unreleased). Hugo and Tailwind are pinned in the workflow (version + sha256, installed by `scripts/install-website-tools.sh`) to the versions in `website/README.md`: change both together. `scripts/check-website-output.sh` fails the run if the built site has a missing page, an address of its own that doesn't start with the base URL, or a `localhost` address. Actions are pinned to commit SHAs; the workflow's permissions are `contents: read` for the build and `pages: write` + `id-token: write` for the deploy. Don't add a trigger on `main`. `make undo-release` leaves the deployed site as is (run the workflow on the previous tag to put it back). The site goes live once the repo is public and the GitHub and DNS setup in [the hosting plan](docs/plans/website-hosting.md) is done.
 
 ## Auto-updates

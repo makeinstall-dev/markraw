@@ -84,3 +84,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0026](0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md) | A build with the updater on ships only signed with a Developer ID and notarized |
 | [0027](0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md) | The update-signing key is EdDSA, kept in the keychain and backed up outside the repository |
 | [0028](0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md) | Sparkle's helpers are re-signed inside out with the Developer ID before notarization |
+| [0029](0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md) | The Homebrew cask lives in the maintainer's tap and make release updates it |
