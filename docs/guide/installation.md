@@ -12,3 +12,9 @@ Markraw is signed by its developer and checked by Apple for malware, so macOS op
 Once you've opened Markraw, you can preview Markdown files in Finder with the Space bar ([QuickLook preview](quicklook.md)) and choose Markraw in Finder's **Open With** menu. To open files from Terminal, see [Command line](command-line.md).
 
 If you'd rather build Markraw yourself, see [Building from source](building-from-source.md).
+
+## Updating Markraw
+
+Markraw checks for a new version once a day while it's open. When it finds one, it shows what's new and asks whether to install it: click **Install Update**, and Markraw downloads it, replaces itself and opens again. To check now, choose **Markraw > Check for Updates…**. To stop the daily check, turn off **Automatically check for updates** in [Settings > General](settings.md#general).
+
+If the **Markraw** menu has no **Check for Updates…** item, your version can't update itself: install the new version with the steps above, once. From then on it updates itself.

@@ -32,6 +32,7 @@ You can also change the text size while you read or write: `Cmd + +` or `Cmd + =
 |---|---|---|
 | **Language** | System Default, or one of 15 languages | The language of Markraw's menus and windows. **System Default** uses your Mac's language. Markraw needs to restart for a change to take effect, and offers to do it. |
 | **Startup > Reopen windows and documents at launch** | On (at first) or off | When on, Markraw reopens the windows, folders and tabs you had open when you quit ([details](workspace.md#reopening-windows-at-launch)). When off, it always opens with one empty window. |
+| **Updates > Automatically check for updates** | On (at first) or off | When on, Markraw checks for a new version once a day and asks before installing it ([details](installation.md#updating-markraw)). **Check Now** checks at once. This section appears only in versions of Markraw that can update themselves. |
 | **Ignored Folders** | A list of folder names | Folders with these names, such as `node_modules` or `.git`, are skipped when Markraw lists the files in your folders. **Reset** puts back the list Markraw starts with. |
 | **Command Line Tool** | Install or Uninstall | Shows whether the [`markraw` command](command-line.md#command-line-tool-markraw) is installed, and installs or removes it |
 
