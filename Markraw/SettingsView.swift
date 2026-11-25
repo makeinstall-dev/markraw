@@ -272,6 +272,7 @@ struct GeneralTab: View {
     @AppStorage(SettingsStore.reopenWindowsAtLaunchKey) private var reopenWindowsAtLaunch = true
     @State private var cliToggle = false
     @State private var showRestartAlert = false
+    @ObservedObject private var updates = UpdateService.shared
 
     private var languageBinding: Binding<AppLanguage> {
         Binding(
@@ -322,6 +323,32 @@ struct GeneralTab: View {
             }
 
             Divider()
+
+            // Updates (only in builds that can update themselves)
+            if updates.isEnabled {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Label("Updates", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.headline)
+                        Spacer()
+                        Button("Check Now") { updates.checkForUpdates() }
+                            .font(.caption)
+                            .buttonStyle(.link)
+                            .disabled(!updates.canCheckForUpdates)
+                    }
+
+                    Toggle("Automatically check for updates", isOn: Binding(
+                        get: { updates.automaticallyChecksForUpdates },
+                        set: { updates.automaticallyChecksForUpdates = $0 }
+                    ))
+
+                    Text("Markraw checks for a new version once a day and asks before installing it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Divider()
+            }
 
             // Ignored Folders
             VStack(alignment: .leading, spacing: 10) {

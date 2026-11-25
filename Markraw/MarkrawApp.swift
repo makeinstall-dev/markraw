@@ -116,6 +116,7 @@ struct MarkrawCommands: Commands {
     /// View > Show Front Matter. Read here rather than through `AppState`, so
     /// the checkmark follows the Settings toggle, which writes the key directly.
     @AppStorage(SettingsStore.showFrontMatterKey, store: LaunchMode.defaults) private var showFrontMatter = true
+    @ObservedObject private var updates = UpdateService.shared
 
     private var hasFile: Bool { appState?.selectedFileURL != nil }
 
@@ -271,6 +272,12 @@ struct MarkrawCommands: Commands {
             Button("About Markraw") {
                 AboutWindow.show()
             }
+            if updates.isEnabled {
+                Button("Check for Updates…") {
+                    updates.checkForUpdates()
+                }
+                .disabled(!updates.canCheckForUpdates)
+            }
             Divider()
             Button("Install Command Line Tool...") {
                 CLIInstaller.install()
@@ -297,6 +304,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Start Sparkle's scheduled update checks (no-op in builds without an
+        // update key — see UpdateService).
+        _ = UpdateService.shared
+
         // A file path passed directly on the command line (e.g. launching the
         // binary with an argument). `open -a` / double-clicks come through
         // application(_:open:) instead.

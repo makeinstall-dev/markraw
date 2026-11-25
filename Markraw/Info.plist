@@ -20,6 +20,12 @@
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Carlos Roberto Gomes Junior. Licensed under the GNU GPL v3.</string>
+    <key>SUFeedURL</key>
+    <string>$(SPARKLE_FEED_URL)</string>
+    <key>SUPublicEDKey</key>
+    <string>$(SPARKLE_PUBLIC_ED_KEY)</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
 <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

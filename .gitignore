@@ -16,6 +16,9 @@ build/
 # Distributable release artifacts (make dist / make dmg / make release)
 Markraw*.zip
 Markraw*.dmg
+appcast.xml*
+# Sparkle private key export (make sparkle-export-key) — never commit
+sparkle_private_key
 
 # macOS
 .DS_Store
