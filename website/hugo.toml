@@ -13,6 +13,7 @@ description = "A native Markdown workspace for your repos and docs folders, on m
 repo        = "https://github.com/makeinstall-dev/markraw"
 branch      = "main"
 minMacOS    = "13.3"
+cask        = "makeinstall-dev/tap/markraw" # Homebrew cask, in the maintainer's tap (decision 0029)
 
 [markup.goldmark.parser]
 autoHeadingIDType = "github" # anchors as GitHub makes them: the guide links to them

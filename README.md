@@ -35,6 +35,8 @@ _More [screenshots](docs/screenshots.md): edit and split views, dark mode, setti
 
 **[Download the latest release](https://github.com/makeinstall-dev/markraw/releases/latest)**, or see [all releases](https://github.com/makeinstall-dev/markraw/releases).
 
+With [Homebrew](https://brew.sh), type `brew install --cask makeinstall-dev/tap/markraw` in Terminal ([Installing with Homebrew](docs/guide/installation.md#installing-with-homebrew)).
+
 Markraw is signed and checked by Apple, so it opens like any app you download: macOS asks once whether you want to open it. From then on, Markraw keeps itself up to date ([Updating Markraw](docs/guide/installation.md#updating-markraw)).
 
 Version 1.13.0 and earlier weren't signed, and macOS blocks them the first time; [Troubleshooting](docs/guide/troubleshooting.md#macos-blocks-the-app) has the steps for those. If you're upgrading from an earlier version, read [Upgrading from an earlier version](docs/guide/installation.md#upgrading-from-an-earlier-version).

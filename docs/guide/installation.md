@@ -1,6 +1,22 @@
 # Installation
 
-Markraw runs on macOS 13.3 (Ventura) or later. To install it:
+Markraw runs on macOS 13.3 (Ventura) or later. You can install it with Homebrew or download it yourself.
+
+## Installing with Homebrew
+
+[Homebrew](https://brew.sh) is a free tool that installs apps and keeps track of them from Terminal, the app in **Applications > Utilities** where you type commands. If you already use it, open Terminal and type:
+
+```sh
+brew install --cask makeinstall-dev/tap/markraw
+```
+
+Homebrew downloads Markraw and puts it in your **Applications** folder. The first time you open it, macOS asks whether you want to open an app downloaded from the internet: click **Open**. Markraw then updates itself, as described in [Updating Markraw](#updating-markraw), so you don't need to update it through Homebrew.
+
+To remove it later, type `brew uninstall --cask markraw`. Adding `--zap` (`brew uninstall --cask --zap markraw`) also deletes your Markraw settings and favorites. If you installed the `markraw` command (see [Command line](command-line.md)), uninstall it in Markraw's Settings first.
+
+If you don't have Homebrew, the download below needs nothing else.
+
+## Downloading Markraw
 
 1. Download the latest `Markraw-<version>.dmg` from the [GitHub Releases page](https://github.com/makeinstall-dev/markraw/releases/latest).
 2. Double-click the file to open it, then drag **Markraw** onto the **Applications** folder shown next to it.
