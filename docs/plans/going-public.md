@@ -4,6 +4,8 @@ Make the Markraw repository public and ship the first public release: a repo tha
 
 **Status:** blocked on the first signed release and on auto-updates ([signing-and-updates.md](signing-and-updates.md)). Release builds are signed and notarized now ([0021](../decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md), [0022](../decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)), but no signed version has been published yet. Parts marked *can start now* don't depend on it.
 
+No release is made before the switch: the next release is the first public one, made right after it, with the update key set ([signing-and-updates.md → Order](signing-and-updates.md#order)).
+
 ## Why after signing
 
 - An unsigned app needs the Gatekeeper workaround (*Open Anyway*, or `xattr -dr com.apple.quarantine`) on every download. That's acceptable for a private beta, but a poor first impression for a public one.

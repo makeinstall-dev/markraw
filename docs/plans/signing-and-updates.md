@@ -4,7 +4,7 @@ Ship Markraw updating itself through Sparkle, so users get new versions without 
 
 Signing and notarization, the first half of this plan, are done: release builds are signed with a Developer ID ([0021](../decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md)) and notarized ([0022](../decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)). What's left is Sparkle.
 
-**Status:** blocked. It needs the Sparkle update-signing key, and a decision on where updates are hosted (see [Hosting](#hosting)).
+**Status:** in progress. The updater and its release flow are merged, off until the update-signing key is set; updates reach installed copies only once the repo is public (see [Order](#order)).
 
 ## Waiting on the maintainer
 
@@ -12,13 +12,23 @@ Only the maintainer can do these:
 
 - [ ] **Create the Sparkle update-signing key** with `make sparkle-keys`. Put the printed public key in `project.yml` (`SPARKLE_PUBLIC_ED_KEY`) and run `make generate`.
 - [ ] **Back up the Sparkle private key** with `make sparkle-export-key`, store it in a password manager, and delete the exported file. If this key is lost, installed copies can never verify another update.
-- [ ] **Decide where updates are hosted** (below).
+- [x] **Decide where updates are hosted** (2026-11-25: on the repo's GitHub releases, which become reachable when the repo goes public; below).
+
+## Order
+
+Decided 2026-11-25: the next release is the first public one, made after the repo goes public. In order:
+
+1. **Merge this work at any time.** With `SPARKLE_PUBLIC_ED_KEY` empty, `UpdateService.Configuration` keeps the updater off: no checks, the menu item disabled, builds and releases unchanged. Neither the website nor a public repo is needed.
+2. **Create the key and back it up** (*Waiting on the maintainer*) whenever convenient, before the first public release.
+3. **No release with the key set while the repo is private.** Installed copies would fetch the feed from a private repo's release, which needs a GitHub login, so every check would fail until the switch. No release is planned before going public.
+4. **Go public** ([going-public.md](going-public.md)), then **release the first public version** with the key set. It's the first version that can update itself; earlier versions install it by hand, once.
+5. **End-to-end test** (below) with the release after that, the first one an installed copy can update to.
 
 ## Hosting
 
 The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md), [0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). While the repo is private, that URL needs a GitHub login, so installed copies can't download the feed or the update zip. One of these has to be true before updates work:
 
-- **The repo is public.** It lines up with going public, which comes after this plan ([going-public.md](going-public.md)).
+- **The repo is public** (chosen). It lines up with going public, which comes after this plan ([going-public.md](going-public.md)).
 - **The feed and zips are hosted somewhere public:** a public releases-only repo, Cloudflare R2 or Pages, or S3. This changes `SPARKLE_FEED_URL` and the upload step in the release flow.
 
 ## Done
