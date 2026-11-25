@@ -12,5 +12,5 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 |---|---|
 | [Auto-updates](signing-and-updates.md) | blocked: Sparkle key, hosting decision |
 | [Going public](going-public.md) | blocked: the first signed release, auto-updates |
-| [Publishing the website at markraw.app](website-hosting.md) | in progress |
+| [Publishing the website at markraw.makeinstall.dev](website-hosting.md) | in progress |
 | [Paginated PDF export with page breaks and options](pdf-page-breaks.md) | in progress |

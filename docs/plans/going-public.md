@@ -14,12 +14,14 @@ Make the Markraw repository public and ship the first public release: a repo tha
 
 Only the account owner can do these:
 
-- [x] **Decide the repo's public name** (2026-11-22: renamed from `markraw-app` to `carlosrberto/markraw`, before going public, so no public link or installed copy ever used the old name; GitHub redirects the old URLs).
+- [x] **Decide the repo's public name** (2026-11-22: renamed from `markraw-app` to `markraw`, before going public, so no public link or installed copy ever used the old name; GitHub redirects the old URLs).
+- [ ] **Transfer the repo to the `makeinstall-dev` organization** ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)): repo → **Settings** → *Danger Zone* → **Transfer ownership** → `makeinstall-dev`. Right after, merge the branch that points the repo's links at `makeinstall-dev/markraw`, and point your clone at the new address (`git remote set-url origin https://github.com/makeinstall-dev/markraw.git`). GitHub redirects the old URLs. Check that the `gh` account `make release` uses (`GH` in `Makefile.local`) can create releases in the organization's repo.
+- [ ] **Move the tap to the organization:** transfer `carlosrberto/homebrew-tap` to `makeinstall-dev` the same way, so the tap is `makeinstall-dev/tap`. The checkout stays at `../homebrew-tap`; update its remote. Formulas already in it move with it; people who tapped `carlosrberto/tap` keep working through GitHub's redirect.
 - [ ] **Decide what to do about commit metadata.** Every commit's author name and email become public with the history. Rewriting history isn't worth it; check that you're fine with what `git log --format='%an <%ae>' | sort -u` shows.
-- [ ] **Flip the visibility:** `gh repo edit carlosrberto/markraw --visibility public --accept-visibility-change-consequences` (with the personal account, as `make release` uses it), once everything in [Before the switch](#before-the-switch) is checked.
+- [ ] **Flip the visibility:** `gh repo edit makeinstall-dev/markraw --visibility public --accept-visibility-change-consequences` (with the account `make release` uses, which needs admin rights on the organization's repo), once everything in [Before the switch](#before-the-switch) is checked.
 - [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Upload `build/social-preview.png`, written by `make social-preview` (the website's link-preview image, 1200×630).
 - [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
-- [x] **Decide hosting** for the website (2026-11-22: GitHub Pages at `markraw.app`, [website-hosting.md](website-hosting.md)). Downloads stay on GitHub releases, public with the repo.
+- [x] **Decide hosting** for the website (2026-11-22: GitHub Pages; 2026-11-25: at `markraw.makeinstall.dev`, [website-hosting.md](website-hosting.md), [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)). Downloads stay on GitHub releases, public with the repo.
 
 ## Steps
 
@@ -37,22 +39,22 @@ Only the account owner can do these:
 - [x] **Description and topics** (set 2026-11-12 with `gh repo edit`):
   - **Description:** "A free, open-source Markdown viewer and editor for macOS, for your docs folders and repos: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." If the home page headline drops "repos", drop it here too.
   - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `markdown-preview`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `quicklook-plugin`, `mermaid`, `katex`, `math`, `gfm`, `github-flavored-markdown`, `cli`, `open-source`.
-- [ ] **Website:** set the repo's website field to the published site's URL.
+- [ ] **Website:** set the repo's website field to `https://markraw.makeinstall.dev`, once the site is live.
 
 ### Homebrew cask
 
-**Decided:** start in the existing tap, `carlosrberto/homebrew-tap` (checked out at `../homebrew-tap`), as `Casks/markraw.rb`, so `brew install --cask carlosrberto/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
+**Decided:** start in the maintainer's tap, `makeinstall-dev/homebrew-tap` (checked out at `../homebrew-tap`; [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)), as `Casks/markraw.rb`, so `brew install --cask makeinstall-dev/tap/markraw` works. Submitting to Homebrew's official `homebrew/cask` comes later, if Markraw meets its notability rules. That's an open question, not a step.
 
 - [ ] `scripts/cask.sh <tag>` prints the cask for a release. It reads the zip's sha256 from the release (or from a local `make dist`). The cask:
-  - `version`, `sha256`, `url "https://github.com/carlosrberto/<repo>/releases/download/v#{version}/Markraw-#{version}.zip"`
-  - `name "Markraw"`, `desc`, `homepage` (the website, or the repo until it's up)
+  - `version`, `sha256`, `url "https://github.com/makeinstall-dev/markraw/releases/download/v#{version}/Markraw-#{version}.zip"`
+  - `name "Markraw"`, `desc`, `homepage "https://markraw.makeinstall.dev"` (or the repo until the site is up)
   - `depends_on macos: ">= :ventura"`. Cask syntax names major versions only, so 13.0–13.2 can install it, though Markraw needs 13.3 ([0008](../decisions/0008-macos-13-3-is-the-minimum.md)). The cask's `caveats` say so.
   - `auto_updates true` (Sparkle updates it; [signing-and-updates.md](signing-and-updates.md) asks for this)
   - `app "Markraw.app"`
   - `zap trash:` `~/Library/Preferences/com.carlosroberto.markraw.plist`, the legacy `~/Library/Preferences/Markraw.plist` ([0009](../decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)), `~/Library/Saved Application State/com.carlosroberto.markraw.savedState`, and Sparkle's caches under `~/Library/Caches/com.carlosroberto.markraw`. Verify each path exists on a real install before listing it.
   - The `markraw` command (`/usr/local/bin/markraw`, installed from the app's menu) isn't the cask's to remove. Say in `caveats` how to uninstall it: Settings → General → Command Line Tool → Uninstall ([command-line guide](../guide/command-line.md)).
 - [ ] `make release` updates the tap (`TAP ?= ../homebrew-tap`): write the cask, commit `markraw <version>` in the tap, push. `make undo-release` reverts that commit. Keep `make release GH=gh` working for contributors without a tap checkout (skip the cask step with a message).
-- [ ] Check it with `brew audit --cask --strict carlosrberto/tap/markraw` and a real `brew install --cask` on a Mac without Markraw. Check the app opens without a Gatekeeper prompt; that only holds once releases are notarized.
+- [ ] Check it with `brew audit --cask --strict makeinstall-dev/tap/markraw` and a real `brew install --cask` on a Mac without Markraw. Check the app opens without a Gatekeeper prompt; that only holds once releases are notarized.
 - [ ] Docs: the install page (`docs/guide/installation.md`) gets the Homebrew line first; the website's download page shows it.
 
 ### Landing page
@@ -78,7 +80,7 @@ The first public release is the first signed one, so its notes are read by two g
 
 ## Website hosting
 
-In [website-hosting.md](website-hosting.md): GitHub Pages at `markraw.app`, deployed from each release tag. It goes live after the switch to public.
+In [website-hosting.md](website-hosting.md): GitHub Pages at `markraw.makeinstall.dev`, deployed from each release tag. It goes live after the switch to public.
 
 ## Open questions
 

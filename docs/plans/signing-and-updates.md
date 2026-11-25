@@ -16,7 +16,7 @@ Only the maintainer can do these:
 
 ## Hosting
 
-The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/carlosrberto/markraw/releases/latest/download/appcast.xml`. While the repo is private, that URL needs a GitHub login, so installed copies can't download the feed or the update zip. One of these has to be true before updates work:
+The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` once the repo is in the `makeinstall-dev` organization ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)). The `feat/auto-updates` branch still sets it to the repo's first address, `carlosrberto/markraw-app`; change it there when the branch is rebased onto `main`, since an installed copy keeps the feed URL it was built with (GitHub redirects the old address, but only for as long as no repo takes the old name). While the repo is private, that URL needs a GitHub login, so installed copies can't download the feed or the update zip. One of these has to be true before updates work:
 
 - **The repo is public.** It lines up with going public, which comes after this plan ([going-public.md](going-public.md)).
 - **The feed and zips are hosted somewhere public:** a public releases-only repo, Cloudflare R2 or Pages, or S3. This changes `SPARKLE_FEED_URL` and the upload step in the release flow.
