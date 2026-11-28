@@ -194,7 +194,6 @@
 		07A48AA64360DDD062C4F991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0922657EED18720B1A76FB44 /* website-hosting.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "website-hosting.md"; sourceTree = "<group>"; };
 		097D890F6FE8F4FDC396D3AD /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
-		09E4E2CD60CE06B60CF58382 /* pdf-page-breaks.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "pdf-page-breaks.md"; sourceTree = "<group>"; };
 		0C051D65EBFADF5AC947D54B /* StandaloneLibraries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandaloneLibraries.swift; sourceTree = "<group>"; };
 		0D0B7EC7719AA00AB465CA28 /* CoordinatorGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinatorGuardTests.swift; sourceTree = "<group>"; };
 		1226403EAADFCB777380B534 /* going-public.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "going-public.md"; sourceTree = "<group>"; };
@@ -597,7 +596,6 @@
 			isa = PBXGroup;
 			children = (
 				1226403EAADFCB777380B534 /* going-public.md */,
-				09E4E2CD60CE06B60CF58382 /* pdf-page-breaks.md */,
 				3D85AC371A8D3E9A7928E5F7 /* README.md */,
 				835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */,
 				0922657EED18720B1A76FB44 /* website-hosting.md */,
