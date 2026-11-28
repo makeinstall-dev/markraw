@@ -1,6 +1,9 @@
 {{ define "main" }}
 {{ $v := partial "func/version.html" . }}
 {{ $latest := printf "%s/releases/latest" site.Params.repo }}
+{{/* The DMG of the version this site was built for (each release tag rebuilds it); the release page when the version is unknown. */}}
+{{ $dmg := $latest }}
+{{ with $v }}{{ $dmg = printf "%s/releases/download/v%s/Markraw-%s.dmg" site.Params.repo . . }}{{ end }}
 <main id="content" class="mx-auto max-w-[800px] px-4 pt-12 sm:px-6">
   <h1 class="m-0 text-4xl font-bold tracking-[-0.02em] sm:text-[44px]"><span class="md-mark" aria-hidden="true">#</span>Download</h1>
   <div class="mt-8 flex flex-col gap-6 rounded-2xl border border-line bg-card p-6 sm:flex-row sm:items-center sm:p-8">
@@ -9,7 +12,10 @@
       <p class="m-0 text-2xl font-bold">Markraw{{ with $v }} {{ . }}{{ end }}</p>
       <p class="mt-1 mb-0 text-soft">macOS {{ site.Params.minMacOS }} (Ventura) or later · Apple Silicon and Intel · Free software (GPLv3)</p>
     </div>
-    <a href="{{ $latest }}" class="rounded-lg bg-accent px-5 py-2.5 text-center font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent" rel="noopener">Download</a>
+    <div class="flex flex-col items-center gap-2 sm:items-end">
+      <a href="{{ $dmg }}" class="rounded-lg bg-accent px-5 py-2.5 text-center font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent" rel="noopener">Download</a>
+      <a href="{{ $latest }}" class="text-sm text-soft" rel="noopener">The .zip and the release notes are on GitHub</a>
+    </div>
   </div>
   <div class="prose mt-10">
     <h2 id="homebrew">With Homebrew<a class="anchor" href="#homebrew" aria-label="Link to this section">#</a></h2>

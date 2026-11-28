@@ -24,7 +24,7 @@
         <div class="{{ if modBool $i 2 }}{{ else }}lg:order-last{{ end }}">
           <h2 class="m-0 text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-[32px]"><span class="md-mark" aria-hidden="true">##</span>{{ $f.title }}</h2>
           <p class="mt-4 text-[17px] text-soft">{{ $f.body | markdownify }}</p>
-          <a href="{{ $f.link | relURL }}" class="mt-4 inline-block font-semibold no-underline">Learn more →</a>
+          <a href="{{ $f.link | relURL }}" class="mt-4 inline-block font-semibold no-underline">{{ $f.more | default "Learn more" }} →</a>
         </div>
         <div>{{ partial "components/shot.html" (dict "name" $f.shot "alt" $f.title) }}</div>
       </section>
@@ -43,10 +43,20 @@
     </div>
   </section>
 
+  {{ with hugo.Data.features.about }}
+  <section class="mx-auto mt-24 max-w-[680px] px-4 sm:mt-32 sm:px-6">
+    <h2 class="m-0 text-[28px] font-bold tracking-[-0.02em] sm:text-[32px]"><span class="md-mark" aria-hidden="true">##</span>{{ .title }}</h2>
+    <div class="mt-4 text-[17px] text-soft [&_p]:mt-4 [&_p:first-child]:mt-0">{{ .body | markdownify }}</div>
+    <p class="mt-4 mb-0 text-[17px] font-semibold text-fg">{{ .name }}</p>
+  </section>
+  {{ end }}
+
   <section class="mx-auto mt-24 max-w-[760px] px-4 text-center sm:mt-32 sm:px-6">
     <h2 class="m-0 text-[28px] font-bold tracking-[-0.02em] sm:text-[32px]">Download</h2>
     <p class="mt-4 text-[17px] text-soft">Free software (GPLv3), for macOS {{ site.Params.minMacOS }} or later, on Apple Silicon and Intel.</p>
     <a href="{{ "/download/" | relURL }}" class="mt-6 inline-block rounded-lg bg-accent px-5 py-2.5 font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent">Download Markraw</a>
+    <p class="mt-6 mb-2 text-[15px] text-muted">Or, with Homebrew:</p>
+    <pre class="mx-auto m-0 inline-block max-w-full overflow-x-auto rounded-lg border border-line bg-code px-4 py-2.5 text-left font-mono text-[14px] text-fg"><code>brew install --cask {{ site.Params.cask }}</code></pre>
   </section>
 </main>
 {{ end }}

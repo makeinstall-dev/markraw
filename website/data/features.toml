@@ -2,23 +2,35 @@
 # (the rest comes from the repo). shot: a docs/screenshots name without
 # -light/-dark (the -dark.png is used when it exists); link: a docs page.
 # body is Markdown (inline). Sections without a shot are shown as cards under the ones with one.
+# more: the label of a section's link (sections with a shot only).
+# [about]: the maker's note near the end of the page, in the first person.
+
+[about]
+title = "Who makes Markraw"
+body = """I made Markraw because I wanted to read the docs folders in my repos the way GitHub shows them, without opening a browser. It's my first Mac app.
+
+It's free and open source. If something doesn't work, or you'd like it to do something it doesn't, [open an issue on GitHub](https://github.com/makeinstall-dev/markraw/issues)."""
+name = "Carlos Roberto Gomes Junior"
 
 [[feature]]
 title = "Several folders and windows"
 body = "Open several folders in one window, or a window per project. Each file gets a tab, and the sidebar updates as files change. Quit, and the next launch brings back your windows, folders and tabs."
 shot = "welcome"
+more = "How folders and tabs work"
 link = "/docs/workspace/"
 
 [[feature]]
 title = "GitHub-style rendering"
-body = "Markdown looks the way it does on GitHub, including Mermaid diagrams, math formulas, alerts (Note, Tip, Warning…) and front matter, the metadata block at the top of a file, shown as a table. Everything is built in, so it works without an internet connection."
+body = "Markdown looks the way it does on GitHub, including Mermaid diagrams, math formulas, alerts (Note, Tip, Warning…) and front matter, the metadata block at the top of a file, shown as a table. Everything is built in, so it works without an internet connection. GitHub's colors are the default, and you can pick one of 20 other themes in Settings."
 shot = "sample-diagrams"
+more = "See everything Markraw renders"
 link = "/gallery/"
 
 [[feature]]
 title = "Read, edit or split"
 body = "Read the formatted page, edit the plain text with highlighting, or do both side by side and watch the preview update as you type. If a file changes in another app, Markraw shows the new version, and it asks before replacing changes you haven't saved."
 shot = "split"
+more = "Editing and split view"
 link = "/docs/editing/"
 
 [[feature]]
@@ -47,6 +59,6 @@ body = "English, Portuguese (Brazil and Portugal), Spanish, French, Italian, Ger
 link = "/docs/settings/"
 
 [[feature]]
-title = "A Mac app for macOS 13.3 and later"
-body = "Runs on Apple Silicon and Intel Macs with macOS Ventura 13.3 or later. Comes with 23 light and dark themes for documents."
-link = "/download/"
+title = "Document themes"
+body = "Besides GitHub Light, Dark and Dimmed, there's Solarized, Dracula, Nord, One Dark, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine and a few more. Auto switches between a light and a dark one with your Mac."
+link = "/docs/settings/#appearance"
