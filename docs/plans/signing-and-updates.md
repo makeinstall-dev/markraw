@@ -44,10 +44,7 @@ The updater and its release flow are in place, off until the key is set:
 - [x] Release flow: `make prepare` writes `appcast.xml` from the zip of the stapled app after `check-release`; `make release` uploads it after the zip and the DMG and refuses to run without it; `make undo-release` removes it ([0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). Checked with `make -n` and with `scripts/appcast.sh` against stand-in Sparkle tools.
 - [x] The key's handling: `make sparkle-keys`, `make sparkle-export-key` ([0027](../decisions/0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md)).
 - [x] Docs: the user guide ([Updating Markraw](../guide/installation.md#updating-markraw), the Settings row) and `AGENTS.md`.
-
-## Remaining work
-
-- [ ] **Homebrew cask** (when the going-public plan adds one): `auto_updates true`, so Homebrew doesn't fight Sparkle.
+- [x] Homebrew cask: `auto_updates true`, so Homebrew doesn't fight Sparkle, and a `livecheck` on the Sparkle feed ([0029](../decisions/0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md)).
 
 ## End-to-end test
 
