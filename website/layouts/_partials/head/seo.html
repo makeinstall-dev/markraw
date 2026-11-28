@@ -1,6 +1,6 @@
 {{/* Title, description, canonical URL, Open Graph and Twitter cards, and
 the home page's SoftwareApplication. */}}
-{{ $title := cond .IsHome (printf "%s: a native Markdown workspace for macOS" site.Title) (printf "%s · %s" .Title site.Title) }}
+{{ $title := cond .IsHome (printf "%s: a Markdown reader and editor for your Mac" site.Title) (printf "%s · %s" .Title site.Title) }}
 {{ $desc := .Params.description | default .Description | default site.Params.description }}
 {{ $og := partial "func/og-image.html" . }}
 <title>{{ $title }}</title>

@@ -9,7 +9,7 @@ enableRobotsTXT = true
 disableKinds    = ["taxonomy", "term", "rss"]
 
 [params]
-description = "A native Markdown workspace for your repos and docs folders, on macOS: open several folders in a window, find anything, and read, edit or split with a preview that renders like GitHub."
+description = "A Markdown reader and editor for your Mac: open several folders in a window, find anything, and read, edit or split with a preview that renders like GitHub."
 repo        = "https://github.com/makeinstall-dev/markraw"
 branch      = "main"
 minMacOS    = "13.3"

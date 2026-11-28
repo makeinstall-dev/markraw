@@ -42,7 +42,7 @@ cask "markraw" do
   url "https://github.com/$repo/releases/download/v#{version}/Markraw-#{version}.zip",
       verified: "github.com/$repo/"
   name "Markraw"
-  desc "Markdown workspace with a GitHub-style preview"
+  desc "Markdown reader and editor with a GitHub-style preview"
   homepage "https://markraw.makeinstall.dev/"
 
   livecheck do
