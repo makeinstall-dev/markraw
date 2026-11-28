@@ -103,10 +103,27 @@ make website SITE_URL=https://markraw.makeinstall.dev/
 scripts/check-website-output.sh website/public https://markraw.makeinstall.dev/
 ```
 
-The settings on GitHub (Pages source, the custom domain, the
-`github-pages` environment accepting `main` and `v*` tags) and the DNS
-records aren't in the repo. Until the site is live they're listed in
-[the hosting plan](../docs/plans/website-hosting.md).
+The settings on GitHub and the DNS records aren't in the repo:
+
+- **Repo → Settings → Pages:** source *GitHub Actions*, custom domain
+  `markraw.makeinstall.dev`, *Enforce HTTPS* on. GitHub issues the
+  certificate. No `CNAME` file: a workflow deploy ignores it.
+- **Repo → Settings → Environments → `github-pages`:** deployments
+  allowed from `main` and from tags matching `v*`. Without the tag rule,
+  a release tag's deploy is refused.
+- **DNS** (`makeinstall.dev`, at Cloudflare): a CNAME `markraw` →
+  `makeinstall-dev.github.io`, set to *DNS only*. Proxied through
+  Cloudflare, GitHub can't issue the certificate.
+- **Organization → Settings → Pages:** `makeinstall.dev` is a verified
+  domain, so no other account can serve a Pages site at it or its
+  subdomains. Its `_github-pages-challenge-makeinstall-dev` TXT record
+  has to stay; removing it un-verifies the domain.
+
+Another app gets its site the same way: a CNAME `<app>` →
+`makeinstall-dev.github.io` and its repo's custom domain; the
+organization's verification already covers it. A Pages site can be up to
+1 GB, with a soft limit of about 100 GB of traffic a month; this one is
+about 15 MB.
 
 ### Upgrading the tools
 

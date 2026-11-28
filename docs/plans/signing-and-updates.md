@@ -21,14 +21,14 @@ Decided 2026-11-25: the next release is the first public one, made after the rep
 1. **Merge this work at any time.** With `SPARKLE_PUBLIC_ED_KEY` empty, `UpdateService.Configuration` keeps the updater off: no checks, the menu item disabled, builds and releases unchanged. Neither the website nor a public repo is needed.
 2. **Create the key and back it up** (*Waiting on the maintainer*) whenever convenient, before the first public release.
 3. **No release with the key set while the repo is private.** Installed copies would fetch the feed from a private repo's release, which needs a GitHub login, so every check would fail until the switch. No release is planned before going public.
-4. **Go public** ([going-public.md](going-public.md)), then **release the first public version** with the key set. It's the first version that can update itself; earlier versions install it by hand, once.
+4. **Go public**, then **release the first public version** with the key set (done 2026-11-28: the repo went public and 1.14.0 was released with the key). It's the first version that can update itself; earlier versions install it by hand, once.
 5. **End-to-end test** (below) with the release after that, the first one an installed copy can update to.
 
 ## Hosting
 
-The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md), [0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). While the repo is private, that URL needs a GitHub login, so installed copies can't download the feed or the update zip. One of these has to be true before updates work:
+The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md), [0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). The repo went public on 2026-11-28, so the feed and the zips download without a GitHub login (checked signed out after the 1.14.0 release). The options that were weighed:
 
-- **The repo is public** (chosen). It lines up with going public, which comes after this plan ([going-public.md](going-public.md)).
+- **The repo is public** (chosen, and done).
 - **The feed and zips are hosted somewhere public:** a public releases-only repo, Cloudflare R2 or Pages, or S3. This changes `SPARKLE_FEED_URL` and the upload step in the release flow.
 
 ## Done

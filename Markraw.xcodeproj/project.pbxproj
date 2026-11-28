@@ -192,11 +192,9 @@
 		05D5A62214999D54FC176528 /* HTMLRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRendererTests.swift; sourceTree = "<group>"; };
 		06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md"; sourceTree = "<group>"; };
 		07A48AA64360DDD062C4F991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		0922657EED18720B1A76FB44 /* website-hosting.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "website-hosting.md"; sourceTree = "<group>"; };
 		097D890F6FE8F4FDC396D3AD /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
 		0C051D65EBFADF5AC947D54B /* StandaloneLibraries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandaloneLibraries.swift; sourceTree = "<group>"; };
 		0D0B7EC7719AA00AB465CA28 /* CoordinatorGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinatorGuardTests.swift; sourceTree = "<group>"; };
-		1226403EAADFCB777380B534 /* going-public.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "going-public.md"; sourceTree = "<group>"; };
 		13BBDAD2E4DE97938D53B6C9 /* FrontMatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontMatterTests.swift; sourceTree = "<group>"; };
 		14F9E6F836B3C50808CD467E /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		161419F12EAD7F54F1686716 /* 0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md"; sourceTree = "<group>"; };
@@ -595,10 +593,8 @@
 		B1652A79FA483326E175FBEE /* plans */ = {
 			isa = PBXGroup;
 			children = (
-				1226403EAADFCB777380B534 /* going-public.md */,
 				3D85AC371A8D3E9A7928E5F7 /* README.md */,
 				835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */,
-				0922657EED18720B1A76FB44 /* website-hosting.md */,
 			);
 			path = plans;
 			sourceTree = "<group>";

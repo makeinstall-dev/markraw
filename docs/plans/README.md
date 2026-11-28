@@ -11,5 +11,3 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 | Plan | Status |
 |---|---|
 | [Auto-updates](signing-and-updates.md) | in progress |
-| [Going public](going-public.md) | in progress |
-| [Publishing the website at markraw.makeinstall.dev](website-hosting.md) | in progress |
