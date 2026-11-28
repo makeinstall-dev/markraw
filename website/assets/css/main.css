@@ -207,6 +207,25 @@ itself, unless the header's theme toggle (layout/theme.html) set
 
   /* The header's theme toggle (layout/theme.html): the icon of the theme a
   click switches to. */
+  /* The header's icon links (the GitHub mark), sized and colored like the
+     theme switch next to them. */
+  .header-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  .header-icon:hover {
+    color: var(--color-fg);
+    background: var(--color-card);
+  }
+  .header-icon:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
   .theme-toggle:not([hidden]) {
     display: grid;
     place-items: center;
