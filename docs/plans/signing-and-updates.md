@@ -4,13 +4,13 @@ Ship Markraw updating itself through Sparkle, so users get new versions without 
 
 Signing and notarization, the first half of this plan, are done: release builds are signed with a Developer ID ([0021](../decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md)) and notarized ([0022](../decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)). What's left is Sparkle.
 
-**Status:** in progress. The updater and its release flow are merged, off until the update-signing key is set; updates reach installed copies only once the repo is public (see [Order](#order)).
+**Status:** in progress. The updater and its release flow are merged and the update-signing key is set (2026-11-28), so release builds have the updater; updates reach installed copies only once the repo is public (see [Order](#order)), and no release is made before then.
 
 ## Waiting on the maintainer
 
 Only the maintainer can do these:
 
-- [ ] **Create the Sparkle update-signing key** with `make sparkle-keys`. Put the printed public key in `project.yml` (`SPARKLE_PUBLIC_ED_KEY`) and run `make generate`.
+- [x] **Create the Sparkle update-signing key** (2026-11-28) with `make sparkle-keys`. Put the printed public key in `project.yml` (`SPARKLE_PUBLIC_ED_KEY`) and run `make generate`.
 - [ ] **Back up the Sparkle private key** with `make sparkle-export-key`, store it in a password manager, and delete the exported file. If this key is lost, installed copies can never verify another update.
 - [x] **Decide where updates are hosted** (2026-11-25: on the repo's GitHub releases, which become reachable when the repo goes public; below).
 
@@ -33,7 +33,7 @@ The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github
 
 ## Done
 
-The updater and its release flow are in place, off until the key is set:
+The updater and its release flow are in place; until the key was set they were off:
 
 - [x] Sparkle 2.10.1 as a Swift package; **Check for Updates…** in the app menu and an Updates section in Settings → General, behind `UpdateService.Configuration` (release build, https feed, non-empty key) ([0024](../decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md)).
 - [x] Rebased onto main's signing: the branch's own `TEAM_ID` variable, `release-app` target, `notarize.sh app|dmg` and `markraw-notary` profile are gone; main's `SIGN_IDENTITY`, `TEAM_ID`, `NOTARY_PROFILE`, `SIGN_ARGS`, `notarize-app` and `make package` are what runs.

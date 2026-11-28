@@ -1221,7 +1221,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";
-				SPARKLE_PUBLIC_ED_KEY = "";
+				SPARKLE_PUBLIC_ED_KEY = "a3Y4/BLNEqxj1oizy2pIdAAwo6jR2DSyoa+NIc/Krqs=";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
@@ -1460,7 +1460,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.screenshots;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";
-				SPARKLE_PUBLIC_ED_KEY = "";
+				SPARKLE_PUBLIC_ED_KEY = "a3Y4/BLNEqxj1oizy2pIdAAwo6jR2DSyoa+NIc/Krqs=";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
@@ -1510,7 +1510,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";
-				SPARKLE_PUBLIC_ED_KEY = "";
+				SPARKLE_PUBLIC_ED_KEY = "a3Y4/BLNEqxj1oizy2pIdAAwo6jR2DSyoa+NIc/Krqs=";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.9;
