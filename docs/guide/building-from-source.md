@@ -6,12 +6,7 @@ This page is for people who want to build Markraw themselves. You'll need a Mac 
 
 - macOS 13.3 (Ventura) or later
 - Xcode 15 or later, from the [Mac App Store](https://apps.apple.com/app/xcode/id497799835)
-- xcodegen, which creates the Xcode project from `project.yml`. Install it with [Homebrew](https://brew.sh):
-  ```bash
-  brew install xcodegen
-  ```
-
-  If you don't have Homebrew, this installs it:
+- [Homebrew](https://brew.sh), which `make setup` uses to install two tools: xcodegen, which creates the Xcode project from `project.yml`, and create-dmg, which makes the disk image. If you don't have Homebrew, this installs it:
   ```bash
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   ```
@@ -25,7 +20,7 @@ The project's `Makefile` runs the usual steps for you (`make help` lists them al
 git clone https://github.com/makeinstall-dev/markraw.git
 cd markraw
 
-# First time only: installs xcodegen, sets up the git hooks and creates the Xcode project
+# First time only: installs xcodegen and create-dmg, sets up the git hooks and creates the Xcode project
 make setup
 
 # Build and open the app, with its log in the terminal
@@ -59,14 +54,9 @@ To build a release copy and put it in `/Applications`:
 make install
 ```
 
-To build files you can give to someone else:
+A copy you build this way is signed for your own Mac only, not by a registered developer. If you copy it to another Mac, macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it.
 
-```bash
-make dist   # Markraw-<version>.zip
-make dmg    # Markraw-<version>.dmg, a disk image to drag into Applications
-```
-
-A copy you build this way isn't signed by a registered developer, so on another Mac macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it.
+`make dist` and `make dmg` build the `.zip` and the disk image that a release ships. They stop unless an Apple Developer ID certificate and notarization (Apple's malware check) are set up on your Mac, as described under [Signing and notarization](../../CONTRIBUTING.md#signing-and-notarization).
 
 ## Regenerating the screenshots
 

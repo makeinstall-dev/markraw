@@ -4,14 +4,14 @@ Markraw has four search fields: one finds a file by name, one finds text in the 
 
 | Shortcut | Field | What it searches |
 |---|---|---|
-| `Cmd + P` | [Go to File](#command-palette) | The names of the files in your open folders |
+| `Cmd + P` | [Go to File](#go-to-file) | The names of the files in your open folders |
 | `Cmd + F` | [Search in file](#searching-within-a-file) | The text of the file you're viewing |
 | `Cmd + Shift + F` | [Search in all files](#searching-across-files) | The text of every file in your open folders |
 | `Cmd + Option + F` | [Filter files](workspace.md#sidebar-features) | The names of the files in the sidebar |
 
 Every search ignores upper and lower case and accents: searching for `volatil` finds `volátil`, and the other way around.
 
-## Command palette
+## Go to File
 
 Press `Cmd + P` (or choose **Edit > Go to File...**) to open a search box over the window and jump to any file in your open folders:
 

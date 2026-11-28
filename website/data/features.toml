@@ -40,7 +40,7 @@ link = "/docs/search/"
 
 [[feature]]
 title = "Privacy"
-body = "There's no account, and Markraw collects no usage data. Markraw never adds files to your folders. Finder's spacebar preview (QuickLook) works offline and never loads images from the internet."
+body = "There's no account, and Markraw collects no usage data. It never adds files to your folders. The one thing it goes online for by itself is a daily check for a new version, which you can turn off in Settings. Finder's spacebar preview (QuickLook) works offline and never loads images from the internet."
 link = "/docs/quicklook/"
 
 [[feature]]
@@ -60,5 +60,5 @@ link = "/docs/settings/"
 
 [[feature]]
 title = "Document themes"
-body = "Besides GitHub Light, Dark and Dimmed, there's Solarized, Dracula, Nord, One Dark, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine and a few more. Auto switches between a light and a dark one with your Mac."
+body = "Besides GitHub Light, Dark and Dimmed, there's Solarized, Dracula, Nord, One Dark, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine and a few more. Auto follows the app's light or dark look."
 link = "/docs/settings/#appearance"

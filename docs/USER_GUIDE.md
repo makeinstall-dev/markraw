@@ -4,7 +4,7 @@ This guide explains how to install Markraw, read and edit Markdown files with it
 
 | Page | What's in it |
 |---|---|
-| [Installation](guide/installation.md) | What you need, downloading Markraw and opening it the first time |
+| [Installation](guide/installation.md) | What you need, installing Markraw with Homebrew or a download, opening it the first time, and updates |
 | [Workspace and windows](guide/workspace.md) | Opening files and folders, tabs, windows, the sidebar and favorites |
 | [Editing](guide/editing.md) | Switching between preview, edit and split views, saving, and files changed by other apps |
 | [Search](guide/search.md) | Finding a file by name, and finding text in one file or in all of them |

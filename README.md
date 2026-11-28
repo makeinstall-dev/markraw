@@ -10,7 +10,7 @@ _More [screenshots](docs/screenshots.md): edit and split views, dark mode, setti
 
 ## Features
 
-- **GitHub-style Markdown:** tables, task lists, strikethrough, links and code with syntax colors for more than 190 languages.
+- **GitHub-style Markdown:** tables, task lists, strikethrough, links and code with syntax colors for the common programming languages.
 - **Diagrams and math:** Mermaid diagrams and LaTeX math show as they do on GitHub, in the preview, in exports and in Finder previews. Nothing is downloaded: they work offline.
 - **GitHub alerts:** `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` blocks show as GitHub's colored boxes.
 - **More than 20 themes** for documents, among them GitHub Light, Dark and Dimmed, Solarized, Dracula, Nord, Catppuccin, Tokyo Night and Gruvbox. The app's own light or dark look is set separately.
@@ -57,4 +57,4 @@ Copyright (C) 2026 Carlos Roberto Gomes Junior
 
 You may use, study, share, and modify it under the terms of the GPLv3. If you distribute a modified version, you must also release it under the GPLv3 with the corresponding source code. Markraw comes with no warranty, to the extent permitted by law. See [LICENSE](LICENSE) for the full text.
 
-Bundled third-party components ([marked](https://github.com/markedjs/marked), [highlight.js](https://github.com/highlightjs/highlight.js), [Mermaid](https://github.com/mermaid-js/mermaid), [KaTeX](https://github.com/KaTeX/KaTeX), and the alert icons from [Octicons](https://github.com/primer/octicons)) are MIT licensed and remain under their own terms.
+Bundled third-party components ([marked](https://github.com/markedjs/marked), [highlight.js](https://github.com/highlightjs/highlight.js), [Mermaid](https://github.com/mermaid-js/mermaid), [KaTeX](https://github.com/KaTeX/KaTeX), [Sparkle](https://github.com/sparkle-project/Sparkle), and the alert icons from [Octicons](https://github.com/primer/octicons)) remain under their own licenses: BSD 3-Clause for highlight.js, MIT for the others.

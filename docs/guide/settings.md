@@ -1,6 +1,6 @@
 # Settings
 
-To open Settings, choose **Markraw > Settings...** or press `Cmd + ,`. The settings are on three tabs: **Appearance**, **Content** and **General**.
+To open Settings, choose **Markraw > Settings…** or press `Cmd + ,`. The settings are on three tabs: **Appearance**, **Content** and **General**.
 
 ## Appearance
 
@@ -8,9 +8,9 @@ To open Settings, choose **Markraw > Settings...** or press `Cmd + ,`. The setti
 |---|---|---|
 | **App Theme** | Auto, Light, Dark | The colors of the window, sidebar and toolbar |
 | **Export Theme** | **Match selected theme**, or one of the Markdown themes | The colors used when you [export to HTML](export.md): either the Markdown theme you're using, or always the one you pick. PDF export has its own theme, which you choose [when you export](export.md#pdf-options) |
-| **Markdown Theme** | Auto and 23 themes | The colors of the formatted document: GitHub (Light, Dark, Dimmed), Solarized (Light, Dark), Dracula, Nord, One Dark, One Light, Monokai, Catppuccin (Latte, Frappé, Macchiato, Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light, Dark), Everforest (Light, Dark), Kanagawa, Ayu (Mirage, Light) |
+| **Markdown Theme** | Auto (match app) and 23 themes | The colors of the formatted document: GitHub (Light, Dark, Dimmed), Solarized (Light, Dark), Dracula, Nord, One Dark, One Light, Monokai, Catppuccin (Latte, Frappé, Macchiato, Mocha), Tokyo Night, Rosé Pine, Gruvbox (Light, Dark), Everforest (Light, Dark), Kanagawa, Ayu (Mirage, Light) |
 
-**Auto**, for both the app theme and the Markdown theme, follows your Mac's light or dark appearance.
+For the app theme, **Auto** follows your Mac's light or dark appearance. For the Markdown theme, **Auto (match app)** follows the app theme: GitHub Light when the app is light, GitHub Dimmed when it's dark.
 
 ## Content
 

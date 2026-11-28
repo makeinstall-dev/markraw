@@ -10,7 +10,7 @@
     {{ with resources.Get "icon/icon_512.png" }}<img src="{{ (.Resize "192x192 png").RelPermalink }}" alt="" width="96" height="96" class="h-24 w-24 shrink-0">{{ end }}
     <div class="flex-1">
       <p class="m-0 text-2xl font-bold">Markraw{{ with $v }} {{ . }}{{ end }}</p>
-      <p class="mt-1 mb-0 text-soft">macOS {{ site.Params.minMacOS }} (Ventura) or later · Apple Silicon and Intel · Free software (GPLv3)</p>
+      <p class="mt-1 mb-0 text-soft">macOS {{ site.Params.minMacOS }} (Ventura) or later · Apple silicon and Intel · Free software (GPLv3)</p>
     </div>
     <div class="flex flex-col items-center gap-2 sm:items-end">
       <a href="{{ $dmg }}" class="rounded-lg bg-accent px-5 py-2.5 text-center font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent" rel="noopener">Download</a>

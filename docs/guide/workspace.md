@@ -91,5 +91,7 @@ Star the files you open often, and they're listed together in the Favorites pane
 
 - Web and email links (starting with `http://`, `https://` or `mailto:`) open in your default browser or mail app.
 - Links to other Markdown files (for example `[Guide](./guide.md)`) open that file in Markraw.
+- Links to other files on your Mac open in the app that normally opens them.
+- A link to a heading in the same document scrolls to it.
 
 Which images a document can show is covered in [Rendering > Images](rendering.md#images).
