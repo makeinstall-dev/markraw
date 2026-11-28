@@ -11,7 +11,7 @@ Signing and notarization, the first half of this plan, are done: release builds 
 Only the maintainer can do these:
 
 - [x] **Create the Sparkle update-signing key** (2026-11-28) with `make sparkle-keys`. Put the printed public key in `project.yml` (`SPARKLE_PUBLIC_ED_KEY`) and run `make generate`.
-- [ ] **Back up the Sparkle private key** with `make sparkle-export-key`, store it in a password manager, and delete the exported file. If this key is lost, installed copies can never verify another update.
+- [x] **Back up the Sparkle private key** (2026-11-28) with `make sparkle-export-key`, store it in a password manager, and delete the exported file. If this key is lost, installed copies can never verify another update.
 - [x] **Decide where updates are hosted** (2026-11-25: on the repo's GitHub releases, which become reachable when the repo goes public; below).
 
 ## Order

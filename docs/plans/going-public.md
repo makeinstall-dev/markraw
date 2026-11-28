@@ -21,7 +21,7 @@ Only the account owner can do these:
 - [x] **Move the tap to the organization** (2026-11-25: done; `../homebrew-tap` points at `makeinstall-dev/homebrew-tap`; the old address redirects, so existing installs keep updating): transfer `carlosrberto/homebrew-tap` to `makeinstall-dev` the same way, so the tap is `makeinstall-dev/tap`. The checkout stays at `../homebrew-tap`; update its remote. Formulas already in it move with it; people who tapped `carlosrberto/tap` keep working through GitHub's redirect.
 - [x] **Decide what to do about commit metadata** (2026-11-28: `main` and the release tags were rewritten with `git filter-repo` so every author, committer and tagger uses the maintainer's GitHub noreply address; dates, messages and trees are unchanged, every commit id changed).
 - [x] **Force-push the rewritten history** (2026-11-28: `main` and the tags). The read-only pull request refs `refs/pull/1/head` and `refs/pull/2/head` still hold the commits from before the rewrite; the maintainer decided to leave them (only GitHub Support could remove them).
-- [ ] **Flip the visibility:** `gh repo edit makeinstall-dev/markraw --visibility public --accept-visibility-change-consequences` (with the account `make release` uses, which needs admin rights on the organization's repo), once everything in [Before the switch](#before-the-switch) is checked.
+- [x] **Flip the visibility** (2026-11-28): `gh repo edit makeinstall-dev/markraw --visibility public --accept-visibility-change-consequences` (with the account `make release` uses, which needs admin rights on the organization's repo), once everything in [Before the switch](#before-the-switch) is checked.
 - [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Upload `build/social-preview.png`, written by `make social-preview` (the website's link-preview image, 1200×630).
 - [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
 - [x] **Decide hosting** for the website (2026-11-22: GitHub Pages; 2026-11-25: at `markraw.makeinstall.dev`, [website-hosting.md](website-hosting.md), [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)). Downloads stay on GitHub releases, public with the repo.
@@ -42,7 +42,7 @@ Only the account owner can do these:
 - [x] **Description and topics** (set 2026-11-12 with `gh repo edit`):
   - **Description** (set 2026-11-28): "A free, open-source Markdown viewer and editor for macOS: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." It keeps "viewer" and "macOS", the words people search GitHub with, while the website says "A Markdown reader and editor for your Mac".
   - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `markdown-preview`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `quicklook-plugin`, `mermaid`, `katex`, `math`, `gfm`, `github-flavored-markdown`, `cli`, `open-source`.
-- [ ] **Website:** set the repo's website field to `https://markraw.makeinstall.dev`, once the site is live.
+- [x] **Website** (2026-11-28, set while the site wasn't live yet): set the repo's website field to `https://markraw.makeinstall.dev`, once the site is live.
 
 ### Homebrew cask
 
