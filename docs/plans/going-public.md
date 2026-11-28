@@ -40,7 +40,7 @@ Only the account owner can do these:
 ### About and topics
 
 - [x] **Description and topics** (set 2026-11-12 with `gh repo edit`):
-  - **Description:** "A free, open-source Markdown viewer and editor for macOS, for your docs folders and repos: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." The home page headline changed to "A Markdown reader and editor for your Mac" (2026-11-28), so the description changes to match: "A free, open-source Markdown reader and editor for your Mac: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." (`gh repo edit makeinstall-dev/markraw --description "…"`, with the account `make release` uses).
+  - **Description** (set 2026-11-28): "A free, open-source Markdown viewer and editor for macOS: GitHub-style rendering with Mermaid diagrams, math and alerts, Finder previews, and PDF/HTML export." It keeps "viewer" and "macOS", the words people search GitHub with, while the website says "A Markdown reader and editor for your Mac".
   - **Topics:** `markdown`, `markdown-viewer`, `markdown-editor`, `markdown-preview`, `macos`, `macos-app`, `swift`, `swiftui`, `quicklook`, `quicklook-plugin`, `mermaid`, `katex`, `math`, `gfm`, `github-flavored-markdown`, `cli`, `open-source`.
 - [ ] **Website:** set the repo's website field to `https://markraw.makeinstall.dev`, once the site is live.
 
