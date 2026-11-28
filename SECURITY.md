@@ -20,7 +20,7 @@ How the app is designed to prevent these is recorded in the decision records: [0
 
 Out of scope:
 
-- bugs in macOS, WebKit or Quick Look themselves (report them to Apple);
+- bugs in macOS, WebKit or QuickLook themselves (report them to Apple);
 - the app having the same access to your files as any app you run, since it isn't sandboxed ([0002](docs/decisions/0002-the-app-is-unsandboxed-quicklook-is-sandboxed-and-offline.md));
 - someone who already has access to your Mac account;
 - the website, unless a page there runs script it shouldn't.
