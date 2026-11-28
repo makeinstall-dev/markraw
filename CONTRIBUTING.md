@@ -46,13 +46,13 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `MainView.swift` | Always renders `BrowserView` (activity bar + sidebar + toolbar are always present); the welcome content shows in the detail area when no file is open. Hosts the Quick Open overlay. |
 | `MarkdownWebView.swift` | `NSViewRepresentable` wrapping `WKWebView` for Markdown rendering, in-file search highlighting, link interception |
 | `Preferences.swift` | `AppTheme`, `MarkdownTheme`, and `ExportTheme` enums with the `ThemeColors` struct |
-| `SettingsView.swift` | Settings dialog with three tabs: Appearance (app/Markdown/export themes), Content (font-size and width sliders), General (language, ignored folders, CLI tool) |
+| `SettingsView.swift` | Settings dialog with three tabs: Appearance (app/Markdown/export themes), Content (font-size and width sliders), General (language, startup, updates, ignored folders, CLI tool) |
 
 ### Views/ Directory
 
 | File | Purpose |
 |---|---|
-| `BrowserView.swift` | Main workspace layout: activity bar + sidebar + tab bar + detail area, toolbar (nav buttons, view mode picker, search, TOC toggle) |
+| `BrowserView.swift` | Main workspace layout: activity bar + sidebar + tab bar + detail area, toolbar (view mode picker, Save button, TOC toggle, in-file search) |
 | `SidebarView.swift` | File filter (`Cmd + Option + F`), sort menu, standalone Files section, folder trees with drag-and-drop support (no Favorites section — favorites live in the Favorites panel) |
 | `HelpWindow.swift` | `HelpWindow` (window controller) + `ShortcutsView` (keyboard shortcuts reference) |
 | `AboutWindow.swift` | `AboutWindow` (window controller) + `AboutView` (About Markraw) |
@@ -85,7 +85,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `MarkdownFileItem.swift` | `MarkdownFileItem` and `OpenFolder` value types |
 | `TOCItem.swift` | TOC entry + heading `extract`/`slugify` (matches the marked.js slugs) |
 | `TabState.swift` | Per-tab `ObservableObject`: fileURL, content, contentOnDisk, TOC, weak WKWebView reference |
-| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme / pdfExportOptions + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
+| `SettingsStore.swift` | Typed, injectable `UserDefaults`-backed settings (excludedFolders / sortOrder / showAllFiles / editorFontSize / previewFontSize / exportTheme / pdfExportOptions / reopenWindowsAtLaunch / showFrontMatter + read-only appTheme / markdownTheme / contentMaxWidth / imageMaxWidth) |
 | `PDFExportOptions.swift` | The Export as PDF options: theme, `PaperSize`, `Margins`, text size, page numbers; `lightThemes` is the list PDF export offers |
 | `FavoritesStore.swift` | `ObservableObject` persisting favorite file paths as a string array in UserDefaults (injectable `init(defaults:)`, standardized paths, migrates the legacy comma-joined format) |
 | `FileTreeNode.swift` | Tree data model built from flat `[MarkdownFileItem]`, includes recursive `fileCount` |
@@ -114,6 +114,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `PreferencesMigration.swift` | One-time copy of the legacy `Markraw` preferences domain ([0009](docs/decisions/0009-a-bundle-identifier-and-a-preferences-migration-where-the-legacy-domain-wins.md)) |
 | `WindowCloseGuard.swift` | Asks before a window with unsaved tabs closes ([0015](docs/decisions/0015-a-forwarding-window-delegate-asks-before-a-window-with-unsaved-tabs-closes.md)) |
 | `LaunchMode.swift` | UI-test mode (`MARKRAW_UI_TEST`): isolated preferences and scene arguments |
+| `WindowAppearance.swift` | Applies the app theme to every window (`.themedWindowContent()`), and draws the main windows' title bar background (`.titleBarBackground()`) ([0017](docs/decisions/0017-every-window-applies-the-app-theme-through-its-nswindow-appearance-and-a-rebuild.md), [0020](docs/decisions/0020-the-main-window-draws-its-own-title-bar-background.md)) |
 
 ### Services/ Directory
 
@@ -125,6 +126,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView` print operation, paginated onto A4 or Letter pages) + `PDFPageNumbers` |
 | `PreviewSchemeHandler.swift` | Serves the preview page from memory on the `markraw-preview:` scheme, plus files inside the readable root and the allowlisted vendor files |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
+| `UpdateService.swift` | Sparkle wrapper behind **Check for Updates…** and the Updates section of Settings; on only in release builds with an https feed and a public key ([0024](docs/decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md)) |
 
 (Editor syntax highlighting is implemented inline in `Views/MarkdownEditorView.swift`, not a separate service.)
 
@@ -134,11 +136,11 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 |---|---|
 | `QuickLookExtension/` | Finder spacebar preview extension; its page is `Helpers/QuickLookHTML.swift` |
 | `MarkrawTests/` | Unit tests, one file per store, seam or feature (see Running Tests) |
-| `MarkrawScreenshots/` | UI tests that take the screenshots in `docs/screenshots/` (`make screenshots`) |
+| `MarkrawScreenshots/` | UI tests: `ScreenshotTests` takes the screenshots in `docs/screenshots/` (`make screenshots`); the other classes run one at a time with `make ui-test TESTS=<class>` |
 | `docs/` | The user guide (`guide/`, also the website's source), decision records (`decisions/`), plans (`plans/`), screenshots |
 | `samples/` | A tour of what Markraw renders, one kind of content per file |
 | `website/` | The Hugo website, built from `docs/guide`, `samples`, the changelog and the screenshots (`website/README.md`) |
-| `scripts/` | The scripts behind the make targets: builds (`build.sh`), tests (`test.sh`), the website build (`website.sh`) and its deploy helpers (`install-website-tools.sh`, `check-website-output.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift`), build unregistering, icon and DMG background generators |
+| `scripts/` | The scripts behind the make targets: builds (`build.sh`), tests (`test.sh`), the website build (`website.sh`) and its deploy helpers (`install-website-tools.sh`, `check-website-output.sh`), docs checks (`check-docs.sh`, `check-tone.pl`), changelog, vendored libraries, screenshots (with `round-corners.swift` and `frame-screenshot.swift`), build unregistering, release steps (`notarize.sh`, `sign-sparkle.sh`, `check-release.sh`, `appcast.sh`, `cask.sh`), icon and DMG background generators |
 
 ## How It Works
 
@@ -160,12 +162,12 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 make test
 ```
 
-This runs `scripts/check-docs.sh` (decision records and plans), then the full XCTest suite through `scripts/test.sh`, which prints one line per test class, each failure with its file, line and message, and the total (the count drifts; `make test` output is authoritative). xcodebuild's full output goes to `build/test.log`; `make test VERBOSE=1` prints it instead.
+This runs `scripts/check-docs.sh` (decision records, plans and the wording list), then the full XCTest suite through `scripts/test.sh`, which prints one line per test class, each failure with its file, line and message, and the total (the count drifts; `make test` output is authoritative). xcodebuild's full output goes to `build/test.log`; `make test VERBOSE=1` prints it instead.
 
 - There's one test file per store, seam or feature (`TabStoreTests`, `SessionRestoreTests`, `WindowCloseGuardTests`, …). `AppState` is tested through in-memory and scripted fakes (`InMemoryFileSystem`, `FakeDialogService`): no disk, no modal dialogs.
 - Some suites render in a real `WKWebView` inside the test host: `SplitSearchRefreshTests`, `PreviewSchemeRenderTests`, `MermaidMathRenderTests`, `AlertRenderTests`, `QuickLookHTMLTests`.
 - The test host runs inside the app's real preferences domain, so every test that builds an `AppState` passes `settings: isolatedSettings()` and `favorites: isolatedFavorites()` (`TestSupport.swift`), and no test reads or writes `UserDefaults.standard`.
-- The UI tests (`make screenshots`) aren't part of `make test`. They run under their own bundle id, never `com.carlosroberto.markraw`, so they can't touch your settings ([0013](docs/decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)).
+- The UI tests (`make screenshots`, `make ui-test TESTS=<class>`) aren't part of `make test`. They run under their own bundle id, never `com.carlosroberto.markraw`, so they can't touch your settings ([0013](docs/decisions/0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md)).
 
 ## Making Changes
 
@@ -185,16 +187,15 @@ The sidebar views are in `Views/SidebarView.swift`:
 Favorites are surfaced separately in `Views/FavoritesPanelView.swift` (`FavoritesPanelView` + `FavoritePanelRow`), the Favorites activity-bar panel. Add a favorite by right-clicking a file row (folder tree / Files list), right-clicking a tab, or pressing `Cmd + D`; persistence is in `Models/FavoritesStore.swift`.
 
 Folder tree views are in `Views/FolderTreeView.swift`:
-- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with Move Up, Move Down, Reorder Folders..., Refresh and Remove (only root folders reorder)
-- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click a file for Add/Remove from Favorites and Reveal in Finder
+- `FolderTreeView` — expandable top-level folder with `DisclosureGroup`; folder label click toggles expand/collapse; right-click context menu with New File..., New Folder..., Rename Folder..., Move Up, Move Down, Reorder Folders..., Refresh, Close Folder and Delete Folder... (only root folders reorder)
+- `RecursiveTreeView` / `SubfolderTreeView` — render nested folder trees with clickable expand/collapse at every level; right-click a file for Rename..., Add to/Remove from Favorites, Reveal in Finder and Delete...; a subfolder's menu has New File..., New Folder..., Rename Folder... and Delete Folder...
 - `FileTreeNode` (in `Models/FileTreeNode.swift`) — tree data model built from flat file lists; includes a `fileCount` computed property for recursive file counts displayed as badges on subfolders
 
 ### Modifying the toolbar
 
 The toolbar is defined in `BrowserView` (in `Views/BrowserView.swift`):
-- **Navigation group** (`.navigation` placement) — Back, Forward, and Refresh buttons
-- **Automatic group** — View mode picker (segmented control for Preview/Edit/Split), `SearchInFileField` for in-file search, TOC toggle button
-- Keyboard shortcuts for navigation, tabs, edit mode, and save are registered in `MarkrawApp.swift` under various `CommandGroup` blocks
+- All items use the `.automatic` placement: the view mode picker (segmented control for Preview/Edit/Split), the Save button (with an orange dot when the file has unsaved changes), the TOC toggle button and `SearchInFileField` for in-file search
+- Keyboard shortcuts for files, tabs, edit mode, search and save are registered in `MarkrawApp.swift` under various `CommandGroup` blocks
 
 ### Modifying the tab bar
 
@@ -257,7 +258,7 @@ Both pages carry a `<meta http-equiv="Content-Security-Policy">` tag with `conne
 
 ### Modifying the About screen
 
-The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, and GitHub repository link.
+The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, GitHub repository link, copyright and license link.
 
 ### Modifying the CLI tool (markraw)
 
@@ -271,6 +272,8 @@ The CSS and JS libraries are in `Markraw/Resources/`. To update:
 - `github-markdown.css` — download from [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)
 
 Mermaid and KaTeX live in `Markraw/Resources/vendor/`, which `make vendor` regenerates (pinned versions, sha256-checked, `scripts/vendor-libs.sh`); never edit it by hand. Their versions are in the script.
+
+Sparkle, the updater, is the only Swift package; its exact version is under `packages` in `project.yml`. After an upgrade, `make package` must still pass `check-release` (see Sparkle's helpers in `AGENTS.md`).
 
 ### Regenerating the app icon
 
@@ -332,11 +335,11 @@ Each bump command automatically:
 
 ```bash
 make bump-minor     # 1. Pick patch/minor/major
-make prepare        # 2. Update CHANGELOG, build release zip + DMG (signed and notarized), commit
-make release        # 3. Tag, push, create GitHub Release (zip + DMG), update the Homebrew cask
+make prepare        # 2. Update CHANGELOG, build release zip + DMG (signed and notarized), write appcast.xml, commit
+make release        # 3. Tag, push, create GitHub Release (zip + DMG + appcast.xml), update the Homebrew cask
 ```
 
-`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG (`make package`), and commits everything. `make release` creates the git tag, pushes commits and tag together (the pre-push hook runs the tests once; if the push fails, the local tag is deleted), and creates a GitHub Release with both artifacts attached. `make release` runs `gh`; to use another account's token, set `GH` in a gitignored `Makefile.local` (see `Makefile.local.example`).
+`make prepare` generates the CHANGELOG from git commits since the last tag, builds the release zip and DMG (`make package`), writes `appcast.xml`, the update feed for that zip (`make appcast`), and commits `CHANGELOG.md` and the version files; the zip, the DMG and `appcast.xml` are gitignored. `make release` creates the git tag, pushes commits and tag together (the pre-push hook runs the tests once; if the push fails, the local tag is deleted), and creates a GitHub Release with the zip, the DMG and `appcast.xml` attached. Installed copies read that `appcast.xml` to find the update, and the pushed tag starts the workflow that publishes the website (`website/README.md`). `make prepare` needs the signing setup below, because the updater is on in release builds; the Version & Release and Auto-updates sections of `AGENTS.md` have the details. `make release` runs `gh`; to use another account's token, set `GH` in a gitignored `Makefile.local` (see `Makefile.local.example`).
 
 ### Homebrew cask
 
@@ -364,13 +367,13 @@ NOTARY_PROFILE = <profile>
 
 With those set, `make dist`, `make dmg`, `make package` and `make prepare` sign the app and the QuickLook extension with the hardened runtime, send the build to Apple, wait for the verdict (a few minutes, over the network) and staple the ticket to the app and to the DMG. `make package` then runs `make check-release`, which asks Gatekeeper (`spctl`) about the app in the zip, the DMG and the app in it, and fails if any of them isn't accepted as `Notarized Developer ID`. The first signed build asks to use the key in your keychain: enter your Mac login password and choose **Always Allow**.
 
-Without those variables everything still builds: the release is signed ad hoc, notarization is skipped with a note, and the copy needs the [Open Anyway steps](docs/guide/troubleshooting.md#macos-blocks-the-app) on another Mac. The reasons are in decision records [0021](docs/decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) and [0022](docs/decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md).
+Without those variables, `make build-release` and `make install` still work: the build is signed ad hoc, and a copy of it needs the [Open Anyway steps](docs/guide/troubleshooting.md#macos-blocks-the-app) on another Mac. `make dist`, `make dmg`, `make package` and `make prepare` stop before building, because `project.yml` sets the update-signing key and a build with the updater on ships only signed and notarized ([0026](docs/decisions/0026-a-build-with-the-updater-on-ships-only-signed-with-a-developer-id-and-notarized.md)). The reasons for signing and notarizing are in decision records [0021](docs/decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md) and [0022](docs/decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md).
 
 ### Other useful commands
 
 ```bash
-make dist              # Build release + create zip for sharing
-make dmg               # Build release + create a drag-to-Applications DMG
+make dist              # Build release + create the zip (needs the signing setup)
+make dmg               # Build release + create a drag-to-Applications DMG (needs the signing setup)
 make package           # Build release once + create both, commit nothing (what make prepare runs)
 make check-release     # Ask Gatekeeper about the zip and DMG already built
 make install           # Build release + copy to /Applications
@@ -385,7 +388,7 @@ make release-notes     # Preview auto-generated release notes
 ## Code Style
 
 - **Swift conventions** — follow standard Swift naming and formatting
-- **No external Swift dependencies** — the app uses only system frameworks (SwiftUI, WebKit, AppKit, Quartz) and bundled JS/CSS
+- **One Swift package** — Sparkle, for updates. Everything else is system frameworks (SwiftUI, WebKit, AppKit, Quartz) and bundled JS/CSS; a new dependency comes with a decision record
 - **Organize by directory** — views in `Views/`, models in `Models/`, helpers in `Helpers/`, services in `Services/`
 - **Use `// MARK: -`** to section code within files
 - **Keep files focused** — each file should have a clear, single responsibility
@@ -418,7 +421,7 @@ make release-notes     # Preview auto-generated release notes
    git commit -m "fix(scanner): skip excluded files without dropping sibling folders"
    ```
 
-5. Keep history linear: rebase on `main` instead of merging it in. Push and open a Pull Request; the `pre-push` hook runs `make test` (or only the docs checks, for a docs-only change):
+5. Keep history linear: rebase on `main` instead of merging it in. Push and open a Pull Request; the `pre-push` hook runs `make test` (or only the docs checks, for a docs-only change), and `make website-check` when the commits touch what the website is built from:
    ```bash
    git push origin feat/your-feature-name
    ```
@@ -433,11 +436,11 @@ When distributing the app, it helps to verify the install experience as a new us
 
 The most reliable test. Send the zip to another Mac (AirDrop, Slack, email) and go through the full install:
 
-1. Build the release zip: `make dist`
+1. Build the release zip: `make dist` (it needs the [signing setup](#signing-and-notarization); without it, zip the app `make build-release` reports)
 2. Send `Markraw-<version>.zip` to the other Mac
-3. Verify: unzip and open the app (a notarized build opens after macOS asks once to confirm; an ad hoc one needs the steps in [macOS blocks the app](docs/guide/troubleshooting.md#macos-blocks-the-app)), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
+3. Verify: unzip and open the app (a notarized build opens after macOS asks once to confirm; an ad hoc build needs the steps in [macOS blocks the app](docs/guide/troubleshooting.md#macos-blocks-the-app)), app icon, QuickLook (press Space on a `.md` file), drag and drop, CLI install from Settings
 
-The release zip is a Universal binary (ARM + Intel), so it works on both Apple Silicon and Intel Macs.
+The release zip is a Universal binary (ARM + Intel), so it works on both Apple silicon and Intel Macs.
 
 **Option 2: Test locally with cache clearing**
 
@@ -460,8 +463,8 @@ The release zip is a Universal binary (ARM + Intel), so it works on both Apple S
 
 For a truly clean environment:
 
-- **VirtualBuddy** (free) — easiest way to run a macOS VM on Apple Silicon
-- **UTM** (free) — supports macOS VMs on Apple Silicon
+- **VirtualBuddy** (free) — easiest way to run a macOS VM on Apple silicon
+- **UTM** (free) — supports macOS VMs on Apple silicon
 
 **Verification checklist:**
 
@@ -473,7 +476,8 @@ For a truly clean environment:
 - [ ] Tabs work (open multiple files, close tabs), and they reopen at the next launch (Settings > General > Reopen windows and documents at launch, on by default)
 - [ ] Favorites work (right-click a file or tab / `Cmd + D` to star, check the Favorites panel)
 - [ ] Edit mode works (Cmd+E to toggle, Cmd+S to save)
-- [ ] Command palette works (Cmd+P to open, fuzzy search)
+- [ ] Go to File works (Cmd+P to open, fuzzy search)
+- [ ] Markraw > Check for Updates… is in the menu (release builds only)
 - [ ] Global search works (search panel in activity bar)
 - [ ] QuickLook works (select `.md` in Finder, press Space) — requires launching the app once first
 - [ ] Dark mode and theme switching work

@@ -2,38 +2,19 @@
 
 Ship Markraw updating itself through Sparkle, so users get new versions without downloading them by hand.
 
-Signing and notarization, the first half of this plan, are done: release builds are signed with a Developer ID ([0021](../decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md)) and notarized ([0022](../decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)). What's left is Sparkle.
+Signing and notarization, the first half of this plan, are done: release builds are signed with a Developer ID ([0021](../decisions/0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md)) and notarized ([0022](../decisions/0022-releases-are-notarized-and-checked-with-gatekeeper-before-they-ship.md)). The updater is done too: 1.14.0, the first public release (2026-11-28), shipped with it on.
 
-**Status:** in progress. The updater and its release flow are merged and the update-signing key is set (2026-11-28), so release builds have the updater; updates reach installed copies only once the repo is public (see [Order](#order)), and no release is made before then.
+**Status:** in progress. What's left is the [end-to-end test](#end-to-end-test), which needs the release after 1.14.0: the first one an installed copy can update to. Delete this plan once that test passes.
 
-## Waiting on the maintainer
+## Where it stands
 
-Only the maintainer can do these:
-
-- [x] **Create the Sparkle update-signing key** (2026-11-28) with `make sparkle-keys`. Put the printed public key in `project.yml` (`SPARKLE_PUBLIC_ED_KEY`) and run `make generate`.
-- [x] **Back up the Sparkle private key** (2026-11-28) with `make sparkle-export-key`, store it in a password manager, and delete the exported file. If this key is lost, installed copies can never verify another update.
-- [x] **Decide where updates are hosted** (2026-11-25: on the repo's GitHub releases, which become reachable when the repo goes public; below).
-
-## Order
-
-Decided 2026-11-25: the next release is the first public one, made after the repo goes public. In order:
-
-1. **Merge this work at any time.** With `SPARKLE_PUBLIC_ED_KEY` empty, `UpdateService.Configuration` keeps the updater off: no checks, the menu item disabled, builds and releases unchanged. Neither the website nor a public repo is needed.
-2. **Create the key and back it up** (*Waiting on the maintainer*) whenever convenient, before the first public release.
-3. **No release with the key set while the repo is private.** Installed copies would fetch the feed from a private repo's release, which needs a GitHub login, so every check would fail until the switch. No release is planned before going public.
-4. **Go public**, then **release the first public version** with the key set (done 2026-11-28: the repo went public and 1.14.0 was released with the key). It's the first version that can update itself; earlier versions install it by hand, once.
-5. **End-to-end test** (below) with the release after that, the first one an installed copy can update to.
-
-## Hosting
-
-The feed is configured as a release asset: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md), [0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). The repo went public on 2026-11-28, so the feed and the zips download without a GitHub login (checked signed out after the 1.14.0 release). The options that were weighed:
-
-- **The repo is public** (chosen, and done).
-- **The feed and zips are hosted somewhere public:** a public releases-only repo, Cloudflare R2 or Pages, or S3. This changes `SPARKLE_FEED_URL` and the upload step in the release flow.
+- The repo went public on 2026-11-28 and 1.14.0 was released the same day with the update-signing key set. It's the first version that can update itself; earlier versions install it by hand, once.
+- The update-signing key was created with `make sparkle-keys` and its private half backed up with `make sparkle-export-key` (2026-11-28). If that key is lost, installed copies can never verify another update.
+- The feed is an asset of the latest GitHub release: `SPARKLE_FEED_URL` is `https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml` ([0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md), [0025](../decisions/0025-the-update-feed-is-an-asset-of-the-latest-github-release.md)). With the repo public, the feed and the zips download without a GitHub login (checked signed out after the 1.14.0 release). The alternative weighed on 2026-11-25 was to keep the repo private and host the feed and zips somewhere public (a releases-only repo, Cloudflare R2 or Pages, or S3), which would have changed `SPARKLE_FEED_URL` and the upload step of the release flow.
 
 ## Done
 
-The updater and its release flow are in place; until the key was set they were off:
+The updater and its release flow:
 
 - [x] Sparkle 2.10.1 as a Swift package; **Check for Updates…** in the app menu and an Updates section in Settings → General, behind `UpdateService.Configuration` (release build, https feed, non-empty key) ([0024](../decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md)).
 - [x] Rebased onto main's signing: the branch's own `TEAM_ID` variable, `release-app` target, `notarize.sh app|dmg` and `markraw-notary` profile are gone; main's `SIGN_IDENTITY`, `TEAM_ID`, `NOTARY_PROFILE`, `SIGN_ARGS`, `notarize-app` and `make package` are what runs.
@@ -48,15 +29,15 @@ The updater and its release flow are in place; until the key was set they were o
 
 ## End-to-end test
 
-Before relying on it:
+With the release after 1.14.0:
 
-1. Build, sign, notarize and install version N with the updater on.
-2. Publish version N+1 to the feed (a test feed is fine).
-3. In the installed N, use "Check for Updates…": the update downloads, its signature verifies, it installs, and the app relaunches as N+1.
+1. Install 1.14.0 (version N) from its release.
+2. Publish version N+1 to the feed (the next release, or a test feed).
+3. In the installed N, choose **Markraw > Check for Updates…**: the update downloads, its signature verifies, it installs, and the app relaunches as N+1.
 4. Check that settings, favorites, the saved session and the QuickLook extension survive the update.
 5. Check that `make check-release` passes on the zip and the DMG, and that a fresh download opens without the Gatekeeper warning.
 
 ## Notes
 
-- **Bootstrapping:** only versions that include Sparkle can update themselves. Everyone on an earlier version installs the first Sparkle release by hand, once. Say so in that release's notes.
-- **Decisions recorded:** [0024](../decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md) to [0028](../decisions/0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md).
+- **Bootstrapping:** only versions that include Sparkle can update themselves. Everyone on 1.13.0 or earlier installs 1.14.0 or later by hand, once; the guide says so under [Upgrading from an earlier version](../guide/installation.md#upgrading-from-an-earlier-version).
+- **Decisions recorded:** [0024](../decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md) to [0028](../decisions/0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md), and [0029](../decisions/0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md) for the cask.

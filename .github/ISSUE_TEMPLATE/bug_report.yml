@@ -12,7 +12,7 @@ body:
     attributes:
       label: Markraw version
       description: Markraw menu → About Markraw.
-      placeholder: "1.10.0 (1)"
+      placeholder: "1.14.0 (20)"
     validations:
       required: true
   - type: input
