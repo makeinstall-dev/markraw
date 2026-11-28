@@ -73,9 +73,22 @@ Checked against the code: 1.9.1's `project.yml` targets macOS 13.0 and 1.10.0's 
 
 #### Draft for the changelog
 
-After `make prepare`, add this to the release's section, after the commit lists, before `make release`. Links are absolute, since the GitHub release shows the same text.
+`make prepare` writes the release's section from the commit subjects, which for 1.14.0 is about 40 lines, most of them plan updates and some naming the old `markraw.app` address. For the first public release, replace everything under the `## [1.14.0] - <date>` line that `make prepare` wrote with the text below, then run `make appcast` (the update feed's notes are copied from `CHANGELOG.md` when `make prepare` runs, so they'd keep the long version) and `git commit --amend --no-edit` (the commit stays `chore(release): v1.14.0`), then `make release`. Links are absolute, since the GitHub release and the update window show the same text. Later releases keep the generated sections.
 
 ```markdown
+The first public release of Markraw, and the first one signed by its developer and notarized by Apple.
+
+### Features
+
+- **Updates:** Markraw checks for a new version once a day and asks before installing it. You can also check any time with Markraw > Check for Updates…, and turn off the daily check in Settings > General > Updates.
+- **Signed and notarized:** macOS opens Markraw without the extra steps older versions needed.
+- **Homebrew:** install Markraw with `brew install --cask makeinstall-dev/tap/markraw`.
+- **Website:** the user guide, a gallery of what Markraw renders, and the download are at [markraw.makeinstall.dev](https://markraw.makeinstall.dev).
+
+### Bug Fixes
+
+- On macOS 26, the sidebar's color no longer shows through the title bar after you resize the window.
+
 ### Upgrading
 
 This is the first version signed by its developer and checked by Apple, so macOS opens it without the steps older versions needed. Versions 1.13.0 and earlier can't update themselves to it: download it once by hand and replace the copy in Applications. From then on, updates arrive through the app.
@@ -89,6 +102,10 @@ If you're upgrading from 1.9.1 or earlier:
 - If double-clicking a Markdown file opens another app, or pressing Space in Finder shows plain text or an older look, follow [QuickLook preview doesn't work](https://markraw.makeinstall.dev/docs/troubleshooting/#quicklook-preview-doesnt-work).
 
 More in [Upgrading from an earlier version](https://markraw.makeinstall.dev/docs/installation/#upgrading-from-an-earlier-version).
+
+### Internal improvements
+
+- Release builds are signed, notarized and checked with Gatekeeper, and publishing a release also updates the update feed, the Homebrew cask and the website.
 ```
 
 ### After the switch
