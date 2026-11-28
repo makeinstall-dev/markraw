@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.14.0] - 2026-11-28
+
+The first public release of Markraw, and the first one signed by its developer and notarized by Apple.
+
+### Features
+
+- **Updates:** Markraw checks for a new version once a day and asks before installing it. You can also check any time with Markraw > Check for Updates…, and turn off the daily check in Settings > General > Updates.
+- **Signed and notarized:** macOS opens Markraw without the extra steps older versions needed.
+- **Homebrew:** install Markraw with `brew install --cask makeinstall-dev/tap/markraw`.
+- **Website:** the user guide, a gallery of what Markraw renders, and the download are at [markraw.makeinstall.dev](https://markraw.makeinstall.dev).
+
+### Bug Fixes
+
+- On macOS 26, the sidebar's color no longer shows through the title bar after you resize the window.
+
+### Upgrading
+
+This is the first version signed by its developer and checked by Apple, so macOS opens it without the steps older versions needed. Versions 1.13.0 and earlier can't update themselves to it: download it once by hand and replace the copy in Applications. From then on, updates arrive through the app.
+
+If you're upgrading from 1.9.1 or earlier:
+
+- macOS 13.3 or later is required. On macOS 13.0 to 13.2, update macOS first.
+- The app is about 8 MB larger: it now includes what it needs to show diagrams and math, in the app and in its Finder preview.
+- Your settings and favorites carry over. A language you chose in Settings may apply only from the second time you open Markraw.
+- Markraw now reopens your windows, folders and tabs at launch. To turn this off: Settings > General > Reopen windows and documents at launch.
+- If double-clicking a Markdown file opens another app, or pressing Space in Finder shows plain text or an older look, follow [QuickLook preview doesn't work](https://markraw.makeinstall.dev/docs/troubleshooting/#quicklook-preview-doesnt-work).
+
+More in [Upgrading from an earlier version](https://markraw.makeinstall.dev/docs/installation/#upgrading-from-an-earlier-version).
+
+### Internal improvements
+
+- Release builds are signed, notarized and checked with Gatekeeper, and publishing a release also updates the update feed, the Homebrew cask and the website.
+
 ## [1.13.0] - 2026-11-20
 
 ### Features
