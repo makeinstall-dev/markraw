@@ -23,7 +23,7 @@ Only the account owner can do these:
 - [x] **Force-push the rewritten history** (2026-11-28: `main` and the tags). The read-only pull request refs `refs/pull/1/head` and `refs/pull/2/head` still hold the commits from before the rewrite; the maintainer decided to leave them (only GitHub Support could remove them).
 - [x] **Flip the visibility** (2026-11-28): `gh repo edit makeinstall-dev/markraw --visibility public --accept-visibility-change-consequences` (with the account `make release` uses, which needs admin rights on the organization's repo), once everything in [Before the switch](#before-the-switch) is checked.
 - [ ] **Upload the social preview image** (Settings → General → Social preview). GitHub's UI only; `gh` can't set it. Upload `build/social-preview.png`, written by `make social-preview` (the website's link-preview image, 1200×630).
-- [ ] **Turn on private vulnerability reporting** (Settings → Code security), so `SECURITY.md` can point to it.
+- [x] **Turn on private vulnerability reporting** (2026-11-28, defaults kept) (Settings → Code security), so `SECURITY.md` can point to it.
 - [x] **Decide hosting** for the website (2026-11-22: GitHub Pages; 2026-11-25: at `markraw.makeinstall.dev`, [website-hosting.md](website-hosting.md), [0023](../decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)). Downloads stay on GitHub releases, public with the repo.
 
 ## Steps
