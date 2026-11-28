@@ -4,9 +4,9 @@ This page lists problems you might run into with Markraw and how to fix each one
 
 ## macOS blocks the app
 
-This happens with Markraw 1.13.0 and earlier. Later versions are signed and checked by Apple, and macOS opens them after asking once whether you want to open an app downloaded from the internet. If you can, [install the latest version](installation.md) instead of following the steps below.
+Markraw from the website or from Homebrew is signed by its developer and checked by Apple. The first time you open it, macOS asks whether you want to open an app downloaded from the internet: click **Open**, and that's all.
 
-The first time you open one of the older versions, macOS shows a message such as *"Apple could not verify 'Markraw' is free of malware…"* (older versions of macOS say it's from an *"unidentified developer"*). Gatekeeper, the part of macOS that checks apps downloaded from the internet, shows this for any app that isn't signed and checked by Apple. It only happens to a copy you downloaded with a web browser. Use either fix below; you only need to do it once.
+If macOS says instead that *"Apple could not verify 'Markraw' is free of malware…"* (older versions of macOS say it's from an *"unidentified developer"*), you have Markraw 1.13.0 or earlier, or a copy you built yourself. Those aren't signed, and Gatekeeper, the part of macOS that checks apps downloaded from the internet, blocks them. The simplest fix is to [install the latest version](installation.md). To open the copy you have, use either fix below; you only need to do it once. It only happens to a copy you downloaded with a web browser or copied from another Mac.
 
 ### Option A: System Settings
 
@@ -27,9 +27,11 @@ If Markraw isn't in Applications, change the path, for example to `~/Downloads/M
 
 ## App is damaged
 
-If macOS says *"Markraw.app is damaged and can't be opened"*, it has put the downloaded file in quarantine.
+If macOS says *"Markraw.app is damaged and can't be opened"*:
 
-This command clears the quarantine mark and other download marks from the app. Then open it as usual.
+- **Markraw 1.14.0 or later:** the download didn't finish properly. Move the app to the Trash and [download it again](installation.md).
+- **Markraw 1.13.0 or earlier, or a copy you built yourself:** macOS has put the downloaded app in quarantine. This command clears the quarantine mark and other download marks from the app. Then open it as usual.
+
 ```bash
 xattr -cr "/Applications/Markraw.app"
 ```
