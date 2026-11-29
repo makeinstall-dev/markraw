@@ -54,7 +54,7 @@ To build a release copy and put it in `/Applications`:
 make install
 ```
 
-A copy you build this way is signed for your own Mac only, not by a registered developer. If you copy it to another Mac, macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it.
+A copy you build this way is signed for your own Mac only, not by a registered developer. If you copy it to another Mac, macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it. It also doesn't update itself: it has no **Check for Updates…**, so the official release never replaces your build. To get a newer version, build it again.
 
 `make dist` and `make dmg` build the `.zip` and the disk image that a release ships. They stop unless an Apple Developer ID certificate and notarization (Apple's malware check) are set up on your Mac, as described under [Signing and notarization](https://github.com/makeinstall-dev/markraw/blob/main/CONTRIBUTING.md#signing-and-notarization).
 

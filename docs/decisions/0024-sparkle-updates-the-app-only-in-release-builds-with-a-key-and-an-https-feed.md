@@ -1,6 +1,6 @@
 # 0024. Sparkle updates the app, only in release builds with a key and an https feed
 
-- Status: accepted
+- Status: superseded by [0030](0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md)
 - Date: 2026-11-25
 
 ## Context

@@ -85,3 +85,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0027](0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md) | The update-signing key is EdDSA, kept in the keychain and backed up outside the repository |
 | [0028](0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md) | Sparkle's helpers are re-signed inside out with the Developer ID before notarization |
 | [0029](0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md) | The Homebrew cask lives in the maintainer's tap and make release updates it |
+| [0030](0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md) | Sparkle updates the app only in release builds signed by a team, with a key and an https feed |

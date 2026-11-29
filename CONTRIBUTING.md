@@ -126,7 +126,7 @@ The codebase is organized into five directories under `Markraw/` (`Views/`, `Mod
 | `PDFRenderer.swift` | PDF export seam: protocol + `LiveWebViewPDFRenderer` (off-screen `WKWebView` print operation, paginated onto A4 or Letter pages) + `PDFPageNumbers` |
 | `PreviewSchemeHandler.swift` | Serves the preview page from memory on the `markraw-preview:` scheme, plus files inside the readable root and the allowlisted vendor files |
 | `FileScanner.swift` | Scans folders for Markdown files with modification dates, respects excluded folder list |
-| `UpdateService.swift` | Sparkle wrapper behind **Check for Updates…** and the Updates section of Settings; on only in release builds with an https feed and a public key ([0024](docs/decisions/0024-sparkle-updates-the-app-only-in-release-builds-with-a-key-and-an-https-feed.md)) |
+| `UpdateService.swift` | Sparkle wrapper behind **Check for Updates…** and the Updates section of Settings; on only in release builds with an https feed and a public key, signed by a team (a Developer ID; not an ad hoc `make install` copy) ([0030](docs/decisions/0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md)) |
 
 (Editor syntax highlighting is implemented inline in `Views/MarkdownEditorView.swift`, not a separate service.)
 

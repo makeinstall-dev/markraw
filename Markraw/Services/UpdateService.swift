@@ -2,6 +2,7 @@
 
 import Combine
 import Foundation
+import Security
 import Sparkle
 
 /// App-wide wrapper around Sparkle's updater, so SwiftUI menus and settings can
@@ -9,9 +10,12 @@ import Sparkle
 ///
 /// The updater only runs when ``Configuration/isEnabled``: a release build
 /// whose `Info.plist` carries an https feed (`SUFeedURL`) and an EdDSA public
-/// key (`SUPublicEDKey`, from the `SPARKLE_PUBLIC_ED_KEY` build setting).
-/// Otherwise no Sparkle controller is created — no network, no "can't verify
-/// updates" alert — `isEnabled` is false and the UI hides its update controls.
+/// key (`SUPublicEDKey`, from the `SPARKLE_PUBLIC_ED_KEY` build setting), and
+/// whose code signature names a team (a Developer ID; an ad hoc signature,
+/// as `make install` makes without one, has none), so Sparkle never replaces
+/// a copy someone built themselves with the official release.
+/// Otherwise no Sparkle controller is created (no network, no "can't verify
+/// updates" alert), `isEnabled` is false and the UI hides its update controls.
 @MainActor
 final class UpdateService: ObservableObject {
     /// Whether a build may update itself. Pure value so the rule is unit-testable.
@@ -19,8 +23,9 @@ final class UpdateService: ObservableObject {
         let feedURL: URL?
         let publicEDKey: String?
         let isDebugBuild: Bool
+        let isSignedByTeam: Bool
 
-        init(feedURL: String?, publicEDKey: String?, isDebugBuild: Bool) {
+        init(feedURL: String?, publicEDKey: String?, isDebugBuild: Bool, isSignedByTeam: Bool) {
             let feed = feedURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let key = publicEDKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             // https only: Sparkle's trust model assumes a TLS-protected feed on
@@ -32,16 +37,37 @@ final class UpdateService: ObservableObject {
             }
             self.publicEDKey = key.isEmpty ? nil : key
             self.isDebugBuild = isDebugBuild
+            self.isSignedByTeam = isSignedByTeam
         }
 
         init(bundle: Bundle, isDebugBuild: Bool = Configuration.isDebugBuild) {
             self.init(feedURL: bundle.object(forInfoDictionaryKey: "SUFeedURL") as? String,
                       publicEDKey: bundle.object(forInfoDictionaryKey: "SUPublicEDKey") as? String,
-                      isDebugBuild: isDebugBuild)
+                      isDebugBuild: isDebugBuild,
+                      // Only read the signature when the rest would allow
+                      // updates: debug builds and the test host skip it.
+                      isSignedByTeam: !isDebugBuild && Configuration.teamIdentifier(of: bundle) != nil)
         }
 
-        /// Debug builds (Xcode runs, the test host) never update themselves.
-        var isEnabled: Bool { !isDebugBuild && feedURL != nil && publicEDKey != nil }
+        /// Debug builds (Xcode runs, the test host) and copies signed ad hoc
+        /// never update themselves.
+        var isEnabled: Bool { !isDebugBuild && isSignedByTeam && feedURL != nil && publicEDKey != nil }
+
+        /// The team identifier in the bundle's code signature: set for a
+        /// Developer ID (or any certificate from a developer account), nil for
+        /// an ad hoc signature or an unsigned bundle. Reads the signature
+        /// without validating it; Gatekeeper and Sparkle do the checking.
+        static func teamIdentifier(of bundle: Bundle) -> String? {
+            var code: SecStaticCode?
+            guard SecStaticCodeCreateWithPath(bundle.bundleURL as CFURL, [], &code) == errSecSuccess,
+                  let code else { return nil }
+            var info: CFDictionary?
+            guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+                  let info = info as? [String: Any],
+                  let team = info[kSecCodeInfoTeamIdentifier as String] as? String,
+                  !team.isEmpty else { return nil }
+            return team
+        }
 
         static var isDebugBuild: Bool {
             #if DEBUG
