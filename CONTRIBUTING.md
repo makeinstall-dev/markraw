@@ -258,7 +258,7 @@ Both pages carry a `<meta http-equiv="Content-Security-Policy">` tag with `conne
 
 ### Modifying the About screen
 
-The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, GitHub repository link, copyright and license link.
+The About window is defined in `Views/AboutWindow.swift` as `AboutWindow` (static helper) and `AboutView` (SwiftUI view). It is shown from the **Markraw > About Markraw** menu item via `CommandGroup(replacing: .appInfo)`. The view displays the app icon, name, version, build number, author link, website link, GitHub repository link, copyright and license link.
 
 ### Modifying the CLI tool (markraw)
 

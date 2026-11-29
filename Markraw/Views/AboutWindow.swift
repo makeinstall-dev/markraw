@@ -11,7 +11,7 @@ enum AboutWindow {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 300, height: 320),
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 350),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -63,7 +63,11 @@ struct AboutView: View {
                     .font(.caption)
             }
 
-            // GitHub link
+            // Website, then GitHub. The address is passed as a String so
+            // SwiftUI shows it as is instead of looking it up for translation.
+            Link(Self.websiteName, destination: URL(string: "https://markraw.makeinstall.dev")!)
+                .font(.caption)
+
             Link("View on GitHub", destination: URL(string: "https://github.com/makeinstall-dev/markraw")!)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -79,8 +83,10 @@ struct AboutView: View {
             }
         }
         .padding(24)
-        .frame(width: 300, height: 320)
+        .frame(width: 300, height: 350)
     }
+
+    private static let websiteName = "markraw.makeinstall.dev"
 
     /// Copyright shown in the About window — sourced from the bundle's
     /// NSHumanReadableCopyright (Info.plist) so there's a single source of truth.
