@@ -189,6 +189,7 @@
 		0225852A02B94EFFA7D91BE6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0255EA3A96841A2F7ACD368D /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		027DE1888FBEA2EB98E16EED /* 0003-previews-are-served-from-memory-never-written-to-disk.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0003-previews-are-served-from-memory-never-written-to-disk.md"; sourceTree = "<group>"; };
+		0375CB4E808156AEF3E84BAB /* 0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md"; sourceTree = "<group>"; };
 		05D5A62214999D54FC176528 /* HTMLRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRendererTests.swift; sourceTree = "<group>"; };
 		06DFDBF22D99B5F811FCCC7C /* 0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0013-ui-tests-run-markraw-isolated-under-its-own-bundle-id.md"; sourceTree = "<group>"; };
 		07A48AA64360DDD062C4F991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -464,6 +465,7 @@
 				E6F733B2B60D8B058276F485 /* 0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md */,
 				8FDEA1E5A66A09164547EA21 /* 0028-sparkle-s-helpers-are-re-signed-inside-out-with-the-developer-id-before-notarization.md */,
 				A5E80AAFEAF7021ADC7A4CE5 /* 0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md */,
+				0375CB4E808156AEF3E84BAB /* 0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -1203,7 +1205,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markraw/Markraw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markraw/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1211,7 +1213,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";
@@ -1249,7 +1251,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = QuickLookExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1258,7 +1260,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1336,7 +1338,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = QuickLookExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1345,7 +1347,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.screenshots.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1442,7 +1444,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markraw/Markraw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markraw/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1450,7 +1452,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.screenshots;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";
@@ -1467,7 +1469,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = QuickLookExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1476,7 +1478,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw.quicklook;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1492,7 +1494,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markraw/Markraw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markraw/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1500,7 +1502,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.14.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.carlosroberto.markraw;
 				SDKROOT = macosx;
 				SPARKLE_FEED_URL = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml";

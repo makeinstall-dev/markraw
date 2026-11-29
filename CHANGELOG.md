@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.14.1] - 2026-11-29
+
+### Features
+
+- **website:** link the repo from a github mark in the header
+
+### Bug Fixes
+
+- **updates:** keep the updater off in copies signed ad hoc, so sparkle never offers the official release to a self-built copy
+- open the user guide and the changelog on the website from the help menu
+
+### Internal improvements
+
+- **make:** correct the signing note in makefile.local.example and list every ui test class in make help
+- fix the guide's link to the signing section and one spelling of quicklook
+- plain wording in the contributing guide
+- bring the contributor docs and the auto-updates plan up to the 1.14.0 release
+- correct stale and wrong facts in the readme, the user guide and the website's text
+- lead the troubleshooting page with what signed versions do, and redownload a damaged signed app
+- **plans:** delete the going-public and website-hosting plans now that markraw is public and the site is live
+
 ## [1.14.0] - 2026-11-28
 
 The first public release of Markraw, and the first one signed by its developer and notarized by Apple.
