@@ -8,6 +8,4 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 
 ## Current plans
 
-| Plan | Status |
-|---|---|
-| [Auto-updates](signing-and-updates.md) | in progress |
+None right now.

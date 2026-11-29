@@ -295,7 +295,6 @@
 		7FE4B29D829F3247A8AB810D /* github-highlight-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-highlight-dark.css"; sourceTree = "<group>"; };
 		81ADA874B0B688F65DFF2DFE /* 0008-macos-13-3-is-the-minimum.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0008-macos-13-3-is-the-minimum.md"; sourceTree = "<group>"; };
 		82FEEE979872E7EAA9BC9115 /* 0016-the-website-has-a-theme-switch-over-the-system-appearance.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0016-the-website-has-a-theme-switch-over-the-system-appearance.md"; sourceTree = "<group>"; };
-		835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "signing-and-updates.md"; sourceTree = "<group>"; };
 		84BB8AB715E2E0C7E39AC7A1 /* ActivityBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityBarView.swift; sourceTree = "<group>"; };
 		84BBBCA19068BB79DEEF429C /* test.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test.sh; sourceTree = "<group>"; };
 		84DF6EB480909C01F5C46EE6 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
@@ -596,7 +595,6 @@
 			isa = PBXGroup;
 			children = (
 				3D85AC371A8D3E9A7928E5F7 /* README.md */,
-				835FE0D03B3DF88A6E9E81A8 /* signing-and-updates.md */,
 			);
 			path = plans;
 			sourceTree = "<group>";
