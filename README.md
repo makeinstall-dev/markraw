@@ -2,7 +2,7 @@
 
 A Markdown reader and editor for your Mac. Open several folders in one window, find any file or any line, and read, edit or split with a preview that renders like GitHub.
 
-Markraw is free and open source. Its website, [markraw.makeinstall.dev](https://markraw.makeinstall.dev), has the user guide, a gallery of what Markraw renders, and the download.
+Markraw is free and open source. To download it or read the guide, go to [markraw.makeinstall.dev](https://markraw.makeinstall.dev).
 
 ![Markraw showing a document with its table of contents](docs/readme-screenshot.png)
 
