@@ -68,8 +68,10 @@ It runs:
 - **When a `v*` tag is pushed**, which `make release` does. It builds
   that tag, so the site matches the release.
 - **By hand:** on GitHub, **Actions** → **Website** → **Run workflow**,
-  then pick a tag or `main` under *Use workflow from*. With the CLI:
-  `gh workflow run website.yml --ref v1.14.0`. Use it for a fix to the
+  then pick a tag or `main` under *Use workflow from*. From the repo:
+  `make website-deploy` (on `main`) or `make website-deploy REF=v1.14.0`,
+  which runs `gh workflow run website.yml` with the `GH` account of
+  `Makefile.local` and shows the run it started. Use it for a fix to the
   site between releases, on `main`, only when `main` has no docs for
   unreleased features; otherwise the fix waits for the next release. It
   also puts a release's site back after `make undo-release`, which

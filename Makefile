@@ -227,6 +227,20 @@ website-check: ## Build the website failing on any warning (skipped without hugo
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "website-check: skipped, missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)"; exit 0; fi
 	@scripts/website.sh check
 
+# The deploy itself runs on GitHub (.github/workflows/website.yml); this only
+# starts it, with the account GH uses. Never echo $(GH): it can hold a token
+# command.
+website-deploy: ## Publish the website now: run the Website workflow on GitHub for REF (default main; a release tag like REF=v1.14.1 puts that release's site back)
+	@REF="$(REF)"; [ -n "$$REF" ] || REF=main; \
+	remote=$$(git ls-remote origin "refs/heads/$$REF" "refs/tags/$$REF^{}" "refs/tags/$$REF" | head -1 | cut -f1); \
+	[ -n "$$remote" ] || { echo "website-deploy: $$REF isn't on GitHub yet; send it there first" >&2; exit 1; }; \
+	if [ "$$REF" = main ] && [ "$$(git rev-parse main)" != "$$remote" ]; then \
+		echo "website-deploy: your local main differs from GitHub's; the site is built from GitHub's ($$(git rev-parse --short "$$remote" 2>/dev/null || echo "$$remote"))."; \
+	fi; \
+	$(GH) workflow run website.yml --ref "$$REF" >/dev/null && \
+	echo "Started the Website workflow on $$REF; it takes about a minute and a half." && \
+	sleep 4 && $(GH) run list --workflow website.yml -L 1
+
 social-preview: ## Write build/social-preview.png, the GitHub repo's social preview (the website's link-preview image)
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "social-preview: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi
 	@scripts/social-preview.sh
