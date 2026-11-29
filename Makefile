@@ -231,7 +231,8 @@ website-check: ## Build the website failing on any warning (skipped without hugo
 # starts it, with the account GH uses. Never echo $(GH): it can hold a token
 # command.
 website-deploy: ## Publish the website now: run the Website workflow on GitHub for REF (default main; a release tag like REF=v1.14.1 puts that release's site back; WATCH=1 follows it until it ends)
-	@REF="$(REF)"; [ -n "$$REF" ] || REF=main; \
+	@export GH_PAGER=cat; \
+	REF="$(REF)"; [ -n "$$REF" ] || REF=main; \
 	remote=$$(git ls-remote origin "refs/heads/$$REF" "refs/tags/$$REF^{}" "refs/tags/$$REF" | head -1 | cut -f1); \
 	[ -n "$$remote" ] || { echo "website-deploy: $$REF isn't on GitHub yet; send it there first" >&2; exit 1; }; \
 	if [ "$$REF" = main ] && [ "$$(git rev-parse main)" != "$$remote" ]; then \
