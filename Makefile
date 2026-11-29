@@ -230,7 +230,7 @@ website-check: ## Build the website failing on any warning (skipped without hugo
 # The deploy itself runs on GitHub (.github/workflows/website.yml); this only
 # starts it, with the account GH uses. Never echo $(GH): it can hold a token
 # command.
-website-deploy: ## Publish the website now: run the Website workflow on GitHub for REF (default main; a release tag like REF=v1.14.1 puts that release's site back)
+website-deploy: ## Publish the website now: run the Website workflow on GitHub for REF (default main; a release tag like REF=v1.14.1 puts that release's site back; WATCH=1 follows it until it ends)
 	@REF="$(REF)"; [ -n "$$REF" ] || REF=main; \
 	remote=$$(git ls-remote origin "refs/heads/$$REF" "refs/tags/$$REF^{}" "refs/tags/$$REF" | head -1 | cut -f1); \
 	[ -n "$$remote" ] || { echo "website-deploy: $$REF isn't on GitHub yet; send it there first" >&2; exit 1; }; \
@@ -239,7 +239,11 @@ website-deploy: ## Publish the website now: run the Website workflow on GitHub f
 	fi; \
 	$(GH) workflow run website.yml --ref "$$REF" >/dev/null && \
 	echo "Started the Website workflow on $$REF; it takes about a minute and a half." && \
-	sleep 4 && $(GH) run list --workflow website.yml -L 1
+	sleep 4 && $(GH) run list --workflow website.yml -L 1 && \
+	if [ -n "$(WATCH)" ]; then \
+		id=$$($(GH) run list --workflow website.yml -L 1 --json databaseId --jq '.[0].databaseId') && \
+		$(GH) run watch "$$id" --exit-status; \
+	fi
 
 social-preview: ## Write build/social-preview.png, the GitHub repo's social preview (the website's link-preview image)
 	@if [ -n "$(WEBSITE_TOOLS_MISSING)" ]; then echo "social-preview: missing $(WEBSITE_TOOLS_MISSING): $(WEBSITE_TOOLS_HINT)" >&2; exit 1; fi

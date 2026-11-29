@@ -71,7 +71,8 @@ It runs:
   then pick a tag or `main` under *Use workflow from*. From the repo:
   `make website-deploy` (on `main`) or `make website-deploy REF=v1.14.0`,
   which runs `gh workflow run website.yml` with the `GH` account of
-  `Makefile.local` and shows the run it started. Use it for a fix to the
+  `Makefile.local` and shows the run it started; with `WATCH=1` it
+  follows the run until it ends, and fails if the run does. Use it for a fix to the
   site between releases, on `main`, only when `main` has no docs for
   unreleased features; otherwise the fix waits for the next release. It
   also puts a release's site back after `make undo-release`, which

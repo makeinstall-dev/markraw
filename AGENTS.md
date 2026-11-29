@@ -51,7 +51,7 @@ make vendor            # Re-download pinned Mermaid + KaTeX (sha256-checked)
 make website           # Build into website/public (SITE_URL=… where it's served; scripts/website.sh: errors, warnings, result, page counts; full log in build/website-build.log; VERBOSE=1 for the tools' output)
 make website-serve     # Serve at localhost:1414, rebuilt on change (SITE_PORT=…)
 make website-check     # Build failing on any warning, into a temporary folder; skipped without the tools (same report; build/website-check.log)
-make website-deploy    # Run the Website workflow on GitHub now (REF=main by default, or a release tag), with the GH account
+make website-deploy    # Run the Website workflow on GitHub now (REF=main by default, or a release tag), with the GH account; WATCH=1 follows the run
 make social-preview    # build/social-preview.png: the repo's GitHub social preview, the website's link-preview image (scripts/social-preview.sh)
 # Published at https://markraw.makeinstall.dev by .github/workflows/website.yml, from a pushed release tag or by hand; never from a push to main (see "Version & Release")
 
