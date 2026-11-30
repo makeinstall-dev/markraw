@@ -4,7 +4,7 @@ description: Markraw collects nothing about you or your files. What the app and 
 layout: legal
 ---
 
-Markraw doesn't collect anything about you or the files you open. There's no account, no analytics and no tracking, in the app or on this website.
+The Markraw app doesn't collect anything about you or the files you open: there's no account, no analytics and no tracking in it. This website counts page views without cookies and without storing your IP address, as described [below](#this-website).
 
 ## What the app connects to
 
@@ -16,7 +16,11 @@ Nothing else leaves your Mac. Markraw doesn't upload your files, and exports are
 
 ## This website
 
-This website is hosted on GitHub Pages. GitHub keeps logs of visits, including IP addresses, as described in [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The site has no cookies, analytics or ads, and doesn't load fonts or scripts from other sites. If you pick light or dark with the switch in the header, your browser remembers that choice on your own computer.
+This website is hosted on GitHub Pages, with no cookies, ads or forms. GitHub keeps logs of visits, including IP addresses, as described in [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). It uses your computer's own fonts, and loads nothing from other sites except the page counter below.
+
+Page views are counted by [Umami](https://umami.is), running on the developer's own server at `stats.makeinstall.dev`; no analytics company receives them. For each visit it stores the page, the referring site, the browser, the operating system, the type of device, and the country, region and city worked out from your IP address. The IP address itself isn't stored. There are no cookies: Umami tells visits apart by a salted hash, and the salt changes every month, so the same visitor gets a new identity each month. The counts are kept with no time limit. A browser that sends Do Not Track isn't counted, and blocking `stats.makeinstall.dev` doesn't change anything else on the site.
+
+If you pick light or dark with the switch in the header, your browser remembers that choice on your own computer.
 
 ## Homebrew
 

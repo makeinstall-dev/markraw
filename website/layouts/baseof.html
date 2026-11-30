@@ -9,6 +9,7 @@
   {{ partial "head/seo.html" . }}
   {{ partial "head/icons.html" . }}
   {{ partial "head/css.html" . }}
+  {{ partial "head/stats.html" . }}
   {{ if .Store.Get "hasMath" }}<link rel="stylesheet" href="{{ "vendor/katex/katex.min.css" | relURL }}">{{ end }}
 </head>
 <body class="flex min-h-screen flex-col bg-bg text-fg">

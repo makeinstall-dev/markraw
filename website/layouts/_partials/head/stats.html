@@ -1,0 +1,8 @@
+{{/* The page-view counter, Umami on stats.makeinstall.dev (content/privacy.md,
+"This website"; decision 0031): only in pages built for the published site
+(SITE_URL = params.statsSite), not local builds or previews, and not for a
+browser that sends Do Not Track. The script is s.js on purpose: generic
+ad-block lists match script.js and umami.js. */}}
+{{ with site.Params }}{{ if and .statsScript (eq site.BaseURL .statsSite) }}
+<script defer src="{{ .statsScript }}" data-website-id="{{ .statsWebsite }}" data-do-not-track="true"></script>
+{{ end }}{{ end }}
