@@ -55,6 +55,6 @@ Markraw is free software licensed under the [GNU General Public License v3.0](LI
 
 Copyright (C) 2026 Carlos Roberto Gomes Junior
 
-You may use, study, share, and modify it under the terms of the GPLv3. If you distribute a modified version, you must also release it under the GPLv3 with the corresponding source code. Markraw comes with no warranty, to the extent permitted by law. See [LICENSE](LICENSE) for the full text.
+You may use, study, share, and modify it under the terms of the GPLv3. If you share Markraw or a modified version, the GPLv3's conditions apply: the same license, and the corresponding source code. Markraw comes with no warranty, to the extent permitted by law. See [LICENSE](LICENSE) for the full text.
 
 Bundled third-party components ([marked](https://github.com/markedjs/marked), [highlight.js](https://github.com/highlightjs/highlight.js), [Mermaid](https://github.com/mermaid-js/mermaid), [KaTeX](https://github.com/KaTeX/KaTeX), [Sparkle](https://github.com/sparkle-project/Sparkle), and the alert icons from [Octicons](https://github.com/primer/octicons)) remain under their own licenses: BSD 3-Clause for highlight.js, MIT for the others.
